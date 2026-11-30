@@ -19,3 +19,4 @@ g(B+'quran/verses/uthmani_tajweed?chapter_number=112','tj112.json')
 g('https://qul.tarteel.ai/resources/mushaf-layout','qul_layout.html')
 g('https://qul.tarteel.ai/resources/quran-script','qul_script.html')
 g('https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/editions.json','spa5k.json')
+# rerun

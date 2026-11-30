@@ -26,5 +26,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add tools/mushaf data/mushaf 2>/dev/null || true
+          mkdir -p data/mushaf && touch data/mushaf/.keep && git add tools/mushaf data/mushaf
           git diff --cached --quiet || (git commit -m "Mushaf data from Quran.com" && git pull --rebase -q origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME})
