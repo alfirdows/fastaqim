@@ -86,7 +86,7 @@ for f, ar in items.items():
         report.append(f'CUT {f}: {dur:.1f}s -> {a:.2f}-{b:.2f} (removed {a:.1f}s before, {dur - b:.1f}s after) score {avg:.2f}')
     else:
         report.append(f'KEEP {f}: {dur:.1f}s score {avg:.2f}')
-    res[f] = {'v': 2, 'w': [[round(x - a, 3), round(y - a, 3)] for x, y in T], 'cut': [round(a, 3), round(b, 3)], 'sc': round(avg, 3), 'lo': [i for k, i in enumerate(idx) if sc[k] < 0.2]}
+    res[f] = {'v': 2, 'w': [[round(x - a, 3), round(y - a, 3)] for x, y in T], 'cut': [round(a, 3), round(b, 3)], 'sc': round(avg, 3), 't': [norm(t) for t in toks], 'lo': [i for k, i in enumerate(idx) if sc[k] < 0.2]}
 
 json.dump(res, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('\n'.join(report))
