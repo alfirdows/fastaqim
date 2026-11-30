@@ -1,0 +1,163 @@
+/* Fastaqim "Depth" (25 Nov 2026): Home gets real materials instead of flat shapes.
+   Porcelain cards (soft top light, hairline edge, layered shadow), an emerald button with a slow sheen,
+   a gold-metal countdown ring on a domed centre, and salah beads that look like polished gold in a groove.
+   Original to Fastaqim. Pure CSS + a tiny SVG gradient (no images, no beings with souls, no symbols).
+   Loaded last. Never styles .fqcup or #cupCel (the trophy has its own look). (c) Fastaqim, all rights reserved. */
+
+:root{
+ --fd-card:linear-gradient(180deg,#ffffff 0%,#fdfcf9 60%,#fbfaf6 100%);
+ --fd-sh:0 0 0 1px rgba(80,62,28,.07),0 1px 1px rgba(60,45,15,.04),0 3px 8px -3px rgba(60,45,15,.07),0 16px 32px -18px rgba(70,52,18,.28);
+ --fd-sh-s:0 0 0 1px rgba(80,62,28,.08),0 1px 2px rgba(60,45,15,.06),0 6px 14px -8px rgba(70,52,18,.28);
+ --fd-hi:inset 0 1px 0 rgba(255,255,255,.95);
+ --fd-gold:linear-gradient(180deg,#f3e2b4 0%,#d5b673 38%,#b8955a 62%,#9c7a3d 100%);
+}
+
+/* page: a soft light from above */
+html:not(.dark) body{background-color:var(--bg);background-image:radial-gradient(120% 420px at 50% -60px,#ffffff 0%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 100%);background-repeat:no-repeat}
+
+/* ---------- porcelain cards ---------- */
+html body #s-home :is(#hero,#fqmH,#ci,#fqWhy,#qc){background:var(--fd-card)!important;border:0!important;border-radius:24px!important;box-shadow:var(--fd-hi),var(--fd-sh)!important}
+html body #s-home :is(#hero,#ci,#qc)::before{height:1px!important;background:linear-gradient(90deg,rgba(184,149,90,0),rgba(184,149,90,.55) 30%,rgba(232,211,160,.9) 50%,rgba(184,149,90,.55) 70%,rgba(184,149,90,0))!important}
+html body #s-home :is(#fqmH,.pchip,.fsh-hl):active{transform:scale(.985);transition:transform .12s}
+
+/* hero: a quiet pool of warm light behind the ring */
+html body #s-home #hero::after{content:""!important;display:block!important;position:absolute;inset:auto -60px auto auto;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(232,206,150,.33) 0%,rgba(232,206,150,.12) 45%,rgba(232,206,150,0) 70%);pointer-events:none;z-index:0}
+html body #s-home #hero>*{position:relative;z-index:1}
+
+/* ---------- top bar ---------- */
+html body .fh :is(.stp,.lgb,.ib){background:linear-gradient(180deg,#ffffff,#faf8f3)!important;border:0!important;box-shadow:var(--fd-hi),var(--fd-sh-s)!important}
+html body .fh .stp:active,html body .fh .lgb:active,html body .fh .ib:active{transform:scale(.96)}
+html body .fh .stp .fd-i{font-size:12px;color:var(--sub);opacity:.75;margin-inline-start:2px}
+
+/* ---------- pinned tools: porcelain tiles with a medallion icon ---------- */
+html body #s-home #pins .pchip{background:var(--fd-card)!important;border:0!important;border-radius:18px!important;box-shadow:var(--fd-hi),var(--fd-sh-s)!important}
+html body #s-home #pins .pchip .ti2{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:17px!important;color:var(--acc);background:linear-gradient(180deg,#f6faf6 0%,#e3eee4 100%);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(46,107,50,.10),0 2px 4px -1px rgba(46,107,50,.22)}
+html body #s-home #pins .pchip.add{border-style:solid!important}
+html body #s-home #pins .pchip.add .ti2{color:var(--gold);background:linear-gradient(180deg,#fdfaf2,#f3ead6);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(184,149,90,.18),0 2px 4px -1px rgba(150,115,50,.25)}
+
+/* ---------- countdown ring: gold metal on a domed centre ---------- */
+html body #s-home #hero .ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 50% 28%,#ffffff 0%,#fbf9f4 55%,#f0eadd 100%);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(150,115,50,.10),0 3px 8px -2px rgba(90,65,20,.25)}
+html body #s-home #hero .ring svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(110,80,25,.22))}
+html body #s-home #hero .ring span{z-index:2}
+html body #s-home #hero .ring .rb{stroke:url(#fdGroove)!important}
+html body #s-home #hero .ring .rf{stroke:url(#fdGold)!important}
+
+/* ---------- the main button: emerald with depth and a slow sheen ---------- */
+html body #s-home #hero .nw-mk{border:0!important;overflow:hidden;background-image:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.04) 48%,rgba(0,0,0,.06) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.16),0 1px 1px rgba(20,45,20,.18),0 10px 20px -10px rgba(36,80,40,.65)!important;transition:transform .12s,box-shadow .12s}
+html body #s-home #hero .nw-mk:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 1px rgba(20,45,20,.18),0 4px 10px -6px rgba(36,80,40,.55)!important}
+html body #s-home #hero .nw-mk::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.26),rgba(255,255,255,0));transform:skewX(-18deg);animation:fdSheen 7s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes fdSheen{0%,72%{left:-40%}100%{left:130%}}
+html body #s-home #hero .nw-mk>*{position:relative}
+
+/* ---------- salah beads: polished gold in an engraved groove ---------- */
+html body #s-home #hero .dl .ln{top:5px!important;height:5px!important;background:linear-gradient(180deg,#e2dacb,#efe9de)!important;box-shadow:inset 0 1px 1.5px rgba(90,65,20,.28),0 1px 0 #fff!important}
+html body #s-home #hero .dl .fl{top:5px!important;height:5px!important;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(90deg,#b8955a,#d9bc7c)!important;box-shadow:0 0 6px rgba(214,180,110,.45)!important}
+html body #s-home #hero .dl .mk{width:16px!important;height:16px!important;margin-left:-8px!important;top:-0.5px!important;background:radial-gradient(circle at 50% 38%,#fdfcf8 0%,#efe9dc 100%)!important;box-shadow:inset 0 1px 2px rgba(90,65,20,.30),0 1px 0 #fff,0 0 0 1px rgba(184,149,90,.28)!important}
+html body #s-home #hero .dl .mk.on{background:radial-gradient(circle at 34% 28%,#fffaf0 0%,#fbecc4 10%,#e3c47f 30%,#c29c56 58%,#8f6c32 100%)!important;box-shadow:inset 0 -1px 1.5px rgba(90,60,20,.35),0 1px 2px rgba(100,70,20,.40),0 3px 7px -2px rgba(170,130,60,.55)!important}
+html body #s-home #hero .dl .mk.fd-late{background:radial-gradient(circle at 34% 28%,#ffffff 0%,#eef1f3 14%,#c9ced4 45%,#9aa1a9 100%)!important;box-shadow:inset 0 -1px 1.5px rgba(60,66,72,.35),0 1px 2px rgba(60,66,72,.35),0 3px 7px -2px rgba(100,108,116,.45)!important}
+html body #s-home #hero .dl .mk.fd-exc{background:radial-gradient(circle at 50% 38%,#fbfcfb 0%,#e6eee7 100%)!important;box-shadow:inset 0 0 0 1.5px rgba(46,107,50,.35),0 1px 0 #fff!important}
+html body #s-home #hero .dl .nw2{width:14px!important;height:14px!important;margin-left:-7px!important;top:0.5px!important;background:radial-gradient(circle at 34% 28%,#e6f4e7 0%,#7db882 16%,#3c8443 45%,#24572a 100%)!important;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(46,107,50,.28),0 2px 6px rgba(36,87,42,.5)!important}
+html body #s-home #hero .dl .nw2::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid rgba(46,107,50,.45);animation:fdPulse 2.6s ease-out infinite}
+@keyframes fdPulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+
+/* "Salah this week" row inside the hero */
+html body #s-home #hero .fsh-hl{background:linear-gradient(180deg,#ffffff,#fbf9f4)!important;border:0!important;box-shadow:var(--fd-hi),0 0 0 1px rgba(80,62,28,.08),0 2px 6px -3px rgba(60,45,15,.15)!important}
+
+/* ---------- checklist ticks: a pressed-in box, a raised emerald tick ---------- */
+html body #s-home #ci .cir2:not(.on) .ck3{background:linear-gradient(180deg,#f7f5f0,#ffffff)!important;box-shadow:inset 0 1px 2px rgba(90,65,20,.14)!important}
+html body #s-home #ci .cir2.on .ck3{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.08))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 1px rgba(20,45,20,.2),0 4px 8px -4px rgba(36,80,40,.55)!important}
+html body #s-home #ci .cis em,html body #s-home #ci .cir2 .st{font-variant-numeric:tabular-nums}
+
+/* small round buttons inside cards */
+html body #s-home :is(.fqy-b,#fqpQ,.cont2){background:linear-gradient(180deg,#ffffff,#f8f6f0)!important;box-shadow:var(--fd-hi),0 0 0 1px rgba(80,62,28,.09),0 2px 5px -2px rgba(60,45,15,.18)!important}
+html body #s-home .cont2{border:0!important;box-shadow:var(--fd-hi),0 0 0 1px rgba(46,107,50,.32),0 2px 5px -2px rgba(36,80,40,.25)!important}
+html body #s-home #qc .qcr>.ti2{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px!important;color:var(--acc);background:linear-gradient(180deg,#f6faf6,#e3eee4);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(46,107,50,.10),0 3px 6px -2px rgba(46,107,50,.25);flex:none}
+
+/* ---------- arrive softly (first view of Home only) ---------- */
+html.fd-in #s-home.on>:is(.pins,.nowc,.fqm-h,.ci,.fqy,.qc){animation:fdRise .55s cubic-bezier(.2,.8,.25,1) both}
+html.fd-in #s-home.on>.pins{animation-delay:.02s}
+html.fd-in #s-home.on>.nowc{animation-delay:.07s}
+html.fd-in #s-home.on>.fqm-h{animation-delay:.12s}
+html.fd-in #s-home.on>.ci{animation-delay:.17s}
+html.fd-in #s-home.on>.fqy{animation-delay:.22s}
+html.fd-in #s-home.on>.qc{animation-delay:.27s}
+@keyframes fdRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- night mode: smoked glass instead of porcelain ---------- */
+html.dark body #s-home :is(#hero,#fqmH,#ci,#fqWhy,#qc),html.dark body #s-home #pins .pchip{background:linear-gradient(180deg,#242b26 0%,#1e2420 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.05),0 16px 30px -18px rgba(0,0,0,.7)!important}
+html.dark body .fh :is(.stp,.lgb,.ib),html.dark body #s-home :is(.fqy-b,#fqpQ,.cont2),html.dark body #s-home #hero .fsh-hl{background:linear-gradient(180deg,#2a322c,#232a25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.06),0 4px 10px -6px rgba(0,0,0,.6)!important}
+html.dark body #s-home #pins .pchip .ti2,html.dark body #s-home #qc .qcr>.ti2{background:linear-gradient(180deg,#2d3a31,#24302a);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.05)}
+html.dark body #s-home #hero::after{background:radial-gradient(circle,rgba(211,181,124,.14) 0%,rgba(211,181,124,0) 70%)}
+html.dark body #s-home #hero .ring::before{background:radial-gradient(circle at 50% 28%,#2f3832 0%,#232a25 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 8px -2px rgba(0,0,0,.6)}
+html.dark body #s-home #hero .dl .ln{background:linear-gradient(180deg,#151a16,#232a25)!important;box-shadow:inset 0 1px 1.5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05)!important}
+html.dark body #s-home #hero .dl .mk:not(.on):not(.fd-late){background:radial-gradient(circle at 50% 38%,#2a312b,#1a1f1b)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(211,181,124,.25)!important}
+html.dark body #s-home #ci .cir2:not(.on) .ck3{background:#1c221e!important}
+
+@media (prefers-reduced-motion:reduce){
+ html body #s-home #hero .nw-mk::after,html body #s-home #hero .dl .nw2::after{animation:none;display:none}
+ html.fd-in #s-home.on>*{animation:none!important}
+}
+
+/* ---------- ⓘ explanation pages (stars, days in a row) ---------- */
+.fd-ib{display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-start:4px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#fff,#f6f3ec);color:var(--gold);font-size:14px;vertical-align:middle;box-shadow:0 0 0 1px rgba(150,115,50,.22),0 1px 2px rgba(60,45,15,.12);cursor:pointer}
+html.dark .fd-ib{background:#2a322c;color:var(--gold);box-shadow:0 0 0 1px rgba(211,181,124,.3)}
+.fd-sh{padding:0 2px 8px}
+.fd-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:4px 0 16px}
+.fd-med{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 28%,#ffffff 0%,#fbf8f0 55%,#efe6d2 100%);box-shadow:inset 0 1px 0 #fff,0 0 0 5px #fff,0 0 0 6px rgba(184,149,90,.35),0 12px 24px -10px rgba(120,88,30,.45)}
+.fd-med b{font-size:34px;font-weight:800;letter-spacing:-.5px;background:var(--fd-gold);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.fd-med.em b{background:linear-gradient(180deg,#4f9a55,#2e6b32 60%,#24572a);-webkit-background-clip:text;background-clip:text}
+.fd-med::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 210deg,rgba(255,255,255,0) 0deg,rgba(255,246,220,.9) 30deg,rgba(255,255,255,0) 60deg);-webkit-mask:radial-gradient(circle,transparent 47px,#000 48px,#000 50px,transparent 51px);mask:radial-gradient(circle,transparent 47px,#000 48px,#000 50px,transparent 51px);animation:fdSpin 6s linear infinite}
+@keyframes fdSpin{to{transform:rotate(360deg)}}
+.fd-hero h2{margin:12px 0 4px;font-size:20px;font-weight:780;letter-spacing:-.2px}
+.fd-hero p{margin:0 12px;color:var(--sub);font-size:14px;line-height:1.5;text-wrap:balance}
+.fd-kp{display:flex;gap:10px;margin:0 0 14px}
+.fd-kp div{flex:1;padding:10px 8px;border-radius:16px;text-align:center;background:var(--fd-card);box-shadow:var(--fd-hi),var(--fd-sh-s)}
+.fd-kp b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.fd-kp small{color:var(--sub);font-size:12px}
+.fd-sec{margin:0 0 12px;padding:14px 14px 6px;border-radius:20px;background:var(--fd-card);box-shadow:var(--fd-hi),var(--fd-sh-s)}
+.fd-sec h3{margin:0 0 8px;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--goldD,var(--gold))}
+.fd-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.fd-sec h3+.fd-row{border-top:0}
+.fd-row>i{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;color:var(--acc);background:linear-gradient(180deg,#f6faf6,#e3eee4);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(46,107,50,.10),0 2px 4px -1px rgba(46,107,50,.22)}
+.fd-row span{flex:1;min-width:0;font-size:14.5px;line-height:1.35}
+.fd-row span small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
+.fd-row em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--goldD,var(--gold));padding:3px 8px;border-radius:10px;background:linear-gradient(180deg,#fdf8ec,#f5ead2);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(184,149,90,.25)}
+.fd-p{margin:0;padding:8px 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink);border-top:1px solid var(--line)}
+.fd-sec h3+.fd-p{border-top:0;padding-top:0}
+.fd-p b{font-weight:700}
+.fd-days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:2px 0 8px}
+.fd-days i{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fdfcf8,#ece5d6);box-shadow:inset 0 1px 2px rgba(90,65,20,.25)}
+.fd-days i.c{background:radial-gradient(circle at 34% 28%,#e6f4e7 0%,#7db882 18%,#3c8443 50%,#24572a 100%);box-shadow:0 1px 2px rgba(36,87,42,.4)}
+.fd-days i.t{box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(184,149,90,.7)}
+.fd-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:0 0 8px}
+.fd-lg span{display:inline-flex;align-items:center;gap:5px}
+.fd-lg i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#3c8443}
+.fd-lg i.o{background:#ece5d6;box-shadow:inset 0 1px 1px rgba(90,65,20,.25)}
+.fd-lg i.t{background:#fff;box-shadow:0 0 0 1.5px rgba(184,149,90,.8)}
+.fd-q{margin:4px 0 0;padding:14px 16px;border-radius:18px;text-align:center;background:linear-gradient(180deg,#fdfaf2,#f8f1e1);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(184,149,90,.2)}
+.fd-q .ar{font-family:'FQ Quran',serif;font-size:21px;line-height:1.9;margin:0 0 4px;direction:rtl}
+.fd-q p{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--ink)}
+.fd-q a{font-size:12.5px;color:var(--goldD,var(--gold));text-decoration:none}
+.fd-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;margin:12px 0 4px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:15px;color:var(--acc);background:linear-gradient(180deg,#ffffff,#f8f6f0);box-shadow:var(--fd-hi),0 0 0 1px rgba(46,107,50,.28),0 3px 8px -4px rgba(36,80,40,.3)}
+html.dark :is(.fd-kp div,.fd-sec,.fd-btn){background:linear-gradient(180deg,#242b26,#1e2420);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.06)}
+html.dark .fd-q{background:#262d28;box-shadow:0 0 0 1px rgba(211,181,124,.2)}
+html.dark .fd-med{background:radial-gradient(circle at 50% 28%,#333b35,#1e2420);box-shadow:0 0 0 5px #1f2521,0 0 0 6px rgba(211,181,124,.35)}
+html.dark .fd-row>i{background:#2d3a31;box-shadow:none}
+html.dark .fd-row em{background:#332c20;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.fd-med::after{animation:none}}
+
+/* Daily checklist rows that open a reader */
+html body #s-home #ci .cir2.fd-op .fd-go{flex:none;display:inline-flex;align-items:center;gap:2px;margin-inline-start:auto;padding:5px 8px 5px 10px;border-radius:12px;font-size:12.5px;font-weight:700;color:var(--acc);background:linear-gradient(180deg,#f6faf6,#e8f1e9);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(46,107,50,.14)}
+html body #s-home #ci .cir2.fd-op .fd-go i{font-size:13px}
+html body #s-home #ci .cir2.fd-op .st+.fd-go{margin-inline-start:8px}
+html.dark body #s-home #ci .cir2.fd-op .fd-go{background:#22322a;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+html body #s-home #fqmH{align-self:start}
+/* logo: the Fastaqim calligraphy (same as the Home Screen icon) instead of a plain square */
+html body .fh .lm,html body .lm{width:32px!important;height:32px!important;border-radius:9px!important;background:var(--fd-logo) center/cover no-repeat,#2a8f7a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 3px 8px -2px rgba(30,90,75,.45)!important}
+html body .lm i{display:none!important}
+/* "Qur'an & Dhikr" tab label on two lines (phones only; the computer sidebar has room for one line) */
+#tab a .fd-tl{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+#tab a .fd-tl b{font:inherit}
+#tab a .fd-tl small{font:inherit;font-size:.86em;opacity:.85}
+@media (min-width:900px){#tab a .fd-tl{flex-direction:row;gap:.3em}#tab a .fd-tl small{font-size:1em;opacity:1}}
+html.dark body #s-home #hero .ring .rb{stroke:rgba(255,255,255,.09)!important}

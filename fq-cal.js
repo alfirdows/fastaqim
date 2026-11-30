@@ -1,5 +1,5 @@
 /* Fastaqim Calendar tab + one Worship tab (24 Nov 2026)  (c) Fastaqim, all rights reserved.
-   - Qur'an and Dhikr share one bottom tab ("Worship") with a two-part switch at the top; the tab remembers the last part.
+   - Qur'an and Dhikr share one bottom tab ("Qur'an & Dhikr", renamed from Worship 30 Nov) with a two-part switch at the top; the tab remembers the last part.
    - The freed tab is the Calendar: Day, Week and Month, built on the horizon language (salah are gold marks on the day line).
      It shows timed and dated to-dos, the weekly family schedule, salah, Islamic dates and sunnah fasts, and money that is due.
    - The older Hijri-month view stays one tap away ("Hijri month").
@@ -25,7 +25,7 @@ const catOf=t=>V()&&V().catOf?V().catOf(t):'other';
 
 /* =============== 1. one Worship tab =============== */
 const qi=TABS.findIndex(t=>t[0]==='quran'),di=TABS.findIndex(t=>t[0]==='dhikr');
-if(qi>=0)TABS[qi]=['quran','ph-book-open-text',X('Worship','العبادة','Ibaadaa','Cibaado')];
+if(qi>=0)TABS[qi]=['quran','ph-book-open-text',X("Qur'an & Dhikr",'القرآن والذكر',"Qur'aana & Zikrii","Qur'aan & Dikri")];
 if(di>=0)TABS.splice(di,1,['cal','ph-calendar-dots',X('Calendar','التقويم','Kaalaandara','Jadwalka')]);
 Object.assign(TABOF,{dhikr:'quran',quran:'quran',index:'quran',cal:'cal',hcal:'cal'});
 const WS='fq5.wseg';
