@@ -154,3 +154,19 @@ html body #s-home #fqmH{align-self:start}
 html body .fh .lm,html body .lm{width:32px!important;height:32px!important;border-radius:9px!important;background:var(--fd-logo) center/cover no-repeat,#2a8f7a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 3px 8px -2px rgba(30,90,75,.45)!important}
 html body .lm i{display:none!important}
 html.dark body #s-home #hero .ring .rb{stroke:rgba(255,255,255,.09)!important}
+
+/* Today's cup: where the light came from */
+#sh .cupln.fd-cr{grid-template-columns:24px 1fr 70px 18px;cursor:pointer;border-radius:12px}
+#sh .cupln.fd-cr:active{background:rgba(184,149,90,.07)}
+#sh .cupln .fd-cv{font-size:15px;color:var(--sub);transition:transform .2s}
+#sh .cupln.open .fd-cv{transform:rotate(180deg)}
+#sh .fd-sl{margin:-2px 0 8px;padding:4px 6px;border-radius:14px;background:linear-gradient(180deg,#fdfcf8,#f8f5ee);box-shadow:inset 0 1px 2px rgba(90,65,20,.08),0 0 0 1px rgba(184,149,90,.14)}
+#sh .fd-si{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:7px 6px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:start}
+#sh .fd-si:last-child{border-bottom:0}
+#sh .fd-si span{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+#sh .fd-si small{display:block;font-size:12px;color:var(--sub)}
+#sh .fd-si .fd-ok{font-size:20px;color:var(--acc)}
+#sh .fd-si .fd-no{font-size:20px;color:#cdbf9f}
+#sh .fd-si .fd-gt{font-size:14px;color:var(--sub)}
+#sh .fd-si.d span{color:var(--sub)}
+html.dark #sh .fd-sl{background:#1c221e;box-shadow:0 0 0 1px rgba(255,255,255,.06)}

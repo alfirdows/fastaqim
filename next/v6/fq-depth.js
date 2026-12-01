@@ -117,6 +117,29 @@ new MutationObserver(ciMarks).observe(document.body,{childList:true,subtree:true
 
 
 
+
+/* ---------- Today's cup: each line shows where its light came from; tap an item to open it and finish it ---------- */
+function cupSrc(){const sh=document.getElementById('sh'),ls=sh&&sh.querySelector('.cupls');if(!ls||ls.dataset.fd)return;ls.dataset.fd='1';
+ const dk0=dkey(NOW()),st=window.FQCUP&&FQCUP.stat?FQCUP.stat(dk0,true):{tT:0,hT:0},kinds=['sal','ci'];if(st.tT)kinds.push('td');if(st.hT)kinds.push('hb');
+ const OK='<i class="ph-fill ph-check-circle fd-ok"></i>',NO='<i class="ph ph-circle fd-no"></i>',GO='<i class="ph ph-caret-right flip fd-gt"></i>';
+ const it=(done,label,act,note)=>`<button type="button" class="fd-si ${done?'d':''}" data-fdsrc="${E(act)}">${done?OK:NO}<span>${E(label)}${note?`<small>${E(note)}</small>`:''}</span>${GO}</button>`;
+ const sal=()=>{const day=S.salah[dk0]||{},W={on:X('On time','في وقتها','Yeroo isheetti','Waqtigeeda'),mid:X('Later in its time','متأخرة في وقتها','Booda yeroo ishee keessa','Goor dambe waqtigeeda'),late:X('Made up','قضاء','Qadaa','La qadeeyey'),exc:X('Excused','بعذر','Uzrii qaba','Cudurdaar')};
+  return SAL.filter(z=>z[0]!=='sunrise').map(z=>{const v=day[z[0]];return it(v&&v!=='exc',T(z[1],z[2]),'sal:'+z[0],v?W[v]:X('Tap to mark','اضغط للتسجيل','Mallatteessuuf tuqi','Taabo si aad u calaamadiso'))}).join('')};
+ const ci=()=>{const o=(S.ci||{})[dk0]||{};return CI.map(c=>it(!!o[c[0]],c[1],'ci:'+c[0])).join('')};
+ const td=()=>{const ids=(S.cupT||{})[dk0]||[],done=(S.done||[]).filter(t=>ids.includes(t.id)&&S.starLog['task-'+t.id]).slice(0,3),open=(S.tasks||[]).slice(0,Math.max(0,3-done.length));
+  return done.map(t=>it(true,t.t||t.text||'','todo')).join('')+open.map(t=>it(false,t.t||t.text||'','todo')).join('')};
+ const hb=()=>{const h=(S.tl||{}).habits||{},d=(h.d||{})[dk0]||{};return (h.items||[]).filter(x=>x&&x.id!=null).map(x=>{const v=d[x.id];return it(x.k==='stop'?v==='k':v===true,x.t||x.name||'','habits')}).join('')};
+ const F={sal,ci,td,hb};
+ ls.querySelectorAll('.cupln').forEach((row,i)=>{const k=kinds[i];if(!k)return;row.classList.add('fd-cr');row.setAttribute('role','button');row.setAttribute('tabindex','0');row.setAttribute('aria-expanded','false');
+  row.insertAdjacentHTML('beforeend','<i class="ph ph-caret-down fd-cv" aria-hidden="true"></i>');
+  const box=document.createElement('div');box.className='fd-sl';box.hidden=true;box.innerHTML=F[k]();row.after(box);
+  row.onclick=()=>{const o=box.hidden;box.hidden=!o;row.setAttribute('aria-expanded',String(o));row.classList.toggle('open',o);try{vib&&vib(6)}catch(e){}}})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fdsrc]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,v]=b.dataset.fdsrc.split(':');
+ const run={sal:()=>salSheet(v),ci:()=>{closeSheet();const A={kursi:()=>qOpen('2:255'),morning:()=>zOpen('morning'),evening:()=>zOpen('evening'),sleep:()=>zOpen('sleep')};if(A[v])A[v]();else go('guide')},
+  todo:()=>{closeSheet();go('todo')},habits:()=>{closeSheet();openTool('habits')}};
+ try{run[k]()}catch(err){console.warn(err)}},true);
+new MutationObserver(cupSrc).observe(document.body,{childList:true,subtree:true});
+
 /* the header pill: say both numbers clearly to screen readers */
 function pillLabel(){const p=document.getElementById('hStars');if(p)p.setAttribute('aria-label',X(`${S.stars||0} stars, ${streak()} days in a row. Tap for details`,`${N(S.stars||0)} نجمة، ${N(streak())} أيام متتالية. اضغط للتفاصيل`))}
 
