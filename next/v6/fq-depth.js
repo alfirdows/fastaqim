@@ -135,7 +135,7 @@ function cupSrc(){const sh=document.getElementById('sh'),ls=sh&&sh.querySelector
   const box=document.createElement('div');box.className='fd-sl';box.hidden=true;box.innerHTML=F[k]();row.after(box);
   row.onclick=()=>{const o=box.hidden;box.hidden=!o;row.setAttribute('aria-expanded',String(o));row.classList.toggle('open',o);try{vib&&vib(6)}catch(e){}}})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fdsrc]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,v]=b.dataset.fdsrc.split(':');
- const run={sal:()=>salSheet(v),ci:()=>{closeSheet();const A={kursi:()=>qOpen('2:255'),morning:()=>zOpen('morning'),evening:()=>zOpen('evening'),sleep:()=>zOpen('sleep')};if(A[v])A[v]();else go('guide')},
+ const run={sal:()=>salSheet(v),ci:()=>{closeSheet();const A={kursi:()=>(typeof ZK==='object'&&ZK.kursi)?zOpen('kursi'):qOpen('2:255'),morning:()=>zOpen('morning'),evening:()=>zOpen('evening'),sleep:()=>zOpen('sleep')};if(A[v])A[v]();else go('guide')},
   todo:()=>{closeSheet();go('todo')},habits:()=>{closeSheet();openTool('habits')}};
  try{run[k]()}catch(err){console.warn(err)}},true);
 new MutationObserver(cupSrc).observe(document.body,{childList:true,subtree:true});
