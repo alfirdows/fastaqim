@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [index.html, sw.js, fq-auth.js, fq-months.*, fq-nudge.*, life*, dhikr-plus.*, q/**, ph/**, next/v6/**, next/compare/**, .github/qa/**, .github/workflows/preview-qa.yml]
+    paths: [index.html, sw.js, fq-mushaf.*, data/mushaf/**, fq-auth.js, fq-months.*, fq-nudge.*, life*, dhikr-plus.*, q/**, ph/**, next/v6/**, next/compare/**, .github/qa/**, .github/workflows/preview-qa.yml]
 permissions:
   contents: read
 concurrency:
@@ -51,6 +51,7 @@ jobs:
           echo "== Ramadan countdown + Blessed months (main page)"; MBASE=/ node .github/qa/months.js qa-months-main
           echo "== Salah reminders (main page)"; MBASE=/ node .github/qa/nudge.js qa-nudge
           echo "== Recite from memory (preview, test engine)"; BASE=/next/v6/ node .github/qa/recite.js qa-recite; BASE=/next/v6/ LANGQ=lang=ar node .github/qa/recite.js qa-recite-ar
+          echo "== Mushaf reader: iPhone, iPad, computer, Arabic, small phone"; for B in /next/v6/ /; do T=$( [ "$B" = / ] && echo main_ || echo prev_ ); BASE=$B TAG=${T}iphone_ node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}ipad_ DEV="iPad Pro 11" node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}desk_ W=1280 node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}se_ DEV="iPhone SE" node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}ar_ LANGQ=lang=ar node .github/qa/mushaf.js qa-mushaf; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,4 +68,5 @@ jobs:
             qa-months-main
             qa-recite
             qa-recite-ar
+            qa-mushaf
           retention-days: 7

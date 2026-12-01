@@ -2,9 +2,6 @@ name: Mushaf data (15-line pages, tajweed, tafsir)
 # Free sources: Quran.com API v4 (text_qpc_hafs words with Madinah line numbers, tajweed markup, tafsir).
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
-    paths: [tools/mushaf/*.py, .github/workflows/mushaf-data.yml]
 permissions:
   contents: write
 concurrency:
