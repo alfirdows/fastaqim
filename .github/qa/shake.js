@@ -1,0 +1,38 @@
+// Shake to report: a gentle shake opens Report a problem with a picture of the screen; on iPhone the motion permission is
+// asked on the first tap of each visit until motion arrives. Run: ENGINE=webkit node shake.js out
+const pw=require('playwright');const devices=pw.devices;const eng=pw[process.env.ENGINE||'chromium'];const fs=require('fs'),path=require('path');
+const ROOT=process.env.ROOT||'/home/user/fastaqim';const MT={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.otf':'font/otf','.webmanifest':'application/manifest+json'};
+const OUT=process.argv[2]||'qa-shake';fs.mkdirSync(OUT,{recursive:true});let fails=0;const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
+async function ctx(b,init){const c=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
+ await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(f),contentType:MT[path.extname(f)]||'application/octet-stream'})});
+ await c.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});if(init)await c.addInitScript(init);return c}
+const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion');Object.defineProperty(e,'acceleration',{value:{x:a,y:0,z:0}});dispatchEvent(e)};m(7);await new Promise(r=>setTimeout(r,250));m(-7)});
+(async()=>{const b=await eng.launch();
+ // 1) motion allowed: a gentle shake (two moves of about 0.7 g) opens the report with a text box
+ let c=await ctx(b);let p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2500);
+ const soft=await p.evaluate(async()=>{const e=new Event('devicemotion');Object.defineProperty(e,'acceleration',{value:{x:3,y:0,z:0}});dispatchEvent(e);await new Promise(r=>setTimeout(r,250));dispatchEvent(e);await new Promise(r=>setTimeout(r,300));return document.getElementById('sh').classList.contains('on')});
+ ok('walking-size movement does not open it',!soft);
+ await shake(p);await p.waitForTimeout(150);
+ ok('a gentle shake opens Report a problem',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')));
+ await p.screenshot({path:path.join(OUT,'1_report.png')});
+ ok('a picture of the screen is being added',await p.evaluate(()=>!!document.querySelector('#fqpShB')));
+ await p.evaluate(()=>closeSheet());await p.waitForTimeout(3000);
+ ok('closing it keeps it closed, even if the picture finishes later',await p.evaluate(()=>!document.getElementById('sh').classList.contains('on')));
+ await p.evaluate(()=>{closeSheet()});await p.waitForTimeout(400);
+ for(const [i,scr] of ['home','quran','dhikr','todo','more','notif'].entries()){await p.evaluate(s=>go(s),scr);await p.waitForTimeout(500);
+  const r=await p.evaluate(s=>{const b=document.querySelector('#s-'+s+' .fqp-rp');if(!b)return null;const x=b.getBoundingClientRect();return [x.left,x.right,innerWidth,document.documentElement.scrollWidth,x.width]},scr);
+  ok('Report a problem in the title row: '+scr,!!r&&r[0]>=0&&r[1]<=r[2]+1&&r[3]<=r[2]+1&&r[4]>=36);await p.screenshot({path:path.join(OUT,'2_'+i+'_'+scr+'.png')})}
+ await p.evaluate(()=>go('quran'));await p.waitForTimeout(400);await p.click('#s-quran .fqp-rp');await p.waitForTimeout(2500);
+ ok('one tap on the flag opens the report with a picture of the screen',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')&&!!document.querySelector('#fqpShB')));
+ await p.screenshot({path:path.join(OUT,'3_flag_report.png')});
+ ok('no page errors',errs.length===0);if(errs.length)console.log(errs.join('\n'));await c.close();
+ // 2) iPhone: permission asked from the first tap of a visit, only once per visit, and not when motion already arrives
+ c=await ctx(b,()=>{window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return Promise.resolve('granted')}});
+ p=await c.newPage();await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2000);
+ await p.mouse.click(200,400);await p.waitForTimeout(300);await p.mouse.click(200,420);await p.waitForTimeout(300);
+ ok('iPhone: motion permission asked on the first tap',await p.evaluate(()=>window.__ask===1));
+ await p.reload();await p.waitForTimeout(2000);await p.evaluate(()=>{const e=new Event('devicemotion');Object.defineProperty(e,'acceleration',{value:{x:0,y:0,z:0}});dispatchEvent(e)});
+ await p.mouse.click(200,400);await p.waitForTimeout(300);
+ ok('iPhone: not asked again once motion is arriving',await p.evaluate(()=>window.__ask===0));
+ await c.close();await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();

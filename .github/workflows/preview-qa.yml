@@ -47,6 +47,7 @@ jobs:
           echo "== iPad Pro 11"; DEV="iPad Pro 11" node .github/qa/flow.js qa-flow-ipad
           echo "== Family profiles and reminder card"; node .github/qa/fam.js qa-fam
           echo "== Adhkar reader"; node .github/qa/adhkar.js qa-adhkar; LANGQ="?lang=ar" node .github/qa/adhkar.js qa-adhkar-ar
+          echo "== Shake to report"; node .github/qa/shake.js qa-shake
           echo "== Adhkar reader, 1 Dec additions"; node .github/qa/adhkar2.js qa-adhkar2; LANGQ="?lang=ar" node .github/qa/adhkar2.js qa-adhkar2-ar; STANDALONE=1 node .github/qa/adhkar2.js qa-adhkar2-home
           echo "== Ramadan countdown + Blessed months (preview)"; node .github/qa/months.js qa-months
           echo "== Ramadan countdown + Blessed months (main page)"; MBASE=/ node .github/qa/months.js qa-months-main
@@ -71,6 +72,7 @@ jobs:
             qa-adhkar2
             qa-adhkar2-ar
             qa-adhkar2-home
+            qa-shake
             qa-months
             qa-months-main
             qa-recite
