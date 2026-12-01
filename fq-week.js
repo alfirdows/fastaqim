@@ -297,6 +297,56 @@ function addReport(){$$('section.scr>.hd,#s-home>.fh').forEach(h=>{if(h.querySel
  const h1=h.querySelector(':scope>h1');const f=h1?h1.nextElementSibling:null;if(f)f.before(b);else h.appendChild(b)})}
 try{addReport();new MutationObserver(()=>addReport()).observe(document.body,{childList:true})}catch(e){}
 {const _g=window.go;if(typeof _g==='function')window.go=function(){const r=_g.apply(this,arguments);try{addReport()}catch(e){}return r}}
+
+/* ---------------- Home: today as a plan, in salah parts (Morning from Fajr, Midday from Dhuhr, Evening from Maghrib) ---------------- */
+const PT=()=>[['am','fajr',X('Morning','الصباح','Ganama','Subax')],['mid','dhuhr',X('Midday','الظهيرة','Guyyaa walakkaa','Duhur')],['eve','maghrib',X('Evening','المساء','Galgala','Fiid')]];
+const CIP={morning:'am',duha:'am',kursi:'mid',evening:'mid',witr:'eve',sleep:'eve'};
+let DPOPEN=null;
+function tickTask(id){const i=S.tasks.findIndex(t=>t.id===id);if(i>=0){const t=S.tasks.splice(i,1)[0];S.done.unshift(t);if(window.star)star('task-'+id,T('Task done','أنجزت مهمة'));vib(15)}
+ else{const j=S.done.findIndex(t=>t.id===id);if(j<0)return;const t=S.done.splice(j,1)[0];S.tasks.unshift(t);if(S.starLog&&S.starLog['task-'+id]){delete S.starLog['task-'+id];S.stars=Math.max(0,S.stars-1)}}
+ save();try{renderStars()}catch(e){}}
+function tickCI(k,el){const dk=today();S.ci=S.ci||{};S.ci[dk]=S.ci[dk]||{};const on=!S.ci[dk][k];S.ci[dk][k]=on;const c=(typeof CI!=='undefined'?CI:[]).find(x=>x[0]===k);
+ if(on){if(c&&window.star)star('ci-'+k+'-'+dk,c[1]);vib([12,30,12]);try{ciBurst(el)}catch(e){}}else if(S.starLog['ci-'+k+'-'+dk]){delete S.starLog['ci-'+k+'-'+dk];S.stars=Math.max(0,S.stars-1)}
+ save();try{renderCI()}catch(e){}}
+function dayModel(){const k=today(),n=NOW(),nm=n.getHours()*60+n.getMinutes(),all=(window.FQV&&FQV.busy?FQV.busy(k):[]),sal=all.filter(x=>x.sal),ss=Object.fromEntries(sal.map(x=>[x.sal,x.a]));
+ const ps=PT().map(([id,sk,name])=>({id,sk,name,at:ss[sk],rows:[]}));const pOf=m=>m>=(ss.maghrib??1020)?2:m>=(ss.dhuhr??720)?1:0;
+ const sd=(WK().sd[k]||{}),ci=((S.ci||{})[k]||{}),sl=((S.salah||{})[k]||{});
+ /* salah of each part */
+ [['fajr',0],['dhuhr',1],['asr',1],['maghrib',2],['isha',2]].forEach(([s,i])=>{if(ss[s]!=null)ps[i].rows.push({kind:'sal',a:ss[s],t:(sal.find(x=>x.sal===s)||{}).t,done:!!sl[s]})});
+ all.filter(x=>!x.sal).forEach(x=>{const r={a:x.a,b:x.b,t:x.t};if(x.sid){const b=blk(x.sid);const st=(b&&b.st)||[];r.kind='blk';r.sid=x.sid;r.lay=x.lay;r.c=cat(x.t);r.st=st.length;r.sd=(sd[x.sid]||[]).filter(id=>st.some(s=>s.id===id)).length;r.done=st.length?r.sd===st.length:false}
+  else if(x.id!=null){r.kind='task';r.id=x.id;r.c=cat(x.t);r.done=false}else return;ps[pOf(x.a%1440)].rows.push(r)});
+ (S.done||[]).filter(t=>t.dt===k&&t.s!=null).forEach(t=>ps[pOf(t.s)].rows.push({kind:'task',id:t.id,a:t.s,t:t.t,c:cat(t.t),done:true}));
+ (typeof CI!=='undefined'?CI:[]).forEach(([key,l])=>{const p=CIP[key];if(!p)return;const i=['am','mid','eve'].indexOf(p);const a=key==='morning'?(ss.fajr??330)+10:key==='duha'?(ss.dhuhr??720)-60:key==='kursi'?(ss.dhuhr??720)+5:key==='evening'?(ss.asr??900)+10:key==='witr'?(ss.isha??1110)+20:1380;ps[i].rows.push({kind:'ci',key,a,t:l,done:!!ci[key]})});
+ const any=(S.tasks||[]).filter(t=>t.s==null&&(!t.dt||t.dt===k)).slice(0,4).map(t=>({kind:'task',id:t.id,t:t.t,c:cat(t.t),any:1,done:false}));
+ ps.forEach(p=>p.rows.sort((a,b)=>a.a-b.a));const cur=pOf(nm);
+ const count=r=>r.kind!=='sal'||true;let tot=0,dn=0;ps.forEach(p=>{p.tot=p.rows.filter(r=>!r.lay).length;p.dn=p.rows.filter(r=>!r.lay&&r.done).length;tot+=p.tot;dn+=p.dn});
+ return {ps,cur,any,tot,dn,nm}}
+function rowHTML(r,nm){const tm=r.any?X('any time','أي وقت','yeroo kamiyyuu','wakhti kasta'):r.kind==='ci'?'':fm(r.a%1440);
+ if(r.kind==='sal')return `<div class="dp-sal${r.done?' on':''}"><span>${esc(r.t)}</span><em>${tm}</em>${r.done?IC('check',13):''}</div>`;
+ const box=r.kind==='blk'&&!r.st?`<span class="dp-vl c-${r.c}"></span>`:`<button class="dp-cb${r.done?' on':''}" ${r.kind==='ci'?`data-dci="${r.key}"`:r.kind==='task'?`data-dtk="${r.id}"`:`data-dsb="${esc(r.sid)}"`} aria-label="${X('Done','تم')}">${r.done?'✓':''}</button>`;
+ const open=r.kind==='blk'?`data-dbk="${esc(r.sid)}"`:r.kind==='task'?`data-dts="${r.id}"`:`data-dco="${r.key}"`;
+ const prog=r.kind==='blk'&&r.st?`<span class="wk-bar sm"><i style="width:${r.sd/r.st*100}%"></i></span>`:'';
+ const now=r.b&&r.a<=nm&&nm<r.b?' now':'';
+ return `<div class="dp-r${r.done?' dn':''}${r.lay?' lay':''}${now}">${box}<button class="dp-t" ${open}><b dir="auto">${esc(r.t)}</b>${prog}<em>${tm}</em></button></div>`}
+function dayPlan(){const host=$('s-home');if(!host)return;const g=$('greet');if(!g)return;let box=$('dayP');if(!box){g.insertAdjacentHTML('afterend','<div id="dayP" class="dp"></div>');box=$('dayP')}
+ const m=dayModel();if(DPOPEN==null)DPOPEN=m.cur;const pc=m.tot?m.dn/m.tot*100:0;
+ box.innerHTML=`<div class="dp-hd"><b>${X('Today’s plan','خطة اليوم','Karoora har\'aa','Qorshaha maanta')}</b><small>${L==='ar'?'تم '+AR(m.dn)+' من '+AR(m.tot):X(m.dn+' of '+m.tot+' done','',m.dn+' / '+m.tot+' xumurame',m.dn+' / '+m.tot+' la dhammeeyey')}</small><button class="dp-wk" id="dpWk">${IC('calendar-check',16)}${X('My week','أسبوعي','Torban koo','Toddobaadkayga')}</button></div>
+ <div class="dp-bar"><i style="width:${pc}%"></i></div>
+ ${m.ps.map((p,i)=>{const open=i===DPOPEN,past=i<m.cur;return `<section class="dp-p${open?' open':''}${past?' past':''}${i===m.cur?' cur':''}">
+  <button class="dp-ph" data-dpp="${i}" aria-expanded="${open}"><span class="dp-sk">${p.at!=null?fm(p.at):''}</span><b>${p.name}</b>${i===m.cur?`<i class="dp-now">${X('Now','الآن','Amma','Hadda')}</i>`:''}<span class="dp-n">${p.tot&&p.dn===p.tot?IC('check-circle',16):''}<span dir="ltr" class="dp-fr"><span>${L==='ar'?AR(p.dn):p.dn}</span> / <span>${L==='ar'?AR(p.tot):p.tot}</span></span></span>${IC('caret-down',15)}</button>
+  ${open?`<div class="dp-l">${p.rows.map(r=>rowHTML(r,m.nm)).join('')||`<p class="dp-e">${X('Nothing planned here.','لا شيء هنا.','Asitti homaa hin karoorfamne.','Halkan waxba looma qorsheyn.')}</p>`}
+   ${i===m.cur&&m.any.length?`<p class="dp-sub">${X('Any time today','في أي وقت اليوم','Har\'a yeroo kamiyyuu','Maanta wakhti kasta')}</p>${m.any.map(r=>rowHTML(r,m.nm)).join('')}`:''}</div>`:''}</section>`}).join('')}`;
+ $$('#dayP [data-dpp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dpp;DPOPEN=DPOPEN===i?-1:i;vib(6);dayPlan()});
+ $$('#dayP [data-dci]').forEach(b=>b.onclick=()=>{tickCI(b.dataset.dci,b);dayPlan();celeb(b)});
+ $$('#dayP [data-dtk]').forEach(b=>b.onclick=()=>{tickTask(+b.dataset.dtk);dayPlan();celeb(b)});
+ $$('#dayP [data-dsb],#dayP [data-dbk]').forEach(b=>b.onclick=()=>blockSheet(b.dataset.dsb||b.dataset.dbk,today()));
+ $$('#dayP [data-dts]').forEach(b=>b.onclick=()=>taskSteps(+b.dataset.dts));
+ $$('#dayP [data-dco]').forEach(b=>b.onclick=()=>{const c=$('ci');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})});
+ $('dpWk').onclick=weekSheet}
+function celeb(b){const m=dayModel(),p=m.ps[DPOPEN];if(p&&p.tot&&p.dn===p.tot){vib([18,40,18]);const s=document.querySelector(`#dayP [data-dpp="${DPOPEN}"]`);try{if(s&&window.ciBurst)ciBurst(s)}catch(e){}toast(X(p.name+' done. MashaAllah!',p.name+': تمّ. ما شاء الله!',p.name+' xumurame. MashaAllah!',p.name+' waa dhammaatay. MashaAllah!'))}}
+if(typeof R!=='undefined'&&R.home){const _hm=R.home;R.home=function(){const r=_hm.apply(this,arguments);try{dayPlan()}catch(e){console.error(e)}return r}}
+{const _r=rer;rer=function(){_r();try{$('s-home')&&$('s-home').classList.contains('on')&&dayPlan()}catch(e){}}}
+setInterval(()=>{try{if(document.visibilityState==='visible'&&$('s-home')&&$('s-home').classList.contains('on')&&!$('sh').classList.contains('on'))dayPlan()}catch(e){}},60000);
 try{mountSteady()}catch(e){}
 window.FQWK={blocksOn,blockSheet,taskSteps,weekSheet,suggest,seedList,isOff,titleOn,steadyFilm,activeDays};
 })();
