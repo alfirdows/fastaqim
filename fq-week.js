@@ -293,7 +293,7 @@ function cleanAsk(v){const m=v.match(ASK);if(!m||!m[0].trim())return null;let t=
 function addReport(){$$('section.scr>.hd,#s-home>.fh').forEach(h=>{if(h.querySelector('.wk-rp'))return;const b=document.createElement('button');b.type='button';b.className='ib wk-rp';b.setAttribute('aria-label',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'));b.innerHTML=IC('flag',18);
  b.onclick=e=>{e.stopPropagation();vib(8);if(window.fqReport)fqReport();else if(window.fbSheet)fbSheet('problem')};
  if(h.classList.contains('fh')){const n=h.querySelector('[data-go="notif"]');if(n)n.before(b);else h.appendChild(b);return}
- if(h.classList.contains('sub')){const l=h.lastElementChild;if(l&&l.tagName==='SPAN'&&!l.textContent.trim())l.replaceWith(b);else h.appendChild(b);return}
+ if(h.classList.contains('sub')){const l=h.lastElementChild;if(l&&l.tagName==='SPAN'&&!l.id&&!l.children.length&&!l.textContent.trim())l.replaceWith(b);else if(l)l.before(b);else h.appendChild(b);return}
  const h1=h.querySelector(':scope>h1');const f=h1?h1.nextElementSibling:null;if(f)f.before(b);else h.appendChild(b)})}
 try{addReport();new MutationObserver(()=>addReport()).observe(document.body,{childList:true})}catch(e){}
 {const _g=window.go;if(typeof _g==='function')window.go=function(){const r=_g.apply(this,arguments);try{addReport()}catch(e){}return r}}
