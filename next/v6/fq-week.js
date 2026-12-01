@@ -23,7 +23,10 @@ const cat=t=>window.FQV&&FQV.catOf?FQV.catOf(t):'other';
 
 /* ---------------- which blocks are on a day ---------------- */
 const isOff=k=>{const o=WK().off[k];if(o!=null)return !!o;const g=dOf(k).getDay();return g===0||g===6};
-const mine=x=>x.who.includes('all')||x.who.includes('me')||(S.vp&&S.vp.me&&x.who.includes(S.vp.me))||!S.life.fam.length;
+const uidNow=()=>{try{const u=window.FQA&&FQA.user&&FQA.user();return u?u.id:null}catch(e){return null}};
+/* her blocks ('me') show only on her own account: hidden whenever a different account is signed in on this device */
+const meOK=()=>{const o=WK().uid,u=uidNow();return !o||!u||o===u};
+const mine=x=>x.who.includes('me')?meOK():x.who.includes('all')||(S.vp&&S.vp.me&&x.who.includes(S.vp.me))||!S.life.fam.length;
 const HZ=[['2026-12-01',"al-Hadid","الحديد"],['2026-12-02',"al-Mujadila","المجادلة"],['2026-12-03',"al-Hashr","الحشر"],['2026-12-04',"al-Mumtahanah","الممتحنة"],['2026-12-05',"as-Saff","الصف"],['2026-12-06',"al-Jumu'ah","الجمعة"],['2026-12-07',"al-Munafiqun","المنافقون"],['2026-12-08',"at-Taghabun","التغابن"],['2026-12-09',"at-Talaq","الطلاق"],['2026-12-10',"at-Tahrim","التحريم"]];
 function titleOn(x,k){if(x.key!=='hifz')return x.t;const h=HZ.find(z=>z[0]===k);if(h)return X('Hifz: Surah '+h[1],'حفظ: سورة '+h[2]);if(k>HZ[HZ.length-1][0])return X('Hifz: ½ page','حفظ: نصف صفحة');return x.t}
 function onDay(x,k){const g=dOf(k).getDay();if(!mine(x))return false;
@@ -95,7 +98,7 @@ function seedList(){const b=(t,s,e,d,k,o)=>Object.assign({id:'my-'+uid(),t,s,e,d
  L1.forEach(x=>{x.st=suggest(x.key==='hifz'?'hifz':x.t);x.seed=1});return L1}
 async function seedOwner(){const w=WK();if(w.seeded)return;const u=window.FQA&&FQA.user&&FQA.user();if(!u)return;
  try{const sb=await FQA.sb();const r=await sb.rpc('is_admin');if(r.error||r.data!==true)return}catch(e){return}
- if(WK().seeded)return;const l=seedList();LFs().push(...l);WK().seeded=Date.now();save();rer();
+ if(WK().seeded)return;const l=seedList();LFs().push(...l);WK().seeded=Date.now();WK().uid=u.id;save();rer();
  toast(X('Your week is in the Calendar','أسبوعك الآن في التقويم'))}
 
 /* ---------------- block sheet: edit, steps, kind, days, link ---------------- */
