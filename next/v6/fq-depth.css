@@ -146,11 +146,9 @@ html.dark .fd-row>i{background:#2d3a31;box-shadow:none}
 html.dark .fd-row em{background:#332c20;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.fd-med::after{animation:none}}
 
-/* Daily checklist rows that open a reader */
-html body #s-home #ci .cir2.fd-op .fd-go{flex:none;display:inline-flex;align-items:center;gap:2px;margin-inline-start:auto;padding:5px 8px 5px 10px;border-radius:12px;font-size:12.5px;font-weight:700;color:var(--acc);background:linear-gradient(180deg,#f6faf6,#e8f1e9);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(46,107,50,.14)}
-html body #s-home #ci .cir2.fd-op .fd-go i{font-size:13px}
-html body #s-home #ci .cir2.fd-op .st+.fd-go{margin-inline-start:8px}
-html.dark body #s-home #ci .cir2.fd-op .fd-go{background:#22322a;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+/* Daily checklist: the small open button gets the same porcelain-and-emerald finish */
+html body #s-home #ci .cir2 .ci-go{border:0;background:linear-gradient(180deg,#f6faf6,#e6f0e7);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(46,107,50,.16),0 2px 5px -2px rgba(36,80,40,.3)}
+html.dark body #s-home #ci .cir2 .ci-go{background:#22322a;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 html body #s-home #fqmH{align-self:start}
 /* logo: the Fastaqim calligraphy (same as the Home Screen icon) instead of a plain square */
 html body .fh .lm,html body .lm{width:32px!important;height:32px!important;border-radius:9px!important;background:var(--fd-logo) center/cover no-repeat,#2a8f7a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 3px 8px -2px rgba(30,90,75,.45)!important}

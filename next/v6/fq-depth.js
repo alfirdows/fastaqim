@@ -101,15 +101,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 new MutationObserver(addIcons).observe(document.body,{childList:true,subtree:true});addIcons();
 
 
-/* ---------- Daily checklist: tap the words to open it, tap the box to tick it ---------- */
-const OPEN={kursi:()=>window.qOpen&&qOpen('2:255'),morning:()=>window.zOpen&&zOpen('morning'),evening:()=>window.zOpen&&zOpen('evening'),sleep:()=>window.zOpen&&zOpen('sleep')};
-function ciMarks(){document.querySelectorAll('#ci .cir2[data-ci]').forEach(b=>{const k=b.dataset.ci;if(!OPEN[k]||b.querySelector('.fd-go'))return;b.classList.add('fd-op');
- b.insertAdjacentHTML('beforeend',`<span class="fd-go" aria-hidden="true">${E(k==='kursi'?X('Read','اقرأ','Dubbisi','Akhri'):X('Open','افتح','Bani','Fur'))}<i class="ph ph-caret-right flip"></i></span>`);
+/* ---------- Daily checklist: tap the box to tick, tap the words to open it (same place as the small open button) ---------- */
+function ciMarks(){document.querySelectorAll('#ci .cir2[data-ci]').forEach(b=>{const g=b.querySelector('.ci-go');if(!g){b.classList.remove('fd-op');return}b.classList.add('fd-op');
  const ck=b.querySelector('.ck3');if(ck){ck.setAttribute('role','checkbox');ck.setAttribute('aria-checked',b.classList.contains('on')?'true':'false')}})}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ci .cir2.fd-op[data-ci]');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ci .cir2.fd-op[data-ci]');if(!b||e.target.closest('.ci-go'))return;
  const r=b.getBoundingClientRect(),rtl=getComputedStyle(b).direction==='rtl',x=rtl?r.right-e.clientX:e.clientX-r.left;
  if(e.target.closest('.ck3')||x<58)return; // the tick box keeps ticking (a wide area, easy for everyone)
- e.preventDefault();e.stopPropagation();try{OPEN[b.dataset.ci]()}catch(err){}},true);
+ const g=b.querySelector('.ci-go');if(!g)return;e.preventDefault();e.stopPropagation();g.click()},true);
 new MutationObserver(ciMarks).observe(document.body,{childList:true,subtree:true});ciMarks();
 
 
