@@ -34,8 +34,8 @@
 .wk-st{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid var(--line)}
 .wk-st:last-child{border-bottom:0}
 .wk-st .cb{flex:none}
-.wk-st input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15.5px;color:var(--ink);padding:8px 0;outline:0}
-.wk-st.on input{color:var(--sub);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.wk-st textarea{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15.5px;line-height:1.35;color:var(--ink);padding:11px 0;outline:0;resize:none;overflow:hidden;display:block}
+.wk-st.on textarea{color:var(--sub);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
 .wk-x{flex:none;border:0;background:none;color:var(--sub);width:36px;height:36px;display:grid;place-items:center;opacity:.6}
 .wk-sa{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .wk-sa button,.wk-acts button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);padding:9px 12px;min-height:42px}

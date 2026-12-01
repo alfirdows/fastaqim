@@ -41,7 +41,7 @@ const blk=id=>LFs().find(x=>x.id===id);
 
 /* ---------------- steps: suggested automatically, editable ---------------- */
 const SUG=[[/prep for work|get ready for work|ready for work/i,[['Shower','الاستحمام'],['Get dressed','ارتداء الملابس'],['Hair and face','الشعر والوجه'],['Pack lunch and water','تجهيز الغداء والماء'],['Bag: keys, badge, phone, charger','الحقيبة: المفاتيح، البطاقة، الهاتف، الشاحن'],['Look at today\'s plan','نظرة على خطة اليوم']]],
- [/workout|exercise|stretch|gym/i,[['Water and comfy clothes','ماء وملابس مريحة'],['Warm up: march in place 2 min','إحماء: مشي في المكان دقيقتان'],['Wall push-ups ×8','ضغط على الحائط ×٨'],['Sit-to-stand from a chair ×8','الجلوس والقيام من كرسي ×٨'],['Glute bridge ×8','رفع الحوض ×٨'],['Calf raises ×10','رفع الكعبين ×١٠'],['Stretch 2 min','تمدد دقيقتان'],['Drink water','اشرب ماء']]],
+ [/workout|exercise|stretch|gym|routine|تمرين|رياضة/i,[['Water and comfy clothes','ماء وملابس مريحة'],['Warm up: march in place, swing arms (2 min)','إحماء: مشي في المكان مع تحريك الذراعين (دقيقتان)'],['Wall push-ups ×8','ضغط على الحائط ×٨'],['Sit-to-stand from a chair ×8','الجلوس والقيام من كرسي ×٨'],['Glute bridge on the floor ×8','رفع الحوض على الأرض ×٨'],['Calf raises, hold the wall ×10','رفع الكعبين مع الاستناد للحائط ×١٠'],['Rest 30 sec, then round 2 if you feel okay','راحة ٣٠ ثانية، ثم جولة ثانية إن شعرت بخير'],['Stretch: arms, legs, back (2 min)','تمدد: الذراعان والساقان والظهر (دقيقتان)'],['Drink water','اشرب ماء']]],
  [/make food|cook|meal prep|bake|dinner|lunch|breakfast/i,[['Pick the recipe','اختيار الوصفة'],['Check the ingredients','تفقد المكونات'],['Prep: wash and chop','التحضير: الغسل والتقطيع'],['Cook','الطبخ'],['Pack leftovers','حفظ الباقي'],['Clean the kitchen','تنظيف المطبخ']]],
  [/clean|tidy|room/i,[['Clothes to the basket','الملابس إلى السلة'],['Trash out','إخراج القمامة'],['Clear the surfaces','ترتيب الأسطح'],['Make the bed','ترتيب السرير'],['Sweep or vacuum','الكنس'],['Put things back','إرجاع الأشياء لمكانها']]],
  [/laundry/i,[['Sort','الفرز'],['Wash','الغسيل'],['Dry','التجفيف'],['Fold','الطي'],['Put away','الترتيب في الخزانة']]],
@@ -107,10 +107,11 @@ const SECS=()=>[['am',X('Morning','الصباح')],['work',X('Work / school','ا
 function stepsHTML(list,done,pre){const n=list.length,d=list.filter(s=>done.includes(s.id)).length;
  return `<div class="wk-sp"><div class="wk-sph"><b>${X('Steps','الخطوات')}</b><span class="wk-bar" aria-label="${d} / ${n}"><i style="width:${n?d/n*100:0}%"></i></span></div>
  <p class="wk-spn">${X('Tick them in any order. Half done still counts.','علّمها بأي ترتيب. النصف إنجاز أيضًا.')}</p>
- <div class="wk-sl">${list.map(s=>`<div class="wk-st${done.includes(s.id)?' on':''}"><button class="cb${done.includes(s.id)?' on':''}" data-${pre}k="${s.id}" aria-label="${X('Done','تم')}">✓</button><input value="${esc(s.t)}" data-${pre}e="${s.id}" dir="auto" maxlength="80"><button class="wk-x" data-${pre}r="${s.id}" aria-label="${X('Remove','إزالة')}">${IC('x',15)}</button></div>`).join('')}</div>
+ <div class="wk-sl">${list.map(s=>`<div class="wk-st${done.includes(s.id)?' on':''}"><button class="cb${done.includes(s.id)?' on':''}" data-${pre}k="${s.id}" aria-label="${X('Done','تم')}">✓</button><textarea rows="1" data-${pre}e="${s.id}" dir="auto" maxlength="120" enterkeyhint="done">${esc(s.t)}</textarea><button class="wk-x" data-${pre}r="${s.id}" aria-label="${X('Remove','إزالة')}">${IC('x',15)}</button></div>`).join('')}</div>
  <div class="wk-sa"><button data-${pre}a>${IC('plus',16)}${X('Add a step','أضف خطوة')}</button>${n?'':`<button data-${pre}g>${IC('magic-wand',16)}${X('Suggest steps','اقترح خطوات')}</button>`}</div></div>`}
 function bindSteps(box,list,getDone,setDone,pre,redraw){
  $$(`[data-${pre}k]`,box).forEach(b=>b.onclick=()=>{const id=b.dataset[pre+'k'],d=getDone(),i=d.indexOf(id);if(i>=0)d.splice(i,1);else{d.push(id);vib(12)}setDone(d);redraw();const all=list.length&&list.every(s=>d.includes(s.id));if(all&&i<0){vib([18,40,18]);try{const nb=box.querySelector(`[data-${pre}k="${id}"]`);if(window.ciBurst&&nb)ciBurst(nb)}catch(e){}toast(X('All steps done. MashaAllah!','أنجزت كل الخطوات. ما شاء الله!'))}});
+ $$(`[data-${pre}e]`,box).forEach(b=>{const fit=()=>{b.style.height='auto';b.style.height=b.scrollHeight+'px'};fit();requestAnimationFrame(fit);b.addEventListener('input',fit);b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();b.blur()}})});
  $$(`[data-${pre}e]`,box).forEach(b=>b.onchange=()=>{const s=list.find(x=>x.id===b.dataset[pre+'e']);const v=b.value.trim();if(s&&v){s.t=v;save()}});
  $$(`[data-${pre}r]`,box).forEach(b=>b.onclick=()=>{const i=list.findIndex(x=>x.id===b.dataset[pre+'r']);if(i>=0){const s=list.splice(i,1)[0];save();redraw();undoToast(X('Step removed','حُذفت الخطوة'),()=>{list.splice(i,0,s);save();redraw()})}});
  const a=box.querySelector(`[data-${pre}a]`);if(a)a.onclick=()=>{list.push({id:uid(),t:''});save();redraw();const ins=$$(`[data-${pre}e]`,box);const last=ins[ins.length-1];if(last)last.focus()};
@@ -281,6 +282,12 @@ function steadyFilm(){const RM=matchMedia('(prefers-reduced-motion: reduce)').ma
  $('wfR').onclick=()=>steadyFilm();Hh.classList.remove('on');step(0)}
 let FILM=0;
 if(typeof R!=='undefined'&&R.todo){const _t2=R.todo;R.todo=function(){const r=_t2.apply(this,arguments);try{mountSteady()}catch(e){console.error(e)}return r}}
+
+/* typed requests like "can you help me make a workout routine" become a clean task that opens its steps right away */
+const ASK=/^\s*(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?|please\s+)?(?:help\s+me\s+(?:to\s+)?|give\s+me\s+|i\s+(?:want|need)\s+(?:to\s+)?|ممكن\s+|ساعدني\s+(?:في\s+|على\s+)?)/i;
+function cleanAsk(v){const m=v.match(ASK);if(!m||!m[0].trim())return null;let t=v.slice(m[0].length).replace(/\b(please|for me)\b/gi,'').replace(/[?؟]+\s*$/,'').replace(/\s{2,}/g,' ').trim();if(!t)return null;return t[0].toUpperCase()+t.slice(1)}
+{const f=$('qa');if(f&&f.onsubmit){const _s=f.onsubmit;f.onsubmit=function(e){const v=($('qaIn').value||'').trim(),c=v&&cleanAsk(v);const r=_s.apply(this,arguments);
+ if(c&&S.tasks[0]&&S.tasks[0].t.trim()===v){const t=S.tasks[0];t.t=c;t.st=suggest(c);save();R.todo();setTimeout(()=>taskSteps(t.id),120)}return r}}}
 try{mountSteady()}catch(e){}
 window.FQWK={blocksOn,blockSheet,taskSteps,weekSheet,suggest,seedList,isOff,titleOn,steadyFilm,activeDays};
 })();
