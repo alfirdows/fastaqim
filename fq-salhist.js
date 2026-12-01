@@ -87,7 +87,8 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.cl
  const b=e.target.closest('[data-fsh],#yp>div:nth-child(2)');if(!b)return;e.preventDefault();vib&&vib(8);open()},true);
 
 /* Daily checklist: each item has a small Open that takes you to it */
-const CIGO={kursi:()=>typeof qOpen==='function'&&qOpen('2:255'),morning:()=>zOpen('morning'),evening:()=>zOpen('evening'),sleep:()=>zOpen('sleep'),
+const CIGO={kursi:()=>ZK.kursi?zOpen('kursi'):typeof qOpen==='function'&&qOpen('2:255'),   // 1 Dec: read it right there, in the adhkar reader
+ morning:()=>zOpen('morning'),evening:()=>zOpen('evening'),sleep:()=>zOpen('sleep'),
  duha:()=>go('guide'),witr:()=>go('guide')};
 function ciLinks(){document.querySelectorAll('#ci .cir2[data-ci]').forEach(b=>{const k=b.dataset.ci;if(!CIGO[k]||b.querySelector('.ci-go'))return;
  const g=document.createElement('span');g.className='ci-go';g.setAttribute('role','button');g.setAttribute('data-cigo',k);g.setAttribute('aria-label',X('Open','افتح'));g.innerHTML='<i class="ph ph-book-open"></i>';b.appendChild(g)})}
