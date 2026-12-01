@@ -273,22 +273,34 @@ async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr()
 window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(null,lastScr);return OLD_FB.apply(this,arguments)};
 async function shakeReport(){if($('sh')&&$('sh').classList.contains('on'))return;const where=curScr();vib([12,40,12]);
  const sp=snapSafe();reportSheet(null,where);const box=$('fqpShB');if(box)box.innerHTML=`<div class="fqp-shot fqp-wait"><span><b>${X('Adding a picture of this screen…','جارٍ إضافة صورة الشاشة…')}</b></span></div>`;
- const shot=await sp;flash();if(!$('fqpShB'))return;RP.shot=shot;const t=$('fbT')?$('fbT').value:'';reportSheet(shot,where);if($('fbT'))$('fbT').value=t}
+ const shot=await sp;if(!$('fqpShB')||!$('sh').classList.contains('on'))return;flash();RP.shot=shot;const t=$('fbT')?$('fbT').value:'';reportSheet(shot,where);if($('fbT'))$('fbT').value=t}
 window.fqReport=shakeReport;
-/* shake: on iPhone the motion permission is asked once (from the Settings switch or the first tap) */
+/* shake: on iPhone, motion only arrives after the permission is asked from a tap. iPhone may forget it when the app
+   is closed, so it is asked again on the first tap of a visit whenever no motion has arrived yet (no prompt if already allowed) */
 const needAsk=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
 function shakeOn(){const v=ls.get('fq5.shake',null);return v===null?true:!!v}
 async function shakeAsk(){if(!needAsk)return true;try{return (await DeviceMotionEvent.requestPermission())==='granted'}catch(e){return false}}
-let shk={armed:false,t:0,n:0,last:0};
-/* gentle shake: two quick back-and-forth moves within about a second are enough */
-function onMotion(e){const now=Date.now();let f=0;const l=e.acceleration;
+let shk={armed:false,t:0,n:0,last:0,got:false};
+/* gentle shake: two quick moves within about a second are enough (1 Dec: lighter, like other apps) */
+function onMotion(e){shk.got=true;const now=Date.now();let f=0;const l=e.acceleration;
  if(l&&(l.x!=null||l.y!=null)){f=Math.hypot(l.x||0,l.y||0,l.z||0)}
  else{const a=e.accelerationIncludingGravity;if(!a)return;f=Math.abs(Math.hypot(a.x||0,a.y||0,a.z||0)-9.81)}
- if(f>8.5&&now-shk.t>110){if(now-shk.t>1100)shk.n=0;shk.n++;shk.t=now;if(shk.n>=2&&now-shk.last>4000){shk.last=now;shk.n=0;shakeReport()}}}
+ if(f>6&&now-shk.t>110){if(now-shk.t>1100)shk.n=0;shk.n++;shk.t=now;if(shk.n>=2&&now-shk.last>4000){shk.last=now;shk.n=0;shakeReport()}}}
 function shakeArm(){const on=shakeOn();if(on&&!shk.armed){addEventListener('devicemotion',onMotion);shk.armed=true}else if(!on&&shk.armed){removeEventListener('devicemotion',onMotion);shk.armed=false}}
 shakeArm();
 setTimeout(()=>{if(shakeOn())h2cLoad().catch(()=>{})},4000);
-if(needAsk&&shakeOn()&&!ls.get('fq5.shakeAsked',0)){const once=async()=>{removeEventListener('touchend',once,true);ls.set('fq5.shakeAsked',1);try{await DeviceMotionEvent.requestPermission()}catch(e){}};addEventListener('touchend',once,true)}
+if(needAsk&&shakeOn()){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true)};
+ const once=e=>{off();if(shk.got||!shakeOn())return;let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}ls.set('fq5.shakeAsked',1);
+  Promise.resolve(p).then(r=>{if(r==='granted'){shakeArm();return}if(!ls.get('fq5.shakeTold',0)){ls.set('fq5.shakeTold',1);toast(X('Shake to report is blocked on this phone. You can still use More, then Report a problem.','الهزّ للإبلاغ ممنوع على هذا الهاتف. يمكنك استخدام «المزيد» ثم «الإبلاغ عن مشكلة».'))}}).catch(()=>{})};
+ addEventListener('touchend',once,true);addEventListener('click',once,true)}
+window.FQSHAKE={onMotion,shk,shakeReport};
+/* Report a problem on every screen: a small flag in the title row; one tap takes a picture of the screen and opens the report */
+function rpBtn(){const b=document.createElement('button');b.type='button';b.className='ib fqp-rp';b.setAttribute('aria-label',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'));b.innerHTML='<i class="ph ph-flag"></i>';
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();vib&&vib(8);shakeReport()};return b}
+function rpPlace(){document.querySelectorAll('.scr > .hd, .scr .fh').forEach(h=>{if(h.querySelector('.fqp-rp'))return;
+ const sp=[...h.children].find(c=>c.tagName==='SPAN'&&!c.id&&!c.className&&c.style.width==='44px');if(sp){sp.replaceWith(rpBtn());return}
+ const bell=h.querySelector('[data-go="notif"]');if(bell){bell.before(rpBtn());return}h.appendChild(rpBtn())})}
+rpPlace();new MutationObserver(()=>{clearTimeout(rpPlace.t);rpPlace.t=setTimeout(rpPlace,60)}).observe(document.body,{childList:true,subtree:true});
 
 /* ================= Today's path guide ================= */
 const SN=(c,n)=>`https://sunnah.com/${c}:${n}`;
