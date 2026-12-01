@@ -21,6 +21,8 @@ const saveSt=()=>{store(STORE,st);S.zs=Object.assign(S.zs||{},{ar:st.ar,tr:st.tr
 
 try{if((S.zkv||0)<2){Object.values(S.zk||{}).forEach(d=>['morning','evening'].forEach(k=>{const o=d&&d[k];if(!o)return;const n={};Object.keys(o).forEach(x=>{const m=/^(\d+)(\..+)?$/.exec(x);if(m)n[(+m[1]+1)+(m[2]||'')]=o[x];else n[x]=o[x]});d[k]=n}));S.zkv=2;save()}}catch(e){}
 try{if((S.zkv||0)<3){Object.values(S.zk||{}).forEach(d=>['morning','evening'].forEach(k=>{const o=d&&d[k];if(!o)return;const n={};Object.keys(o).forEach(x=>{const m=/^(\d+)(\..+)?$/.exec(x);if(m&&+m[1]>=6)n[(+m[1]+2)+(m[2]||'')]=o[x];else n[x]=o[x]});d[k]=n}));S.zkv=3;save()}}catch(e){}
+// Ayat al-Kursi after salah: its own one-card set, read again after every salah (the day's tick stays)
+if(!ZK.kursi&&ZK.morning&&ZK.morning.items[0]&&ZK.morning.items[0]._qk&&ZK.morning.items[0]._qk[0]==='2:255')ZK.kursi={t:FT('Ayat al-Kursi after salah','آية الكرسي بعد الصلاة','Aayaat al-Kursii salaata booda','Aayatul Kursi salaadda kadib'),items:[Object.assign(Object.create(Object.getPrototypeOf(ZK.morning.items[0])),ZK.morning.items[0],{src:['Hisn al-Muslim 71 (an-Nasa\'i, sahih)','https://sunnah.com/hisn:71'],why:FT('Whoever recites Ayat al-Kursi after every prescribed salah, nothing stands between him and entering Paradise except death.','من قرأ آية الكرسي دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت.')})],one:1};
 /* ---------- data: words, timings, clips ---------- */
 let W=null,WP=null;
 function loadWords(){if(!WP)WP=fetch(ROOT+'data/adhkar/words.json').then(r=>r.json()).then(d=>{W=d;return d}).catch(()=>{W={q:{},h:{},c:{},g:{},dur:{}};return W});return WP}
@@ -192,7 +194,7 @@ function nextOpen(){const ss=steps(ZS.set),p=zProg(ZS.set);for(let k=1;k<ss.leng
 function win(){const c=$('zCard');if(!c)return;c.classList.remove('win');void c.offsetWidth;c.classList.add('win');const a=c.querySelector('.fz-arc');if(a&&!a.querySelector('.fz-burst')){let h='';for(let k=0;k<10;k++){const t=k/10*Math.PI*2;h+=`<i style="--x:${Math.cos(t)*34}px;--y:${Math.sin(t)*34}px;--d:${k%2?.05:0}s"></i>`}a.insertAdjacentHTML('beforeend',`<span class="fz-burst">${h}</span>`)}
  const h=$('fzHint');if(h)h.innerHTML=`<span class="fz-ok"><i class="ph fz-b ph-check"></i>${esc(FT('Done. Moving to the next one','تمّ. الانتقال إلى التالي','Xumurame. Gara itti aanutti','Waa la dhammeeyey. U gudbaya kan xiga'))}</span>`}
 function undo(){const s=cur();if(!s)return;if(TG.mv){clearTimeout(TG.mv);TG.mv=0;AU.on=false;try{A.pause()}catch(e){}paintPlayer()}const p=P();const c=cnt(s,p);if(!c)return;p[ck(s)]=c-1;if(s.k!=null)sync(s,p);else p[s.j]=c-1;save();hap(false);paintCount();paintSteps()}
-function finish(){stop();try{const set=ZS.set;if(['morning','evening','sleep'].includes(set)){const dk=dkey(NOW());S.ci=S.ci||{};S.ci[dk]=S.ci[dk]||{};if(!S.ci[dk][set]){S.ci[dk][set]=true;const c=(typeof CI!=='undefined'?CI:[]).find(x=>x[0]===set);if(c)star('ci-'+set+'-'+dk,c[1]);save();if(typeof renderCI==='function'&&$('ci'))renderCI()}}}catch(e){}try{celebrate(ZS.set)}catch(e){}try{const h=document.querySelector('#cel h2');if(h&&ZS&&ZS.set!=='sleep')h.textContent=FT('All done. May Allah accept it.','تمّت كلها. تقبّل الله منك.','Hundi xumurameera. Rabbiin si irraa haa fudhatu.','Dhammaan waa la dhammeeyey. Alle ha kaa aqbalo.')}catch(e){}try{if(ZS&&XS[ZS.set])offerMore(ZS.set)}catch(e){}}
+function finish(){stop();try{const set=ZS.set;if(['morning','evening','sleep','kursi'].includes(set)){const dk=dkey(NOW());S.ci=S.ci||{};S.ci[dk]=S.ci[dk]||{};if(!S.ci[dk][set]){S.ci[dk][set]=true;const c=(typeof CI!=='undefined'?CI:[]).find(x=>x[0]===set);if(c)star('ci-'+set+'-'+dk,c[1]);save();if(typeof renderCI==='function'&&$('ci'))renderCI()}}}catch(e){}try{celebrate(ZS.set)}catch(e){}try{const h=document.querySelector('#cel h2');if(h&&ZS&&ZS.set!=='sleep')h.textContent=FT('All done. May Allah accept it.','تمّت كلها. تقبّل الله منك.','Hundi xumurameera. Rabbiin si irraa haa fudhatu.','Dhammaan waa la dhammeeyey. Alle ha kaa aqbalo.')}catch(e){}try{if(ZS&&XS[ZS.set])offerMore(ZS.set)}catch(e){}}
 
 /* ---------- drawing ---------- */
 const cur=()=>ZS&&steps(ZS.set)[ZS.i];
@@ -461,7 +463,7 @@ function preSet(set){try{const L=[];steps(set).forEach(s=>qFor(s).forEach(x=>L.p
 
 /* ---------- take over the old reader ---------- */
 const oldClose=window.zClose;
-window.zOpen=function(set,at){const z=ZK[set];if(!z)return;delete CACHE[set];ZS={set,i:0};setTimeout(()=>preSet(set),1500);const ss=steps(set),p=zProg(set);let i=ss.findIndex(s=>!isDone(s,p));if(i<0)i=0;if(at!=null&&at>=0&&at<ss.length)i=at;
+window.zOpen=function(set,at){const z=ZK[set];if(!z)return;if(z.one){const dk=dkey(NOW());if(S.zk[dk])delete S.zk[dk][set]}delete CACHE[set];ZS={set,i:0};setTimeout(()=>preSet(set),1500);const ss=steps(set),p=zProg(set);let i=ss.findIndex(s=>!isDone(s,p));if(i<0)i=0;if(at!=null&&at>=0&&at<ss.length)i=at;
  build();$('zr').classList.add('on');document.body.style.overflow='hidden';$('fzTitle').textContent=z.t;
  const start=()=>go(i,false);if(W)start();else{paint0();loadWords().then(()=>{if(ZS&&ZS.set===set)start()})}};
 function paint0(){ZS.i=ZS.i||0;AU.q=qFor(cur());paint()}
