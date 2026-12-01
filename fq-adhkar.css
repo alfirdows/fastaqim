@@ -184,3 +184,57 @@ html[dir=rtl] .fz-ml{margin:2px 62px 8px 6px}
 .fz-keep{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 auto}
 .cel button.fz-lt{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.85;height:46px;margin-top:4px}
 .fz-eve{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--card2);color:var(--sub);font-size:13px;line-height:1.5;text-align:start}.fz-eve i{font-size:16px;color:var(--acc);margin-top:1px}
+/* 1 Dec: big arrows and a thick progress bar you can tap */
+.fz-nav{display:flex;align-items:center;gap:8px;padding:2px 12px 8px}
+.fz-nav .fz-steps{flex:1;min-width:0;padding:0}
+.fz-ar{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--acc);font-size:20px;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
+.fz-ar:active{background:var(--card2)}.fz-ar:disabled{color:#c9c8c2;box-shadow:0 0 0 1px var(--line);opacity:.6}
+.fz-path{gap:5px}.fz-path button{height:44px;padding:16px 0}.fz-path i{height:12px;border-radius:6px}
+.fz-path .cur i{box-shadow:0 0 0 3px rgba(46,107,50,.16)}
+/* the counter is a button: tap it to count */
+button.fz-arc{border:0;background:none;padding:4px;margin:0;border-radius:18px;min-width:70px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.fz-arc:active{background:var(--card2);transform:scale(.96)}
+.fz-num{font-size:15px}
+.fz-un{width:42px;height:42px;font-size:19px;box-shadow:0 0 0 1px var(--line)}
+.fz-plus{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:12px;background:#fff8e6;color:#9a6b00;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(154,107,0,.25);pointer-events:none;animation:fzPlus 1.25s ease-out forwards;white-space:nowrap}
+.fz-plus i{color:#d4a21a}
+@keyframes fzPlus{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}18%{opacity:1;transform:translate(-50%,-10px) scale(1.08)}70%{opacity:1;transform:translate(-50%,-30px) scale(1)}100%{opacity:0;transform:translate(-50%,-44px) scale(.95)}}
+/* evening wording and notes */
+.fzw.ev{color:var(--acc);background:rgba(46,107,50,.08);border-radius:6px}
+.fz-note{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#fff8e6;color:#6b5a2e;font-size:13px;line-height:1.5;text-align:start}
+.fz-note i{color:#d4a21a;font-size:15px;margin-top:2px}.fz-note a{color:var(--acc);font-weight:600;text-decoration:none;white-space:nowrap}
+/* menu: Start/Continue row inside each list */
+.fz-ms.fz-go .fz-mn{background:var(--acc);color:#fff}.fz-ms.fz-go .fz-mtx{font-weight:650;color:var(--acc)}
+/* "2 more" choice */
+.fz-mc2{padding:6px 20px 24px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.fz-mc2 p{margin:0 0 6px;color:var(--sub);font-size:15px}
+.fz-mc2 .fz-keep{height:50px;border:0;border-radius:25px;background:var(--acc);color:#fff;font-weight:650;font-size:16px}
+.fz-mc2 .fz-keep.lt,.fz-more .fz-keep.lt{background:#eef3ee;color:var(--acc);margin-top:8px}
+.fz-mc2 .fz-keep.gh{background:none;color:var(--sub);box-shadow:0 0 0 1px var(--line)}
+/* the book, page by page */
+.fz-book{position:absolute;inset:0;z-index:30;background:var(--bg,#fbf9f4);display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;padding-top:env(safe-area-inset-top)}
+.fz-book.on{opacity:1;transform:none}
+.fz-book .fz-hd h1{font-size:17px}.fz-bz{display:flex;gap:6px}
+.fz-bs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 12px calc(20px + env(safe-area-inset-bottom))}
+.fz-bs figure{margin:0 auto 12px;width:calc(100% * var(--bz,1));max-width:none}
+.fz-bs img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 0 0 1px var(--line);background:#fff}
+.fz-bs figcaption{text-align:center;font-size:12px;color:var(--sub);margin-top:4px}
+/* ayah-end marker with its number */
+.fz-ae{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .2em;margin:0 .15em;border-radius:50%;border:1.5px solid rgba(46,107,50,.45);color:var(--acc);font-size:.55em;font-family:system-ui,-apple-system,sans-serif;font-weight:650;vertical-align:middle;line-height:1;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px rgba(46,107,50,.18)}
+/* said today, side by side with good deeds */
+.fz-aj{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px auto 10px;padding:7px 8px 7px 16px;border-radius:14px;background:var(--card2);width:max-content;max-width:100%}
+.fz-aj span{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.fz-aj small{font-size:11px;color:var(--sub);font-weight:500}
+.fz-aj b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}.fz-aj em{font-style:normal;color:var(--acc);margin-inline-start:1px}
+.fz-ajd{width:1px;height:26px;background:var(--line)}
+.fz-ai{width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--sub);font-size:19px;display:grid;place-items:center}
+.fz-ai:active{background:var(--card)}
+.fz-ajx p{font-size:15px;line-height:1.6;color:var(--ink);margin:0 0 12px}.fz-ajx p a{color:var(--acc);font-weight:600;text-decoration:none;white-space:nowrap}
+.fz-q{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--card2);text-align:center}
+.fz-q p{font-family:"FQ Quran",serif;font-size:22px;line-height:1.9;margin:0 0 4px!important}
+.fz-q a{font-size:12px;color:var(--acc);font-weight:600;text-decoration:none}
+/* a big, clear place to count (one tap on a word opens the word) */
+.fz-tap{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,360px);height:54px;margin:0 auto 8px;border:0;border-radius:27px;background:#eef3ee;color:var(--acc);font-size:16px;font-weight:650;box-shadow:0 0 0 1px rgba(46,107,50,.18);-webkit-tap-highlight-color:transparent}
+.fz-tap i{font-size:20px}.fz-tap:active{transform:scale(.98);background:#e3ece3}
+.fz-ar i{font-size:22px;-webkit-text-stroke:.6px currentColor}
+.fz-b{-webkit-text-stroke:.5px currentColor}

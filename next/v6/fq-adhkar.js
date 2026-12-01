@@ -16,21 +16,25 @@ const D={size:1,ar:1,tr:1,me:1,auto:1,rep:'n',rate:1,tapw:0};
 const st=Object.assign({},D,store(STORE)||{});
 if(!st.m2){st.rep='n';delete st.wbw;st.m2=1;store(STORE,st)}   // 24 Nov: 'As many times as needed' is everyone's default; whole-page word mode replaced by tap-a-word card
 if(S.zs){['ar','tr','me','auto'].forEach(k=>{if(S.zs[k]!=null&&(store(STORE)||{})[k]==null)st[k]=S.zs[k]});if(S.zs.size&&!(store(STORE)||{}).size)st.size=S.zs.size}
+if(!st.m3){st.tapw=1;st.m3=1;store(STORE,st)}   // 1 Dec: one tap on a word opens it (hear it, its meaning); tap anywhere else or the counter to count
 const saveSt=()=>{store(STORE,st);S.zs=Object.assign(S.zs||{},{ar:st.ar,tr:st.tr,me:st.me,auto:st.auto,size:st.size});save()};
 
 try{if((S.zkv||0)<2){Object.values(S.zk||{}).forEach(d=>['morning','evening'].forEach(k=>{const o=d&&d[k];if(!o)return;const n={};Object.keys(o).forEach(x=>{const m=/^(\d+)(\..+)?$/.exec(x);if(m)n[(+m[1]+1)+(m[2]||'')]=o[x];else n[x]=o[x]});d[k]=n}));S.zkv=2;save()}}catch(e){}
+try{if((S.zkv||0)<3){Object.values(S.zk||{}).forEach(d=>['morning','evening'].forEach(k=>{const o=d&&d[k];if(!o)return;const n={};Object.keys(o).forEach(x=>{const m=/^(\d+)(\..+)?$/.exec(x);if(m&&+m[1]>=6)n[(+m[1]+2)+(m[2]||'')]=o[x];else n[x]=o[x]});d[k]=n}));S.zkv=3;save()}}catch(e){}
 /* ---------- data: words, timings, clips ---------- */
 let W=null,WP=null;
 function loadWords(){if(!WP)WP=fetch(ROOT+'data/adhkar/words.json').then(r=>r.json()).then(d=>{W=d;return d}).catch(()=>{W={q:{},h:{},c:{},g:{},dur:{}};return W});return WP}
 loadWords();
+// exact word times for every recording, and each recording cut to the dhikr only (tools/hisn-align)
+let AL=null;const ALP=fetch(ROOT+'data/adhkar/align.json').then(r=>r.ok?r.json():{}).then(d=>AL=d||{}).catch(()=>AL={});
 
 const SUR={1:['Al-Fatihah','الفاتحة'],2:['Al-Baqarah','البقرة'],3:['Al Imran','آل عمران'],21:['Al-Anbiya','الأنبياء'],112:['Al-Ikhlas','الإخلاص'],113:['Al-Falaq','الفلق'],114:['An-Nas','الناس']};
 const QULS=['112:1','112:2','112:3','112:4','|','113:1','113:2','113:3','113:4','113:5','|','114:1','114:2','114:3','114:4','114:5','114:6'];
 const ISTI='أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ';
 // set -> item -> clip file in hisn/clips (male reader of the site's Hisn al-Muslim recording, cut at the dhikr's own words)
 const CLIP={
- morning:{2:'m-asbahna',3:'m-bika-asbahna',4:'sayyid-istighfar',5:'bismillah-la-yadurr',6:'subhan-adada',7:'subhan-wabihamdih',8:'astaghfir-atub'},
- evening:{3:'e-bika-amsayna',4:'sayyid-istighfar',5:'bismillah-la-yadurr',6:'audhu-kalimat',7:'subhan-wabihamdih'},  // item 0 = Ayat al-Kursi (added 24 Nov)
+ morning:{2:'m-asbahna',3:'m-bika-asbahna',4:'sayyid-istighfar',5:'bismillah-la-yadurr',8:'subhan-adada',9:'subhan-wabihamdih',10:'astaghfir-atub'},
+ evening:{3:'e-bika-amsayna',4:'sayyid-istighfar',5:'bismillah-la-yadurr',8:'audhu-kalimat',9:'subhan-wabihamdih'},  // item 0 = Ayat al-Kursi (24 Nov); 6-7 = al-'afwa wal-'afiyah and radeetu (1 Dec)
  sleep:{3:'bismika-rabbi',4:'bismika-amutu',5:'subhanallah',6:'alhamdulillah',7:'allahu-akbar'},
  ruqyah:{5:'audhu-kalimat',8:'istiadha'}
 };
@@ -51,6 +55,12 @@ const HNAME={'evening:2':'e-amsayna','ruqyah:4':'r-tammah','ruqyah:7':'r-arqik',
 
 const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\(×\s*\d+\)/g,' ').replace(/۝/g,' ').replace(/\s+/g,' ').trim();
 const nkey=w=>w.replace(/[،,.؛:!?«»"]/g,'');
+// evening wording in the extra adhkar (the hadith gives it: "and in the evening he said amsayna...")
+const EVE=[[/^اصبحنا$/,'أَمْسَيْنَا'],[/^اصبحت$/,'أَمْسَيْتُ'],[/^اصبح$/,'أَمْسَى']];
+function eveWord(t){const m=/^([\s\S]*?)([،,.؛:]*)$/.exec(t);let core=m[1],pun=m[2];let pre='';let n=lo(nrm2(core));if(/^[وف]/.test(n)&&n.length>4){pre=n[0]==='و'?'وَ':'فَ';n=n.slice(1)}
+ for(const [re,to] of EVE)if(re.test(n))return pre+to+pun;return null}
+const isEve=()=>ZS&&ZS.set==='ex';
+function shownWords(s){const ws=hWords(s.ar);if(isEve())ws.forEach(w=>{const r=eveWord(w.ar);if(r){w.ar=r;w.ev=1}});return ws}
 function hWords(ar){return strip(ar).split(' ').filter(Boolean).map(w=>{const k=nkey(w),g=(W&&W.h[k])||['',''];return{ar:w,k,tr:g[0],en:g[1]}})}
 
 /* ---------- steps: Qur'an items split per surah; ruqyah "bismillah x3 then ... x7" split in two ---------- */
@@ -60,14 +70,14 @@ function steps(set){if(CACHE[set])return CACHE[set];const z=ZK[set],out=[];
   let qk=it._qk||(set==='sleep'&&j===2?QULS:null);
   if(!qk&&it.mt==='q'&&/class="an"/.test(it.ar))qk=QULS;
   if(qk){const groups=[];let g=[];qk.forEach(k=>{if(k==='|'){groups.push(g);g=[]}else g.push(k)});groups.push(g);
-   groups.forEach((keys,k)=>out.push({j,k:groups.length>1?k:null,parts:groups.length,n:it.n,q:true,keys,pre:(it.pre==='isti'||(/^أَعُوذُ/.test(strip(it.ar))&&keys[0]==='2:255')),it,src:it.src,why:k===0||groups.length===1?it.why:''}));
+   groups.forEach((keys,k)=>out.push({j,k:groups.length>1?k:null,parts:groups.length,n:it.n,q:true,keys,pre:(it.pre==='isti'||(/^أَعُوذُ/.test(strip(it.ar))&&keys[0]==='2:255')||(k===0&&['112:1','2:285','3:190','1:1'].includes(keys[0]))),it,src:it.src,why:k===0||groups.length===1?it.why:''}));
    return}
   if(set==='ruqyah'&&/\(×\s*3\)/.test(it.ar)){const a='بِسْمِ اللَّهِ',b=strip(it.ar).replace(/^بِسْمِ اللَّهِ\s*/,'');
    out.push({j,k:0,parts:2,n:3,q:false,ar:a,tr:'Bismillāh',me:FT('In the name of Allah. Put your hand on the place that hurts and say it three times.','بسم الله، ضع يدك على الذي تألّم من جسدك وقلها ثلاثًا.'),it,src:it.src,name:'r-bism3'});
    out.push({j,k:1,parts:2,n:7,q:false,ar:b,tr:'Aʿūdhu billāhi wa qudratihi min sharri mā ajidu wa uḥādhir',me:FT('I seek refuge in Allah and His power from the evil of what I feel and what I fear. Say it seven times.','أعوذ بالله وقدرته من شر ما أجد وأحاذر، سبع مرات.'),it,src:it.src,name:'r-qudrah'});return}
-  if(it.au){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):'',it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
-  const clip=(CLIP[set]||{})[j];
-  out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,clip,name:clip||HNAME[set+':'+j]})});
+  if(it.au){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
+  const clip=(CLIP[set]||{})[j];const la=clip?null:libAu(it.ar);
+  out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,clip,name:clip||HNAME[set+':'+j],au:la&&la.f,mw:la&&la.mw})});
  return CACHE[set]=out}
 function title(s){if(s.q){if(s.keys.length===1&&s.keys[0]==='2:255')return FT('Ayat al-Kursi','آية الكرسي','Aayaat al-Kursii','Aayatul Kursi');const su=+s.keys[0].split(':')[0],a=s.keys[0].split(':')[1],b=s.keys[s.keys.length-1].split(':')[1],nm=SUR[su]||['Surah '+su,'سورة '+su];
   const whole=su>=112||su===1;return whole?FT(nm[0],'سورة '+nm[1]):FT(nm[0]+' '+a+(b!==a?'–'+b:''),nm[1]+' '+N(a)+(b!==a?'–'+N(b):''))}
@@ -102,12 +112,12 @@ function skip(d){seekTo(Math.max(0,Math.min(total()-.2,elapsed()+d)))}
 A.addEventListener('ended',()=>{if(AU.word)return;if(AU.qi<AU.q.length-1){loadSeg(AU.qi+1,0);A.play().catch(()=>{});return}roundEnd()});
 A.addEventListener('timeupdate',()=>{if(AU.word&&A.currentTime>=AU.word.e){A.pause();AU.word=null;hl(-1)}});
 A.addEventListener('pause',()=>{if(!AU.word&&!A.ended&&AU.on&&document.hidden===false){}paintPlayer()});
-A.addEventListener('play',paintPlayer);
+A.addEventListener('play',paintPlayer);A.addEventListener('loadedmetadata',()=>paintTime());
 function roundEnd(){const s=cur();if(!s){stop();return}AU.round++;
  if(st.rep==='loop'){bump(s,'audio',true);AU.gap=setTimeout(()=>{if(AU.on){loadSeg(0,0);A.play().catch(()=>{})}},600);return}
  const done=bump(s,'audio');
  if(st.rep==='n'&&!done){AU.gap=setTimeout(()=>{if(AU.on&&cur()===s){loadSeg(0,0);A.play().catch(()=>{})}},600);return}
- const nx=nextOpen();if(done&&nx>=0){win();AU.gap=setTimeout(()=>{if(cur()!==s)return;const was=AU.on;go(nx,was&&st.auto)},1100);return}
+ const nx=nextOpen();if(done&&nx>=0){TG.doneAt=Date.now();afterDone(s,AU.on);return}
  AU.on=false;loadSeg(0,0);paintPlayer()}
 // highlight the word being read
 let RAF=0;function tick(){cancelAnimationFrame(RAF);if(A.paused&&!AU.word){return}const x=AU.q[AU.qi];if(x&&!AU.word){hl(wordAt(x,A.currentTime))}paintTime();RAF=requestAnimationFrame(tick)}
@@ -122,21 +132,37 @@ function clipTimes(clip){if(MAPC[clip])return MAPC[clip];const cw=W.c[clip];if(!
  // fill gaps by sharing the time between known neighbours
  for(let i=0;i<T.length;i++){if(T[i])continue;let a=i;while(a<T.length&&!T[a])a++;const t0=i?T[i-1][1]:cw[0][0],t1=a<T.length?T[a][0]:cw[cw.length-1][1],n=a-i;for(let k=0;k<n;k++)T[i+k]=[t0+(t1-t0)*k/n,t0+(t1-t0)*(k+1)/n];i=a}
  return MAPC[clip]=T}
-function timesFor(x){if(!W)return null;if(x.clip)return clipTimes(x.clip);const t=W.g[x.tm];return t?t.map(v=>[v[1]/1000,v[2]/1000]):null}
-function wordAt(x,t){const T=timesFor(x);if(!T)return -1;for(let i=0;i<T.length;i++){if(t>=T[i][0]-.03&&t<T[i][1]+.04)return (x.off||0)+i}return -2}
+const nrm2=w=>String(w).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[^\u0621-\u064A]/g,'');
+const lo=w=>w.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+// the recording's aligned words matched to the words on screen; a word that differs (evening wording) gets no audio
+function alTimes(f){const a=AL&&AL[f];const s=cur();if(!a||!a.w||!a.t||!s||s.q)return null;const ws=shownWords(s);const key=f+'|'+ws.map(w=>w.ar).join(' ');if(MAPC[key])return MAPC[key];
+ const T=new Array(ws.length).fill(null);let j=0;ws.forEach((w,i)=>{if(w.ev)return;const n=lo(nrm2(w.ar));if(!n){return}for(let k=j;k<Math.min(a.t.length,j+4);k++){if(lo(a.t[k])===n){T[i]=a.w[k];j=k+1;return}}});
+ return MAPC[key]=T}
+function timesFor(x){if(!W)return null;if(x.f&&AL&&AL[x.f]&&!x.tm){const t=alTimes(x.f);if(t)return t}if(x.clip)return clipTimes(x.clip);const t=W.g[x.tm];return t?t.map(v=>[v[1]/1000,v[2]/1000]):null}
+function wordAt(x,t){const T=timesFor(x);if(!T)return -1;for(let i=0;i<T.length;i++){if(T[i]&&t>=T[i][0]-.03&&t<T[i][1]+.04)return (x.off||0)+i}return -2}
 let HL=-1;function hl(i){if(i===-2)return;if(i===HL)return;HL=i;const c=$('fzT');if(!c)return;c.querySelectorAll('.fzw.on').forEach(e=>e.classList.remove('on'));if(i<0)return;const seg=AU.qi;const e=c.querySelector(`.fzw[data-s="${seg}"][data-i="${i}"]`);if(e){e.classList.add('on');const r=e.getBoundingClientRect(),b=$('fzB').getBoundingClientRect();if(r.bottom>b.bottom-130||r.top<b.top+20)e.scrollIntoView({block:'center',behavior:'smooth'})}}
 // play one word
 // one word, cut exactly: the word is decoded once and played sample-accurately from its start to its end (no spill into the next word)
 const WA={ctx:null,buf:{},src:null};
 function waCtx(){if(!WA.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}WA.ctx=new C()}if(WA.ctx.state!=='running')WA.ctx.resume().catch(()=>{});return WA.ctx}
 function waBuf(url){if(!WA.buf[url])WA.buf[url]=fetch(url).then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>WA.ctx.decodeAudioData(ab,ok,no))).catch(e=>{delete WA.buf[url];throw e});return WA.buf[url]}
-function waStop(){if(WA.src){try{WA.src.onended=null;WA.src.stop()}catch(e){}WA.src=null}}
-function sayWord(seg,i,slow){const s=cur();if(!s)return;const x=AU.q[seg];const T=x&&timesFor(x);if(!T||!T[i])return false;
+function waStop(){clearTimeout(WA.rt);if(WA.src){try{WA.src.onended=null;WA.src.stop()}catch(e){}WA.src=null}}
+// slow without the deep voice: the word is stretched to twice its length keeping its pitch (WSOLA)
+function stretch(ctx,b,a,d,rate){const sr=b.sampleRate,x0=b.getChannelData(0),s0=Math.max(0,Math.floor(a*sr)),n=Math.min(x0.length-s0,Math.floor(d*sr));const x=x0.subarray(s0,s0+n);
+ const W=Math.round(sr*.04),H=W>>1,tol=Math.round(sr*.008),out=Math.ceil(n/rate)+W,y=new Float32Array(out),win=new Float32Array(W);for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);
+ let prev=-1;for(let o=0;o+W<out;o+=H){let ia=Math.round(o*rate);if(prev>=0){const nat=prev+H;let best=0,bv=-Infinity;for(let dl=-tol;dl<=tol;dl+=2){const c=ia+dl;if(c<0||c+W>n||nat+W>n)continue;let v=0;for(let i=0;i<W;i+=4)v+=x[c+i]*x[nat+i];if(v>bv){bv=v;best=dl}}ia+=best}
+  if(ia<0)ia=0;if(ia+W>n)break;for(let i=0;i<W;i++)y[o+i]+=x[ia+i]*win[i];prev=ia}
+ const ob=ctx.createBuffer(1,out,sr);ob.getChannelData(0).set(y);return ob}
+// play one word, normal or slow, as many times as chosen (st.wr: 1, 3, 5, or 0 = until you stop it)
+function sayWord(seg,i,slow,left){const s=cur();if(!s)return;const x=AU.q[seg];const T=x&&timesFor(x);if(!T||!T[i])return false;
  clearTimeout(AU.gap);AU.on=false;try{A.pause()}catch(e){}waStop();const ctx=waCtx();if(!ctx)return false;
- const a=Math.max(0,T[i][0]),d=Math.max(.08,T[i][1]-a),rate=slow?.7:1;hl(i);paintPlayer();
- waBuf(ROOT+x.f).then(b=>{waStop();const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.playbackRate.value=rate;src.connect(g);g.connect(ctx.destination);
-  const now=ctx.currentTime+.02,len=d/rate;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.01);g.gain.setValueAtTime(1,Math.max(now+.01,now+len-.02));g.gain.linearRampToValueAtTime(0,now+len);
-  src.start(now,a,d);src.onended=()=>{if(WA.src===src){WA.src=null;hl(-1)}};WA.src=src}).catch(()=>{});
+ if(left==null)left=st.wr||1;
+ const a=Math.max(0,T[i][0]),d=Math.max(.08,T[i][1]-a);hl(i);paintPlayer();
+ waBuf(ROOT+x.f).then(b=>{waStop();const src=ctx.createBufferSource(),g=ctx.createGain();let off=a,len=d;
+  if(slow){const k='s|'+x.f+'|'+a;WA.sb=WA.sb||{};if(!WA.sb[k])WA.sb[k]=stretch(ctx,b,a,d,.5);src.buffer=WA.sb[k];off=0;len=src.buffer.duration}else src.buffer=b;
+  src.connect(g);g.connect(ctx.destination);
+  const now=ctx.currentTime+.02;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.01);g.gain.setValueAtTime(1,Math.max(now+.01,now+len-.02));g.gain.linearRampToValueAtTime(0,now+len);
+  src.start(now,off,len);src.onended=()=>{if(WA.src!==src)return;WA.src=null;const more=left===0||left>1;if(more){WA.rt=setTimeout(()=>sayWord(seg,i,slow,left===0?0:left-1),slow?500:350)}else hl(-1)};WA.src=src}).catch(()=>{});
  return true}
 function media(){try{if(!('mediaSession' in navigator))return;const s=cur();navigator.mediaSession.metadata=new MediaMetadata({title:title(s)||ZK[ZS.set].t,artist:'Fastaqim',album:ZK[ZS.set].t,artwork:[{src:ROOT+'icon-512.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('play',play);navigator.mediaSession.setActionHandler('pause',pause);
@@ -147,29 +173,35 @@ function media(){try{if(!('mediaSession' in navigator))return;const s=cur();navi
 function hap(strong){try{if(window.__tbx&&window.__tbx.haptic){window.__tbx.haptic(strong);return}}catch(e){}vib(strong?[20,40,20]:10)}
 // returns true when this step is now done
 function bump(s,how,loop){const p=P();const c=cnt(s,p);if(c>=s.n&&!loop)return true;if(c<s.n){p[ck(s)]=c+1;if(s.k!=null)sync(s,p);else p[s.j]=c+1}
- dzAdd(1);save();const done=cnt(s,p)>=s.n;if(how!=='audio')hap(done);paintCount(true);
- if(done){paintSteps();if(isExtra(ZS.set)&&c<s.n)extraCredit(s);const all=steps(ZS.set).every(x=>isDone(x,p));if(all&&!loop){setTimeout(finish,700);return true}}
+ dzAdd(1);save();const done=cnt(s,p)>=s.n;if(how!=='audio')hap(done);paintCount(true);if(isExtra(ZS.set)&&c<s.n)countCredit(s,c+1);
+ if(done){paintSteps();if(isExtra(ZS.set)&&c<s.n){extraCredit(s);ZS.got=(ZS.got||0)+1}const all=steps(ZS.set).every(x=>isDone(x,p));if(all&&!loop){setTimeout(finish,700);return true}}
  return done}
-function tapCount(){const s=cur();if(!s)return;const p=zProg(ZS.set);
- if(isDone(s,p)){const nx=nextOpen();if(nx>=0)go(nx,false);return}
+// taps: an accidental double tap (under 0.09 s) counts once; taps while moving on are ignored, so nothing is skipped by accident
+const TG={last:0,doneAt:0,mv:0};
+function tapCount(){const s=cur();if(!s)return;const p=zProg(ZS.set);const now=Date.now();if(now-TG.last<90)return;TG.last=now;
+ if(TG.mv)return;
+ if(isDone(s,p)){if(now-TG.doneAt<1500)return;const nx=nextOpen();if(nx>=0)go(nx,false);return}
  const done=bump(s,'tap');
- if(done){const was=AU.on;if(AU.on){clearTimeout(AU.gap);A.pause()}const nx=nextOpen();if(nx>=0){win();setTimeout(()=>{if(cur()===s)go(nx,was&&st.auto)},1100)}else{AU.on=false;paintPlayer()}}}
+ if(done){TG.doneAt=now;const was=AU.on;if(AU.on){clearTimeout(AU.gap);A.pause()}afterDone(s,was)}}
+// one finished: a short moment, then the next one (or the "2 more" choice in the extras)
+function afterDone(s,was){const nx=nextOpen();if(nx<0){AU.on=false;paintPlayer();return}win();
+ TG.mv=setTimeout(()=>{TG.mv=0;if(cur()!==s)return;if(ZS.goal&&(ZS.got||0)>=ZS.goal){moreChoice();return}go(nx,was&&st.auto)},1100)}
 // the next one not yet finished: first after this one, then any skipped earlier
 function nextOpen(){const ss=steps(ZS.set),p=zProg(ZS.set);for(let k=1;k<ss.length;k++){const i=(ZS.i+k)%ss.length;if(!isDone(ss[i],p))return i}return -1}
 // a short moment that recognises the one just finished
 function win(){const c=$('zCard');if(!c)return;c.classList.remove('win');void c.offsetWidth;c.classList.add('win');const a=c.querySelector('.fz-arc');if(a&&!a.querySelector('.fz-burst')){let h='';for(let k=0;k<10;k++){const t=k/10*Math.PI*2;h+=`<i style="--x:${Math.cos(t)*34}px;--y:${Math.sin(t)*34}px;--d:${k%2?.05:0}s"></i>`}a.insertAdjacentHTML('beforeend',`<span class="fz-burst">${h}</span>`)}
- const h=$('fzHint');if(h)h.innerHTML=`<span class="fz-ok"><i class="ph-bold ph-check"></i>${esc(FT('Done. Moving to the next one','تمّ. الانتقال إلى التالي','Xumurame. Gara itti aanutti','Waa la dhammeeyey. U gudbaya kan xiga'))}</span>`}
-function undo(){const s=cur();if(!s)return;const p=P();const c=cnt(s,p);if(!c)return;p[ck(s)]=c-1;if(s.k!=null)sync(s,p);else p[s.j]=c-1;save();hap(false);paintCount();paintSteps()}
+ const h=$('fzHint');if(h)h.innerHTML=`<span class="fz-ok"><i class="ph fz-b ph-check"></i>${esc(FT('Done. Moving to the next one','تمّ. الانتقال إلى التالي','Xumurame. Gara itti aanutti','Waa la dhammeeyey. U gudbaya kan xiga'))}</span>`}
+function undo(){const s=cur();if(!s)return;if(TG.mv){clearTimeout(TG.mv);TG.mv=0;AU.on=false;try{A.pause()}catch(e){}paintPlayer()}const p=P();const c=cnt(s,p);if(!c)return;p[ck(s)]=c-1;if(s.k!=null)sync(s,p);else p[s.j]=c-1;save();hap(false);paintCount();paintSteps()}
 function finish(){stop();try{const set=ZS.set;if(['morning','evening','sleep'].includes(set)){const dk=dkey(NOW());S.ci=S.ci||{};S.ci[dk]=S.ci[dk]||{};if(!S.ci[dk][set]){S.ci[dk][set]=true;const c=(typeof CI!=='undefined'?CI:[]).find(x=>x[0]===set);if(c)star('ci-'+set+'-'+dk,c[1]);save();if(typeof renderCI==='function'&&$('ci'))renderCI()}}}catch(e){}try{celebrate(ZS.set)}catch(e){}try{const h=document.querySelector('#cel h2');if(h&&ZS&&ZS.set!=='sleep')h.textContent=FT('All done. May Allah accept it.','تمّت كلها. تقبّل الله منك.','Hundi xumurameera. Rabbiin si irraa haa fudhatu.','Dhammaan waa la dhammeeyey. Alle ha kaa aqbalo.')}catch(e){}try{if(ZS&&XS[ZS.set])offerMore(ZS.set)}catch(e){}}
 
 /* ---------- drawing ---------- */
 const cur=()=>ZS&&steps(ZS.set)[ZS.i];
 function build(){const zr=$('zr');zr.classList.add('fz');
  zr.innerHTML=`<div class="fz-hd"><button class="fz-ib" id="fzX" aria-label="${esc(FT('Close','إغلاق','Cufi','Xir'))}"><i class="ph ph-x"></i></button><button class="fz-tt" id="fzTi" aria-haspopup="true" aria-expanded="false"><span id="fzTitle"></span><i class="ph ph-caret-down"></i></button><button class="fz-ib" id="fzO" aria-label="${esc(FT('Reading and audio options','خيارات القراءة والصوت','Filannoo','Doorashooyin'))}"><i class="ph ph-sliders-horizontal"></i></button></div>
- <div class="fz-steps" id="fzS"></div>
+ <div class="fz-nav"><button class="fz-ar" id="fzPv" aria-label="${esc(FT('Previous','السابق','Kan duraa','Kii hore'))}"><i class="ph ph-caret-left flip"></i></button><div class="fz-steps" id="fzS"></div><button class="fz-ar" id="fzNx" aria-label="${esc(FT('Next','التالي','Itti aanu','Xiga'))}"><i class="ph ph-caret-right flip"></i></button></div>
  <div class="fz-body" id="fzB"><article class="fz-card" id="zCard"></article><p class="fz-hint" id="fzHint"></p></div>
  <div class="fz-dock" id="fzD"></div>`;
- $('fzX').onclick=()=>zClose();$('fzO').onclick=options;$('fzTi').onclick=e=>{e.stopPropagation();setMenu()};
+ $('fzX').onclick=()=>zClose();$('fzPv').onclick=()=>go(ZS.i-1,false);$('fzNx').onclick=()=>go(ZS.i+1,false);$('fzO').onclick=options;$('fzTi').onclick=e=>{e.stopPropagation();setMenu()};
  const B=$('fzB');
  // tap anywhere to count (not on buttons, links, words in Word by word, or the player)
  B.addEventListener('click',e=>{if(LP.fired){LP.fired=false;return}if(e.target.closest('a,button,input,label,.fz-dock'))return;if(PZ.moved){PZ.moved=false;return}
@@ -177,13 +209,14 @@ function build(){const zr=$('zr');zr.classList.add('fz');
  ['touchend','click'].forEach(t=>B.addEventListener(t,()=>{if(!WA.ctx)waCtx();else if(WA.ctx.state!=='running')WA.ctx.resume().catch(()=>{})},{passive:true}));
  holdWords(B);pinch(B);B.addEventListener('scroll',()=>popClose(),{passive:true})}
 function paintSteps(){const ss=steps(ZS.set),p=zProg(ZS.set);$('fzS').innerHTML=`<div class="fz-path">${ss.map((s,i)=>`<button type="button" data-go="${i}" class="${isDone(s,p)?'dn':''} ${i===ZS.i?'cur':''}" aria-label="${esc(FT('Go to '+(i+1),'اذهب إلى '+N(i+1)))}"><i></i></button>`).join('')}</div>`;
- $('fzS').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,false))}
+ $('fzS').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,false));
+ const pv=$('fzPv'),nx=$('fzNx');if(pv)pv.disabled=ZS.i<=0;if(nx)nx.disabled=ZS.i>=ss.length-1}
 function qText(s){let h='',segs=qFor(s),si=0;
  if(s.pre)h+=`<div class="fz-pre"><small>${esc(FT('First say','قل أولًا','Dura jedhi','Marka hore dheh'))}</small><span lang="ar" dir="rtl">${ISTI}</span></div>`;
  segs.forEach((x,i)=>{const isB=!!x.basm;const key=x.tm;const wd=(W&&W.q[key]&&W.q[key].w)||null;
   const words=wd?qWords(key):(QD[key]?QD[key].a.split(' ').map(a=>({ar:a,tr:'',en:''})):[]);
   if(!words.length&&!isB){if(i===segs.findIndex(y=>!y.basm))h+=`<div class="fz-h" lang="ar" dir="rtl">${esc(strip(s.it.ar))}</div>`;return}
-  h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}</div>`;
+  h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}${isB?'':` <span class="fz-ae" aria-label="${esc(FT('End of ayah '+key.split(':')[1],'نهاية الآية '+N(key.split(':')[1])))}">${N(key.split(':')[1])}</span>`}</div>`;
   if(st.tr&&!isB&&wd)h+=`<p class="fz-tr">${esc(wd.map(w=>w[1]).join(' '))}</p>`;
   if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${esc(qMean(key))}</p>`});
  return h}
@@ -192,12 +225,13 @@ function qText(s){let h='',segs=qFor(s),si=0;
 function qWords(key){const wd=(W&&W.q[key]&&W.q[key].w)||[];const hq=QD[key]&&QD[key].a?QD[key].a.split(' '):null;return wd.map((w,k)=>({ar:(hq&&hq.length===wd.length)?hq[k]:fixQ(w[0]),tr:w[1],en:w[2]}))}
 function fixQ(t){return String(t).replace(/\s+([\u06D6-\u06DC])/g,'$1').replace(/\u064C\u06ED/g,'\u064C').replace(/\u064B\u06ED/g,'\u064B').replace(/\u064D\u06ED/g,'\u064D').replace(/\u0652/g,'\u06E1')}
 function qMean(k){try{if(LI>=0&&typeof QTR_ID!=='undefined'){const c=JSON.parse(localStorage.getItem('fq5.qtr.'+QTR_ID)||'{}');if(c[k])return c[k]}}catch(e){}return QD[k]?QD[k].en:''}
-function wcell(w,seg,i,q){return `<span class="fzw" data-s="${seg}" data-i="${i}">${esc(w.ar)}</span>`}
+function wcell(w,seg,i,q){return `<span class="fzw${w.ev?' ev':''}" data-s="${seg}" data-i="${i}">${esc(w.ar)}</span>`}
 function phrases(words,seg){// keep each phrase (up to a comma) together, so lines break at natural pauses
  const out=[];let cur=[];words.forEach((w,i)=>{cur.push(wcell(w,seg,i,false));if(/[،,]$/.test(w.ar)){out.push(cur);cur=[]}});if(cur.length)out.push(cur);
  return out.map(p=>`<span class="fz-ph">${p.join(' ')}</span>`).join(' ')}
-function hText(s){const ws=hWords(s.ar);let h=`<div class="fz-h" lang="ar" dir="rtl">${phrases(ws,0)}</div>`;
- if(ZS&&ZS.set==='ex'&&/اصبح/.test(nar(s.ar)))h=`<p class="fz-eve"><i class="ph ph-sun-dim"></i>${esc(FT('In the evening, say amsaynā / amsaytu (أَمْسَيْنا / أَمْسَيْتُ) where it says aṣbaḥnā / aṣbaḥtu.','في المساء قل: أَمْسَيْنا / أَمْسَيْتُ بدل أَصْبَحْنا / أَصْبَحْتُ.','Galgala: aṣbaḥnā bakka amsaynā jedhi.','Fiidkii: aṣbaḥnā meeshii amsaynā dheh.'))}</p>`+h;
+function hText(s){const ws=shownWords(s);let h=`<div class="fz-h" lang="ar" dir="rtl">${phrases(ws,0)}</div>`;
+ if(ws.some(w=>w.ev)||s.mw)h=`<p class="fz-eve"><i class="ph ph-moon"></i><span>${esc(FT('Evening wording is shown in green. The recording says the morning words (aṣbaḥnā / aṣbaḥtu); you say the evening words: amsaynā / amsaytu.','كلمات المساء مكتوبة باللون الأخضر. التسجيل بلفظ الصباح (أصبحنا / أصبحتُ)، وأنت تقول لفظ المساء: أمسينا / أمسيتُ.','Jechoota galgalaa magariisaan barreeffaman. Sagaleen jecha ganamaa jedha; ati kan galgalaa jedhi.','Erayada fiidka waxaa lagu qoray cagaar. Codku wuxuu leeyahay erayada subaxa; adigu dheh kuwa fiidka.'))}</span></p>`+h;
+ if(s.it&&s.it.hn===93&&ZS.set==='ex'&&tahlilAM())h=`<p class="fz-note"><i class="ph-fill ph-star"></i><span>${esc(FT('You said this 100 times this morning. Saying it again now is extra, with extra points and free play. "No one brings anything better than this, except someone who did more."','قلتها ١٠٠ مرة هذا الصباح. قولها الآن زيادة، ولك نقاط ولعب حر إضافي. «ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك».','Ganama kana yeroo 100 jette. Amma irra deebi\'uun dabalataa dha.','Subaxnimadan 100 jeer ayaad tiri. Hadda inaad mar kale tiraahdo waa dheeri.'))} <a href="https://sunnah.com/bukhari:3293" target="_blank" rel="noopener">Bukhari 3293 ↗</a></span></p>`+h;
  if(st.tr&&s.tr)h+=`<p class="fz-tr">${esc(s.tr)}</p>`;
  const me=s.me!=null?s.me:s.it.me;if(st.me&&me&&L!=='ar')h+=`<p class="fz-me">${esc(me)}</p>`;return h}
 function card(){const s=cur(),ss=steps(ZS.set),p=zProg(ZS.set),c=cnt(s,p);
@@ -208,22 +242,35 @@ function card(){const s=cur(),ss=steps(ZS.set),p=zProg(ZS.set),c=cnt(s,p);
  $('zCard').style.setProperty('--fz',st.size);
  $('zCard').innerHTML=`<header class="fz-top"><div class="fz-lbl"><small>${esc(FT((ZS.i+1)+' of '+ss.length,N(ZS.i+1)+' من '+N(ss.length),(ZS.i+1)+' keessaa '+ss.length,(ZS.i+1)+' ee '+ss.length))}</small>${tt?`<b>${esc(tt)}</b>`:''}</div>
   <div class="fz-cnt" id="fzC"></div></header>
+  <div class="fz-aj" id="fzAj"></div>
   <div class="fz-txt" id="fzT">${s.q?qText(s):hText(s)}</div>
   ${s.why&&L!=='ar'?`<p class="fz-why">${esc(s.why)}</p>`:''}
   <footer class="fz-src">${[src,hs].filter(Boolean).join('<span>·</span>')}</footer>`;
  if(!st.ar)$('zCard').classList.add('noar');
  paintCount()}
-function paintCount(pop){const s=cur();if(!s)return;const p=zProg(ZS.set),c=Math.min(cnt(s,p),s.n),done=c>=s.n,el=$('fzC');if(!el)return;
- const arc=window.FQ&&FQ.arc?FQ.arc(c,s.n,{w:50}):'';
- el.innerHTML=`${c&&!done?`<button class="fz-un" id="fzU" aria-label="${esc(FT('Undo one','تراجع عن واحدة','Tokko deebisi','Mid ka noqo'))}"><i class="ph ph-arrow-counter-clockwise"></i></button>`:''}<div class="fz-arc${pop?' pop':''}">${arc}<span class="fz-num">${done?esc(FT('Done','تمّ','Xumurame','Waa dhammaatay')):`${N(c)}<i>/</i>${N(s.n)}`}</span></div>`;
- const u=$('fzU');if(u)u.onclick=e=>{e.stopPropagation();undo()};
+// said today in this set, next to the good deeds it brings: at least ten for each one (Qur'an 6:160); the info sheet explains
+function paintAjr(){const a=$('fzAj');if(!a)return;const p=zProg(ZS.set);const tot=steps(ZS.set).reduce((t,x)=>t+Math.min(cnt(x,p),x.n),0);
+ a.innerHTML=`<span><small>${esc(FT('Said today','قلتَ اليوم','Har\'a jette','Maanta waad tiri'))}</small><b>${N(tot)}</b></span><i class="fz-ajd"></i><span><small>${esc(FT('Good deeds','حسنات','Hojii gaarii','Xasanaad'))}</small><b>${N(tot*10)}<em>+</em></b></span><button type="button" class="fz-ai" id="fzAi" aria-label="${esc(FT('How this is counted','كيف تُحسب','Akkamitti akka lakkaa\'amu','Sida loo xisaabiyo'))}"><i class="ph ph-info"></i></button>`;
+ $('fzAi').onclick=e=>{e.stopPropagation();ajrInfo()}}
+function ajrInfo(){const q=(t,ref,url)=>`<blockquote class="fz-q"><p lang="ar" dir="rtl">${t}</p><a href="${url}" target="_blank" rel="noopener">${esc(ref)} ↗</a></blockquote>`;
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(FT('How good deeds are counted','كيف تُحسب الحسنات','Akkaataa lakkoofsaa','Sida loo xisaabiyo'))}</h1>${XB}</div><div class="fz-opt fz-ajx">
+ <p>${esc(FT('Each time you say a dhikr is one good deed, and Allah writes every good deed at least ten times. So the number shown is the minimum: said × 10.','كل مرة تقول فيها الذكر حسنة، والله يكتب الحسنة بعشر أمثالها على الأقل. فالرقم المعروض هو الحد الأدنى: العدد × ١٠.'))}</p>
+ ${q('مَنْ جَاءَ بِالْحَسَنَةِ فَلَهُ عَشْرُ أَمْثَالِهَا',FT("Qur'an, Surah Al-An'am 6:160",'القرآن، سورة الأنعام ٦:١٦٠'),'https://quran.com/6/160')}
+ <p>${esc(FT('Allah multiplies a good deed from ten up to seven hundred times, and many times more.','والله يضاعف الحسنة من عشر إلى سبعمائة ضعف، إلى أضعاف كثيرة.'))} <a href="https://sunnah.com/bukhari:6491" target="_blank" rel="noopener">Bukhari 6491 ↗</a></p>
+ ${q('وَاللَّهُ يُضَاعِفُ لِمَنْ يَشَاءُ',FT("Qur'an, Surah Al-Baqarah 2:261",'القرآن، سورة البقرة ٢:٢٦١'),'https://quran.com/2/261')}
+ <p>${esc(FT('The real reward is with Allah alone. People differ in it by their sincerity, and by Allah accepting it. Say it for Allah alone.','الأجر الحقيقي عند الله وحده، ويتفاوت الناس فيه بإخلاصهم وبقبول الله. قلها لله وحده.'))}</p>
+ ${q('وَمَا أُمِرُوا إِلَّا لِيَعْبُدُوا اللَّهَ مُخْلِصِينَ لَهُ الدِّينَ',FT("Qur'an, Surah Al-Bayyinah 98:5",'القرآن، سورة البينة ٩٨:٥'),'https://quran.com/98/5')}</div>`)}
+function paintCount(pop){const s=cur();if(!s)return;const p=zProg(ZS.set),c=Math.min(cnt(s,p),s.n),done=c>=s.n,el=$('fzC');if(!el)return;paintAjr();
+ const arc=window.FQ&&FQ.arc?FQ.arc(c,s.n,{w:60}):'';
+ el.innerHTML=`${c?`<button class="fz-un" id="fzU" aria-label="${esc(FT('Undo one','تراجع عن واحدة','Tokko deebisi','Mid ka noqo'))}"><i class="ph ph-arrow-counter-clockwise"></i></button>`:''}<button type="button" class="fz-arc${pop?' pop':''}" id="fzCB" aria-label="${esc(FT('Count one','عُدّ واحدة','Tokko lakkaa\'i','Mid tiri'))}">${arc}<span class="fz-num">${done?esc(FT('Done','تمّ','Xumurame','Waa dhammaatay')):`${N(c)}<i>/</i>${N(s.n)}`}</span></button>`;
+ const u=$('fzU');if(u)u.onclick=e=>{e.stopPropagation();undo()};const cb=$('fzCB');if(cb)cb.onclick=e=>{e.stopPropagation();tapCount()};
  $('zCard').classList.toggle('done',done);
  const last=ZS.i>=steps(ZS.set).length-1;
  $('fzHint').innerHTML=done?(last?'':(st.auto?`<span class="fz-mv">${esc(FT('Moving to the next one','الانتقال إلى التالي','Gara itti aanutti','U gudbaya kan xiga'))}</span>`:`<button class="fz-next" id="fzN">${esc(FT('Next','التالي','Itti aanu','Xiga'))} <i class="ph ph-arrow-right flip"></i></button>`))
-  :`<span>${esc(s.n>1?FT('Tap anywhere to count · '+s.n+' times','اضغط في أي مكان للعدّ · '+N(s.n)+(s.n>2&&s.n<11?' مرات':' مرة'),'Lakkaa\'uuf bakka kamiyyuu tuqi · yeroo '+s.n,'Meel kasta taabo si aad u tiriso · '+s.n+' jeer'):FT('Tap anywhere when you have said it','اضغط في أي مكان بعد أن تقوله','Erga jettee booda bakka kamiyyuu tuqi','Meel kasta taabo markaad tiraahdo'))}</span><small class="fz-lw"><i class="ph ph-hand-tap"></i>${esc(st.tapw?FT('Tap a word to hear it and see its meaning','اضغط على كلمة لتسمعها وترى معناها','Jecha tokko tuqii dhaggeeffadhu, hiika isaas argi','Eray taabo si aad u maqasho una aragto macnihiisa'):FT('Press and hold a word to hear it and see its meaning','اضغط مطوّلًا على كلمة لتسمعها وترى معناها','Jecha tokko qabadhuu dhaggeeffadhu, hiika isaas argi','Eray ku hay farta si aad u maqasho una aragto macnihiisa'))}</small>`;
- const n=$('fzN');if(n)n.onclick=e=>{e.stopPropagation();const nx=nextOpen();go(nx>=0?nx:ZS.i+1,false)}}
+  :`<button type="button" class="fz-tap" id="fzTap"><i class="ph-fill ph-hand-tap"></i>${esc(s.n>1?FT('Tap here to count · '+s.n+' times','اضغط هنا للعدّ · '+N(s.n)+(s.n>2&&s.n<11?' مرات':' مرة'),'Lakkaa\'uuf as tuqi · yeroo '+s.n,'Halkan taabo si aad u tiriso · '+s.n+' jeer'):FT('Tap here when you have said it','اضغط هنا بعد أن تقوله','Erga jettee booda as tuqi','Halkan taabo markaad tiraahdo'))}</button><small class="fz-lw"><i class="ph ph-hand-tap"></i>${esc(st.tapw?FT('Tap a word to hear it and see its meaning','اضغط على كلمة لتسمعها وترى معناها','Jecha tokko tuqii dhaggeeffadhu, hiika isaas argi','Eray taabo si aad u maqasho una aragto macnihiisa'):FT('Press and hold a word to hear it and see its meaning','اضغط مطوّلًا على كلمة لتسمعها وترى معناها','Jecha tokko qabadhuu dhaggeeffadhu, hiika isaas argi','Eray ku hay farta si aad u maqasho una aragto macnihiisa'))}</small>`;
+ const tp=$('fzTap');if(tp)tp.onclick=e=>{e.stopPropagation();tapCount()};const n=$('fzN');if(n)n.onclick=e=>{e.stopPropagation();const nx=nextOpen();go(nx>=0?nx:ZS.i+1,false)}}
 const fmt=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-const RATES=[.75,1,1.25,1.5,2];
+const RATES=[.5,.75,1,1.25,1.5];
 const REPS={n:['As many times as needed','بعدد المرات المطلوبة','Hamma barbaachisu','Inta loo baahdo'],one:['Play once','مرة واحدة','Yeroo tokko','Hal mar'],loop:['Keep repeating','كرّر دائمًا','Irra deebi\'i','Ku celi']};
 function paintPlayer(){const d=$('fzD');if(!d||!ZS)return;const s=cur();const has=AU.q.length>0;
  if(!has){d.innerHTML=`<p class="fz-noau">${esc(FT('No recording for this one yet. Read it and tap to count.','لا يوجد تسجيل لهذا الذكر بعد. اقرأه واضغط للعدّ.','Kanaaf sagaleen hin jiru. Dubbisii tuqi.','Midkan cod weli uma laha. Akhri oo taabo.'))}</p>`;return}
@@ -250,11 +297,11 @@ function paintTime(){const R=$('fzR');if(!R)return;const T=total(),e=elapsed();i
 function paint(){paintSteps();card();paintPlayer()}
 
 /* ---------- moving between steps ---------- */
-function go(i,autoplay){const ss=steps(ZS.set);if(i<0||i>=ss.length)return;popClose();menuClose();stop();ZS.i=i;AU.q=qFor(ss[i]);AU.qi=0;AU.round=0;if(AU.q.length)loadSeg(0,0);HL=-1;paint();$('fzB').scrollTop=0;if(autoplay&&AU.q.length)play();else media()}
+function go(i,autoplay){const ss=steps(ZS.set);if(i<0||i>=ss.length)return;if(TG.mv){clearTimeout(TG.mv);TG.mv=0}popClose();menuClose();stop();ZS.i=i;AU.q=qFor(ss[i]);AU.qi=0;AU.round=0;if(AU.q.length)loadSeg(0,0);HL=-1;paint();$('fzB').scrollTop=0;if(autoplay&&AU.q.length)play();else media()}
 
 /* ---------- word sheet: hear it, read it, its meaning ---------- */
 function wordList(){const s=cur();if(s.q){const segs=qFor(s);return segs.map((x,i)=>{const wd=W&&W.q[x.tm]&&W.q[x.tm].w;return (wd?qWords(x.tm):[]).map((w,k)=>({seg:i,i:k,ar:w.ar,tr:w.tr,en:w.en}))}).flat()}
- return hWords(s.ar).map((w,k)=>({seg:0,i:k,ar:w.ar,tr:w.tr,en:w.en}))}
+ return shownWords(s).map((w,k)=>({seg:0,i:k,ar:w.ar,tr:w.ev?'':w.tr,en:w.ev?'':w.en}))}
 const LP={t:0,fired:false,x:0,y:0};
 function holdWords(B){const clr=()=>{clearTimeout(LP.t);LP.t=0};
  B.addEventListener('pointerdown',e=>{const w=e.target.closest('.fzw');if(!w||e.isPrimary===false)return;LP.x=e.clientX;LP.y=e.clientY;clr();LP.fired=false;
@@ -274,11 +321,12 @@ function wordPop(seg,i){const all=wordList();let at=all.findIndex(w=>w.seg===seg
   el.innerHTML=`<div class="fz-pt"><span>${N(at+1)} / ${N(all.length)}</span><button class="fz-px" aria-label="${esc(FT('Close','إغلاق','Cufi','Xir'))}"><i class="ph ph-x"></i></button></div>
   <div class="fz-wa" lang="ar" dir="rtl">${esc(w.ar.replace(/[،,]$/,''))}</div>${w.tr?`<div class="fz-wt" dir="ltr">${esc(w.tr)}</div>`:''}${w.en&&L!=='ar'?`<div class="fz-wm" dir="ltr">${esc(w.en)}</div>`:''}
   <div class="fz-pb"><button class="fz-pn" data-d="-1" ${at?'':'disabled'} aria-label="${esc(FT('Previous word','الكلمة السابقة'))}"><i class="ph ph-caret-left"></i></button>
-  ${can?`<button class="fz-wp" data-sl="0"><i class="ph-fill ph-speaker-high"></i>${esc(FT('Hear','استمع','Dhaggeeffadhu','Dhageyso'))}</button><button class="fz-wp lt" data-sl="1" aria-label="${esc(FT('Hear slowly','استمع ببطء','Suuta dhaggeeffadhu','Si tartiib ah u dhageyso'))}"><i class="ph ph-gauge"></i>${esc(FT('Slow','ببطء','Suuta','Tartiib'))}</button>`:`<span class="fz-wn">${esc(FT('No recording of this word yet','لا يوجد تسجيل لهذه الكلمة بعد','Sagaleen jecha kanaa hin jiru','Erayga cod uma laha weli'))}</span>`}
+  ${can?`<button class="fz-wp" data-sl="0"><i class="ph-fill ph-speaker-high"></i>${esc(FT('Hear','استمع','Dhaggeeffadhu','Dhageyso'))}</button><button class="fz-wp lt" data-sl="1" aria-label="${esc(FT('Hear slowly','استمع ببطء','Suuta dhaggeeffadhu','Si tartiib ah u dhageyso'))}"><i class="ph ph-gauge"></i>${esc(FT('Slow','ببطء','Suuta','Tartiib'))}</button><button class="fz-wp lt fz-wr" aria-label="${esc(FT('Times to repeat','عدد التكرار','Irra deebii','Ku celin'))}"><i class="ph ph-repeat"></i>${st.wr===0?'∞':'×'+N(st.wr||1)}</button>`:`<span class="fz-wn">${esc(FT('No recording of this word yet','لا يوجد تسجيل لهذه الكلمة بعد','Sagaleen jecha kanaa hin jiru','Erayga cod uma laha weli'))}</span>`}
   <button class="fz-pn" data-d="1" ${at<all.length-1?'':'disabled'} aria-label="${esc(FT('Next word','الكلمة التالية'))}"><i class="ph ph-caret-right"></i></button></div>`;
   el.querySelector('.fz-px').onclick=popClose;el.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>sayWord(w.seg,w.i,b.dataset.sl==='1'));
+  const wr=el.querySelector('.fz-wr');if(wr)wr.onclick=()=>{const o=[1,3,5,0];st.wr=o[(o.indexOf(st.wr==null?1:st.wr)+1)%4];saveSt();wr.innerHTML=`<i class="ph ph-repeat"></i>${st.wr===0?'∞':'×'+N(st.wr)}`;sayWord(w.seg,w.i,false)};
   el.querySelectorAll('.fz-pn').forEach(b=>b.onclick=()=>{const rtlNext=b.dataset.d==='1';at=Math.max(0,Math.min(all.length-1,at+(rtlNext?1:-1)));draw(true)});
-  place(we);if(can&&say)sayWord(w.seg,w.i,false)};
+  place(we);if(can&&say)sayWord(w.seg,w.i,false,1)};
  const place=we=>{const vw=innerWidth,vh=innerHeight,pw=Math.min(320,vw-24);el.style.width=pw+'px';
   const r=we?we.getBoundingClientRect():{left:vw/2,right:vw/2,top:vh/3,bottom:vh/3,width:0};const h=el.offsetHeight;
   let x=Math.max(12,Math.min(vw-pw-12,r.left+r.width/2-pw/2));const dock=$('fzD')?$('fzD').getBoundingClientRect().top:vh;
@@ -294,14 +342,15 @@ function stepTitle(s){const t=title(s);if(t)return t;if(s.ti)return FT(s.ti[0],s
 function menuSets(){return SETS.filter(x=>ZK[x[0]]).concat(typeof HISN_SETS==='function'?HISN_SETS():[])}
 function setMenu(){const zr=$('zr');let m=$('fzM');if(m){menuClose();return}
  const rows=menuSets().map(([k,ic,sub])=>{const ss=steps(k),p=zProg(k),d=ss.filter(s=>isDone(s,p)).length,f=d/ss.length;
-  const list=ss.map((s,i)=>`<button class="fz-ms ${isDone(s,p)?'dn':''} ${k===ZS.set&&i===ZS.i?'cur':''}" data-set="${k}" data-i="${i}"><span class="fz-mn">${isDone(s,p)?'<i class="ph-bold ph-check"></i>':N(i+1)}</span><span class="fz-mtx" ${s.q||!title(s)?'':''}>${esc(stepTitle(s))}</span>${s.n>1?`<span class="fz-mx">×${N(s.n)}</span>`:''}</button>`).join('');
-  return `<div class="fz-mg ${k===ZS.set?'open':''}"><div class="fz-mrw"><button class="fz-mr ${k===ZS.set?'cur':''}" data-set="${k}"><span class="fz-mi"><i class="ph ${ic}"></i></span><span class="fz-mt"><b>${esc(ZK[k].t)}</b><small>${esc(Array.isArray(sub)?FT(...sub):sub)}</small><em><u style="width:${Math.round(f*100)}%"></u></em></span><span class="fz-mc">${d===ss.length?`<i class="ph-bold ph-check"></i>`:`${N(d)}<i>/</i>${N(ss.length)}`}</span></button><button class="fz-mo" data-open aria-label="${esc(FT('Show what is inside','عرض المحتوى','Keessa agarsiisi','Tus waxa ku jira'))}"><i class="ph ph-caret-down"></i></button></div><div class="fz-ml">${list}</div></div>`}).join('');
+  const go0=`<button class="fz-ms fz-go" data-set="${k}"><span class="fz-mn"><i class="ph-fill ph-play"></i></span><span class="fz-mtx">${esc(d===ss.length?FT('Open','افتح','Bani','Fur'):d?FT('Continue','أكمل','Itti fufi','Sii wad'):FT('Start','ابدأ','Jalqabi','Bilow'))}</span></button>`;
+  const list=go0+ss.map((s,i)=>`<button class="fz-ms ${isDone(s,p)?'dn':''} ${k===ZS.set&&i===ZS.i?'cur':''}" data-set="${k}" data-i="${i}"><span class="fz-mn">${isDone(s,p)?'<i class="ph fz-b ph-check"></i>':N(i+1)}</span><span class="fz-mtx" ${s.q||!title(s)?'':''}>${esc(stepTitle(s))}</span>${s.n>1?`<span class="fz-mx">×${N(s.n)}</span>`:''}</button>`).join('');
+  return `<div class="fz-mg ${k===ZS.set?'open':''}"><div class="fz-mrw"><button class="fz-mr ${k===ZS.set?'cur':''}" data-open><span class="fz-mi"><i class="ph ${ic}"></i></span><span class="fz-mt"><b>${esc(ZK[k].t)}</b><small>${esc(Array.isArray(sub)?FT(...sub):sub)}</small><em><u style="width:${Math.round(f*100)}%"></u></em></span><span class="fz-mc">${d===ss.length?`<i class="ph fz-b ph-check"></i>`:`${N(d)}<i>/</i>${N(ss.length)}`}</span></button><button class="fz-mo" data-open aria-label="${esc(FT('Show what is inside','عرض المحتوى','Keessa agarsiisi','Tus waxa ku jira'))}"><i class="ph ph-caret-down"></i></button></div><div class="fz-ml">${list}</div></div>`}).join('');
  const lib=LIB?`<div class="fz-mg ${ZK[ZS.set]&&ZK[ZS.set].hisn?'open':''}"><div class="fz-mrw"><button class="fz-mr" data-open><span class="fz-mi"><i class="ph ph-books"></i></span><span class="fz-mt"><b>${esc(FT('Hisn al-Muslim','حصن المسلم','Hisn al-Muslim','Xisnul Muslim'))}</b><small>${esc(FT('Every chapter of the book · '+LIB.cats.length,'كل أبواب الكتاب · '+N(LIB.cats.length),'Boqonnaa hunda · '+LIB.cats.length,'Cutubyada oo dhan · '+LIB.cats.length))}</small></span></button><button class="fz-mo" data-open aria-label="${esc(FT('Show chapters','عرض الأبواب'))}"><i class="ph ph-caret-down"></i></button></div>
-  <div class="fz-ml">${LIB.cats.map(c=>{const k='h'+c.id;const ss=steps(k),p=zProg(k),d=ss.filter(x=>isDone(x,p)).length;return `<button class="fz-ms ${d===ss.length?'dn':''} ${k===ZS.set?'cur':''}" data-set="${k}"><span class="fz-mn">${d===ss.length?'<i class="ph-bold ph-check"></i>':N(c.id)}</span><span class="fz-mtx">${esc(FT(c.en,c.ar))}</span><span class="fz-mx">${N(ss.length)}</span></button>`}).join('')}</div></div>`:'';
+  <div class="fz-ml"><button class="fz-ms fz-go" data-book><span class="fz-mn"><i class="ph ph-book-open-text"></i></span><span class="fz-mtx">${esc(FT('The book, page by page','الكتاب صفحة صفحة','Kitaaba, fuula fuulaan','Buugga, bog bog'))}</span></button>${LIB.cats.map(c=>{const k='h'+c.id;const ss=steps(k),p=zProg(k),d=ss.filter(x=>isDone(x,p)).length;return `<button class="fz-ms ${d===ss.length?'dn':''} ${k===ZS.set?'cur':''}" data-set="${k}"><span class="fz-mn">${d===ss.length?'<i class="ph fz-b ph-check"></i>':N(c.id)}</span><span class="fz-mtx">${esc(FT(c.en,c.ar))}</span><span class="fz-mx">${N(ss.length)}</span></button>`}).join('')}</div></div>`:'';
  m=document.createElement('div');m.id='fzM';m.className='fz-menu';m.innerHTML=`<div class="fz-mp" role="menu">${rows}${lib}</div>`;zr.appendChild(m);
  const hd=zr.querySelector('.fz-hd'),top=hd.getBoundingClientRect().bottom+4;m.style.top=top+'px';m.querySelector('.fz-mp').style.maxHeight=`calc(100% - 16px)`;$('fzTi').setAttribute('aria-expanded','true');$('fzTi').classList.add('open');
  requestAnimationFrame(()=>{m.classList.add('on');const c=m.querySelector('.fz-ms.cur');if(c)c.scrollIntoView({block:'center'})});
- m.onclick=e=>{const o=e.target.closest('[data-open]');if(o){o.closest('.fz-mg').classList.toggle('open');return}
+ m.onclick=e=>{if(e.target.closest('[data-book]')){menuClose();book();return}const o=e.target.closest('[data-open]');if(o){o.closest('.fz-mg').classList.toggle('open');return}
   const b=e.target.closest('[data-set]');if(!b){if(!e.target.closest('.fz-mp'))menuClose();return}const k=b.dataset.set,i=b.dataset.i;menuClose();
   if(k!==ZS.set){stop();window.zOpen(k,i!=null?+i:undefined)}else if(i!=null)go(+i,false)}}
 function menuClose(){const m=$('fzM');if(!m)return;m.classList.remove('on');const t=$('fzTi');if(t){t.setAttribute('aria-expanded','false');t.classList.remove('open')}setTimeout(()=>m.remove(),200)}
@@ -359,36 +408,68 @@ function libSets(){if(!LIB)return;LIB.cats.forEach(c=>{const k='h'+c.id;if(!ZK[k
   const base=set==='sleep'?['sleep']:['morning','evening'];const its=base.flatMap(b=>ZK[b]?ZK[b].items:[]);
   const have=its.map(it=>nar(it.ar).split(' ').slice(0,4).join(' ')).filter(Boolean);
   const qk=its.flatMap(it=>it._qk||[]).concat(set==='sleep'?['112:1','2:285','2:255']:[]);
-  const rest=c.items.filter(x=>{if(x.qk&&x.qk.filter(k=>k!=='|').every(k=>qk.includes(k)||/^11[234]:/.test(k)&&qk.includes('112:1')))return false;const h=nar(x.ar).split(' ').slice(0,4).join(' ');if(have.some(a=>a&&(h.startsWith(a)||a.startsWith(h))))return false;
+  let rest=c.items.filter(x=>{if(x.qk&&x.qk.filter(k=>k!=='|').every(k=>qk.includes(k)||/^11[234]:/.test(k)&&qk.includes('112:1')))return false;const h=nar(x.ar).split(' ').slice(0,4).join(' ');if(have.some(a=>a&&(h.startsWith(a)||a.startsWith(h))))return false;
    if(qk.includes('2:255')&&/الحي القيوم/.test(nar(x.ar)))return false;if(qk.some(k=>/^11[234]:/.test(k))&&/قل هو الله احد/.test(nar(x.ar)))return false;return true});
+  if(set==='evening')rest=rest.filter(x=>x.n!==95&&x.n!==89);   // knowledge du'a and 'rabb al-alamin' wording are said in the morning
   ZK[XS[set]]={t:FT('More for the '+({morning:'morning',evening:'evening',sleep:'night'}[set]),{morning:'المزيد من أذكار الصباح',evening:'المزيد من أذكار المساء',sleep:'المزيد من أذكار النوم'}[set]),items:rest.map(hItem),extra:set}})}
 function loadLib(){return fetch(ROOT+'data/hisn/lib.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.cats){LIB=d;libSets()}return LIB}).catch(()=>null)}
 loadLib();
 window.HISN_SETS=function(){const out=[];Object.entries(XS).forEach(([set,k])=>{if(ZK[k]&&ZK[k].items.length)out.push([k,'ph-plus-circle',FT(ZK[k].items.length+' more from Hisn al-Muslim',N(ZK[k].items.length)+' ذكرًا إضافيًا من حصن المسلم')])});return out};
+// a recording from Hisn al-Muslim for a dhikr that has none (same words); evening "amsaynā" uses the morning recording
+function libAu(ar){if(!LIB||!ar)return null;const h=nar(ar).split(' ').slice(0,4).join(' ');if(!h)return null;
+ if(/^امسينا وامسى الملك لله/.test(h))return {f:'hisn/a/77.m4a',mw:1};
+ for(const c of LIB.cats)for(const x of c.items){if(x.qk)continue;if(nar(x.ar).split(' ').slice(0,4).join(' ')===h)return {f:'hisn/a/'+x.n+'.m4a'}}return null}
+function tahlilAM(){try{const z=ZK.mx;if(!z)return false;const j=z.items.findIndex(it=>it.hn===93);if(j<0)return false;return (zProg('mx')[j]||0)>=z.items[j].n}catch(e){return false}}
 const isExtra=set=>!!(ZK[set]&&(ZK[set].extra||ZK[set].hisn));
-// extra credit: +1 star per extra dhikr finished (once a day each) and +1 minute of game free play (up to 15 extra minutes a day)
-function extraCredit(s){try{const dk=dkey(NOW());const got=star('zx-'+ZS.set+'-'+s.j+'-'+dk,FT('Extra dhikr','ذكر إضافي'));if(!got)return;
- const o=JSON.parse(localStorage.getItem('fastaqim.play')||'{}');o.xd=o.xd||{};if((o.xd[dk]||0)<900){o.bank=(o.bank||0)+60;o.xd[dk]=(o.xd[dk]||0)+60;Object.keys(o.xd).forEach(k=>{if(k<dkey(new Date(NOW()-14*864e5)))delete o.xd[k]});localStorage.setItem('fastaqim.play',JSON.stringify(o))}}catch(e){}}
+// extra credit: +1 star per extra dhikr finished (once a day each) and +1 minute of game free play;
+// and the more you say, the more you get: +2 seconds of free play every count, +1 star every 10 counts (free play capped at 30 extra minutes a day)
+function playAdd(sec){try{const dk=dkey(NOW());const o=JSON.parse(localStorage.getItem('fastaqim.play')||'{}');o.xd=o.xd||{};const add=Math.max(0,Math.min(sec,1800-(o.xd[dk]||0)));if(!add)return;o.bank=(o.bank||0)+add;o.xd[dk]=(o.xd[dk]||0)+add;Object.keys(o.xd).forEach(k=>{if(k<dkey(new Date(NOW()-14*864e5)))delete o.xd[k]});localStorage.setItem('fastaqim.play',JSON.stringify(o))}catch(e){}}
+function plus(txt){const c=$('fzCB');if(!c)return;const e=document.createElement('span');e.className='fz-plus';e.innerHTML=`<i class="ph-fill ph-star"></i>${esc(txt)}`;c.appendChild(e);setTimeout(()=>e.remove(),1300)}
+function extraCredit(s){try{const dk=dkey(NOW());const got=star('zx-'+ZS.set+'-'+s.j+'-'+dk,FT('Extra dhikr','ذكر إضافي'));if(!got)return;playAdd(60);setTimeout(()=>plus('+1'),250)}catch(e){}}
+function countCredit(s,c){try{playAdd(2);if(c%10===0){const dk=dkey(NOW());if(star('zc-'+ZS.set+'-'+s.j+'-'+dk+'-'+c,FT('Extra dhikr','ذكر إضافي')))plus('+1')}}catch(e){}}
+// after 2 extra ones: choose 2 more, all the rest, or stop
+function moreChoice(){const ss=steps(ZS.set),p=zProg(ZS.set),left=ss.filter(x=>!isDone(x,p)).length;if(!left){finish();return}stop();
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(FT('Well done','أحسنت','Baay\'ee gaarii','Waa fiican tahay'))}</h1>${XB}</div><div class="fz-mc2">
+ <p>${esc(FT('You said '+ZS.got+' more. Keep going?','قلت '+N(ZS.got)+' أذكار إضافية. هل تكمل؟','Dabalataan '+ZS.got+' jette. Itti fufta?','Waxaad tiri '+ZS.got+' dheeri ah. Ma sii wadaysaa?'))}</p>
+ <button class="fz-keep" data-m="2">${esc(FT('2 more','ذكران آخران','2 dabalataa','2 kale'))}<i class="ph fz-b ph-arrow-right flip"></i></button>
+ ${left>2?`<button class="fz-keep lt" data-m="all">${esc(FT('All the rest · '+left,'البقية كلها · '+N(left),'Kan hafe hunda · '+left,'Inta hartay oo dhan · '+left))}</button>`:''}
+ <button class="fz-keep gh" data-m="0">${esc(FT('Done for now','يكفي الآن','Amma ga\'a','Hadda waa ku filan'))}</button></div>`);
+ document.querySelectorAll('#sh [data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeSheet();if(m==='0'){zClose();return}ZS.goal=m==='all'?0:(ZS.got||0)+2;const nx=nextOpen();if(nx>=0)go(nx,false)})}
 // after the daily essentials: offer the rest of the chapter on the celebration
 function offerMore(set){const k=XS[set];if(!k||!ZK[k]||!ZK[k].items.length)return;const ss=steps(k),p=zProg(k),left=ss.filter(s=>!isDone(s,p)).length;if(!left)return;
  const c=$('cel');if(!c)return;const x=$('celX');if(!x||c.querySelector('#celMore'))return;
- x.insertAdjacentHTML('beforebegin',`<div class="fz-more"><p>${esc(FT('You did the daily essentials. Keep going with the rest from Hisn al-Muslim, one at a time.','أتممت الأذكار الأساسية. أكمل البقية من حصن المسلم، ذكرًا ذكرًا.','Kan guyyaa guyyaa xumurte. Kan hafe Hisn al-Muslim irraa tokko tokkoon itti fufi.','Waxaad dhammeysay kuwa aasaasiga ah. Sii wad inta kale ee Xisnul Muslim, mid mid.'))}</p><span class="fz-bon"><i class="ph-fill ph-star"></i>${esc(FT('+1 star and +1 min free play for each one','+١ نجمة و+١ دقيقة لعب حر لكل ذكر','Tokkoo tokkoon: +1 ★ fi tapha bilisaa daqiiqaa +1','Mid kasta: +1 ★ iyo +1 daqiiqo ciyaar xor ah'))}</span>
- <button id="celMore" class="fz-keep">${esc(FT('Keep going · '+left+' more','أكمل · '+N(left)+' أذكار','Itti fufi · '+left,'Sii wad · '+left))}<i class="ph-bold ph-arrow-right flip"></i></button></div>`);
+ x.insertAdjacentHTML('beforebegin',`<div class="fz-more"><p>${esc(FT('You did the daily essentials. Want a little more? Start with 2, then choose again.','أتممت الأذكار الأساسية. تريد المزيد؟ ابدأ بذكرين ثم اختر من جديد.','Kan guyyaa guyyaa xumurte. Kan hafe Hisn al-Muslim irraa tokko tokkoon itti fufi.','Waxaad dhammeysay kuwa aasaasiga ah. Sii wad inta kale ee Xisnul Muslim, mid mid.'))}</p><span class="fz-bon"><i class="ph-fill ph-star"></i>${esc(FT('+1 star and +1 min free play for each one, and more for every count','+١ نجمة و+١ دقيقة لعب حر لكل ذكر، وزيادة مع كل عدّة','Tokkoo tokkoon: +1 ★ fi tapha bilisaa daqiiqaa +1','Mid kasta: +1 ★ iyo +1 daqiiqo ciyaar xor ah'))}</span>
+ <button id="celMore" class="fz-keep">${esc(FT('2 more','ذكران آخران','2 dabalataa','2 kale'))}<i class="ph fz-b ph-arrow-right flip"></i></button>${left>2?`<button id="celAll" class="fz-keep lt">${esc(FT('All the rest · '+left,'البقية كلها · '+N(left),'Kan hafe hunda · '+left,'Inta hartay oo dhan · '+left))}</button>`:''}</div>`);
  const h2=c.querySelector('h2');if(h2)h2.textContent=FT('Daily essentials done. May Allah accept it.','أتممت الأذكار الأساسية. تقبّل الله منك.','Kan guyyaa xumurte. Rabbiin si irraa haa fudhatu.','Kuwii aasaasiga ahaa waad dhammeysay. Alle ha kaa aqbalo.');
  x.textContent=FT('Done for now','يكفي الآن','Amma ga\'a','Hadda waa ku filan');x.classList.add('fz-lt');
- $('celMore').onclick=()=>{c.classList.remove('on');stop();window.zOpen(k)}}
+ $('celMore').onclick=()=>{c.classList.remove('on');stop();window.zOpen(k);ZS.goal=2;ZS.got=0};const al=$('celAll');if(al)al.onclick=()=>{c.classList.remove('on');stop();window.zOpen(k)}}
+
+/* ---------- the Hisn al-Muslim book inside the site, page by page (works offline once opened) ---------- */
+const BOOK_N=163,pg=i=>ROOT+'hisn/pages/p-'+String(i).padStart(3,'0')+'.jpg';
+function pre(list){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({fqPre:list})}catch(e){}}
+function book(){popClose();stop();let z=+(localStorage.getItem('fq.bookz')||1);const el=document.createElement('div');el.className='fz-book';el.id='fzBk2';
+ el.innerHTML=`<div class="fz-hd"><button class="fz-ib" data-bx aria-label="${esc(FT('Back','رجوع','Deebi\'i','Dib u noqo'))}"><i class="ph ph-arrow-left flip"></i></button><h1>${esc(FT('Hisn al-Muslim','حصن المسلم','Hisn al-Muslim','Xisnul Muslim'))}</h1><span class="fz-bz"><button class="fz-ib" data-z="-1" aria-label="${esc(FT('Smaller','أصغر','Xiqqeessi','Yaree'))}"><i class="ph ph-minus"></i></button><button class="fz-ib" data-z="1" aria-label="${esc(FT('Bigger','أكبر','Guddisi','Weyneey'))}"><i class="ph ph-plus"></i></button></span></div>
+ <div class="fz-bs" id="fzBs">${Array.from({length:BOOK_N},(_,k)=>`<figure data-p="${k+1}"><img loading="lazy" decoding="async" src="${pg(k+1)}" alt="${esc(FT('Page '+(k+1),'صفحة '+N(k+1)))}" width="1003" height="1298"><figcaption>${N(k+1)}</figcaption></figure>`).join('')}</div>`;
+ $('zr').appendChild(el);const bs=el.querySelector('#fzBs');const setZ=()=>{bs.style.setProperty('--bz',z);localStorage.setItem('fq.bookz',z)};setZ();
+ const at=+(localStorage.getItem('fq.bookp')||1);requestAnimationFrame(()=>{el.classList.add('on');const f=bs.querySelector(`[data-p="${at}"]`);if(f&&at>1)bs.scrollTop=f.offsetTop-8});
+ let t=0;bs.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const fs=[...bs.children];const y=bs.scrollTop+bs.clientHeight/3;const f=fs.find(x=>x.offsetTop+x.offsetHeight>y);if(f)localStorage.setItem('fq.bookp',f.dataset.p)},200)},{passive:true});
+ el.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const p=bs.scrollTop/Math.max(1,bs.scrollHeight);z=Math.max(1,Math.min(2.5,+(z+(+b.dataset.z)*.5).toFixed(1)));setZ();bs.scrollTop=p*bs.scrollHeight});
+ el.querySelector('[data-bx]').onclick=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),220)};
+ pre(Array.from({length:BOOK_N},(_,k)=>pg(k+1)))}
+// everything in a set is saved on the phone when it is opened, so it plays offline later
+function preSet(set){try{const L=[];steps(set).forEach(s=>qFor(s).forEach(x=>L.push(ROOT+x.f)));pre([...new Set(L)])}catch(e){}}
 
 /* ---------- take over the old reader ---------- */
 const oldClose=window.zClose;
-window.zOpen=function(set,at){const z=ZK[set];if(!z)return;delete CACHE[set];ZS={set,i:0};const ss=steps(set),p=zProg(set);let i=ss.findIndex(s=>!isDone(s,p));if(i<0)i=0;if(at!=null&&at>=0&&at<ss.length)i=at;
+window.zOpen=function(set,at){const z=ZK[set];if(!z)return;delete CACHE[set];ZS={set,i:0};setTimeout(()=>preSet(set),1500);const ss=steps(set),p=zProg(set);let i=ss.findIndex(s=>!isDone(s,p));if(i<0)i=0;if(at!=null&&at>=0&&at<ss.length)i=at;
  build();$('zr').classList.add('on');document.body.style.overflow='hidden';$('fzTitle').textContent=z.t;
  const start=()=>go(i,false);if(W)start();else{paint0();loadWords().then(()=>{if(ZS&&ZS.set===set)start()})}};
 function paint0(){ZS.i=ZS.i||0;AU.q=qFor(cur());paint()}
 window.zDraw=function(){if(!ZS)return;if(!$('fzB')){build();$('fzTitle').textContent=ZK[ZS.set].t}const ss=steps(ZS.set);if(ZS.i>=ss.length)ZS.i=ss.length-1;AU.q=qFor(cur());paint()};
 window.zNext=function(){if(ZS)go(ZS.i+1,false)};
 window.zTap=tapCount;window.zIndex=function(){};
-window.zClose=function(){popClose();menuClose();stop();try{A.removeAttribute('src');A.load()}catch(e){}$('zr').classList.remove('fz');return oldClose.apply(this,arguments)};
-window.FQZ={steps,go,st,A,AU,tapCount,wordSheet,options,cur,WA,sayWord};
+window.zClose=function(){const bk=$('fzBk2');if(bk)bk.remove();if(TG.mv){clearTimeout(TG.mv);TG.mv=0}popClose();menuClose();stop();try{A.removeAttribute('src');A.load()}catch(e){}$('zr').classList.remove('fz');return oldClose.apply(this,arguments)};
+window.FQZ={steps,go,st,A,AU,tapCount,wordSheet,options,cur,WA,sayWord,book,timesFor,get AL(){return AL},TG};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ZS&&$('fzD'))paintPlayer()});
 // a reader already open (deep link) gets the new one
 if(ZS&&$('zr').classList.contains('on')){const s=ZS.set;window.zOpen(s)}

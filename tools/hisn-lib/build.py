@@ -12,6 +12,7 @@ QMAP={75:['2:255'],71:['2:255'],76:QULS,99:QULS,70:QULS,101:['2:285','2:286'],4:
 cats=[];keep=drop=0;qkeys=set();dropped=[]
 def car(t):
     t=t.replace('\u0640','')                      # tatweel (stretch line) is only typography
+    t=re.sub(r'(أَ?عو?ذُ)(بِكَ)',r'\1 \2',t)          # typo in the source: أعوذُبِكَ is two words, أعوذُ بِكَ
     t=re.sub(r'(^|\s)[\u064B-\u0652\u0670]+',r'\1',t)   # a stray vowel mark with no letter (typo in the source) would show as a dotted circle
     t=re.sub(r'\s+([،,.؛:])',r'\1',t)             # no space before punctuation
     t=re.sub(r'\s*[(（][^()]*(?:مر[ّ]?[اةت]|مرة|ثلاث|سبع|عشر|مائة|مئة|حين|إذا|يصبح|يمسي)[^()]*[)）]\s*\.?\s*$','',t.strip())  # the book's "(say it 3 times)" note: the counter shows it
