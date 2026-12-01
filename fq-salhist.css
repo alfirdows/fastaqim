@@ -42,3 +42,14 @@ button.fsh-c:not([disabled]):active{transform:scale(.94)}
 .fsh-cv{font-size:10px;margin-inline-start:3px;vertical-align:middle;opacity:.7}
 #yp>div:nth-child(2){cursor:pointer}
 .nowc .fsh-hl,.nowc .fsh-hl *{color:var(--ink)!important}.nowc .fsh-hl{background:var(--card)!important}.nowc .fsh-hl>i:first-child{color:var(--acc)!important}.nowc .fsh-hl>i:last-child{color:var(--sub)!important}
+.fsh-l{border:0;background:none;padding:4px 0 6px;border-radius:12px;font:inherit;color:inherit}
+.fsh-l.on{background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset}
+.fsh-lx{display:flex;gap:10px;align-items:center;margin:-6px 0 14px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fsh-lx b{display:block;font-size:14px}.fsh-lx small{display:block;font-size:13px;color:var(--sub);line-height:1.45}
+#sh .opt small{display:block}
+.ci-go{margin-inline-start:auto;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:17px;flex:none}
+.cir2 .ci-go+*{margin-inline-start:6px}
+.lgs{position:relative;margin:2px 0 10px}.lgs i{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:17px}
+.lgs input{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;padding-inline-start:40px}
+.lgen{display:block;font-size:11.5px;color:var(--sub);font-weight:400;margin-top:1px}
+#sh .lgx [data-lg][hidden]{display:none}
