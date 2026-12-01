@@ -288,6 +288,15 @@ const ASK=/^\s*(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?|please\s+)?(?:
 function cleanAsk(v){const m=v.match(ASK);if(!m||!m[0].trim())return null;let t=v.slice(m[0].length).replace(/\b(please|for me)\b/gi,'').replace(/[?؟]+\s*$/,'').replace(/\s{2,}/g,' ').trim();if(!t)return null;return t[0].toUpperCase()+t.slice(1)}
 {const f=$('qa');if(f&&f.onsubmit){const _s=f.onsubmit;f.onsubmit=function(e){const v=($('qaIn').value||'').trim(),c=v&&cleanAsk(v);const r=_s.apply(this,arguments);
  if(c&&S.tasks[0]&&S.tasks[0].t.trim()===v){const t=S.tasks[0];t.t=c;t.st=suggest(c);save();R.todo();setTimeout(()=>taskSteps(t.id),120)}return r}}}
+
+/* Report a problem from any page: a small flag in each page's top bar takes a picture of the screen right away */
+function addReport(){$$('section.scr>.hd,#s-home>.fh').forEach(h=>{if(h.querySelector('.wk-rp'))return;const b=document.createElement('button');b.type='button';b.className='ib wk-rp';b.setAttribute('aria-label',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'));b.innerHTML=IC('flag',18);
+ b.onclick=e=>{e.stopPropagation();vib(8);if(window.fqReport)fqReport();else if(window.fbSheet)fbSheet('problem')};
+ if(h.classList.contains('fh')){const n=h.querySelector('[data-go="notif"]');if(n)n.before(b);else h.appendChild(b);return}
+ if(h.classList.contains('sub')){const l=h.lastElementChild;if(l&&l.tagName==='SPAN'&&!l.textContent.trim())l.replaceWith(b);else h.appendChild(b);return}
+ const h1=h.querySelector(':scope>h1');const f=h1?h1.nextElementSibling:null;if(f)f.before(b);else h.appendChild(b)})}
+try{addReport();new MutationObserver(()=>addReport()).observe(document.body,{childList:true})}catch(e){}
+{const _g=window.go;if(typeof _g==='function')window.go=function(){const r=_g.apply(this,arguments);try{addReport()}catch(e){}return r}}
 try{mountSteady()}catch(e){}
 window.FQWK={blocksOn,blockSheet,taskSteps,weekSheet,suggest,seedList,isOff,titleOn,steadyFilm,activeDays};
 })();
