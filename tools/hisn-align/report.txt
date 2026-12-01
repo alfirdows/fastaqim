@@ -1,2 +1,258 @@
-
+KEEP hisn/clips/bismika-rabbi.m4a: 13.0s score 0.93
+KEEP hisn/clips/bismika-amutu.m4a: 3.3s score 0.82
+KEEP hisn/clips/subhanallah.m4a: 1.6s score 0.95
+KEEP hisn/clips/alhamdulillah.m4a: 1.8s score 0.93
+KEEP hisn/clips/allahu-akbar.m4a: 1.7s score 1.00
+KEEP hisn/clips/m-asbahna.m4a: 31.8s score 0.94
+KEEP hisn/clips/m-bika-asbahna.m4a: 8.5s score 0.95
+KEEP hisn/clips/sayyid-istighfar.m4a: 21.1s score 0.92
+KEEP hisn/clips/bismillah-la-yadurr.m4a: 8.5s score 0.91
+KEEP hisn/a/84.m4a: 35.9s score 0.91
+KEEP hisn/a/87.m4a: 13.0s score 0.83
+KEEP hisn/clips/subhan-adada.m4a: 8.8s score 0.89
+KEEP hisn/clips/subhan-wabihamdih.m4a: 2.7s score 0.90
+KEEP hisn/clips/astaghfir-atub.m4a: 3.2s score 0.89
+KEEP hisn/clips/e-bika-amsayna.m4a: 7.5s score 0.90
+KEEP hisn/clips/audhu-kalimat.m4a: 5.1s score 0.85
+KEEP hisn/clips/istiadha.m4a: 3.2s score 0.90
+CUT hisn/a/1.m4a: 13.2s -> 6.41-13.15 (removed 6.4s before, 0.0s after) score 0.96
+CUT hisn/a/2.m4a: 31.9s -> 0.62-31.00 (removed 0.6s before, 0.9s after) score 0.94
+CUT hisn/a/3.m4a: 11.0s -> 0.94-11.01 (removed 0.9s before, 0.0s after) score 0.92
+CUT hisn/a/5.m4a: 14.4s -> 5.44-14.43 (removed 5.4s before, 0.0s after) score 0.97
+CUT hisn/a/7.m4a: 9.8s -> 6.45-9.79 (removed 6.4s before, 0.0s after) score 0.96
+CUT hisn/a/8.m4a: 8.3s -> 0.54-6.51 (removed 0.5s before, 1.8s after) score 0.91
+CUT hisn/a/9.m4a: 8.4s -> 5.87-7.25 (removed 5.9s before, 1.2s after) score 0.92
+CUT hisn/a/10.m4a: 12.7s -> 5.35-11.70 (removed 5.4s before, 1.0s after) score 0.87
+CUT hisn/a/13.m4a: 17.2s -> 7.25-17.18 (removed 7.3s before, 0.0s after) score 0.85
+CUT hisn/a/14.m4a: 8.0s -> 1.04-6.81 (removed 1.0s before, 1.2s after) score 0.94
+CUT hisn/a/16.m4a: 15.2s -> 6.39-15.23 (removed 6.4s before, 0.0s after) score 0.92
+CUT hisn/a/17.m4a: 17.8s -> 1.10-15.53 (removed 1.1s before, 2.3s after) score 0.93
+CUT hisn/a/19.m4a: 95.1s -> 5.56-93.02 (removed 5.6s before, 2.1s after) score 0.91
+CUT hisn/a/20.m4a: 29.0s -> 0.54-26.65 (removed 0.5s before, 2.3s after) score 0.85
+CUT hisn/a/22.m4a: 19.2s -> 6.02-14.47 (removed 6.0s before, 4.7s after) score 0.94
+CUT hisn/a/23.m4a: 22.9s -> 0.54-18.90 (removed 0.5s before, 4.0s after) score 0.89
+CUT hisn/a/24.m4a: 7.5s -> 0.90-7.49 (removed 0.9s before, 0.0s after) score 0.92
+CUT hisn/a/25.m4a: 22.0s -> 1.02-22.05 (removed 1.0s before, 0.0s after) score 0.92
+CUT hisn/a/27.m4a: 28.0s -> 6.04-27.97 (removed 6.0s before, 0.0s after) score 0.93
+CUT hisn/a/28.m4a: 12.3s -> 0.56-12.26 (removed 0.6s before, 0.0s after) score 0.97
+CUT hisn/a/29.m4a: 79.8s -> 1.22-79.12 (removed 1.2s before, 0.7s after) score 0.94
+CUT hisn/a/30.m4a: 30.0s -> 0.92-29.98 (removed 0.9s before, 0.0s after) score 0.96
+CUT hisn/a/32.m4a: 96.4s -> 0.64-96.42 (removed 0.6s before, 0.0s after) score 0.85
+CUT hisn/a/33.m4a: 10.2s -> 5.30-7.85 (removed 5.3s before, 2.4s after) score 0.96
+CUT hisn/a/34.m4a: 7.3s -> 0.54-6.20 (removed 0.5s before, 1.1s after) score 0.86
+CUT hisn/a/35.m4a: 6.1s -> 0.82-6.14 (removed 0.8s before, 0.0s after) score 0.93
+CUT hisn/a/36.m4a: 17.0s -> 0.00-16.07 (removed 0.0s before, 0.9s after) score 0.93
+CUT hisn/a/37.m4a: 7.3s -> 0.62-6.48 (removed 0.6s before, 0.8s after) score 0.84
+CUT hisn/a/38.m4a: 8.0s -> 5.43-8.03 (removed 5.4s before, 0.0s after) score 0.90
+KEEP hisn/a/39.m4a: 7.7s score 0.92
+CUT hisn/a/40.m4a: 32.3s -> 0.70-30.33 (removed 0.7s before, 2.0s after) score 0.93
+CUT hisn/a/41.m4a: 9.7s -> 4.87-7.35 (removed 4.9s before, 2.3s after) score 0.98
+CUT hisn/a/42.m4a: 7.1s -> 0.70-7.07 (removed 0.7s before, 0.0s after) score 0.90
+CUT hisn/a/43.m4a: 6.1s -> 0.78-6.08 (removed 0.8s before, 0.0s after) score 0.90
+CUT hisn/a/44.m4a: 20.0s -> 0.90-19.34 (removed 0.9s before, 0.7s after) score 0.94
+CUT hisn/a/45.m4a: 7.1s -> 0.72-6.45 (removed 0.7s before, 0.6s after) score 0.88
+CUT hisn/a/46.m4a: 12.6s -> 0.00-11.71 (removed 0.0s before, 0.9s after) score 0.82
+CUT hisn/a/47.m4a: 19.6s -> 1.30-19.62 (removed 1.3s before, 0.0s after) score 0.95
+CUT hisn/a/48.m4a: 11.6s -> 6.95-10.70 (removed 7.0s before, 0.9s after) score 0.85
+CUT hisn/a/49.m4a: 13.0s -> 1.08-13.02 (removed 1.1s before, 0.0s after) score 0.88
+CUT hisn/a/51.m4a: 16.8s -> 0.64-16.80 (removed 0.6s before, 0.0s after) score 0.95
+CUT hisn/a/52.m4a: 33.3s -> 6.87-33.34 (removed 6.9s before, 0.0s after) score 0.91
+CUT hisn/a/53.m4a: 37.3s -> 9.25-37.34 (removed 9.2s before, 0.0s after) score 0.98
+CUT hisn/a/54.m4a: 24.0s -> 0.76-23.06 (removed 0.8s before, 0.9s after) score 0.95
+CUT hisn/a/55.m4a: 24.0s -> 8.52-24.03 (removed 8.5s before, 0.0s after) score 0.97
+CUT hisn/a/56.m4a: 20.0s -> 1.16-20.03 (removed 1.2s before, 0.0s after) score 0.94
+CUT hisn/a/57.m4a: 17.0s -> 0.84-17.02 (removed 0.8s before, 0.0s after) score 0.95
+CUT hisn/a/58.m4a: 23.0s -> 0.62-22.19 (removed 0.6s before, 0.8s after) score 0.94
+CUT hisn/a/59.m4a: 6.0s -> 1.08-6.05 (removed 1.1s before, 0.0s after) score 0.93
+CUT hisn/a/60.m4a: 19.0s -> 1.12-18.24 (removed 1.1s before, 0.8s after) score 0.94
+CUT hisn/a/61.m4a: 5.4s -> 0.72-5.44 (removed 0.7s before, 0.0s after) score 0.95
+CUT hisn/a/62.m4a: 70.9s -> 0.00-70.26 (removed 0.0s before, 0.7s after) score 0.95
+CUT hisn/a/63.m4a: 21.0s -> 0.00-19.96 (removed 0.0s before, 1.1s after) score 0.95
+KEEP hisn/a/64.m4a: 28.0s score 0.95
+CUT hisn/a/65.m4a: 16.6s -> 0.74-16.61 (removed 0.7s before, 0.0s after) score 0.95
+CUT hisn/a/66.m4a: 21.0s -> 8.71-11.91 (removed 8.7s before, 9.0s after) score 0.85
+CUT hisn/a/67.m4a: 23.0s -> 1.12-22.98 (removed 1.1s before, 0.0s after) score 0.94
+CUT hisn/a/68.m4a: 35.9s -> 1.02-35.26 (removed 1.0s before, 0.6s after) score 0.94
+CUT hisn/a/69.m4a: 24.0s -> 0.00-6.46 (removed 0.0s before, 17.5s after) score 0.99
+CUT hisn/a/73.m4a: 14.0s -> 1.22-13.32 (removed 1.2s before, 0.7s after) score 0.94
+CUT hisn/a/74.m4a: 114.3s -> 4.02-113.39 (removed 4.0s before, 0.9s after) score 0.94
+CUT hisn/a/77.m4a: 53.9s -> 0.86-40.85 (removed 0.9s before, 13.0s after) score 0.95
+CUT hisn/a/78.m4a: 23.0s -> 1.08-22.98 (removed 1.1s before, 0.0s after) score 0.92
+CUT hisn/a/79.m4a: 27.0s -> 0.74-26.34 (removed 0.7s before, 0.6s after) score 0.92
+CUT hisn/a/80.m4a: 25.0s -> 0.84-20.79 (removed 0.8s before, 4.2s after) score 0.96
+CUT hisn/a/81.m4a: 11.0s -> 0.62-11.01 (removed 0.6s before, 0.0s after) score 0.97
+CUT hisn/a/82.m4a: 32.0s -> 0.00-26.53 (removed 0.0s before, 5.4s after) score 0.81
+CUT hisn/a/83.m4a: 10.0s -> 0.70-7.57 (removed 0.7s before, 2.4s after) score 0.93
+CUT hisn/a/85.m4a: 28.0s -> 0.60-26.95 (removed 0.6s before, 1.0s after) score 0.92
+CUT hisn/a/86.m4a: 12.0s -> 0.00-8.79 (removed 0.0s before, 3.2s after) score 0.92
+CUT hisn/a/88.m4a: 15.0s -> 0.86-15.01 (removed 0.9s before, 0.0s after) score 0.90
+KEEP hisn/a/89.m4a: 21.0s score 0.41
+CUT hisn/a/91.m4a: 5.0s -> 0.00-2.73 (removed 0.0s before, 2.3s after) score 0.92
+CUT hisn/a/92.m4a: 18.0s -> 0.00-11.13 (removed 0.0s before, 6.8s after) score 0.93
+CUT hisn/a/93.m4a: 15.0s -> 0.00-10.29 (removed 0.0s before, 4.7s after) score 0.94
+CUT hisn/a/94.m4a: 16.0s -> 0.00-12.88 (removed 0.0s before, 3.1s after) score 0.86
+CUT hisn/a/95.m4a: 12.0s -> 0.54-9.11 (removed 0.5s before, 2.9s after) score 0.93
+CUT hisn/a/96.m4a: 8.0s -> 0.64-7.29 (removed 0.6s before, 0.7s after) score 0.84
+CUT hisn/a/97.m4a: 10.0s -> 0.00-5.55 (removed 0.0s before, 4.5s after) score 0.94
+CUT hisn/a/98.m4a: 9.8s -> 0.62-4.73 (removed 0.6s before, 5.0s after) score 0.93
+CUT hisn/a/100.m4a: 61.9s -> 5.56-61.86 (removed 5.6s before, 0.0s after) score 0.85
+CUT hisn/a/102.m4a: 17.0s -> 0.00-15.81 (removed 0.0s before, 1.2s after) score 0.94
+CUT hisn/a/103.m4a: 21.0s -> 0.98-20.99 (removed 1.0s before, 0.0s after) score 0.96
+CUT hisn/a/104.m4a: 8.0s -> 0.64-4.95 (removed 0.6s before, 3.1s after) score 0.94
+CUT hisn/a/105.m4a: 4.0s -> 0.88-4.03 (removed 0.9s before, 0.0s after) score 0.90
+CUT hisn/a/106.m4a: 16.0s -> 0.58-12.58 (removed 0.6s before, 3.4s after) score 0.89
+CUT hisn/a/107.m4a: 48.9s -> 0.70-48.93 (removed 0.7s before, 0.0s after) score 0.94
+KEEP hisn/a/108.m4a: 14.0s score 0.89
+KEEP hisn/a/109.m4a: 27.0s score 0.92
+CUT hisn/a/110.m4a: 8.0s -> 0.00-7.21 (removed 0.0s before, 0.8s after) score 0.78
+CUT hisn/a/111.m4a: 31.1s -> 0.00-29.65 (removed 0.0s before, 1.4s after) score 0.96
+CUT hisn/a/112.m4a: 19.4s -> 6.36-19.39 (removed 6.4s before, 0.0s after) score 0.96
+CUT hisn/a/113.m4a: 22.7s -> 8.17-21.53 (removed 8.2s before, 1.1s after) score 0.92
+CUT hisn/a/114.m4a: 22.0s -> 4.14-22.02 (removed 4.1s before, 0.0s after) score 0.93
+CUT hisn/a/115.m4a: 5.7s -> 1.02-4.45 (removed 1.0s before, 1.2s after) score 0.50
+CUT hisn/a/116.m4a: 43.3s -> 5.92-43.26 (removed 5.9s before, 0.0s after) score 0.91
+CUT hisn/a/117.m4a: 17.9s -> 0.00-17.23 (removed 0.0s before, 0.7s after) score 0.95
+CUT hisn/a/118.m4a: 38.3s -> 0.80-36.43 (removed 0.8s before, 1.8s after) score 0.94
+CUT hisn/a/119.m4a: 22.9s -> 6.05-21.96 (removed 6.0s before, 1.0s after) score 0.95
+CUT hisn/a/120.m4a: 50.0s -> 5.20-49.24 (removed 5.2s before, 0.8s after) score 0.94
+CUT hisn/a/121.m4a: 14.9s -> 0.00-13.66 (removed 0.0s before, 1.3s after) score 0.95
+CUT hisn/a/122.m4a: 27.0s -> 5.78-26.10 (removed 5.8s before, 0.9s after) score 0.96
+KEEP hisn/a/123.m4a: 12.9s score 0.91
+KEEP hisn/a/124.m4a: 7.0s score 0.96
+CUT hisn/a/125.m4a: 6.8s -> 1.25-6.78 (removed 1.2s before, 0.0s after) score 0.82
+CUT hisn/a/126.m4a: 18.0s -> 10.75-17.98 (removed 10.8s before, 0.0s after) score 0.93
+CUT hisn/a/127.m4a: 10.0s -> 0.00-9.34 (removed 0.0s before, 0.6s after) score 0.95
+CUT hisn/a/128.m4a: 4.5s -> 0.00-3.28 (removed 0.0s before, 1.3s after) score 0.89
+CUT hisn/a/129.m4a: 33.1s -> 6.74-33.12 (removed 6.7s before, 0.0s after) score 0.92
+CUT hisn/a/130.m4a: 51.9s -> 0.70-46.20 (removed 0.7s before, 5.7s after) score 0.88
+CUT hisn/a/131.m4a: 16.7s -> 3.69-15.68 (removed 3.7s before, 1.0s after) score 0.95
+CUT hisn/a/132.m4a: 9.0s -> 5.98-9.02 (removed 6.0s before, 0.0s after) score 0.85
+CUT hisn/a/133.m4a: 10.5s -> 4.17-9.78 (removed 4.2s before, 0.7s after) score 0.90
+KEEP hisn/a/134.m4a: 4.0s score 0.65
+CUT hisn/a/135.m4a: 11.8s -> 0.62-10.33 (removed 0.6s before, 1.5s after) score 0.95
+CUT hisn/a/136.m4a: 14.0s -> 5.85-14.02 (removed 5.8s before, 0.0s after) score 0.91
+CUT hisn/a/137.m4a: 17.2s -> 1.22-14.73 (removed 1.2s before, 2.5s after) score 0.95
+CUT hisn/a/138.m4a: 14.8s -> 6.49-13.45 (removed 6.5s before, 1.4s after) score 0.90
+CUT hisn/a/139.m4a: 16.9s -> 6.65-15.91 (removed 6.6s before, 1.0s after) score 0.94
+CUT hisn/a/140.m4a: 21.3s -> 8.07-20.18 (removed 8.1s before, 1.1s after) score 0.94
+CUT hisn/a/141.m4a: 7.7s -> 5.29-7.68 (removed 5.3s before, 0.0s after) score 0.68
+CUT hisn/a/142.m4a: 2.1s -> 0.00-1.49 (removed 0.0s before, 0.6s after) score 0.78
+KEEP hisn/a/143.m4a: 3.5s score 0.91
+CUT hisn/a/145.m4a: 35.4s -> 7.91-34.70 (removed 7.9s before, 0.7s after) score 0.95
+CUT hisn/a/146.m4a: 23.2s -> 5.74-22.31 (removed 5.7s before, 0.9s after) score 0.92
+CUT hisn/a/147.m4a: 10.7s -> 5.94-10.69 (removed 5.9s before, 0.0s after) score 0.95
+CUT hisn/a/148.m4a: 8.3s -> 0.66-5.75 (removed 0.7s before, 2.5s after) score 0.82
+CUT hisn/a/150.m4a: 13.1s -> 6.18-13.09 (removed 6.2s before, 0.0s after) score 0.83
+CUT hisn/a/151.m4a: 18.1s -> 0.72-18.08 (removed 0.7s before, 0.0s after) score 0.96
+CUT hisn/a/152.m4a: 29.1s -> 0.66-28.18 (removed 0.7s before, 0.9s after) score 0.92
+CUT hisn/a/154.m4a: 19.4s -> 6.38-16.21 (removed 6.4s before, 3.2s after) score 0.92
+CUT hisn/a/155.m4a: 31.4s -> 6.38-29.26 (removed 6.4s before, 2.1s after) score 0.92
+CUT hisn/a/156.m4a: 47.3s -> 6.00-47.33 (removed 6.0s before, 0.0s after) score 0.92
+KEEP hisn/a/157.m4a: 32.7s score 0.93
+KEEP hisn/a/158.m4a: 22.2s score 0.95
+CUT hisn/a/159.m4a: 19.0s -> 0.00-17.82 (removed 0.0s before, 1.2s after) score 0.92
+CUT hisn/a/161.m4a: 5.1s -> 0.58-5.12 (removed 0.6s before, 0.0s after) score 0.89
+CUT hisn/a/162.m4a: 29.7s -> 4.88-27.51 (removed 4.9s before, 2.2s after) score 0.95
+CUT hisn/a/163.m4a: 10.9s -> 5.35-10.01 (removed 5.3s before, 0.9s after) score 0.90
+CUT hisn/a/164.m4a: 10.4s -> 5.21-9.79 (removed 5.2s before, 0.6s after) score 0.83
+CUT hisn/a/165.m4a: 25.4s -> 5.20-25.44 (removed 5.2s before, 0.0s after) score 0.80
+CUT hisn/a/166.m4a: 13.0s -> 7.33-13.02 (removed 7.3s before, 0.0s after) score 0.88
+KEEP hisn/a/167.m4a: 16.0s score 0.94
+CUT hisn/a/168.m4a: 14.4s -> 6.59-13.20 (removed 6.6s before, 1.2s after) score 0.94
+CUT hisn/a/169.m4a: 18.0s -> 5.77-18.02 (removed 5.8s before, 0.0s after) score 0.85
+KEEP hisn/a/170.m4a: 9.0s score 0.86
+CUT hisn/a/171.m4a: 9.2s -> 0.00-8.31 (removed 0.0s before, 0.9s after) score 0.87
+CUT hisn/a/172.m4a: 9.6s -> 5.97-8.42 (removed 6.0s before, 1.2s after) score 0.95
+CUT hisn/a/173.m4a: 9.2s -> 5.28-9.25 (removed 5.3s before, 0.0s after) score 0.85
+CUT hisn/a/174.m4a: 16.4s -> 5.43-15.43 (removed 5.4s before, 1.0s after) score 0.94
+CUT hisn/a/175.m4a: 23.6s -> 4.92-23.65 (removed 4.9s before, 0.0s after) score 0.97
+CUT hisn/a/176.m4a: 13.1s -> 5.91-13.06 (removed 5.9s before, 0.0s after) score 0.87
+CUT hisn/a/178.m4a: 15.0s -> 3.62-14.98 (removed 3.6s before, 0.0s after) score 0.94
+CUT hisn/a/179.m4a: 20.3s -> 0.00-19.36 (removed 0.0s before, 1.0s after) score 0.93
+CUT hisn/a/180.m4a: 16.4s -> 6.75-16.38 (removed 6.8s before, 0.0s after) score 0.97
+CUT hisn/a/181.m4a: 12.3s -> 0.00-11.17 (removed 0.0s before, 1.1s after) score 0.94
+CUT hisn/a/182.m4a: 14.1s -> 6.81-13.30 (removed 6.8s before, 0.8s after) score 0.91
+CUT hisn/a/183.m4a: 13.2s -> 7.57-11.74 (removed 7.6s before, 1.4s after) score 0.91
+CUT hisn/a/184.m4a: 16.4s -> 5.65-15.22 (removed 5.6s before, 1.2s after) score 0.97
+CUT hisn/a/185.m4a: 21.0s -> 4.96-20.02 (removed 5.0s before, 0.9s after) score 0.97
+CUT hisn/a/186.m4a: 10.5s -> 5.91-9.81 (removed 5.9s before, 0.7s after) score 0.88
+CUT hisn/a/187.m4a: 22.0s -> 7.07-21.10 (removed 7.1s before, 0.9s after) score 0.97
+CUT hisn/a/188.m4a: 23.0s -> 3.22-22.98 (removed 3.2s before, 0.0s after) score 0.98
+CUT hisn/a/189.m4a: 11.0s -> 6.79-10.21 (removed 6.8s before, 0.8s after) score 0.99
+CUT hisn/a/190.m4a: 14.1s -> 5.47-13.38 (removed 5.5s before, 0.7s after) score 0.99
+CUT hisn/a/191.m4a: 30.2s -> 4.44-30.18 (removed 4.4s before, 0.0s after) score 0.93
+CUT hisn/a/192.m4a: 13.8s -> 5.59-12.77 (removed 5.6s before, 1.0s after) score 0.92
+CUT hisn/a/193.m4a: 9.2s -> 5.07-8.39 (removed 5.1s before, 0.8s after) score 0.90
+CUT hisn/a/194.m4a: 15.6s -> 5.66-14.91 (removed 5.7s before, 0.6s after) score 0.91
+CUT hisn/a/195.m4a: 21.2s -> 3.00-20.52 (removed 3.0s before, 0.7s after) score 0.90
+CUT hisn/a/196.m4a: 15.0s -> 3.22-14.30 (removed 3.2s before, 0.7s after) score 0.88
+CUT hisn/a/198.m4a: 9.2s -> 6.19-8.41 (removed 6.2s before, 0.8s after) score 0.96
+CUT hisn/a/199.m4a: 16.7s -> 3.78-16.67 (removed 3.8s before, 0.0s after) score 0.92
+CUT hisn/a/200.m4a: 10.1s -> 6.25-9.16 (removed 6.3s before, 0.9s after) score 0.87
+CUT hisn/a/201.m4a: 9.3s -> 5.07-8.59 (removed 5.1s before, 0.7s after) score 0.96
+CUT hisn/a/202.m4a: 14.3s -> 5.21-13.41 (removed 5.2s before, 0.9s after) score 0.96
+CUT hisn/a/203.m4a: 14.7s -> 5.66-14.69 (removed 5.7s before, 0.0s after) score 0.94
+CUT hisn/a/205.m4a: 15.1s -> 5.32-15.07 (removed 5.3s before, 0.0s after) score 0.95
+KEEP hisn/a/206.m4a: 45.5s score 0.86
+CUT hisn/a/207.m4a: 71.1s -> 6.88-68.60 (removed 6.9s before, 2.5s after) score 0.90
+CUT hisn/a/208.m4a: 38.6s -> 5.56-37.40 (removed 5.6s before, 1.2s after) score 0.93
+CUT hisn/a/209.m4a: 24.9s -> 5.79-24.18 (removed 5.8s before, 0.7s after) score 0.93
+CUT hisn/a/210.m4a: 7.7s -> 5.60-7.06 (removed 5.6s before, 0.7s after) score 0.84
+CUT hisn/a/211.m4a: 10.9s -> 5.75-10.07 (removed 5.7s before, 0.8s after) score 0.96
+CUT hisn/a/212.m4a: 11.2s -> 5.61-11.23 (removed 5.6s before, 0.0s after) score 0.96
+CUT hisn/a/213.m4a: 10.3s -> 0.00-8.38 (removed 0.0s before, 1.9s after) score 0.95
+CUT hisn/a/214.m4a: 14.6s -> 4.06-13.69 (removed 4.1s before, 0.9s after) score 0.93
+CUT hisn/a/215.m4a: 20.4s -> 5.72-18.07 (removed 5.7s before, 2.3s after) score 0.96
+CUT hisn/a/216.m4a: 13.1s -> 7.20-13.09 (removed 7.2s before, 0.0s after) score 0.91
+CUT hisn/a/217.m4a: 37.4s -> 5.00-35.66 (removed 5.0s before, 1.8s after) score 0.94
+CUT hisn/a/218.m4a: 27.3s -> 5.54-26.66 (removed 5.5s before, 0.6s after) score 0.92
+CUT hisn/a/219.m4a: 14.1s -> 4.69-13.30 (removed 4.7s before, 0.8s after) score 0.86
+CUT hisn/a/220.m4a: 14.0s -> 0.00-13.39 (removed 0.0s before, 0.7s after) score 0.95
+CUT hisn/a/221.m4a: 9.5s -> 1.10-9.50 (removed 1.1s before, 0.0s after) score 0.95
+CUT hisn/a/222.m4a: 13.3s -> 0.72-12.22 (removed 0.7s before, 1.1s after) score 0.91
+CUT hisn/a/223.m4a: 15.6s -> 0.86-13.01 (removed 0.9s before, 2.6s after) score 0.96
+CUT hisn/a/224.m4a: 25.2s -> 3.54-24.34 (removed 3.5s before, 0.8s after) score 0.93
+CUT hisn/a/225.m4a: 16.0s -> 0.76-14.77 (removed 0.8s before, 1.3s after) score 0.95
+CUT hisn/a/226.m4a: 31.0s -> 0.00-19.27 (removed 0.0s before, 11.8s after) score 0.96
+CUT hisn/a/227.m4a: 10.9s -> 4.45-10.88 (removed 4.4s before, 0.0s after) score 0.95
+CUT hisn/a/228.m4a: 24.3s -> 4.92-22.07 (removed 4.9s before, 2.2s after) score 0.92
+CUT hisn/a/229.m4a: 18.5s -> 4.56-16.49 (removed 4.6s before, 2.0s after) score 0.97
+CUT hisn/a/230.m4a: 17.6s -> 3.82-15.47 (removed 3.8s before, 2.1s after) score 0.94
+CUT hisn/a/231.m4a: 31.1s -> 4.90-28.60 (removed 4.9s before, 2.5s after) score 0.94
+CUT hisn/a/232.m4a: 19.2s -> 6.44-17.91 (removed 6.4s before, 1.3s after) score 0.93
+CUT hisn/a/233.m4a: 22.6s -> 9.09-21.24 (removed 9.1s before, 1.4s after) score 0.88
+CUT hisn/a/234.m4a: 14.4s -> 4.45-13.62 (removed 4.4s before, 0.8s after) score 0.93
+CUT hisn/a/235.m4a: 17.1s -> 7.07-16.44 (removed 7.1s before, 0.6s after) score 0.95
+CUT hisn/a/236.m4a: 67.6s -> 5.16-65.34 (removed 5.2s before, 2.2s after) score 0.90
+CUT hisn/a/237.m4a: 23.3s -> 3.36-21.64 (removed 3.4s before, 1.6s after) score 0.92
+CUT hisn/a/238.m4a: 25.3s -> 3.22-25.34 (removed 3.2s before, 0.0s after) score 0.94
+CUT hisn/a/239.m4a: 31.1s -> 5.64-30.44 (removed 5.6s before, 0.7s after) score 0.94
+CUT hisn/a/240.m4a: 6.9s -> 5.70-6.88 (removed 5.7s before, 0.0s after) score 0.94
+KEEP hisn/a/241.m4a: 2.0s score 0.99
+CUT hisn/a/242.m4a: 16.8s -> 4.45-16.80 (removed 4.4s before, 0.0s after) score 0.94
+CUT hisn/a/243.m4a: 20.8s -> 4.62-19.18 (removed 4.6s before, 1.6s after) score 0.95
+CUT hisn/a/244.m4a: 18.0s -> 5.49-17.42 (removed 5.5s before, 0.6s after) score 0.97
+CUT hisn/a/245.m4a: 8.3s -> 3.83-7.21 (removed 3.8s before, 1.0s after) score 0.91
+CUT hisn/a/246.m4a: 13.8s -> 5.44-13.79 (removed 5.4s before, 0.0s after) score 0.96
+CUT hisn/a/247.m4a: 43.8s -> 6.80-42.92 (removed 6.8s before, 0.9s after) score 0.95
+CUT hisn/a/248.m4a: 16.0s -> 3.74-15.10 (removed 3.7s before, 0.9s after) score 0.94
+CUT hisn/a/249.m4a: 13.4s -> 1.10-13.38 (removed 1.1s before, 0.0s after) score 0.90
+KEEP hisn/a/250.m4a: 17.0s score 0.91
+CUT hisn/a/251.m4a: 16.0s -> 0.74-16.00 (removed 0.7s before, 0.0s after) score 0.95
+KEEP hisn/a/252.m4a: 11.0s score 0.92
+CUT hisn/a/253.m4a: 12.1s -> 0.00-11.53 (removed 0.0s before, 0.6s after) score 0.90
+CUT hisn/a/254.m4a: 20.0s -> 6.52-19.97 (removed 6.5s before, 0.0s after) score 0.92
+CUT hisn/a/255.m4a: 22.0s -> 0.70-21.21 (removed 0.7s before, 0.7s after) score 0.94
+KEEP hisn/a/256.m4a: 19.0s score 0.94
+CUT hisn/a/257.m4a: 17.0s -> 0.88-16.99 (removed 0.9s before, 0.0s after) score 0.95
+KEEP hisn/a/258.m4a: 26.9s score 0.93
+CUT hisn/a/259.m4a: 11.0s -> 3.24-11.01 (removed 3.2s before, 0.0s after) score 0.89
+CUT hisn/a/260.m4a: 21.0s -> 0.84-20.96 (removed 0.8s before, 0.0s after) score 0.93
+CUT hisn/a/261.m4a: 20.0s -> 0.68-19.31 (removed 0.7s before, 0.7s after) score 0.96
+CUT hisn/a/262.m4a: 47.9s -> 0.00-46.99 (removed 0.0s before, 0.9s after) score 0.91
+CUT hisn/a/263.m4a: 19.0s -> 0.76-18.26 (removed 0.8s before, 0.7s after) score 0.92
+KEEP hisn/a/264.m4a: 10.0s score 0.87
+CUT hisn/a/265.m4a: 17.9s -> 0.58-15.93 (removed 0.6s before, 2.0s after) score 0.97
+CUT hisn/a/266.m4a: 17.0s -> 6.18-16.99 (removed 6.2s before, 0.0s after) score 0.92
+CUT hisn/a/267.m4a: 52.8s -> 4.32-43.59 (removed 4.3s before, 9.2s after) score 0.89
 257 files aligned
