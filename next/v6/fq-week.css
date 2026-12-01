@@ -148,12 +148,6 @@
 #s-cal .kc-hd h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:350px){#s-cal .kc-hd h1{font-size:26px}.kc-td{padding:8px 10px}}
 
-/* report flag in every top bar */
-.hd .wk-rp{width:38px;height:38px;min-width:38px;background:transparent!important;border:0;color:var(--sub);opacity:.75;flex:none}
-.hd .wk-rp:active{opacity:1;transform:scale(.94)}
-.fh .wk-rp{width:36px;height:36px;min-width:36px;background:transparent!important;border:0;color:var(--sub);opacity:.75;flex:none}
-@media (max-width:350px){#s-cal .hd .wk-rp{display:none}}
-@media (max-width:350px){#s-home .wk-rp,#s-quran .hd .wk-rp,#s-hifz .hd .wk-rp,#s-dhikr .hd .wk-rp{display:none}}
 
 /* ---- Home: Today's plan in salah parts ---- */
 .dp{margin:14px 0 14px}
@@ -202,3 +196,6 @@ html[dir=rtl] .dp-sal::after{background:linear-gradient(270deg,#d9ccb0,transpare
 .dp-e{margin:12px 10px;color:var(--sub);font-size:14px}
 #s-home>.dp{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 .dp-n>span{font-variant-numeric:tabular-nums}
+
+/* small phones (iPhone SE): the report flag gives way in crowded top bars so nothing is pushed off screen */
+@media (max-width:350px){#s-home .fh .fqp-rp,#s-quran .hd .fqp-rp,#s-hifz .hd .fqp-rp,#s-hab .hd .fqp-rp,#s-dhikr .hd .fqp-rp,#s-cal .hd .fqp-rp{display:none}}

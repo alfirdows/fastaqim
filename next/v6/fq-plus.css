@@ -173,3 +173,7 @@ html.fqp-haswp body:has(#s-home.on){background:transparent!important}
 .fqp-clx.mu i{background:var(--card2);color:var(--ink);border:1px solid var(--line)}.fqp-clx.mu.on i{background:var(--ink);color:#fff}
 .fqp-clbar{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;padding:10px 14px;margin:0 0 10px;font:inherit;font-weight:600}
 .fqp-clbar span{flex:1;text-align:start}.fqp-clbar b{font-variant-numeric:tabular-nums}
+/* 1 Dec: Report a problem in every title row */
+.fqp-rp{color:var(--sub);font-size:19px}.fqp-rp:active{transform:scale(.94)}
+.scr > .hd:not(.sub) > h1{flex:1}
+.fh .fqp-rp{width:38px;height:38px;font-size:17px}
