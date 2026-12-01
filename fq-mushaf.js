@@ -72,7 +72,7 @@ function pageHTML(p){const pg=MD.p[p-1],su=surOfPage(p),s=SU[su-1];
  <div class="mq-ls">${pg.l.map(l=>lineHTML(l,p)).join('')}</div>
  <footer class="mq-pn"><span>${AD(p)}</span></footer></article>`}
 function fitPage(el){const ls=el.querySelector('.mq-ls');if(!ls)return;const W=ls.clientWidth;if(!W)return;const big=(o().psz||1)>1;
- const op=el.classList.contains('mq-open'),f=Math.max(12,(op?W/21:W/29)*(big?(o().psz||1):1));el.style.setProperty('--mqf',f.toFixed(2)+'px');
+ const op=el.classList.contains('mq-open'),f=big?Math.min(46,Math.max(18,W*(o().psz||1)/22.8)):Math.max(12,op?W/21:W/29);el.style.setProperty('--mqf',f.toFixed(2)+'px');
  if(big){el.classList.add('mq-flow');return}el.classList.remove('mq-flow');
  const ls2=[...el.querySelectorAll('.mq-l.mq-w')],natOf=l=>[...l.children].reduce((a,c)=>a+c.getBoundingClientRect().width,0)+(l.children.length-1)*parseFloat(getComputedStyle(l).fontSize)*.12;
  ls2.forEach(l=>{l.style.fontSize='';l.style.transform='';l.classList.remove('mq-short')});

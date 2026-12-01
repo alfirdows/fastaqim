@@ -33,8 +33,8 @@
 .mq-ch button{min-width:48px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,Plex,sans-serif}
 .mq-ch button.on{background:var(--accT);border-color:transparent;color:var(--acc)}
 .mq-ch button:disabled{opacity:.4}
-.mq-th{display:flex;gap:10px;flex-wrap:wrap}
-.mq-th button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;width:60px;font:500 11.5px Inter,Plex,sans-serif;color:var(--sub)}
+.mq-th{display:flex;gap:6px;flex-wrap:wrap}
+.mq-th button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;width:54px;font:500 11.5px Inter,Plex,sans-serif;color:var(--sub)}
 .mq-th button i{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);display:block;transition:box-shadow .2s}
 .mq-th button.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}.mq-th button.on{color:var(--ink);font-weight:650}
 .mq-t-w i{background:#fff}.mq-t-c i{background:#fcf8ed}.mq-t-b i{background:#f3e7cd}.mq-t-g i{background:#f0f6f0}.mq-t-s i{background:#f4f5f6}
