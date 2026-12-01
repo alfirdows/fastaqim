@@ -1768,7 +1768,7 @@ const SY={busy:false,t:0,last:'',st:'local'};
 const SYK=['state','tsb','tsbDay'];
 const syPack=()=>{const o={};SYK.forEach(k=>{o[k]=store(k)});return o};
 const syLocalAt=()=>{const s=store('state');return(s&&s._at)||0};
-function syncSoon(){if(!window.FQA||!FQA.user())return;clearTimeout(SY.t);SY.t=setTimeout(syPush,1500)}
+function syncSoon(){if(!window.FQA||!FQA.user())return;clearTimeout(SY.t);SY.t=setTimeout(()=>syPush(),1500)}
 async function syPush(){const u=FQA.user();if(!u||SY.busy)return;const pk=syPack(),j=JSON.stringify(pk);if(j===SY.last)return;SY.busy=true;
   try{const c=await FQA.sb();const at=new Date().toISOString();const {data,error}=await c.from('fastaqim_state').update({v6:pk,v6_at:at}).eq('user_id',u.id).select('user_id');if(error)throw error;
     if(!data||!data.length){const r=await c.from('fastaqim_state').insert({user_id:u.id,state:{},v6:pk,v6_at:at});if(r.error)throw r.error}
@@ -2434,5 +2434,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-hifz.js" defer></script>
 <link rel="stylesheet" href="fq-depth.css">
 <script src="fq-depth.js" defer></script>
+<link rel="stylesheet" href="fq-offline.css">
+<script src="fq-offline.js" defer></script>
 </body>
 </html>
