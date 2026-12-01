@@ -6,9 +6,10 @@ import json,os,subprocess,glob
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))+'/'
 out={'q':{},'h':{},'c':{},'g':{},'dur':{}}
 if os.path.exists(R+'data/adhkar/qwords.json'):out['q']=json.load(open(R+'data/adhkar/qwords.json'))
-for l in open(R+'tools/adhkar/hwords.txt',encoding='utf8'):
-    if l.startswith('#') or not l.strip():continue
-    a,t,m=l.rstrip('\n').split('|');out['h'][a]=[t,m]
+for hf in ('hwords.txt','hwords-hisn.txt'):  # hand-written words first, then the Hisn al-Muslim library words
+    for l in open(R+'tools/adhkar/'+hf,encoding='utf8'):
+        if l.startswith('#') or not l.strip():continue
+        a,t,m=l.rstrip('\n').split('|');out['h'].setdefault(a,[t,m])
 if os.path.exists(R+'data/adhkar/cutwords.json'):out['c']=json.load(open(R+'data/adhkar/cutwords.json'))
 KEYS=['1:%d'%i for i in range(1,8)]+['2:255','2:285','2:286','3:173','21:87']+['112:%d'%i for i in range(1,5)]+['113:%d'%i for i in range(1,6)]+['114:%d'%i for i in range(1,7)]
 import os as _os,json as _js

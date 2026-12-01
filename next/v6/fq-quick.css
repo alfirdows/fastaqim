@@ -1,0 +1,39 @@
+/* Fastaqim quick open + lock screen (1 Dec 2026)  (c) Fastaqim, all rights reserved. */
+.fqq-hero{display:flex;align-items:center;gap:16px;margin:2px 16px 18px}
+.fqq-hero p{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}
+.fqq-ph{position:relative;flex:none;width:86px;height:150px;border-radius:20px;background:linear-gradient(170deg,#f3f1ea,#e4e9e2);border:3px solid var(--card);box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(40,50,40,.12);color:#2b2a26;overflow:hidden}
+.fqq-tm{position:absolute;top:22px;left:0;right:0;text-align:center;font-size:24px;font-weight:700;letter-spacing:-.5px}
+.fqq-dt{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:8px;font-weight:600;opacity:.7}
+.fqq-bt{position:absolute;bottom:12px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.75);font-size:13px}
+.fqq-bt.l{left:10px;color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent);animation:fqqP 2.2s ease-in-out infinite}
+.fqq-bt.r{right:10px;opacity:.75}
+@keyframes fqqP{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.fqq-bt.l{animation:none}}
+.fqq-card{margin:0 16px 14px;padding:14px;background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fqq-lab{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600}
+.fqq-copy{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+.fqq-copy code{flex:1;min-width:0;font:500 13px/1.35 ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.fqq-copy button,.fqq-lk button{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 13px;border:0;border-radius:11px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;font-family:inherit}
+.fqq-copy button.ok,.fqq-lk button.ok{background:var(--ok)}
+html.dark .fqq-copy button,html.dark .fqq-lk button{color:#120e1b}
+.fqq-ol{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fqq-ol li{display:flex;gap:12px;align-items:flex-start}
+.fqq-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-size:13px;font-weight:700}
+.fqq-st{display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:2px}
+.fqq-st b{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
+.fqq-st small{font-size:13.5px;color:var(--sub);line-height:1.45}
+.fqq-a{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:7px 12px;border:1.5px solid var(--acc);border-radius:11px;color:var(--acc);font-weight:700;font-size:14px;text-decoration:none;width:max-content}
+.fqq-opt{display:flex;align-items:center;gap:8px;margin:0;font-size:15.5px}
+.fqq-opt i{font-size:19px;color:var(--acc)}
+.fqq-opt b{font-weight:650;color:var(--ink)}
+.fqq-opt em{margin-inline-start:auto;font-style:normal;font-size:12px;color:var(--sub);background:var(--bg);border-radius:9px;padding:3px 8px;white-space:nowrap}
+.fqq-card .fqq-ol{margin-top:12px}
+.fqq-tx{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--sub)}
+.fqq-links{padding:4px 14px}
+.fqq-lk{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fqq-lk:last-child{border-bottom:0}
+.fqq-lk>i{font-size:20px;color:var(--acc)}
+.fqq-lk span{flex:1;font-size:15px;color:var(--ink)}
+.fqq-lk button{width:44px;padding:0;justify-content:center;background:var(--bg);color:var(--acc);border:1.5px solid var(--line)}
+.fqq-lk button.ok{color:#fff}
+.fqq-note{margin:4px 20px 24px;font-size:12.5px;line-height:1.5;color:var(--sub)}
