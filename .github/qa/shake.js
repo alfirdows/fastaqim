@@ -13,11 +13,13 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2500);
  const soft=await p.evaluate(async()=>{const e=new Event('devicemotion');Object.defineProperty(e,'acceleration',{value:{x:3,y:0,z:0}});dispatchEvent(e);await new Promise(r=>setTimeout(r,250));dispatchEvent(e);await new Promise(r=>setTimeout(r,300));return document.getElementById('sh').classList.contains('on')});
  ok('walking-size movement does not open it',!soft);
- await shake(p);await p.waitForTimeout(2500);
+ await shake(p);await p.waitForTimeout(150);
  ok('a gentle shake opens Report a problem',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')));
  await p.screenshot({path:path.join(OUT,'1_report.png')});
  ok('a picture of the screen is being added',await p.evaluate(()=>!!document.querySelector('#fqpShB')));
- await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
+ await p.evaluate(()=>closeSheet());await p.waitForTimeout(3000);
+ ok('closing it keeps it closed, even if the picture finishes later',await p.evaluate(()=>!document.getElementById('sh').classList.contains('on')));
+ await p.evaluate(()=>{closeSheet()});await p.waitForTimeout(400);
  for(const [i,scr] of ['home','quran','dhikr','todo','more','notif'].entries()){await p.evaluate(s=>go(s),scr);await p.waitForTimeout(500);
   const r=await p.evaluate(s=>{const b=document.querySelector('#s-'+s+' .fqp-rp');if(!b)return null;const x=b.getBoundingClientRect();return [x.left,x.right,innerWidth,document.documentElement.scrollWidth,x.width]},scr);
   ok('Report a problem in the title row: '+scr,!!r&&r[0]>=0&&r[1]<=r[2]+1&&r[3]<=r[2]+1&&r[4]>=36);await p.screenshot({path:path.join(OUT,'2_'+i+'_'+scr+'.png')})}
