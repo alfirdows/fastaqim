@@ -194,7 +194,7 @@ R.rules=()=>{$('ruT').textContent=U('Rules','القواعد','Seerota','Xeerarka
 let FD=new Date().getDay(),FW=null;
 const dName=(i,f='short')=>new Date(2026,10,15+i).toLocaleDateString(L==='ar'?'ar':LOCX,{weekday:f});
 const mins=hm=>{const[h,m]=hm.split(':').map(Number);return h*60+m};
-const schFor=(day,who)=>LF.sch.filter(x=>x.d.includes(day)&&(!who||x.who.includes('all')||x.who.includes(who))).sort((a,b)=>mins(a.s)-mins(b.s));
+const schFor=(day,who)=>LF.sch.filter(x=>x.d.includes(day)&&!x.who.includes('me')&&(!who||x.who.includes('all')||x.who.includes(who))).sort((a,b)=>mins(a.s)-mins(b.s));
 const whoChips=x=>x.who.includes('all')?`<span class="lf-who"><i class="lf-dot all"></i>${U('Everyone','الجميع','Hunda','Dhammaan')}</span>`:x.who.map(id=>{const p=person(id);return p?`<span class="lf-who"><i class="lf-dot" style="background:${p.c}"></i>${esc(p.n)}</span>`:''}).join('');
 function schSheet(x){const it=x||{t:'',s:'08:00',e:'09:00',d:[FD],who:FW?[FW]:['all']};let d=[...it.d],who=[...it.who];
  openSheet(`<div class="hd sub"><button class="tlk" id="ssC">${U('Cancel','إلغاء','Dhiisi','Jooji')}</button><h1>${x?U('Edit','تعديل','Gulaali','Wax ka beddel'):U('Add to schedule','إضافة إلى الجدول','Sagantaatti dabali','Ku dar jadwalka')}</h1><button class="tlk b" id="ssOk">${U('Save','حفظ','Olkaaʼi','Kaydi')}</button></div>
@@ -215,7 +215,7 @@ function nowCard(){const n=NOW(),day=n.getDay(),m=n.getHours()*60+n.getMinutes()
   return `<div class="lf-nr"><i class="lf-dot" style="background:${p.c}"></i><b>${esc(p.n)}</b><span>${cur?`${esc(cur.t)} <small>${U('until','حتى','hanga','ilaa')} ${f12(cur.e)}</small>`:`<small>${U('Free','متفرّغ','Bilisa','Firaaqo')}${nx?' · '+U('next','التالي','itti aanu','xiga')+': '+esc(nx.t)+' '+f12(nx.s):''}</small>`}</span></div>`}).join('')}</div>`}
 function icsFor(who){const pad=n=>String(n).padStart(2,'0'),BY=['SU','MO','TU','WE','TH','FR','SA'],now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z';
  const esc2=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fastaqim//Family schedule//EN\r\nCALSCALE:GREGORIAN\r\n';
- LF.sch.filter(x=>!who||x.who.includes('all')||x.who.includes(who)).forEach(x=>{const d=new Date();d.setHours(0,0,0,0);while(!x.d.includes(d.getDay()))d.setDate(d.getDate()+1);const ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+ LF.sch.filter(x=>!x.who.includes('me')&&(!who||x.who.includes('all')||x.who.includes(who))).forEach(x=>{const d=new Date();d.setHours(0,0,0,0);while(!x.d.includes(d.getDay()))d.setDate(d.getDate()+1);const ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
   const nm=x.who.includes('all')?'':' ('+x.who.map(id=>(person(id)||{}).n).filter(Boolean).join(', ')+')';
   o+=`BEGIN:VEVENT\r\nUID:${x.id}@fastaqim\r\nDTSTAMP:${st}\r\nDTSTART:${ds}T${x.s.replace(':','')}00\r\nDTEND:${ds}T${x.e.replace(':','')}00\r\nRRULE:FREQ=WEEKLY;BYDAY=${x.d.map(i=>BY[i]).join(',')}\r\nSUMMARY:${esc2(x.t+nm)}\r\nEND:VEVENT\r\n`});
  return o+'END:VCALENDAR\r\n'}

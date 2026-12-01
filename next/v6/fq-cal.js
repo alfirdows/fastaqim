@@ -72,7 +72,7 @@ function islamic(k){const h=hijri(k),out=[];if(!h)return out;const o=OCC[h.m+'.'
 
 /* everything on one day */
 function itemsOn(k){const out=[],v=V();
- if(v&&v.busy){try{v.busy(k).forEach(x=>{if(x.sal)out.push({a:x.a,b:x.b,t:x.t,sal:x.sal});else out.push({a:x.a,b:x.b,t:x.t,id:x.id,sch:x.sch,c:catOf(x.t)})})}catch(e){}}
+ if(v&&v.busy){try{v.busy(k).forEach(x=>{if(x.sal)out.push({a:x.a,b:x.b,t:x.t,sal:x.sal});else out.push({a:x.a,b:x.b,t:x.t,id:x.id,sch:x.sch,sid:x.sid,lay:x.lay,par:x.par,c:catOf(x.t)})})}catch(e){}}
  else SAL.forEach(z=>out.push({a:toM(z[3]),b:toM(z[3])+20,t:T(z[1],z[2]),sal:z[0]}));
  S.tasks.forEach(t=>{if(t.dt===k&&t.s==null)out.push({any:1,t:t.t,id:t.id,c:catOf(t.t)})});
  (S.done||[]).forEach(t=>{if(t.dt===k)out.push({a:t.s,b:t.s!=null?t.s+(t.du||30):null,any:t.s==null,t:t.t,id:t.id,dn:1,c:catOf(t.t)})});
@@ -84,7 +84,7 @@ const hasPlan=k=>itemsOn(k).some(x=>!x.sal);
 function row(x){if(x.sal)return `<p class="kc-sal"><span class="kc-tm">${fm(x.a)}</span><b>${esc(x.t)}</b></p>`;
  const tm=x.money?`<span class="kc-tm">${x.money.k==='in'?IC('arrow-down-left',15):IC('arrow-up-right',15)}</span>`:(x.any||x.a==null)?`<span class="kc-tm kc-any">${X('Any time','أي وقت','Yeroo kamiyyuu','Wakhti kasta')}</span>`:`<span class="kc-tm">${fm(x.a)}</span>`;
  const meta=x.money?`<em>${esc(x.money.amtTx)}</em>`:x.sch?`<em>${X('weekly','أسبوعي','torbanii','toddobaadle')}</em>`:'';
- return `<button class="kc-it c-${x.c||'other'}${x.dn?' dn':''}" ${x.id!=null?`data-kt="${x.id}"`:x.money?`data-km="${esc(x.money.key)}"`:x.sch?`data-ks="1"`:''}>${tm}<b dir="auto">${esc(x.t)}</b>${meta}</button>`}
+ return `<button class="kc-it c-${x.c||'other'}${x.dn?' dn':''}" ${x.id!=null?`data-kt="${x.id}"`:x.money?`data-km="${esc(x.money.key)}"`:x.sid?`data-sid="${esc(x.sid)}"`:x.sch?`data-ks="1"`:''}>${tm}<b dir="auto">${esc(x.t)}</b>${meta}</button>`}
 function agenda(k,opt){opt=opt||{};const l=itemsOn(k),isl=islamic(k);
  const plans=l.filter(x=>!x.sal),sal=l.filter(x=>x.sal),timed=plans.filter(x=>!x.any&&x.a!=null).sort((a,b)=>a.a-b.a),any=plans.filter(x=>x.any||x.a==null);
  let rows=[];if(opt.withSal){rows=[...timed.map(x=>({...x})),...sal].sort((a,b)=>a.a-b.a)}else rows=timed;
@@ -127,7 +127,7 @@ function dayView(){const k=KC.sel,l=itemsOn(k),tk=today(),PX=60;
  let a0=Math.min(fa-30,6*60,...timed.map(x=>x.a)),b0=Math.max(is+60,22*60,...timed.map(x=>x.b||x.a+30));a0=Math.max(0,Math.floor(a0/60)*60);b0=Math.min(24*60,Math.ceil(b0/60)*60);
  const Y=m=>((m-a0)/60*PX).toFixed(1),H=(b0-a0)/60*PX;
  /* lay out overlapping blocks side by side */
- const blocks=timed.map(x=>({...x,b:Math.max(x.b||x.a+30,x.a+20)})).sort((p,q)=>p.a-q.a);const cols=[];blocks.forEach(x=>{let c=0;while(cols[c]&&cols[c]>x.a)c++;cols[c]=x.b;x.col=c});
+ const all=timed.map(x=>({...x,b:Math.max(x.b||x.a+30,x.a+20)})).sort((p,q)=>p.a-q.a),under=x=>all.some(y=>!y.lay&&y!==x&&y.a<=x.a&&x.a<y.b);all.forEach(x=>{if(x.lay&&!under(x))x.lay=0});const blocks=all.filter(x=>!x.lay),lays=all.filter(x=>x.lay);const cols=[];blocks.forEach(x=>{let c=0;while(cols[c]&&cols[c]>x.a)c++;cols[c]=x.b;x.col=c});
  blocks.forEach(x=>{x.n=Math.max(...blocks.filter(y=>y.a<x.b&&x.a<y.b).map(y=>y.col))+1});
  const nm=NOW().getHours()*60+NOW().getMinutes();
  let hrs='';for(let m=a0;m<=b0;m+=60)hrs+=`<span class="kc-hr" style="top:${Y(m)}px"><em>${m<24*60?fm(m).replace(':00',''):''}</em></span>`;
@@ -136,7 +136,8 @@ function dayView(){const k=KC.sel,l=itemsOn(k),tk=today(),PX=60;
  ${any.length?`<p class="kc-sub">${X('Any time today','في أي وقت','Yeroo kamiyyuu','Wakhti kasta')}</p><div class="kc-l">${any.map(row).join('')}</div>`:''}
  <div class="kc-tl" style="height:${H}px" id="kcTl">${hrs}
   ${sal.map(s=>`<span class="kc-sm" style="top:${Y(s.a)}px"><em>${esc(s.t)} · ${fm(s.a)}</em></span>`).join('')}
-  ${blocks.map(x=>`<button class="kc-bk c-${x.c||'other'}${x.dn?' dn':''}" ${x.id!=null?`data-kt="${x.id}"`:x.sch?'data-ks="1"':''} style="top:${Y(x.a)}px;height:${Math.max(26,(x.b-x.a)/60*PX-3).toFixed(1)}px;inset-inline-start:calc(54px + (100% - 58px) * ${x.col}/${x.n});width:calc((100% - 58px) / ${x.n} - 3px)"><b dir="auto">${esc(x.t)}</b><small>${fm(x.a)} – ${fm(x.b)}</small></button>`).join('')}
+  ${blocks.map(x=>`<button class="kc-bk c-${x.c||'other'}${x.dn?' dn':''}${(x.b-x.a)<45?' sm':''}" ${x.id!=null?`data-kt="${x.id}"`:x.sid?`data-sid="${esc(x.sid)}"`:x.sch?'data-ks="1"':''} style="top:${Y(x.a)}px;height:${Math.max(26,(x.b-x.a)/60*PX-3).toFixed(1)}px;inset-inline-start:calc(54px + (100% - 58px) * ${x.col}/${x.n});width:calc((100% - 58px) / ${x.n} - 3px)"><b dir="auto">${esc(x.t)}</b><small>${fm(x.a)} – ${fm(x.b)}</small></button>`).join('')}
+  ${lays.map(x=>{const p=(x.par&&blocks.find(y=>y.sid===x.par&&y.a<=x.a&&x.a<y.b))||blocks.find(y=>y.a<=x.a&&x.a<y.b);const n=p?p.n:1,c=p?p.col:0,t0=+Y(x.a)+2,top=p&&(p.b-p.a)>=75?Math.max(t0,+Y(p.a)+34):t0,h=Math.max(24,(x.b-x.a)/60*PX-7-(top-t0));return `<button class="kc-bk wk-lay c-${x.c||'other'}${h<42?' sm':''}" data-sid="${esc(x.sid)}" style="top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;inset-inline-start:calc(54px + (100% - 58px) * ${c}/${n} + (100% - 58px) / ${n} * .42);width:calc((100% - 58px) / ${n} * .58 - 6px)"><b dir="auto">${esc(x.t)}</b><small>${fm(x.a)} – ${fm(x.b)}</small></button>`}).join('')}
   ${k===tk&&nm>a0&&nm<b0?`<span class="kc-now" style="top:${Y(nm)}px"></span>`:''}
  </div><p class="kc-tip">${X('Tap an empty hour to add something there.','اضغط ساعة فارغة لإضافة شيء فيها.')}</p></div>`}
 
@@ -145,7 +146,7 @@ function title(){const k=KC.sel;if(KC.v==='month'){const s=dOf(k),f=new Date(s.g
   return `<b>${s.toLocaleDateString(loc(),{month:'long',year:'numeric'})}</b><small>${h1&&h2?(h1.m===h2.m?esc(hms(h1.m))+' '+AR(h1.y):esc(hms(h1.m))+' – '+esc(hms(h2.m))+' '+AR(h2.y)):''}</small>`}
  if(KC.v==='week'){const ws=weekStart(k),we=addD(ws,6);return `<b>${fmt(ws,{day:'numeric',month:'short'})} – ${fmt(we,{day:'numeric',month:'short'})}</b><small>${hLabel(ws).replace(/\s\S+$/,'')} – ${hLabel(we)}</small>`}
  return `<b>${k===today()?X('Today','اليوم'):k===addD(today(),1)?X('Tomorrow','غدًا'):fmt(k,{weekday:'long'})}</b><small>${fmt(k,{day:'numeric',month:'long',year:'numeric'})}</small>`}
-R.cal=function(){if(!KC.sel)KC.sel=today();
+R.cal=function(){if(!KC.sel)KC.sel=today();window.KCSEL=KC.sel;
  $('kcSeg').innerHTML=VIEWS.map(([k,l])=>`<button role="tab" data-kv="${k}" aria-selected="${k===KC.v}" class="${k===KC.v?'on':''}">${l}</button>`).join('');
  $('kcTitle').innerHTML=title();$('kcToday').classList.toggle('dim',KC.sel===today());
  $('kcBody').innerHTML=KC.v==='month'?monthView():KC.v==='week'?weekView():dayView();

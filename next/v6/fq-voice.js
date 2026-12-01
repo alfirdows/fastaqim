@@ -37,10 +37,10 @@ function salFor(k){const o={};try{const l=S.loc;if(l&&isFinite(l.lat)&&typeof pr
 const salName=s=>X(SN[s][0],SN[s][1]);
 
 /* ---------------- what is already on a day ---------------- */
-const meOk=x=>x.who.includes('all')||(VP.me&&x.who.includes(VP.me))||!LF().fam.length;
+const meOk=x=>x.who.includes('all')||x.who.includes('me')||(VP.me&&x.who.includes(VP.me))||!LF().fam.length;
 function busy(k,skipIds){const sl=salFor(k),fri=dOf(k).getDay()===5,out=[];
  SK.forEach(s=>out.push({a:sl[s],b:sl[s]+(s==='dhuhr'&&fri?60:20),sal:s,t:salName(s)}));
- LF().sch.forEach(x=>{if(x.d.includes(dOf(k).getDay())&&meOk(x))out.push({a:toM(x.s),b:toM(x.e),t:x.t,sch:1})});
+ if(window.FQWK)FQWK.blocksOn(k).forEach(x=>out.push(x));else LF().sch.forEach(x=>{if(x.d.includes(dOf(k).getDay())&&meOk(x))out.push({a:toM(x.s),b:toM(x.e),t:x.t,sch:1})});
  S.tasks.forEach(t=>{if(skipIds&&skipIds.has(t.id))return;if(t.dt===k&&t.s!=null)out.push({a:t.s,b:t.s+(t.du||30),t:t.t,id:t.id});
   else if(!t.dt&&k===today()){const m=/(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(t.due||'');if(m&&/Today|اليوم/.test(t.due||'')){let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;out.push({a:h*60+ +m[2],b:h*60+ +m[2]+30,t:t.t,id:t.id})}}});
  return out.sort((x,y)=>x.a-y.a)}
