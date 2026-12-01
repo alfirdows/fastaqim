@@ -17,7 +17,7 @@ assert '../design' not in s
 # Home Screen icon + app name, like the old main page
 rep('<meta name="theme-color" content="#fbf9f4">','<meta name="theme-color" content="#fbf9f4">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<meta name="apple-mobile-web-app-title" content="Fastaqim">')
 open(R+'index.html','w',encoding='utf8').write(s)
-for f in ['fq-auth.js','life-data.js','life.css','life.js','dhikr-plus.css','sources.html','fq-own.css','fq-own.js','fq-plus.css','fq-plus.js','fq-voice.css','fq-voice.js','fq-night.css','fq-night.js','fq-months.css','fq-months.js','fq-adhkar.css','fq-adhkar.js','fq-why.css','fq-why.js','fq-salinfo.css','fq-salinfo.js','fq-salhist.css','fq-salhist.js','fq-recite.css','fq-recite.js','fq-cal.css','fq-cal.js','fq-money.css','fq-money.js','fq-nudge.css','fq-nudge.js','fq-polish.css','fq-polish.js','fq-cup.css','fq-cup.js','fq-hifz.css','fq-hifz.js','fq-offline.css','fq-offline.js']:
+for f in ['fq-auth.js','life-data.js','life.css','life.js','dhikr-plus.css','sources.html','fq-own.css','fq-own.js','fq-plus.css','fq-plus.js','fq-voice.css','fq-voice.js','fq-night.css','fq-night.js','fq-months.css','fq-months.js','fq-adhkar.css','fq-adhkar.js','fq-why.css','fq-why.js','fq-salinfo.css','fq-salinfo.js','fq-salhist.css','fq-salhist.js','fq-recite.css','fq-recite.js','fq-cal.css','fq-cal.js','fq-money.css','fq-money.js','fq-nudge.css','fq-nudge.js','fq-polish.css','fq-polish.js','fq-cup.css','fq-cup.js','fq-depth.css','fq-depth.js','fq-mushaf.css','fq-mushaf.js','fq-hifz.css','fq-hifz.js','fq-offline.css','fq-offline.js']:
     if os.path.exists(V+f):shutil.copy(V+f,R+f)
 d=open(V+'dhikr-plus.js',encoding='utf8').read().replace('../../hisn/clips/','hisn/clips/');open(R+'dhikr-plus.js','w',encoding='utf8').write(d)
 if os.path.exists(R+'vendor'):shutil.rmtree(R+'vendor')
@@ -62,7 +62,8 @@ def pack(audio,data):
     audio=sorted(set(audio));data=sorted(set(data))
     hh=hashlib.sha1()
     for f in audio+data:hh.update(f.encode());hh.update(open(R+f,'rb').read())
-    return {'h':hh.hexdigest()[:10],'bytes':sum(os.path.getsize(R+f) for f in audio+data),'audio':audio,'data':data}
+    v=lambda L:[f+'?v='+h8(R+f) for f in L]  # a changed file (re-cut clip) gets a new stamp, so phones fetch it again
+    return {'h':hh.hexdigest()[:10],'bytes':sum(os.path.getsize(R+f) for f in audio+data),'audio':v(audio),'data':v(data)}
 rel=lambda g:[os.path.relpath(f,R) for f in glob.glob(R+g)]
 P={'ess':pack(rel('audio/g/*.mp3')+rel('hisn/clips/*.m4a')+rel('hisn/*.m4a'),rel('q/*.json')+rel('data/adhkar/*.json')+['data/hisn/lib.json']),
    'hisn':pack(rel('hisn/a/*.m4a'),['data/hisn/lib.json'])}

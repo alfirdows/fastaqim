@@ -140,11 +140,13 @@ const abs=u=>new URL(u,location.href).href;
 const qUrl=(s,a)=>'https://everyayah.com/data/Ghamadi_40kbps/'+String(s).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
 let RUN=null;/* one download at a time */
 async function getAll(list,store,onp,stop){const c=await caches.open(store);let done=0,bytes=0,fail=0;
- for(const u0 of list){if(stop&&stop.v)break;const u=abs(u0);try{let hit=await c.match(u,{ignoreSearch:true});if(!hit||hit.type==='opaque'){const r=await fetch(u,{mode:'cors',cache:'no-cache'});if(!r.ok)throw 0;await c.put(u,r.clone());hit=r}}catch(e){fail++;if(e instanceof TypeError&&!u.startsWith(location.origin)&&done===0&&navigator.onLine!==false)return{done,fail,blocked:true}}
+ const H=LSG('fq5.dlh')||{};
+ for(const u0 of list){if(stop&&stop.v)break;const full=abs(u0),qi=full.indexOf('?v='),u=qi>0?full.slice(0,qi):full,ver=qi>0?full.slice(qi+3):'';
+  try{let hit=await c.match(u,{ignoreSearch:true});if(!hit||hit.type==='opaque'||(ver&&H[u]!==ver)){const r=await fetch(u,{mode:'cors',cache:'no-cache'});if(!r.ok)throw 0;await c.put(u,r.clone());hit=r;if(ver){H[u]=ver;LSS('fq5.dlh',H)}}}catch(e){fail++;if(e instanceof TypeError&&!u.startsWith(location.origin)&&done===0&&navigator.onLine!==false)return{done,fail,blocked:true}}
   done++;onp&&onp(done,list.length)}
  return{done,fail}}
 async function essentials(force){if(typeof caches==='undefined')return;if(!force&&navigator.onLine===false)return;const p=await packs();if(!p)return;const dl=DL();if(!force&&dl.ess===p.ess.h)return;
- const r1=await getAll(p.ess.audio,'fq-audio'),r2=await getAll(p.ess.data,'fq-data');
+ const r1=await getAll(p.ess.audio,'fq-audio2'),r2=await getAll(p.ess.data,'fq-data');
  if(!r1.fail&&!r2.fail){const d=DL();d.ess=p.ess.h;setDL(d)}}
 async function removeList(list,store){const c=await caches.open(store);for(const u of list)try{await c.delete(abs(u),{ignoreSearch:true})}catch(e){}}
 const mb=b=>(b/1048576<10?(b/1048576).toFixed(1):Math.round(b/1048576))+' MB';
@@ -163,8 +165,8 @@ async function dlSheet(){const p=await packs();const dl=DL();let est=null;try{es
  const sh=$('sh');
  sh.querySelectorAll('.fqo-row[data-pk] .act').forEach(b=>b.onclick=()=>pkTap(b.closest('.fqo-row'),p));
  const sel=$('fqoSu');if(sel)sel.onchange=()=>{const n=+sel.value;if(!n)return;const g=sh.querySelector('.fqo-pick');g.insertAdjacentHTML('beforebegin',row('q'+n,'ph-book-open-text',(AR?AR(n):n)+'. '+esc(name(n)),X(AC[n-1]+' ayat','آيات: '+AC[n-1]),false));sel.querySelector(`option[value="${n}"]`).remove();sel.value='';const r=g.previousElementSibling;r.querySelector('.act').onclick=()=>pkTap(r,p);pkTap(r,p)}}
-function pkList(id,p){if(id==='ess')return[[p.ess.audio,'fq-audio'],[p.ess.data,'fq-data']];if(id==='hisn')return[[p.hisn.audio,'fq-audio'],[p.hisn.data,'fq-data']];
- const n=+id.slice(1);return[[Array.from({length:AC[n-1]},(_,i)=>qUrl(n,i+1)),'fq-audio'],[[ROOT+'data/wbw/ghamdi/'+String(n).padStart(3,'0')+'.json',ROOT+'q/'+n+'.json'],'fq-data']]}
+function pkList(id,p){if(id==='ess')return[[p.ess.audio,'fq-audio2'],[p.ess.data,'fq-data']];if(id==='hisn')return[[p.hisn.audio,'fq-audio2'],[p.hisn.data,'fq-data']];
+ const n=+id.slice(1);return[[Array.from({length:AC[n-1]},(_,i)=>qUrl(n,i+1)),'fq-audio2'],[[ROOT+'data/wbw/ghamdi/'+String(n).padStart(3,'0')+'.json',ROOT+'q/'+n+'.json'],'fq-data']]}
 async function pkTap(row,p){if(typeof caches==='undefined'){toast(X('Downloads need the secure (https) site','التنزيل يحتاج الموقع الآمن (https)'));return}const id=row.dataset.pk,b=row.querySelector('.act'),bar=row.querySelector('.bar i');const dl=DL();
  const saved=id==='ess'?dl.ess===p.ess.h:id==='hisn'?dl.hisn===p.hisn.h:!!(dl.q||{})[id.slice(1)];
  if(RUN&&RUN.id!==id){toast(X('One download at a time','تنزيل واحد في كل مرة'));return}

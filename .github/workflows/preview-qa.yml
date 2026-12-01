@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [index.html, sw.js, fq-*, data/offline-packs.json, tools/golive.py, fq-auth.js, fq-months.*, fq-nudge.*, life*, dhikr-plus.*, q/**, ph/**, next/v6/**, next/compare/**, .github/qa/**, .github/workflows/preview-qa.yml]
+    paths: [index.html, sw.js, fq-*, data/offline-packs.json, data/mushaf/**, tools/golive.py, fq-auth.js, fq-months.*, fq-nudge.*, life*, dhikr-plus.*, q/**, ph/**, next/v6/**, next/compare/**, .github/qa/**, .github/workflows/preview-qa.yml]
 permissions:
   contents: read
 concurrency:
@@ -47,10 +47,12 @@ jobs:
           echo "== iPad Pro 11"; DEV="iPad Pro 11" node .github/qa/flow.js qa-flow-ipad
           echo "== Family profiles and reminder card"; node .github/qa/fam.js qa-fam
           echo "== Adhkar reader"; node .github/qa/adhkar.js qa-adhkar; LANGQ="?lang=ar" node .github/qa/adhkar.js qa-adhkar-ar
+          echo "== Adhkar reader, 1 Dec additions"; node .github/qa/adhkar2.js qa-adhkar2; LANGQ="?lang=ar" node .github/qa/adhkar2.js qa-adhkar2-ar; STANDALONE=1 node .github/qa/adhkar2.js qa-adhkar2-home
           echo "== Ramadan countdown + Blessed months (preview)"; node .github/qa/months.js qa-months
           echo "== Ramadan countdown + Blessed months (main page)"; MBASE=/ node .github/qa/months.js qa-months-main
           echo "== Salah reminders (main page)"; MBASE=/ node .github/qa/nudge.js qa-nudge
           echo "== Recite from memory (preview, test engine)"; BASE=/next/v6/ node .github/qa/recite.js qa-recite; BASE=/next/v6/ LANGQ=lang=ar node .github/qa/recite.js qa-recite-ar
+          echo "== Mushaf reader: iPhone, iPad, computer, Arabic, small phone"; for B in /next/v6/ /; do T=$( [ "$B" = / ] && echo main_ || echo prev_ ); BASE=$B TAG=${T}iphone_ node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}ipad_ DEV="iPad Pro 11" node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}desk_ W=1280 node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}se_ DEV="iPhone SE" node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}ar_ LANGQ=lang=ar node .github/qa/mushaf.js qa-mushaf; done
           echo "== Offline saving, sync between two phones, update card, downloads (main, en + ar)"; BASE=/ node .github/qa/offline.js qa-offline; BASE=/ LANGQ=lang=ar node .github/qa/offline.js qa-offline-ar
           echo "== Hifz (preview + main, ar)"; BASE=/next/v6/ node .github/qa/hifz.js qa-hifz; BASE=/ node .github/qa/hifz.js qa-hifz-main; BASE=/ LANGQ=lang=ar node .github/qa/hifz.js qa-hifz-ar
       - uses: actions/upload-artifact@v4
@@ -65,8 +67,12 @@ jobs:
             qa-fam
             qa-adhkar
             qa-adhkar-ar
+            qa-adhkar2
+            qa-adhkar2-ar
+            qa-adhkar2-home
             qa-months
             qa-months-main
             qa-recite
             qa-recite-ar
+            qa-mushaf
           retention-days: 7
