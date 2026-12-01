@@ -15,6 +15,11 @@ function addScreen(id,html,tab){if($('s-'+id))return;const last=$$('.scr');last[
 
 /* ================= What's new (everyone) + change log ================= */
 const NEWS=[
+ {id:'2026-12-01-mushaf',d:'2026-12-01',items:[
+  ['new',X("Qur'an: the Mushaf view. The 15-line Madinah page with page numbers, surah and juz at the top. Turn by swiping or tapping, or scroll. Two pages side by side on iPad and computer.",'القرآن: عرض المصحف. صفحة المدينة ذات الخمسة عشر سطرًا مع رقم الصفحة واسم السورة والجزء في الأعلى. قلّب بالسحب أو اللمس أو مرّر. صفحتان متجاورتان على الآيباد والحاسوب.')],
+  ['new',X('Tajweed colours are on, with a switch right on the reading page. The ayah-end sign follows every ayah.','ألوان التجويد مفعّلة مع زر تشغيل وإيقاف في صفحة القراءة نفسها، وعلامة نهاية الآية بعد كل آية.')],
+  ['new',X('Page colours (white, cream, light brown, soft green, soft grey) and text size, in the Aa button on the reading page.','ألوان الصفحة (أبيض، كريمي، بني فاتح، أخضر هادئ، رمادي هادئ) وحجم الخط من زر Aa في صفحة القراءة.')],
+  ['new',X("Tap any ayah for its meaning and tafsir: Ibn Kathir and as-Sa'di.",'اضغط أي آية لترى معناها وتفسيرها: ابن كثير والسعدي.')]]},
  {id:'2026-11-24-recite',d:'2026-11-24',items:[
   ['new',X("Qur'an: Recite from memory. Recite out loud and Fastaqim follows word by word, then shows any missed, changed or extra words. Your voice stays on your phone.",'القرآن: تسميع الحفظ. اقرأ بصوتك ويتابعك فاستقم كلمة كلمة، ثم يُريك الكلمات المتروكة أو المختلفة أو الزائدة. صوتك يبقى على هاتفك.')]]},
  {id:'2026-11-21',d:'2026-11-21',items:[
