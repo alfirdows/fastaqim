@@ -38,7 +38,7 @@ const pageEnd=p=>p<604?PG[p]-1:TOT-1;
 async function meta(){if(JS)return true;const m=await qMeta();if(!m||!m.juz||!m.page)return false;JS=m.juz.map(([s,a])=>gOf(s,a));PG=m.page.map(([s,a])=>gOf(s,a));return true}
 
 /* ================= the plan ================= */
-const DEF={v:1,dir:'jb',from:0,rl:[],u:'ay',n:5,days:[0,1,2,3,4,6],rc:7,far:10,t3:1,t5:1,d3:'',d5:'',m:[],log:[],dy:{},fp:1,pts:0,wk:{}};
+const DEF={v:1,dir:'jb',from:0,rl:[],rld:[],wj:[],fq:0,u:'ay',n:5,days:[0,1,2,3,4,6],rc:7,far:10,t3:1,t5:1,d3:'',d5:'',m:[],log:[],dy:{},fp:1,pts:0,wk:{}};
 const P=()=>S.hz;
 let MEM=null;
 function memLoad(){MEM=new Uint8Array(TOT);(P()&&P().m||[]).forEach(([a,b])=>{for(let g=a;g<=b&&g<TOT;g++)MEM[g]=1})}
@@ -58,10 +58,11 @@ const segTxt=x=>sN(x.su)+' '+N(x.a)+(x.b>x.a?'–'+N(x.b):'');
 function segsTxt(ss,max=2){if(!ss.length)return '';const t=ss.slice(0,max).map(segTxt).join(L==='ar'?'، ':' · ');return ss.length>max?t+' '+X('+'+(ss.length-max)+' more','+'+N(ss.length-max),'+'+(ss.length-max),'+'+(ss.length-max)):t}
 async function chars(gs){const sus=[...new Set(gs.map(suOf))];await Promise.all(sus.map(s=>qJ(s).catch(()=>null)));return g=>{const[su,a]=ayOf(g),d=RQ.c[su];return d?d.v[a-1][0].length:110}}
 const PAGE_CH=1159; /* letters and marks on an average Madinah page */
+const rlNext=()=>(P().rl||[]).find(su=>!(P().rld||[]).includes(su));
 const suLeft=su=>{const o=[];for(let g=CUM[su];g<CUM[su+1];g++)if(!MEM[g])o.push(g);return o};
 async function makeLesson(){const p=P();
  /* first: surahs memorized before, one whole surah a day */
- const rl=(p.rl||[]).find(su=>suLeft(su).length);if(rl)return{gs:suLeft(rl),rl:1};
+ const rl=rlNext();if(rl){const gs=[];for(let g=CUM[rl];g<CUM[rl+1];g++)gs.push(g);return{gs,rl}}
  const o=order(),i0=firstOpen();if(i0<0)return null;
  /* take up to 400 ayat ahead and their surahs' text, enough for 2 pages anywhere */
  const ahead=[];for(let k=0;k<400&&i0+k<TOT;k++){const g=o[i0+k];if(MEM[g])break;ahead.push(g)}
@@ -80,7 +81,9 @@ const lessonGs=L0=>L0?(L0.gs||order().slice(L0.i,L0.i+L0.c)):[];
 const studyDay=dt=>P().days.includes((dt||NOW()).getDay());
 function recentGs(dk){const lg=P().log.filter(x=>x.d!==dk).slice(-P().rc);const o=[];lg.forEach(x=>{for(let g=x.a;g<=x.b;g++)if(MEM[g])o.push(g)});return o}
 function memPages(){const s=new Set();for(let g=0;g<TOT;g++)if(MEM[g])s.add(pageOf(g));return[...s].sort((a,b)=>a-b)}
-function farPages(){const ps=memPages(),k=P().far;if(!ps.length)return[];if(ps.length<=k)return ps;let i=ps.findIndex(x=>x>=P().fp);if(i<0)i=0;const out=[];for(let n=0;n<k;n++)out.push(ps[(i+n)%ps.length]);return out}
+/* long review cycle: every memorized page in order, then the juz you marked to strengthen once more (so they come twice as often) */
+function farSeq(){const ps=memPages(),wj=P().wj||[];return ps.concat(ps.filter(x=>wj.includes(juzOf(PG[x-1]))))}
+function farPages(){const sq=farSeq(),k=P().far;if(!sq.length)return[];const ps=memPages();if(ps.length<=k)return ps;const i=(P().fq||0)%sq.length,out=[];for(let n=0;n<k&&n<sq.length;n++){const x=sq[(i+n)%sq.length];if(!out.includes(x))out.push(x)}return out.sort((a,b)=>a-b)}
 function pagesGs(ps){const o=[];ps.forEach(p=>{for(let g=PG[p-1];g<=pageEnd(p);g++)if(MEM[g])o.push(g)});return o}
 function pagesTxt(ps){if(!ps.length)return '';const s=[...ps].sort((a,b)=>a-b),r=[];s.forEach(p=>{const l=r[r.length-1];if(l&&l[1]===p-1)l[1]=p;else r.push([p,p])});
  const t=r.slice(0,2).map(([a,b])=>N(a)+(b>a?'–'+N(b):'')).join(L==='ar'?'، ':', ');return X(s.length>1?'Pages ':'Page ',s.length>1?'الصفحات ':'الصفحة ','Fuula ','Bogga ')+t+(r.length>2?' …':'')}
@@ -89,19 +92,19 @@ function juzTxt(gs){const js=[...new Set(gs.map(juzOf))].sort((a,b)=>a-b);if(!js
 /* today's three items, fixed for the day once made */
 async function today(){const p=P(),dk=DK();p.dy=p.dy||{};let d=p.dy[dk];
  if(!d){d=p.dy[dk]={n:0,r:0,f:0};const ks=Object.keys(p.dy).sort();while(ks.length>40)delete p.dy[ks.shift()]}
- if(!d.n&&(!d.L||d.Lk!==lessonKey()||(lessonGs(d.L).length&&MEM[lessonGs(d.L)[0]]))){d.L=await makeLesson();d.Lk=lessonKey()}
+ if(!d.n&&(!d.L||d.Lk!==lessonKey()||(!d.L.rl&&lessonGs(d.L).length&&MEM[lessonGs(d.L)[0]]))){d.L=await makeLesson();d.Lk=lessonKey()}
  if(!d.f&&(!d.F||d.Fk!==farKey())){d.F=farPages();d.Fk=farKey()}
  return d}
-const lessonKey=()=>[P().dir,P().u,P().n,P().from,(P().rl||[]).join('-'),memCount()].join('.');
-const farKey=()=>[P().far,P().fp,memCount()].join('.');
+const lessonKey=()=>[P().dir,P().u,P().n,P().from,(P().rl||[]).join('-'),(P().rld||[]).length,memCount()].join('.');
+const farKey=()=>[P().far,P().fq,(P().wj||[]).join('-'),memCount()].join('.');
 
 function tick(kind){const p=P(),dk=DK(),d=p.dy[dk];if(!d)return;const sk='hz-'+kind+'-'+dk;
  if(kind==='n'){if(!d.n){if(!d.L)return;const gs=lessonGs(d.L);d.add=gs.filter(g=>!MEM[g]);d.from0=p.from;gs.forEach(g=>MEM[g]=1);memSave();
-   p.log.push({d:dk,a:Math.min(...gs),b:Math.max(...gs),r:d.L.rl?1:0});if(p.log.length>120)p.log.splice(0,p.log.length-120);if(d.L.nx!=null)p.from=d.L.nx;d.n=1;star(sk,X('New lesson','درس جديد','Barnoota haaraa','Cashar cusub'));d.Lk=lessonKey()}
-  else{(d.add||[]).forEach(g=>MEM[g]=0);memSave();const i=p.log.map(x=>x.d).lastIndexOf(dk);if(i>=0)p.log.splice(i,1);if(d.from0!=null)p.from=d.from0;d.n=0;delete d.add;unstar(sk);d.Lk=lessonKey()}}
+   p.log.push({d:dk,a:Math.min(...gs),b:Math.max(...gs),r:d.L.rl?1:0});if(p.log.length>120)p.log.splice(0,p.log.length-120);if(d.L.nx!=null)p.from=d.L.nx;if(d.L.rl){p.rld=p.rld||[];if(!p.rld.includes(d.L.rl))p.rld.push(d.L.rl)}d.n=1;star(sk,X('New lesson','درس جديد','Barnoota haaraa','Cashar cusub'));d.Lk=lessonKey()}
+  else{(d.add||[]).forEach(g=>MEM[g]=0);memSave();const i=p.log.map(x=>x.d).lastIndexOf(dk);if(i>=0)p.log.splice(i,1);if(d.from0!=null)p.from=d.from0;if(d.L&&d.L.rl)p.rld=(p.rld||[]).filter(x=>x!==d.L.rl);d.n=0;delete d.add;unstar(sk);d.Lk=lessonKey()}}
  else if(kind==='r'){d.r=d.r?0:1;if(d.r)star(sk,X('Recent review','مراجعة القريب','Irra deebii dhihoo','Dib u eegis dhow'));else unstar(sk)}
- else{if(!d.f){d.fp0=p.fp;const F=d.F||[];if(F.length){const ps=memPages();const last=F[F.length-1];p.fp=last+1>ps[ps.length-1]?ps[0]:last+1}d.f=1;star(sk,X('Long review','مراجعة البعيد','Irra deebii fagoo','Dib u eegis fog'));d.Fk=farKey()}
-  else{if(d.fp0!=null)p.fp=d.fp0;d.f=0;unstar(sk);d.Fk=farKey()}}
+ else{if(!d.f){d.fq0=p.fq||0;const F=d.F||[];if(F.length){const sq=farSeq();p.fq=((p.fq||0)+Math.min(p.far,sq.length))%Math.max(1,sq.length)}d.f=1;star(sk,X('Long review','مراجعة البعيد','Irra deebii fagoo','Dib u eegis fog'));d.Fk=farKey()}
+  else{if(d.fq0!=null)p.fq=d.fq0;d.f=0;unstar(sk);d.Fk=farKey()}}
  save();vib(d[kind]?[10,30,14]:8);draw(kind)}
 
 /* teacher tests: blocks of 3 or 5 juz in your order */
@@ -164,7 +167,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#tab a[data-tab=
 R.hifz=()=>{draw()};
 async function draw(flash){const B=$('hzB');if(!B)return;
  if(!(await meta())){B.innerHTML=`<p class="hz-empty">${esc(X('Could not load the Qur\'an data. Check your internet and try again.','تعذّر تحميل بيانات القرآن. تحقق من الإنترنت ثم أعد المحاولة.'))}</p>`;return}
- if(!P()&&!S.hzPre&&(await ownerPlan()))return draw();
+ if(((!P()&&!S.hzPre)||(P()&&S.hzPre===1))&&(await ownerPlan()))return draw();
  if(!P()){B.innerHTML=welcome();$('hzStart').onclick=()=>setup(true);$('hzSet').style.visibility='hidden';wireGames();return}
  $('hzSet').style.visibility='';Object.keys(DEF).forEach(k=>{if(P()[k]===undefined)P()[k]=JSON.parse(JSON.stringify(DEF[k]))});
  memLoad();order();const d=await today();
@@ -205,7 +208,7 @@ async function draw(flash){const B=$('hzB');if(!B)return;
  wire();wireUp();wireGames();if(flash){const it=B.querySelector(`.hz-it[data-k="${flash}"]`);if(it&&!RM){it.classList.add('pop');setTimeout(()=>it.classList.remove('pop'),700)}}}
 
 /* steady for 14 lessons in a row at ½ page: suggest 1 page (never changes by itself) */
-function upCard(){const p=P();if(p.u!=='pg'||p.n>=1||(p.upHide&&p.upHide>DK()))return '';if((p.rl||[]).some(su=>suLeft(su).length))return '';
+function upCard(){const p=P();if(p.u!=='pg'||p.n>=1||(p.upHide&&p.upHide>DK()))return '';if(rlNext())return '';
  const lg=p.log.filter(x=>!x.r).slice(-14);if(lg.length<14)return '';const t0=new Date(lg[0].d+'T00:00:00'),t1=new Date(DK()+'T00:00:00');if((t1-t0)/864e5>20)return '';
  const to=p.n<.5?.5:1;return `<div class="hz-up2">${IC('trend-up')}<div><b>${esc(X('14 lessons, steady. Ready for more?','١٤ درسًا بثبات. هل تزيد؟','Barnoota 14, tasgabbiidhaan. Dabaluuf qophiidhaa?','14 cashar, si joogto ah. Ma u diyaar baa wax badan?'))}</b><small>${esc(X('Move your new lesson up to '+unitTxt('pg',to)+'. You can change it back anytime.','ارفع درسك الجديد إلى '+unitTxt('pg',to)+'. يمكنك الرجوع متى شئت.','Barnoota haaraa gara '+unitTxt('pg',to)+' ol kaasi.','Casharka cusub u qaad '+unitTxt('pg',to)+'.'))}</small>
   <div class="hz-qa"><button class="hz-hb" id="hzUpN">${esc(X('Not now','ليس الآن','Amma miti','Hadda maya'))}</button><button class="hz-pr" id="hzUpY">${esc(X('Move up','زِد','Ol kaasi','Kordhi'))}</button></div></div></div>`}
@@ -215,8 +218,15 @@ function wireUp(){const y=$('hzUpY'),n=$('hzUpN');if(y)y.onclick=()=>{const p=P(
    Surah al-Hadid in full on 1 Dec, then one whole next surah a day through Juz 28 (memorized before),
    then new lessons of ½ page a day going back from al-Waqi'ah; Juz 29 and 30 marked memorized; long review 1 hizb a day. */
 async function ownerPlan(){try{const u=window.FQA&&FQA.user();if(!u)return false;const sb=await FQA.sb();const a=await sb.rpc('is_admin');if(a.error||a.data!==true)return false}catch(e){return false}
- if(P()||S.hzPre)return false;const p=S.hz=JSON.parse(JSON.stringify(DEF));Object.assign(p,{dir:'sb',u:'pg',n:.5,days:[0,1,2,3,4,5,6],rc:5,far:10,rl:[57,58,59,60,61,62,63,64,65,66],fs:56});
- memLoad();for(let g=JS[28];g<TOT;g++)MEM[g]=1;memSave();ORDER=null;order();p.from=POS[CUM[56]];p.fs0=56;S.hzPre=1;save();
+ const up=S.hzPre===1&&P();if(!up&&(P()||S.hzPre))return false;
+ const p=up?P():(S.hz=JSON.parse(JSON.stringify(DEF)));
+ if(!up)Object.assign(p,{dir:'sb',u:'pg',n:.5,days:[0,1,2,3,4,5,6],rc:5,far:10,rl:[57,58,59,60,61,62,63,64,65,66]});
+ /* 1 Dec: she has Juz 27 to 30; 27 and 28 need strengthening (reviewed twice as often). New lessons go back from Juz 26 (Adh-Dhariyat 1). */
+ p.wj=[27,28];p.fs=51;p.fs0=51;p.rld=p.rld||[];
+ (p.log||[]).forEach(x=>{if(x.r){const su=suOf(x.a);if(p.rl.includes(su)&&!p.rld.includes(su))p.rld.push(su)}});
+ memLoad();for(let g=JS[26];g<TOT;g++)MEM[g]=1;memSave();ORDER=null;order();p.from=POS[CUM[51]];
+ const d=(p.dy||{})[DK()];if(d){if(!d.n)delete d.L;if(!d.f)delete d.F}
+ S.hzPre=2;save();
  toast(X('Your hifz schedule is ready','جدول حفظك جاهز','Karoorri hifzii kee qophaa\'eera','Jadwalka xifdigaagu waa diyaar'));return true}
 function welcome(){return `<div class="hz-wel"><div class="hz-art" aria-hidden="true">${bookArt()}</div>
  <h2>${esc(X('Your own hifz plan','خطة حفظك الخاصة','Karoora hifzii kee','Qorshahaaga xifdiga'))}</h2>
@@ -270,6 +280,8 @@ function setup(first){const o=JSON.parse(JSON.stringify(P()||DEF));o.rl=o.rl||[]
   <div class="hz-cs">${[3,5,7,10,15].map(n=>chip(o.rc===n,`data-rc="${n}"`,esc(N(n)+' '+X('lessons','دروس','barnoota','cashar')))).join('')}</div>
   <p class="hz-q">${esc(X('Long review each day','مراجعة البعيد كل يوم','Irra deebii fagoo guyyaatti','Dib u eegis fog maalin kasta'))}</p>
   <div class="hz-cs">${FARS.map(([n,t])=>chip(o.far===n,`data-far="${n}"`,esc(t))).join('')}</div>
+  <p class="hz-q">${esc(X('Juz to strengthen (reviewed twice as often)','أجزاء تحتاج تقوية (تُراجَع ضعف المرّات)','Juz jabeessuu barbaachisu (si\'a lama)','Juz u baahan xoojin (laba jeer)'))}</p>
+  <div class="hz-cs">${(()=>{const js=[];for(let j=1;j<=30;j++){let h=0;for(let g=JS[j-1];g<=juzEnd(j);g++)h+=MEM[g];if(h*2>=juzEnd(j)-JS[j-1]+1)js.push(j)}return js.length?js.map(j=>chip((o.wj||[]).includes(j),`data-wj="${j}"`,esc(X('Juz ','الجزء ','Juz ','Juz ')+N(j)))).join(''):`<span class="hz-hint">${esc(X('Mark what you memorized first.','حدّد ما حفظته أولًا.','Jalqaba waan qabatte mallattoofsi.','Marka hore calaamadee waxa aad xafiday.'))}</span>`})()}</div>
   <p class="hz-q">${esc(X('Teacher tests','اختبارات المعلّم','Qormaata barsiisaa','Imtixaannada macallinka'))}</p>
   <div class="hz-cs">${chip(o.t3,'data-t="t3"',esc(X('Every 3 juz','كل ٣ أجزاء','Juz 3 hunda','3 juz kasta')))}${chip(o.t5,'data-t="t5"',esc(X('Every 5 juz','كل ٥ أجزاء','Juz 5 hunda','5 juz kasta')))}</div>
   <button class="hz-pr hz-save" id="hzOk">${IC('check')}${esc(first?X('Start my plan','ابدأ خطتي','Karoora koo jalqabi','Bilow qorshahayga'):X('Save','حفظ','Olkaa\'i','Kaydi'))}</button>
@@ -280,6 +292,7 @@ function setup(first){const o=JSON.parse(JSON.stringify(P()||DEF));o.rl=o.rl||[]
   $$('[data-day]',sh).forEach(b=>b.onclick=()=>{const i=+b.dataset.day;o.days=o.days.includes(i)?o.days.filter(x=>x!==i):[...o.days,i].sort();if(!o.days.length)o.days=[i];paint()});
   $$('[data-rc]',sh).forEach(b=>b.onclick=()=>{o.rc=+b.dataset.rc;paint()});$$('[data-far]',sh).forEach(b=>b.onclick=()=>{o.far=+b.dataset.far;paint()});
   $$('[data-t]',sh).forEach(b=>b.onclick=()=>{o[b.dataset.t]=o[b.dataset.t]?0:1;paint()});
+  $$('[data-wj]',sh).forEach(b=>b.onclick=()=>{const j=+b.dataset.wj;o.wj=(o.wj||[]).includes(j)?o.wj.filter(x=>x!==j):[...(o.wj||[]),j].sort((a,b)=>a-b);paint()});
   $('hzSM').onclick=()=>memSheet(()=>paint(),o);
   $('hzFs').onchange=e=>{o.fs=+e.target.value};
   const rlSet=()=>{const a=+$('hzR1').value,b=+$('hzR2').value||a;o.rl=a?[...Array(Math.abs(b-a)+1)].map((_,i)=>a<=b?a+i:a-i):[];paint()};$('hzR1').onchange=rlSet;$('hzR2').onchange=rlSet;
@@ -340,15 +353,16 @@ const nar=s=>s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿ]/g,'').replace(/[ٱأإآ]/g,'
 function scopeGs(sc){const memAll=[];if(P()){memLoad();for(let g=0;g<TOT;g++)if(MEM[g])memAll.push(g)}
  const inJ=js=>{const all=[],mem=[];js.forEach(j=>{for(let g=JS[j-1];g<=juzEnd(j);g++){all.push(g);if(MEM&&MEM[g])mem.push(g)}});return mem.length>=8?mem:all};
  if(sc==='mem')return memAll;if(sc==='t3'||sc==='t5'){const b=block(sc==='t3'?3:5);return b?inJ(b.js):memAll}
+ if(sc==='wj')return inJ(P().wj||[]);
  if(sc==='wk')return Object.keys(P().wk||{}).map(k=>{const[s,a]=k.split(':').map(Number);return gOf(s,a)});
  if(/^j\d+$/.test(sc))return inJ([+sc.slice(1)]);
  if(/^s\d+$/.test(sc)){const su=+sc.slice(1),all=[],mem=[];for(let g=CUM[su];g<CUM[su+1];g++){all.push(g);if(MEM&&MEM[g])mem.push(g)}return mem.length>=4?mem:all}
  return memAll}
-function scopeTxt(sc){if(sc==='mem')return X('Everything I memorized','كل ما حفظته','Waan qabadhe hunda','Wax kasta oo aan xafiday');if(sc==='wk')return X('Ayat to strengthen','آيات للتقوية','Aayaalee jabeessuu','Aayado la xoojinayo');
+function scopeTxt(sc){if(sc==='wj'){const w=P().wj||[];return X('To strengthen','للتقوية','Jabeessuuf','Xoojin')+' · '+jsTxt(w)}if(sc==='mem')return X('Everything I memorized','كل ما حفظته','Waan qabadhe hunda','Wax kasta oo aan xafiday');if(sc==='wk')return X('Ayat to strengthen','آيات للتقوية','Aayaalee jabeessuu','Aayado la xoojinayo');
  if(sc==='t3'||sc==='t5'){const b=block(sc==='t3'?3:5);return(sc==='t3'?X('Next test','الاختبار القادم','Qormaata itti aanu','Imtixaanka xiga'):X('Next exam','الامتحان القادم','Qormaata guddaa itti aanu','Imtixaanka weyn ee xiga'))+(b?' · '+jsTxt(b.js):'')}
  if(sc[0]==='j')return X('Juz ','الجزء ','Juz ','Juz ')+N(sc.slice(1));return X('Surah ','سورة ','Suuraa ','Suuradda ')+sN(+sc.slice(1))}
 function startSheet(game,sc){const has=P()&&memCount();if(P())memLoad();
- const opts=[];if(P()&&P().t3&&block(3))opts.push('t3');if(P()&&P().t5&&block(5))opts.push('t5');if(has)opts.push('mem');if(P()&&Object.keys(P().wk||{}).length)opts.push('wk');
+ const opts=[];if(P()&&P().t3&&block(3))opts.push('t3');if(P()&&P().t5&&block(5))opts.push('t5');if(P()&&(P().wj||[]).length)opts.push('wj');if(has)opts.push('mem');if(P()&&Object.keys(P().wk||{}).length)opts.push('wk');
  let pick=sc||(game==='mock'&&opts.find(x=>x[0]==='t'))||(has?'mem':'j30');if(!opts.includes(pick)&&!/^[js]\d+$/.test(pick))pick=opts[0]||'j30';
  let cnt=game==='mock'?10:10;const G=GAMES.find(x=>x[0]===game);
  const title=game==='mock'?X('Teacher test practice','تدريب على اختبار المعلّم','Shaakala qormaata barsiisaa','Tababarka imtixaanka macallinka'):game==='weak'?X('Strengthen','قوِّ حفظك','Jabeessi','Xooji'):G[2];
