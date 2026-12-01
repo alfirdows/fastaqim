@@ -294,6 +294,13 @@ if(needAsk&&shakeOn()){const off=()=>{removeEventListener('touchend',once,true);
   Promise.resolve(p).then(r=>{if(r==='granted'){shakeArm();return}if(!ls.get('fq5.shakeTold',0)){ls.set('fq5.shakeTold',1);toast(X('Shake to report is blocked on this phone. You can still use More, then Report a problem.','الهزّ للإبلاغ ممنوع على هذا الهاتف. يمكنك استخدام «المزيد» ثم «الإبلاغ عن مشكلة».'))}}).catch(()=>{})};
  addEventListener('touchend',once,true);addEventListener('click',once,true)}
 window.FQSHAKE={onMotion,shk,shakeReport};
+/* Report a problem on every screen: a small flag in the title row; one tap takes a picture of the screen and opens the report */
+function rpBtn(){const b=document.createElement('button');b.type='button';b.className='ib fqp-rp';b.setAttribute('aria-label',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'));b.innerHTML='<i class="ph ph-flag"></i>';
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();vib&&vib(8);shakeReport()};return b}
+function rpPlace(){document.querySelectorAll('.scr > .hd, .scr .fh').forEach(h=>{if(h.querySelector('.fqp-rp'))return;
+ const sp=[...h.children].find(c=>c.tagName==='SPAN'&&!c.id&&!c.className&&c.style.width==='44px');if(sp){sp.replaceWith(rpBtn());return}
+ const bell=h.querySelector('[data-go="notif"]');if(bell){bell.before(rpBtn());return}h.appendChild(rpBtn())})}
+rpPlace();new MutationObserver(()=>{clearTimeout(rpPlace.t);rpPlace.t=setTimeout(rpPlace,60)}).observe(document.body,{childList:true,subtree:true});
 
 /* ================= Today's path guide ================= */
 const SN=(c,n)=>`https://sunnah.com/${c}:${n}`;
