@@ -16,7 +16,7 @@ function addScreen(id,html,tab){if($('s-'+id))return;const last=$$('.scr');last[
 /* ================= What's new (everyone) + change log ================= */
 const NEWS=[
  {id:'2026-12-01-hifz',d:'2026-12-01',items:[
-  ['new',X("Worship: Hifz. Your own hifz plan: a new lesson, recent review and long review (muraja'a) every day, nothing piles up. Teacher test practice for every 3 and 5 juz, and games: Carry on, What comes next, Which surah, Missing word.",'العبادة: الحفظ. خطة حفظك الخاصة: درس جديد ومراجعة للقريب والبعيد كل يوم دون تراكم. تدريب على اختبارات المعلّم كل ٣ و٥ أجزاء، وألعاب: أكمل، ما الآية التالية، من أي سورة، الكلمة الناقصة.')],
+  ['new',X("Deen: Hifz. Your own hifz plan: a new lesson, recent review and long review (muraja'a) every day, nothing piles up. Teacher test practice for every 3 and 5 juz, and games: Carry on, What comes next, Which surah, Missing word.",'الدين: الحفظ. خطة حفظك الخاصة: درس جديد ومراجعة للقريب والبعيد كل يوم دون تراكم. تدريب على اختبارات المعلّم كل ٣ و٥ أجزاء، وألعاب: أكمل، ما الآية التالية، من أي سورة، الكلمة الناقصة.')],
   ['new',X('Listen and repeat: repeat any ayah or any single word as many times as you like, at normal, slow or slower speed, with a natural voice.','استمع وكرّر: كرّر أي آية أو أي كلمة بالعدد الذي تريد، بسرعة عادية أو بطيئة أو أبطأ، بصوت طبيعي.')]]},
  {id:'2026-11-24-recite',d:'2026-11-24',items:[
   ['new',X("Qur'an: Recite from memory. Recite out loud and Fastaqim follows word by word, then shows any missed, changed or extra words. Your voice stays on your phone.",'القرآن: تسميع الحفظ. اقرأ بصوتك ويتابعك فاستقم كلمة كلمة، ثم يُريك الكلمات المتروكة أو المختلفة أو الزائدة. صوتك يبقى على هاتفك.')]]},

@@ -153,9 +153,4 @@ html body #s-home #fqmH{align-self:start}
 /* logo: the Fastaqim calligraphy (same as the Home Screen icon) instead of a plain square */
 html body .fh .lm,html body .lm{width:32px!important;height:32px!important;border-radius:9px!important;background:var(--fd-logo) center/cover no-repeat,#2a8f7a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 3px 8px -2px rgba(30,90,75,.45)!important}
 html body .lm i{display:none!important}
-/* "Qur'an & Dhikr" tab label on two lines (phones only; the computer sidebar has room for one line) */
-#tab a .fd-tl{display:flex;flex-direction:column;align-items:center;line-height:1.05}
-#tab a .fd-tl b{font:inherit}
-#tab a .fd-tl small{font:inherit;font-size:.86em;opacity:.85}
-@media (min-width:900px){#tab a .fd-tl{flex-direction:row;gap:.3em}#tab a .fd-tl small{font-size:1em;opacity:1}}
 html.dark body #s-home #hero .ring .rb{stroke:rgba(255,255,255,.09)!important}

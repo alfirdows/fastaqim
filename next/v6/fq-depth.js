@@ -116,12 +116,6 @@ new MutationObserver(ciMarks).observe(document.body,{childList:true,subtree:true
  document.documentElement.style.setProperty('--fd-logo',`url("${ic}")`)})();
 
 
-/* ---------- tab "Qur'an & Dhikr" (was "Worship"): two short lines so it fits small phones in every language ---------- */
-function tabLabel(){const a=document.querySelector('#tab a[data-tab=quran]');if(!a||a.querySelector('.fd-tl'))return;
- const t=[...a.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!t)return;const parts=t.textContent.trim().split(/\s*(?:&|و)\s*/);
- const amp=L==='ar'?'و':'& ';const sp=document.createElement('span');sp.className='fd-tl';
- sp.innerHTML=parts.length===2?`<b>${E(parts[0])}</b><small>${E(amp+parts[1])}</small>`:`<b>${E(t.textContent.trim())}</b>`;t.replaceWith(sp)}
-const tb=document.getElementById('tab');if(tb)new MutationObserver(tabLabel).observe(tb,{childList:true,subtree:true});tabLabel();
 
 /* the header pill: say both numbers clearly to screen readers */
 function pillLabel(){const p=document.getElementById('hStars');if(p)p.setAttribute('aria-label',X(`${S.stars||0} stars, ${streak()} days in a row. Tap for details`,`${N(S.stars||0)} نجمة، ${N(streak())} أيام متتالية. اضغط للتفاصيل`))}
