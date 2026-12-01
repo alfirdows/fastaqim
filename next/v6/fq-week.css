@@ -153,3 +153,4 @@
 .hd .wk-rp:active{opacity:1;transform:scale(.94)}
 .fh .wk-rp{width:36px;height:36px;min-width:36px;background:transparent!important;border:0;color:var(--sub);opacity:.75;flex:none}
 @media (max-width:350px){#s-cal .hd .wk-rp{display:none}}
+@media (max-width:350px){#s-home .wk-rp,#s-quran .hd .wk-rp,#s-hifz .hd .wk-rp,#s-dhikr .hd .wk-rp{display:none}}
