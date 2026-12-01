@@ -31,7 +31,7 @@ const NEWS=[
   ['new',X("Qur'an: each word lights up while the recitation plays, and you can tap a word to see its meaning.",'القرآن: تُضاء كل كلمة أثناء التلاوة.')],
   ['new',X('Settings page: profile picture, language, reminders, your data and Reset everything.','صفحة الإعدادات: صورة الملف، اللغة، التذكيرات، بياناتك، وإعادة الضبط.')],
   ['new',X("Today's path has a ? that explains each item, including what Witr is and when to pray it.",'طريق اليوم فيه علامة ؟ تشرح كل عنصر، ومنها الوتر ووقته.')],
-  ['new',X('Shake your phone on any screen to report a problem. A picture of the screen is added for you.','هزّ هاتفك في أي شاشة للإبلاغ عن مشكلة، وتُضاف صورة الشاشة تلقائيًا.')],
+  ['new',X('Gently shake your phone on any screen to report a problem. A picture of the screen is added for you.','هزّ هاتفك برفق في أي شاشة للإبلاغ عن مشكلة، وتُضاف صورة الشاشة تلقائيًا.')],
   ['new',X("This What's new page.",'صفحة ما الجديد هذه.')]]}];
 const NEWS_ID=NEWS[0].id;
 const newsSeen=()=>ls.get('fq5.newsSeen','')>=NEWS_ID;
@@ -39,7 +39,7 @@ function dotSync(){document.documentElement.classList.toggle('fqp-new',!newsSeen
 function markNews(){ls.set('fq5.newsSeen',NEWS_ID);dotSync()}
 addScreen('news',`<div class="hd sub">${BACK}<h1>${X("What's new",'ما الجديد','Haaraa maal','Maxaa cusub')}</h1><span style="width:44px"></span></div><div id="fqpNews"></div>`);
 R.news=()=>{markNews();$('fqpNews').innerHTML=NEWS.map(n=>`<p class="glh">${esc(fmtDay(n.d))}</p><div class="kh fqp-list">${n.items.map(([k,t])=>`<div class="fqp-li"><span class="fqp-tag ${k}">${k==='fix'?X('Fixed','إصلاح','Sirraa’e','La hagaajiyay'):X('New','جديد','Haaraa','Cusub')}</span><p>${esc(t)}</p></div>`).join('')}</div>`).join('')+
- `<p class="note fqp-c">${X('Something not right? Shake your phone on that screen, or use Report a problem in Settings.','هل هناك خطأ؟ هزّ هاتفك في تلك الشاشة أو استخدم الإبلاغ عن مشكلة في الإعدادات.')}</p>`};
+ `<p class="note fqp-c">${X('Something not right? Gently shake your phone on that screen, or tap Report a problem in More.','هل هناك خطأ؟ هزّ هاتفك برفق في تلك الشاشة، أو اضغط «الإبلاغ عن مشكلة» في «المزيد».','Wanti tokko sirrii miti? Fuula sana irratti bilbila kee suuta raasi, ykn Kan biroo keessatti Rakkoo gabaasi tuqi.','Wax baa khaldan? Shaashaddaas taleefankaaga si tartiib ah u lulid, ama riix Soo sheeg dhibaato ee ku jira Wax kale.')}</p>`};
 
 /* owner-only change log (rows live in Supabase, readable only by the owner) */
 addScreen('log',`<div class="hd sub">${BACK}<h1>${X('Change log','سجل التغييرات')}</h1><span style="width:44px"></span></div><div id="fqpLog"></div>`);
@@ -91,12 +91,11 @@ R.settings=()=>{const p=prof(),B=$('fqpSet'),u=window.FQA&&FQA.user(),bak=ls.get
  <p class="glh">${X('General','عام','Waliigala','Guud')}</p>
  <div class="gl">${row('fqpLang','ph-translate',X('Language','اللغة','Afaan','Luqadda'),esc(($('mLang')&&$('mLang').querySelector('em')||{}).textContent||''))}
   ${row('fqpNot','ph-bell',X('Notifications','الإشعارات','Beeksisa','Ogeysiisyada'),null)}
-  ${tog('fqpShake','ph-device-mobile-camera',X('Shake to report a problem','هزّ للإبلاغ عن مشكلة','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto'),X('A picture of the screen is added for you.','تُضاف صورة الشاشة تلقائيًا.'),shakeOn())}</div>
+  ${tog('fqpShake','ph-device-mobile-camera',X('Shake to report a problem','هزّ للإبلاغ عن مشكلة','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto'),X('Two gentle shakes are enough. A picture of the screen is added for you.','تكفي هزّتان خفيفتان، وتُضاف صورة الشاشة تلقائيًا.','Raasuun suutaa lama ga’aa dha. Suuraan fuulaa siif ni dabalama.','Laba lulid oo fudud ayaa ku filan. Sawirka shaashadda ayaa laguu darayaa.'),shakeOn())}</div>
 
  <p class="glh">${X('Help','مساعدة','Gargaarsa','Caawimo')}</p>
  <div class="gl">${row('fqpNews2','ph-gift',X("What's new",'ما الجديد','Haaraa maal','Maxaa cusub'),null)}
   ${row('fqpGuide','ph-question',X('Daily checklist guide','دليل قائمة اليوم','Qajeelfama tarree guyyaa','Hagaha liiska maalinlaha'),null)}
-  ${row('fqpRep','ph-bug',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'),null)}
   ${row('fqpIdea','ph-chat-circle-text',X('Feedback','ملاحظات','Yaada','Jawaab celin'),null)}</div>
 
  <p class="glh">${X('Your data','بياناتك','Odeeffannoo kee','Xogtaada')}</p>
@@ -119,7 +118,7 @@ R.settings=()=>{const p=prof(),B=$('fqpSet'),u=window.FQA&&FQA.user(),bak=ls.get
  $('fqpHome').onclick=()=>{p.home=p.home?0:1;save();vib(8);R.settings();homeAv()};
  $('fqpLang').onclick=()=>{const m=$('mLang');if(m)m.click()};$('fqpNot').onclick=()=>go('notif');
  $('fqpShake').onclick=async()=>{const on=!shakeOn();if(on&&!(await shakeAsk())){toast(X('Motion was not allowed. You can allow it in your phone settings.','لم يُسمح بالحركة. يمكنك السماح بها من إعدادات الهاتف.'));return}ls.set('fq5.shake',on?1:0);shakeArm();R.settings()};
- $('fqpNews2').onclick=()=>go('news');$('fqpGuide').onclick=()=>go('guide');$('fqpRep').onclick=()=>reportSheet(null);$('fqpIdea').onclick=()=>OLD_FB('idea');
+ $('fqpNews2').onclick=()=>go('news');$('fqpGuide').onclick=()=>go('guide');$('fqpIdea').onclick=()=>OLD_FB('idea');
  $('fqpAcct').onclick=()=>acctSheet();$('fqpDl').onclick=dlData;if($('fqpUndo'))$('fqpUndo').onclick=undoReset;if($('fqpRc'))$('fqpRc').onclick=changeRestore;if($('fqpDel'))$('fqpDel').onclick=delSheet;$('fqpReset').onclick=resetSheet};
 
 /* ---- the person's own photo (profile or Home background): kept only on this phone, checked first ---- */
