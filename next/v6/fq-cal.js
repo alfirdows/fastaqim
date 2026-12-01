@@ -1,5 +1,5 @@
 /* Fastaqim Calendar tab + one Worship tab (24 Nov 2026)  (c) Fastaqim, all rights reserved.
-   - Qur'an and Dhikr share one bottom tab ("Worship") with a two-part switch at the top; the tab remembers the last part.
+   - Qur'an and Dhikr share one bottom tab ("Deen", renamed from Worship 1 Dec, her choice) with a two-part switch at the top; the tab remembers the last part.
    - The freed tab is the Calendar: Day, Week and Month, built on the horizon language (salah are gold marks on the day line).
      It shows timed and dated to-dos, the weekly family schedule, salah, Islamic dates and sunnah fasts, and money that is due.
    - The older Hijri-month view stays one tap away ("Hijri month").
@@ -23,9 +23,9 @@ const IC=(n,s)=>`<i class="ph ph-${n}"${s?` style="font-size:${s}px"`:''}></i>`;
 const V=()=>window.FQV||null;
 const catOf=t=>V()&&V().catOf?V().catOf(t):'other';
 
-/* =============== 1. one Worship tab =============== */
+/* =============== 1. one Deen tab =============== */
 const qi=TABS.findIndex(t=>t[0]==='quran'),di=TABS.findIndex(t=>t[0]==='dhikr');
-if(qi>=0)TABS[qi]=['quran','ph-book-open-text',X('Worship','العبادة','Ibaadaa','Cibaado')];
+if(qi>=0)TABS[qi]=['quran','ph-book-open-text',X('Deen','الدين','Diinii','Diinta')];
 if(di>=0)TABS.splice(di,1,['cal','ph-calendar-dots',X('Calendar','التقويم','Kaalaandara','Jadwalka')]);
 Object.assign(TABOF,{dhikr:'quran',quran:'quran',index:'quran',cal:'cal',hcal:'cal'});
 const WS='fq5.wseg';
@@ -38,7 +38,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(b
 /* remember the part whenever it is opened from anywhere (Home cards, links) */
 {const _g=window.go;window.go=function(s){if(s==='quran'||s==='dhikr'||s==='index')try{localStorage.setItem(WS,s==='index'?'quran':s)}catch(x){}return _g.apply(this,arguments)}}
 
-/* tab icons: Calendar in the same horizon style as the other tabs; tasbih count moves to the Worship tab */
+/* tab icons: Calendar in the same horizon style as the other tabs; tasbih count moves to the Deen tab */
 const CALI='<rect class="s w" x="4.6" y="6.2" width="14.8" height="13.6" rx="3"/><path class="s" d="M8.6 4.4v3.4M15.4 4.4v3.4M4.8 10.6h14.4"/><circle class="s" cx="9.2" cy="14.6" r=".55"/><circle class="s" cx="12" cy="14.6" r=".55"/><circle class="s" cx="14.8" cy="14.6" r=".55"/>';
 const calIc=on=>`<svg class="fq-ti fqi${on?' on':''}" viewBox="0 0 24 24" aria-hidden="true">${CALI}<path class="h" d="M2.5 21.8h19"/></svg>`;
 {const _rt=window.renderTab;window.renderTab=function(on){_rt.apply(this,arguments);try{

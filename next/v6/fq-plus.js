@@ -15,8 +15,13 @@ function addScreen(id,html,tab){if($('s-'+id))return;const last=$$('.scr');last[
 
 /* ================= What's new (everyone) + change log ================= */
 const NEWS=[
+ {id:'2026-12-01-mushaf',d:'2026-12-01',items:[
+  ['new',X("Qur'an: the Mushaf view. The 15-line Madinah page with page numbers, surah and juz at the top. Turn by swiping or tapping, or scroll. Two pages side by side on iPad and computer.",'القرآن: عرض المصحف. صفحة المدينة ذات الخمسة عشر سطرًا مع رقم الصفحة واسم السورة والجزء في الأعلى. قلّب بالسحب أو اللمس أو مرّر. صفحتان متجاورتان على الآيباد والحاسوب.')],
+  ['new',X('Tajweed colours are on, with a switch right on the reading page. The ayah-end sign follows every ayah.','ألوان التجويد مفعّلة مع زر تشغيل وإيقاف في صفحة القراءة نفسها، وعلامة نهاية الآية بعد كل آية.')],
+  ['new',X('Page colours (white, cream, light brown, soft green, soft grey) and text size, in the Aa button on the reading page.','ألوان الصفحة (أبيض، كريمي، بني فاتح، أخضر هادئ، رمادي هادئ) وحجم الخط من زر Aa في صفحة القراءة.')],
+  ['new',X("Tap any ayah for its meaning and tafsir: Ibn Kathir and as-Sa'di.",'اضغط أي آية لترى معناها وتفسيرها: ابن كثير والسعدي.')]]},
  {id:'2026-12-01-hifz',d:'2026-12-01',items:[
-  ['new',X("Worship: Hifz. Your own hifz plan: a new lesson, recent review and long review (muraja'a) every day, nothing piles up. Teacher test practice for every 3 and 5 juz, and games: Carry on, What comes next, Which surah, Missing word.",'العبادة: الحفظ. خطة حفظك الخاصة: درس جديد ومراجعة للقريب والبعيد كل يوم دون تراكم. تدريب على اختبارات المعلّم كل ٣ و٥ أجزاء، وألعاب: أكمل، ما الآية التالية، من أي سورة، الكلمة الناقصة.')],
+  ['new',X("Deen: Hifz. Your own hifz plan: a new lesson, recent review and long review (muraja'a) every day, nothing piles up. Teacher test practice for every 3 and 5 juz, and games: Carry on, What comes next, Which surah, Missing word.",'الدين: الحفظ. خطة حفظك الخاصة: درس جديد ومراجعة للقريب والبعيد كل يوم دون تراكم. تدريب على اختبارات المعلّم كل ٣ و٥ أجزاء، وألعاب: أكمل، ما الآية التالية، من أي سورة، الكلمة الناقصة.')],
   ['new',X('Listen and repeat: repeat any ayah or any single word as many times as you like, at normal, slow or slower speed, with a natural voice.','استمع وكرّر: كرّر أي آية أو أي كلمة بالعدد الذي تريد، بسرعة عادية أو بطيئة أو أبطأ، بصوت طبيعي.')]]},
  {id:'2026-11-24-recite',d:'2026-11-24',items:[
   ['new',X("Qur'an: Recite from memory. Recite out loud and Fastaqim follows word by word, then shows any missed, changed or extra words. Your voice stays on your phone.",'القرآن: تسميع الحفظ. اقرأ بصوتك ويتابعك فاستقم كلمة كلمة، ثم يُريك الكلمات المتروكة أو المختلفة أو الزائدة. صوتك يبقى على هاتفك.')]]},
@@ -26,7 +31,7 @@ const NEWS=[
   ['new',X("Qur'an: each word lights up while the recitation plays, and you can tap a word to see its meaning.",'القرآن: تُضاء كل كلمة أثناء التلاوة.')],
   ['new',X('Settings page: profile picture, language, reminders, your data and Reset everything.','صفحة الإعدادات: صورة الملف، اللغة، التذكيرات، بياناتك، وإعادة الضبط.')],
   ['new',X("Today's path has a ? that explains each item, including what Witr is and when to pray it.",'طريق اليوم فيه علامة ؟ تشرح كل عنصر، ومنها الوتر ووقته.')],
-  ['new',X('Shake your phone on any screen to report a problem. A picture of the screen is added for you.','هزّ هاتفك في أي شاشة للإبلاغ عن مشكلة، وتُضاف صورة الشاشة تلقائيًا.')],
+  ['new',X('Gently shake your phone on any screen to report a problem. A picture of the screen is added for you.','هزّ هاتفك برفق في أي شاشة للإبلاغ عن مشكلة، وتُضاف صورة الشاشة تلقائيًا.')],
   ['new',X("This What's new page.",'صفحة ما الجديد هذه.')]]}];
 const NEWS_ID=NEWS[0].id;
 const newsSeen=()=>ls.get('fq5.newsSeen','')>=NEWS_ID;
@@ -34,7 +39,7 @@ function dotSync(){document.documentElement.classList.toggle('fqp-new',!newsSeen
 function markNews(){ls.set('fq5.newsSeen',NEWS_ID);dotSync()}
 addScreen('news',`<div class="hd sub">${BACK}<h1>${X("What's new",'ما الجديد','Haaraa maal','Maxaa cusub')}</h1><span style="width:44px"></span></div><div id="fqpNews"></div>`);
 R.news=()=>{markNews();$('fqpNews').innerHTML=NEWS.map(n=>`<p class="glh">${esc(fmtDay(n.d))}</p><div class="kh fqp-list">${n.items.map(([k,t])=>`<div class="fqp-li"><span class="fqp-tag ${k}">${k==='fix'?X('Fixed','إصلاح','Sirraa’e','La hagaajiyay'):X('New','جديد','Haaraa','Cusub')}</span><p>${esc(t)}</p></div>`).join('')}</div>`).join('')+
- `<p class="note fqp-c">${X('Something not right? Shake your phone on that screen, or use Report a problem in Settings.','هل هناك خطأ؟ هزّ هاتفك في تلك الشاشة أو استخدم الإبلاغ عن مشكلة في الإعدادات.')}</p>`};
+ `<p class="note fqp-c">${X('Something not right? Gently shake your phone on that screen, or tap Report a problem in More.','هل هناك خطأ؟ هزّ هاتفك برفق في تلك الشاشة، أو اضغط «الإبلاغ عن مشكلة» في «المزيد».','Wanti tokko sirrii miti? Fuula sana irratti bilbila kee suuta raasi, ykn Kan biroo keessatti Rakkoo gabaasi tuqi.','Wax baa khaldan? Shaashaddaas taleefankaaga si tartiib ah u lulid, ama riix Soo sheeg dhibaato ee ku jira Wax kale.')}</p>`};
 
 /* owner-only change log (rows live in Supabase, readable only by the owner) */
 addScreen('log',`<div class="hd sub">${BACK}<h1>${X('Change log','سجل التغييرات')}</h1><span style="width:44px"></span></div><div id="fqpLog"></div>`);
@@ -86,12 +91,11 @@ R.settings=()=>{const p=prof(),B=$('fqpSet'),u=window.FQA&&FQA.user(),bak=ls.get
  <p class="glh">${X('General','عام','Waliigala','Guud')}</p>
  <div class="gl">${row('fqpLang','ph-translate',X('Language','اللغة','Afaan','Luqadda'),esc(($('mLang')&&$('mLang').querySelector('em')||{}).textContent||''))}
   ${row('fqpNot','ph-bell',X('Notifications','الإشعارات','Beeksisa','Ogeysiisyada'),null)}
-  ${tog('fqpShake','ph-device-mobile-camera',X('Shake to report a problem','هزّ للإبلاغ عن مشكلة','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto'),X('A picture of the screen is added for you.','تُضاف صورة الشاشة تلقائيًا.'),shakeOn())}</div>
+  ${tog('fqpShake','ph-device-mobile-camera',X('Shake to report a problem','هزّ للإبلاغ عن مشكلة','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto'),X('Two gentle shakes are enough. A picture of the screen is added for you.','تكفي هزّتان خفيفتان، وتُضاف صورة الشاشة تلقائيًا.','Raasuun suutaa lama ga’aa dha. Suuraan fuulaa siif ni dabalama.','Laba lulid oo fudud ayaa ku filan. Sawirka shaashadda ayaa laguu darayaa.'),shakeOn())}</div>
 
  <p class="glh">${X('Help','مساعدة','Gargaarsa','Caawimo')}</p>
  <div class="gl">${row('fqpNews2','ph-gift',X("What's new",'ما الجديد','Haaraa maal','Maxaa cusub'),null)}
   ${row('fqpGuide','ph-question',X('Daily checklist guide','دليل قائمة اليوم','Qajeelfama tarree guyyaa','Hagaha liiska maalinlaha'),null)}
-  ${row('fqpRep','ph-bug',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'),null)}
   ${row('fqpIdea','ph-chat-circle-text',X('Feedback','ملاحظات','Yaada','Jawaab celin'),null)}</div>
 
  <p class="glh">${X('Your data','بياناتك','Odeeffannoo kee','Xogtaada')}</p>
@@ -114,7 +118,7 @@ R.settings=()=>{const p=prof(),B=$('fqpSet'),u=window.FQA&&FQA.user(),bak=ls.get
  $('fqpHome').onclick=()=>{p.home=p.home?0:1;save();vib(8);R.settings();homeAv()};
  $('fqpLang').onclick=()=>{const m=$('mLang');if(m)m.click()};$('fqpNot').onclick=()=>go('notif');
  $('fqpShake').onclick=async()=>{const on=!shakeOn();if(on&&!(await shakeAsk())){toast(X('Motion was not allowed. You can allow it in your phone settings.','لم يُسمح بالحركة. يمكنك السماح بها من إعدادات الهاتف.'));return}ls.set('fq5.shake',on?1:0);shakeArm();R.settings()};
- $('fqpNews2').onclick=()=>go('news');$('fqpGuide').onclick=()=>go('guide');$('fqpRep').onclick=()=>reportSheet(null);$('fqpIdea').onclick=()=>OLD_FB('idea');
+ $('fqpNews2').onclick=()=>go('news');$('fqpGuide').onclick=()=>go('guide');$('fqpIdea').onclick=()=>OLD_FB('idea');
  $('fqpAcct').onclick=()=>acctSheet();$('fqpDl').onclick=dlData;if($('fqpUndo'))$('fqpUndo').onclick=undoReset;if($('fqpRc'))$('fqpRc').onclick=changeRestore;if($('fqpDel'))$('fqpDel').onclick=delSheet;$('fqpReset').onclick=resetSheet};
 
 /* ---- the person's own photo (profile or Home background): kept only on this phone, checked first ---- */

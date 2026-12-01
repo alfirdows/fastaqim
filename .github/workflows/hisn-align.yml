@@ -1,0 +1,35 @@
+name: Adhkar recordings - exact words and clean cuts
+# Forced alignment (torchaudio MMS_FA) of every adhkar recording against the words shown on screen:
+# word times for "hear this word", and each recording cut to the dhikr only (no intro, no virtue talk after).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [tools/hisn-align/**, .github/workflows/hisn-align.yml]
+permissions:
+  contents: write
+concurrency:
+  group: hisn-align-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy uroman
+      - name: Align and cut
+        run: python tools/hisn-align/align.py | tee tools/hisn-align/report.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/adhkar/align.json hisn/a hisn/clips tools/hisn-align/report.txt
+          git diff --cached --quiet || (git commit -m "Adhkar recordings: exact word times, cut to the dhikr only" && git pull --rebase -q origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME})
