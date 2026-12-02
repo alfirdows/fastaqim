@@ -1,0 +1,92 @@
+/* Fastaqim "Plan my week with me" (c) Fastaqim, all rights reserved. Same corner language as Today's plan (one tighter corner). */
+.co{display:flex;flex-direction:column;min-height:min(78vh,720px)}
+.co-hd h1{font-size:17px}
+.co-pr{display:flex;gap:4px;margin:2px 18px 6px}
+.co-pr i{flex:1;height:4px;border-radius:3px;background:var(--line);transition:background .35s}
+.co-pr i.on{background:linear-gradient(90deg,var(--acc),#b8955a)}
+.co-q,.co-in,.co-dn{flex:1;padding:8px 18px 18px}
+.co-qi{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;border-end-start-radius:5px;background:color-mix(in srgb,#b8955a 12%,var(--card));color:#8a6a2f;margin:6px 0 10px}
+.co h2{font-size:22px;line-height:1.3;letter-spacing:-.2px;margin:0 0 6px;font-weight:750}
+.co .co-h2{font-size:17px;margin:22px 0 8px}
+.co-h3{font-size:14px;font-weight:700;color:var(--ink);margin:18px 0 8px}
+.co-sub{color:var(--sub);font-size:14.5px;margin:0 0 14px;line-height:1.45}
+.co-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.co-g.sm .co-t{min-height:58px;padding:9px 11px}
+.co-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:64px;padding:11px 12px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;border-end-start-radius:5px;font:inherit;color:var(--ink);text-align:start;transition:border-color .2s,background .2s,transform .12s}
+.co-t:active{transform:scale(.97)}
+.co-t>i{color:#9a7b40;margin-bottom:2px}
+.co-t b{font-size:14.5px;font-weight:600;line-height:1.3;padding-inline-end:16px}
+.co-t small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.co-t em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8a6a2f;background:color-mix(in srgb,#b8955a 13%,var(--card));padding:1px 6px;border-radius:6px}
+.co-ck{position:absolute;top:8px;inset-inline-end:8px;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:var(--acc);color:#fff;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.co-t.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.co-t.on .co-ck{transform:scale(1)}
+.co-own{display:flex;gap:8px;margin-top:12px}
+.co-own input{flex:1;min-width:0;height:50px;border:1.5px dashed color-mix(in srgb,#b8955a 45%,var(--line));border-radius:14px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.co-own input:focus{outline:0;border-style:solid;border-color:var(--acc)}
+.co-own button{flex:none;width:50px;height:50px;border-radius:14px;border:0;background:var(--acc);color:#fff;display:grid;place-items:center}
+.co-seg{display:flex;gap:6px;flex-wrap:wrap}
+.co-seg button{flex:1 1 auto;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
+.co-seg.wrap button{flex:0 0 calc(25% - 5px);padding:0 4px}
+.co-seg button.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.co-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.co-days button{min-height:44px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);font:inherit;font-size:12.5px;font-weight:600;color:var(--sub);padding:0}
+.co-days button.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.co-tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.co-tm label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub);font-weight:600}
+.co-tm input{height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.co-ft{position:sticky;bottom:0;display:flex;align-items:center;gap:6px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg,#fafaf7) 22%);margin-top:auto}
+.co-lk{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--sub);padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;gap:5px}
+.co-go{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px;border:0;border-radius:16px;border-end-start-radius:6px;background:var(--acc);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 8px 18px -10px var(--acc)}
+.co-go:active{transform:scale(.97)}
+/* intro + done art: salah dots on a line, blocks settle in between */
+.co-in,.co-dn{text-align:center}
+.co-in h2,.co-dn h2{font-size:24px;margin-top:4px}
+.co-in p,.co-dn p{color:var(--sub);font-size:15px;line-height:1.5;margin:6px auto 0;max-width:330px}
+.co-art{margin:14px auto 6px;max-width:320px}
+.co-art svg{width:100%;height:auto;overflow:visible}
+.co-art line{stroke:#ddd2bb;stroke-width:2;stroke-linecap:round}
+.co-art circle{fill:#b8955a;transform-box:fill-box;transform-origin:center;animation:coDot .5s cubic-bezier(.3,1.6,.5,1) both}
+.co-art rect{transform-box:fill-box;transform-origin:center bottom;animation:coBlk .6s cubic-bezier(.2,.9,.3,1.2) both}
+.co-art rect.cg{fill:color-mix(in srgb,var(--acc) 75%,#fff)}.co-art rect.cb{fill:#8ea3b8}.co-art rect.co{fill:#d8b97c}
+@keyframes coDot{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes coBlk{from{opacity:0;transform:translateY(-26px) scale(.8)}to{opacity:1;transform:none}}
+.co-in .co-art rect{animation:coBlk .6s cubic-bezier(.2,.9,.3,1.2) both,coBob 3.2s ease-in-out 2s infinite}
+@keyframes coBob{50%{transform:translateY(-3px)}}
+.co-tick{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:coTick .5s ease-out .95s forwards}
+@keyframes coTick{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.co-art *{animation:none!important;opacity:1;stroke-dashoffset:0}}
+.co-pts{list-style:none;padding:0;margin:18px auto 0;display:flex;flex-direction:column;gap:8px;max-width:300px;text-align:start}
+.co-pts li{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--ink)}
+.co-pts i{color:#9a7b40}
+.co-note{font-size:13px!important;background:color-mix(in srgb,#b8955a 9%,var(--card));border-radius:12px;padding:10px 12px;margin-top:16px!important}
+.co-had{display:flex;flex-direction:column;gap:6px;align-items:center;margin:18px auto 0;padding:14px 12px 10px;border-top:1px solid var(--line);text-decoration:none;max-width:330px}
+.co-had .ar{font-family:var(--arf,inherit);font-size:21px;line-height:1.9;color:var(--ink)}
+.co-had small{color:var(--sub);font-size:12px}
+/* summary */
+.co-gh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#86672e;margin:16px 2px 6px}
+html[lang=ar] .co-gh{letter-spacing:0}
+.co-sl{background:var(--card);border:1px solid var(--line);border-radius:16px;border-end-start-radius:5px;overflow:hidden}
+.co-r{display:flex;align-items:flex-start;gap:10px;padding:11px 6px 11px 12px;border-bottom:1px solid var(--line);min-height:52px}
+.co-r:last-child{border-bottom:0}
+.co-r.lay{padding-inline-start:28px}
+.co-rt{flex:none;min-width:66px;font-size:13px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;padding-top:2px}
+.co-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.co-rb b{font-size:15px;font-weight:600;line-height:1.3}
+.co-rb small{font-size:12.5px;color:var(--sub)}
+.co-rb em{font-style:normal;font-size:12.5px;color:#86672e;background:color-mix(in srgb,#b8955a 10%,var(--card));border-radius:8px;padding:3px 7px;margin-top:3px;align-self:flex-start}
+.co-x{flex:none;color:var(--sub)}
+/* way in from My week */
+#sh .dp-co{width:auto;margin:4px 16px 12px}
+#sh .dp-co.sm{min-height:54px;padding:10px 14px}
+#sh .dp-co.sm b{font-size:15px}
+@media (max-width:350px){.co-g{gap:6px}.co-t b{font-size:13.5px}.co-seg.wrap button{flex-basis:calc(33.3% - 4px)}.co-go{padding:0 16px}}
+
+.co-hm{font-size:14px;color:var(--sub);line-height:1.5;font-style:italic}
+.co-pv{padding:4px 18px 24px}
+.co-pvr{display:flex;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.co-pvr>i{flex:none;color:#9a7b40;margin-top:2px}
+.co-pvr span{display:flex;flex-direction:column;gap:4px}
+.co-pvr b{font-size:15.5px}
+.co-pvr small{font-size:14px;color:var(--sub);line-height:1.5}
+.co-pvd{font-size:12px;color:var(--sub);margin-top:14px;text-align:center}

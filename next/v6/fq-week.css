@@ -199,3 +199,34 @@ html[dir=rtl] .dp-sal::after{background:linear-gradient(270deg,#d9ccb0,transpare
 
 /* small phones (iPhone SE): the report flag gives way in crowded top bars so nothing is pushed off screen */
 @media (max-width:350px){#s-home .fh .fqp-rp,#s-quran .hd .fqp-rp,#s-hifz .hd .fqp-rp,#s-hab .hd .fqp-rp,#s-dhikr .hd .fqp-rp,#s-cal .hd .fqp-rp{display:none}}
+
+/* ---- Up next (Home + To-do) ---- */
+.dp-nx{position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 22%,var(--line));border-radius:18px;border-end-start-radius:6px;padding:11px 12px 10px;margin:0 0 10px;box-shadow:0 6px 18px -14px color-mix(in srgb,var(--acc) 60%,transparent)}
+.dp-nx.live{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 6%,var(--card)),var(--card) 70%)}
+.dp-nx.done{border-color:var(--line);box-shadow:none}
+.dp-nxl{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#86672e}
+html[lang=ar] .dp-nxl{letter-spacing:0}
+.dp-pulse{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 50%,transparent);animation:dpPulse 1.8s ease-out infinite}
+@keyframes dpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@media (prefers-reduced-motion:reduce){.dp-pulse{animation:none}}
+.dp-nxr{display:flex;align-items:center;gap:4px;margin:4px -6px 0}
+.dp-nxt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;font:inherit;color:var(--ink);text-align:start;padding:6px 4px;min-height:48px;justify-content:center}
+.dp-nxt b{font-size:17.5px;font-weight:700;line-height:1.25;max-width:100%}
+.dp-nxt em{font-style:normal;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.dp-cb.big::before{width:26px;height:26px;border-radius:8px}
+.dp-nxs2{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:11px;font:inherit;font-size:13px;font-weight:600;color:var(--acc);padding:6px 10px;min-height:38px}
+.dp-nxs{margin:4px 2px 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--sub)}
+.dp-nxs b{color:var(--ink);font-weight:600}
+.dp-nx.done .dp-nxs{border-top:0;padding-top:2px}
+.wk-nx{margin:12px 0 4px}
+/* salah rows are buttons now (tap to mark) */
+button.dp-sal{width:100%;border:0;background:none;font:inherit;text-align:start;min-height:40px;cursor:pointer}
+button.dp-sal small{order:5;font-size:11.5px;font-weight:700;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:8px;padding:2px 8px}
+/* plan-together invitation */
+.dp-co{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:18px;border-end-start-radius:6px;border:1px solid color-mix(in srgb,#b8955a 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#b8955a 9%,var(--card)),var(--card) 60%);font:inherit;color:var(--ink);text-align:start;min-height:64px}
+.dp-co>i:first-child{color:#a07f3f;flex:none}
+.dp-co span{flex:1;display:flex;flex-direction:column;gap:2px}
+.dp-co b{font-size:16px}
+.dp-co small{font-size:13px;color:var(--sub)}
+.dp-co>i:last-child{color:var(--sub)}
+#s-todo>.wk-nx{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
