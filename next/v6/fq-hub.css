@@ -1,0 +1,70 @@
+/* Fastaqim calm Home + "Everything" hub (2 Dec 2026)  (c) Fastaqim, all rights reserved. */
+/* calm Home: salah moves to one slim line, secondary header buttons move into the menu */
+html.fh-calm #s-home #hero,html.fh-calm #s-home #pins,html.fh-calm #s-home #qc,html.fh-calm #s-home #greet .insp{display:none!important}
+html.fh-calm #s-home .fh .fqn-btn,html.fh-calm #s-home .fh #hLang,html.fh-calm #s-home .fh .fqp-rp{display:none!important}
+.fh-mn{flex:none}
+
+/* the slim salah line */
+.fhs{display:flex;align-items:center;gap:8px;margin:2px 0 14px}
+.fhs-m{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border:1px solid var(--line,#e8e4da);border-radius:14px;
+ background:var(--card,#fff);color:var(--ink,#24231f);font:inherit;text-align:start;cursor:pointer;box-shadow:0 1px 2px rgba(30,30,20,.04)}
+.fhs-m:active{transform:scale(.985)}
+.fhs-ds{display:flex;gap:4px;flex:none}
+.fhs-d{width:8px;height:8px;border-radius:50%;background:#e4e0d6}
+.fhs-d.ok{background:linear-gradient(135deg,#d9bd84,#b8955a)}
+.fhs-d.lt{background:#c9c3b4}
+.fhs-d.ex{background:#fff;box-shadow:inset 0 0 0 1.5px #c9c3b4}
+.fhs-d.due{background:#fff;box-shadow:inset 0 0 0 2px var(--acc,#2e6b32);animation:fhsP 2.2s ease-in-out infinite}
+@keyframes fhsP{50%{box-shadow:inset 0 0 0 2px var(--acc,#2e6b32),0 0 0 4px rgba(46,107,50,.14)}}
+.fhs-t{flex:1;min-width:0;font-size:14.5px;line-height:1.3;color:var(--sub,#6b675d);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fhs.due .fhs-m{flex-wrap:wrap;row-gap:4px;align-content:center}
+.fhs.due .fhs-ds{flex-basis:100%;order:-1}
+.fhs.due .fhs-c{display:none}
+.fhs-t b{color:var(--ink,#24231f);font-weight:650}
+.fhs-l{color:var(--sub,#6b675d)}
+.fhs-c{flex:none;font-size:15px;color:var(--sub,#8a8578)}
+.fhs-p{flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:700;color:#fff;
+ background:linear-gradient(180deg,#3d8443,#2e6b32);box-shadow:0 4px 12px rgba(46,107,50,.22);cursor:pointer}
+.fhs-p:active{transform:scale(.97)}
+@media (max-width:350px){.fhs-p{padding:0 12px}}
+
+/* Today's salah sheet */
+#fhSS{display:flex;flex-direction:column;gap:8px}
+.fhr{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 10px 8px 12px;border:1px solid var(--line,#e8e4da);border-radius:16px;background:var(--card,#fff)}
+.fhr-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f3f1ea;color:var(--sub,#6b675d);font-size:20px}
+.fhr.due .fhr-ic{background:rgba(46,107,50,.09);color:var(--acc,#2e6b32)}
+.fhr.done .fhr-ic{background:linear-gradient(135deg,#f6ecd6,#ead6aa);color:#8f6d33}
+.fhr-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.fhr-t b{font-size:16px;font-weight:650;color:var(--ink,#24231f)}
+.fhr-t small{font-size:13px;color:var(--sub,#6b675d)}
+.fhr-p{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(180deg,#3d8443,#2e6b32);cursor:pointer}
+.fhr-ch{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line,#e8e4da);border-radius:12px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--sub,#6b675d);cursor:pointer}
+.fhr-ok{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#d9bd84,#b8955a);font-size:15px}
+.fhr-soon{flex:none;font-size:13.5px;color:#a19c8f;padding:0 8px}
+.fhr-n{margin:6px 4px 2px;font-size:13px;line-height:1.45;color:var(--sub,#6b675d);text-align:center}
+.fhr-lk{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1px solid var(--line,#e8e4da);border-radius:14px;background:var(--card,#fff);font:inherit;font-size:15px;font-weight:600;color:var(--ink,#24231f);text-align:start;cursor:pointer}
+.fhr-lk i:first-child{font-size:19px;color:var(--acc,#2e6b32)}.fhr-lk i:last-child{margin-inline-start:auto;color:var(--sub,#8a8578)}
+
+/* menu sheet */
+.fhm{display:flex;flex-direction:column;border:1px solid var(--line,#e8e4da);border-radius:16px;background:var(--card,#fff);overflow:hidden}
+.fhm-r{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:0;border-bottom:1px solid var(--line,#eeebe3);background:transparent;font:inherit;font-size:16px;color:var(--ink,#24231f);text-align:start;cursor:pointer}
+.fhm-r:last-child{border-bottom:0}
+.fhm-i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#f3f1ea;color:var(--acc,#2e6b32);font-size:18px;flex:none}
+.fhm-r em{margin-inline-start:auto;font-style:normal;font-size:14px;color:var(--sub,#6b675d)}
+.fhm-c{color:var(--sub,#8a8578)}.fhm-r em+.fhm-c{margin-inline-start:6px}.fhm-r span+.fhm-c{margin-inline-start:auto}
+
+/* Everything in one place */
+.fhh{margin:14px 0;padding:16px 14px 12px;border:1px solid var(--line,#e8e4da);border-radius:20px;background:var(--card,#fff);box-shadow:0 1px 2px rgba(30,30,20,.04)}
+.fhh-h{display:flex;align-items:center;margin:0 4px 12px}
+.fhh-h b{font-size:17px;font-weight:700;color:var(--ink,#24231f);letter-spacing:-.01em}
+.fhh-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
+.fhh-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;padding:4px 2px;border:0;background:transparent;font:inherit;color:var(--ink,#24231f);cursor:pointer;border-radius:14px}
+.fhh-t:active{background:#f6f4ee}
+.fhh-i{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:24px;color:var(--acc,#2e6b32);
+ background:linear-gradient(160deg,#ffffff,#f1efe8);box-shadow:inset 0 0 0 1px #ebe7dd,0 2px 6px rgba(40,40,25,.06);position:relative}
+.fhh-i:after{content:"";position:absolute;left:30%;right:30%;bottom:7px;height:2px;border-radius:2px;background:linear-gradient(90deg,#e3cc98,#c9a35c);opacity:.75}
+.fhh-t b{font-size:12.5px;font-weight:600;line-height:1.2;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.fhh-t small{display:none}
+html.dark .fhh-i,html.dark .fhr-ic,html.dark .fhm-i{background:#2a2c28;box-shadow:inset 0 0 0 1px #3a3c37}
+html.dark .fhs-d{background:#45473f}
+html.dark .fhh-t:active{background:#2a2c28}
