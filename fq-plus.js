@@ -91,7 +91,7 @@ R.settings=()=>{const p=prof(),B=$('fqpSet'),u=window.FQA&&FQA.user(),bak=ls.get
  <p class="glh">${X('General','عام','Waliigala','Guud')}</p>
  <div class="gl">${row('fqpLang','ph-translate',X('Language','اللغة','Afaan','Luqadda'),esc(($('mLang')&&$('mLang').querySelector('em')||{}).textContent||''))}
   ${row('fqpNot','ph-bell',X('Notifications','الإشعارات','Beeksisa','Ogeysiisyada'),null)}
-  ${tog('fqpShake','ph-device-mobile-camera',X('Shake to report a problem','هزّ للإبلاغ عن مشكلة','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto'),X('Two gentle shakes are enough. A picture of the screen is added for you.','تكفي هزّتان خفيفتان، وتُضاف صورة الشاشة تلقائيًا.','Raasuun suutaa lama ga’aa dha. Suuraan fuulaa siif ni dabalama.','Laba lulid oo fudud ayaa ku filan. Sawirka shaashadda ayaa laguu darayaa.'),shakeOn())}</div>
+  ${tog('fqpShake','ph-device-mobile-camera',X('Shake to report a problem','هزّ للإبلاغ عن مشكلة','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto'),X('Two gentle shakes are enough. A picture of the screen is added for you.','تكفي هزّتان خفيفتان، وتُضاف صورة الشاشة تلقائيًا.','Raasuun suutaa lama ga’aa dha. Suuraan fuulaa siif ni dabalama.','Laba lulid oo fudud ayaa ku filan. Sawirka shaashadda ayaa laguu darayaa.'),shakeLive())}</div>
 
  <p class="glh">${X('Help','مساعدة','Gargaarsa','Caawimo')}</p>
  <div class="gl">${row('fqpNews2','ph-gift',X("What's new",'ما الجديد','Haaraa maal','Maxaa cusub'),null)}
@@ -117,7 +117,7 @@ R.settings=()=>{const p=prof(),B=$('fqpSet'),u=window.FQA&&FQA.user(),bak=ls.get
  if($('fqpWpNew'))$('fqpWpNew').onclick=()=>$('fqpFileWp').click();
  $('fqpHome').onclick=()=>{p.home=p.home?0:1;save();vib(8);R.settings();homeAv()};
  $('fqpLang').onclick=()=>{const m=$('mLang');if(m)m.click()};$('fqpNot').onclick=()=>go('notif');
- $('fqpShake').onclick=async()=>{const on=!shakeOn();if(on&&!(await shakeAsk())){toast(X('Motion was not allowed. You can allow it in your phone settings.','لم يُسمح بالحركة. يمكنك السماح بها من إعدادات الهاتف.'));return}ls.set('fq5.shake',on?1:0);shakeArm();R.settings()};
+ $('fqpShake').onclick=async()=>{const on=!shakeLive();if(on&&!(await shakeAsk())){ls.set('fq5.shakeOk',0);toast(X('Motion was not allowed. You can allow it in your phone settings.','لم يُسمح بالحركة. يمكنك السماح بها من إعدادات الهاتف.'));return}ls.set('fq5.shake',on?1:0);shakeArm();R.settings()};
  $('fqpNews2').onclick=()=>go('news');$('fqpGuide').onclick=()=>go('guide');$('fqpIdea').onclick=()=>OLD_FB('idea');
  $('fqpAcct').onclick=()=>acctSheet();$('fqpDl').onclick=dlData;if($('fqpUndo'))$('fqpUndo').onclick=undoReset;if($('fqpRc'))$('fqpRc').onclick=changeRestore;if($('fqpDel'))$('fqpDel').onclick=delSheet;$('fqpReset').onclick=resetSheet};
 
@@ -278,8 +278,10 @@ window.fqReport=shakeReport;
 /* shake: on iPhone, motion only arrives after the permission is asked from a tap. iPhone may forget it when the app
    is closed, so it is asked again on the first tap of a visit whenever no motion has arrived yet (no prompt if already allowed) */
 const needAsk=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
+/* on iPhone the switch shows on only once motion was really allowed */
+function shakeLive(){return shakeOn()&&(!needAsk||!!ls.get('fq5.shakeOk',0)||shk.got)}
 function shakeOn(){const v=ls.get('fq5.shake',null);return v===null?true:!!v}
-async function shakeAsk(){if(!needAsk)return true;try{return (await DeviceMotionEvent.requestPermission())==='granted'}catch(e){return false}}
+async function shakeAsk(){if(!needAsk)return true;try{return shakeGrant(await DeviceMotionEvent.requestPermission())}catch(e){return false}}
 let shk={armed:false,t:0,n:0,last:0,got:false};
 /* gentle shake: two quick moves within about a second are enough (1 Dec: lighter, like other apps) */
 function onMotion(e){shk.got=true;const now=Date.now();let f=0;const l=e.acceleration;
@@ -289,10 +291,23 @@ function onMotion(e){shk.got=true;const now=Date.now();let f=0;const l=e.acceler
 function shakeArm(){const on=shakeOn();if(on&&!shk.armed){addEventListener('devicemotion',onMotion);shk.armed=true}else if(!on&&shk.armed){removeEventListener('devicemotion',onMotion);shk.armed=false}}
 shakeArm();
 setTimeout(()=>{if(shakeOn())h2cLoad().catch(()=>{})},4000);
-if(needAsk&&shakeOn()){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true)};
- const once=e=>{off();if(shk.got||!shakeOn())return;let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}ls.set('fq5.shakeAsked',1);
-  Promise.resolve(p).then(r=>{if(r==='granted'){shakeArm();return}if(!ls.get('fq5.shakeTold',0)){ls.set('fq5.shakeTold',1);toast(X('Shake to report is blocked on this phone. You can still use More, then Report a problem.','الهزّ للإبلاغ ممنوع على هذا الهاتف. يمكنك استخدام «المزيد» ثم «الإبلاغ عن مشكلة».'))}}).catch(()=>{})};
+/* 2 Dec fix: a first touch that is a scroll is not a "tap" for iPhone, so the ask failed silently and was never tried again.
+   Now: keep trying on each real tap until iPhone answers; only ask silently once it was allowed before (fq5.shakeOk);
+   the first time, a short friendly sheet explains it and the ask comes from its own button, so it is never a surprise. */
+function shakeGrant(r){if(r==='granted'){ls.set('fq5.shakeOk',1);shakeArm();return true}return false}
+if(needAsk&&shakeOn()&&ls.get('fq5.shakeOk',0)){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true)};
+ let busy=false;const once=e=>{if(e&&e.isTrusted===false||busy)return;if(shk.got||!shakeOn()){off();return}let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}busy=true;
+  Promise.resolve(p).then(r=>{off();shakeGrant(r)}).catch(()=>{/* not counted as a tap: try again on the next one */}).then(()=>{busy=false})};
  addEventListener('touchend',once,true);addEventListener('click',once,true)}
+function shakeIntro(){if(!needAsk||!shakeOn()||ls.get('fq5.shakeOk',0)||ls.get('fq5.shakeIntro',0)||shk.got)return;
+ if(($('sh')&&$('sh').classList.contains('on'))||curScr()!=='home'){setTimeout(shakeIntro,8000);return}ls.set('fq5.shakeIntro',1);
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Shake to report','هزّ للإبلاغ','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto')}</h1>${XB}</div>
+ <p class="note">${X('If something looks wrong, gently shake your phone. A picture of the screen is added for you. Your iPhone will ask once to allow motion.','إذا رأيت خطأً فهزّ هاتفك برفق، وتُضاف صورة الشاشة تلقائيًا. سيطلب منك iPhone مرة واحدة السماح بالحركة.')}</p>
+ <button class="big" id="fqpShOn">${X('Turn on','تشغيل','Banii','Shid')}</button>
+ <button class="aplater" id="fqpShNo" data-x>${X('Not now','ليس الآن','Amma miti','Hadda maya')}</button>`);
+ $('fqpShOn').onclick=()=>{let p;try{p=DeviceMotionEvent.requestPermission()}catch(e){p=Promise.reject(e)}
+  Promise.resolve(p).then(r=>{closeSheet();if(shakeGrant(r)){vib([10,30,10]);toast(X('Shake to report is on.','تم تشغيل الهزّ للإبلاغ.'))}else toast(X('Motion was not allowed. Close the app fully, open it again, then turn it on in Settings.','لم يُسمح بالحركة. أغلق التطبيق تمامًا وافتحه مجددًا، ثم شغّله من الإعدادات.'))}).catch(()=>{closeSheet()})}}
+setTimeout(shakeIntro,5000);
 window.FQSHAKE={onMotion,shk,shakeReport};
 /* Report a problem on every screen: a small flag in the title row; one tap takes a picture of the screen and opens the report */
 function rpBtn(){const b=document.createElement('button');b.type='button';b.className='ib fqp-rp';b.setAttribute('aria-label',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'));b.innerHTML='<i class="ph ph-flag"></i>';

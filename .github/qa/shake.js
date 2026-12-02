@@ -28,11 +28,34 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  await p.screenshot({path:path.join(OUT,'3_flag_report.png')});
  ok('no page errors',errs.length===0);if(errs.length)console.log(errs.join('\n'));await c.close();
  // 2) iPhone: permission asked from the first tap of a visit, only once per visit, and not when motion already arrives
- c=await ctx(b,()=>{window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return Promise.resolve('granted')}});
+ c=await ctx(b,()=>{localStorage.setItem('fq5.shakeOk','1');window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return Promise.resolve('granted')}});
  p=await c.newPage();await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2000);
  await p.mouse.click(200,400);await p.waitForTimeout(300);await p.mouse.click(200,420);await p.waitForTimeout(300);
  ok('iPhone: motion permission asked on the first tap',await p.evaluate(()=>window.__ask===1));
  await p.reload();await p.waitForTimeout(2000);await p.evaluate(()=>{const e=new Event('devicemotion');Object.defineProperty(e,'acceleration',{value:{x:0,y:0,z:0}});dispatchEvent(e)});
  await p.mouse.click(200,400);await p.waitForTimeout(300);
  ok('iPhone: not asked again once motion is arriving',await p.evaluate(()=>window.__ask===0));
- await c.close();await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();
+ // 3) first touch is a scroll (iPhone says no): it must try again on the next tap
+ c=await ctx(b,()=>{localStorage.setItem('fq5.shakeOk','1');window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return window.__ask===1?Promise.reject(new Error('NotAllowedError')):Promise.resolve('granted')}});
+ p=await c.newPage();await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2000);
+ await p.mouse.click(200,400);await p.waitForTimeout(300);await p.mouse.click(200,420);await p.waitForTimeout(300);await p.mouse.click(200,440);await p.waitForTimeout(300);
+ ok('iPhone: a failed first ask is tried again on the next tap, then stops',await p.evaluate(()=>window.__ask===2&&FQSHAKE.shk.armed));
+ await c.close();
+ // 4) first visit on iPhone: a short friendly sheet with its own Turn on button, shown once
+ c=await ctx(b,()=>{window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return Promise.resolve('granted')}});
+ p=await c.newPage();await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(1500);
+ await p.mouse.click(200,400);await p.waitForTimeout(300);
+ ok('first visit: no surprise iPhone prompt on a random tap',await p.evaluate(()=>window.__ask===0));
+ await p.waitForTimeout(5000);
+ ok('first visit: waits while a reader is open',await p.evaluate(()=>!document.getElementById('fqpShOn')));
+ await p.evaluate(()=>{document.querySelector('#zr [data-x], #zr .x, #zr button')&&0;document.getElementById('zr').classList.remove('on');go('home')});await p.waitForTimeout(8500);
+ ok('first visit: Shake to report sheet shows with Turn on and a visible close',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fqpShOn')&&!!document.querySelector('#sh [data-x]')));
+ await p.screenshot({path:path.join(OUT,'4_turn_on.png')});
+ await p.click('#fqpShOn');await p.waitForTimeout(500);
+ ok('Turn on asks iPhone, closes, remembers',await p.evaluate(()=>window.__ask===1&&!document.getElementById('sh').classList.contains('on')&&localStorage.getItem('fq5.shakeOk')==='1'));
+ await shake(p);await p.waitForTimeout(200);
+ ok('after Turn on, a shake opens the report',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')));
+ await p.evaluate(()=>closeSheet());await p.reload();await p.waitForTimeout(7000);
+ ok('the sheet is not shown again',await p.evaluate(()=>!document.getElementById('fqpShOn')));
+ await c.close();
+ await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();
