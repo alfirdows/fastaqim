@@ -56,6 +56,7 @@ jobs:
           echo "== Mushaf reader: iPhone, iPad, computer, Arabic, small phone"; for B in /next/v6/ /; do T=$( [ "$B" = / ] && echo main_ || echo prev_ ); BASE=$B TAG=${T}iphone_ node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}ipad_ DEV="iPad Pro 11" node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}desk_ W=1280 node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}se_ DEV="iPhone SE" node .github/qa/mushaf.js qa-mushaf; BASE=$B TAG=${T}ar_ LANGQ=lang=ar node .github/qa/mushaf.js qa-mushaf; done
           echo "== Offline saving, sync between two phones, update card, downloads (main, en + ar)"; BASE=/ node .github/qa/offline.js qa-offline; BASE=/ LANGQ=lang=ar node .github/qa/offline.js qa-offline-ar
           echo "== Lock-screen quick links + Hisn word card (main, en + ar)"; BASE=/ node .github/qa/quick.js qa-quick; BASE=/ LANGQ=lang=ar node .github/qa/quick.js qa-quick-ar
+          echo "== Calm Home, one-tap salah, hub, reward moments (main: en, ar SE, Home Screen)"; BASE=/ node .github/qa/hub.js qa-hub; BASE=/ LANGQ=lang=ar DEV="iPhone SE" node .github/qa/hub.js qa-hub-ar; BASE=/ STANDALONE=1 LANGQ=lang=om node .github/qa/hub.js qa-hub-home
           echo "== Hifz (preview + main, ar)"; BASE=/next/v6/ node .github/qa/hifz.js qa-hifz; BASE=/ node .github/qa/hifz.js qa-hifz-main; BASE=/ LANGQ=lang=ar node .github/qa/hifz.js qa-hifz-ar
       - uses: actions/upload-artifact@v4
         if: always()

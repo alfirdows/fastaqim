@@ -21,7 +21,7 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  ok('closing it keeps it closed, even if the picture finishes later',await p.evaluate(()=>!document.getElementById('sh').classList.contains('on')));
  await p.evaluate(()=>{closeSheet()});await p.waitForTimeout(400);
  for(const [i,scr] of ['home','quran','dhikr','todo','more','notif'].entries()){await p.evaluate(s=>go(s),scr);await p.waitForTimeout(500);
-  const r=await p.evaluate(s=>{const b=document.querySelector('#s-'+s+' .fqp-rp');if(!b)return null;const x=b.getBoundingClientRect();return [x.left,x.right,innerWidth,document.documentElement.scrollWidth,x.width]},scr);
+  const r=await p.evaluate(s=>{const b=s==='home'?document.getElementById('fhMenu'):document.querySelector('#s-'+s+' .fqp-rp');/* 2 Dec: on Home it sits in the one menu */if(!b)return null;const x=b.getBoundingClientRect();return [x.left,x.right,innerWidth,document.documentElement.scrollWidth,x.width]},scr);
   ok('Report a problem in the title row: '+scr,!!r&&r[0]>=0&&r[1]<=r[2]+1&&r[3]<=r[2]+1&&r[4]>=36);await p.screenshot({path:path.join(OUT,'2_'+i+'_'+scr+'.png')})}
  await p.evaluate(()=>go('quran'));await p.waitForTimeout(400);await p.click('#s-quran .fqp-rp');await p.waitForTimeout(2500);
  ok('one tap on the flag opens the report with a picture of the screen',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')&&!!document.querySelector('#fqpShB')));

@@ -46,7 +46,7 @@ const LOC={lat:44.98,lng:-93.27,name:'Minneapolis'};const TZ='America/Chicago';
   ok('made up · mark kept as made up',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).dhuhr==='late'));await p.screenshot({path:path.join(OUT,'2-made-up.png')});
   await p.click('#sh [data-x]');await p.waitForTimeout(400);
  // 7. hero link
-  const hl=await p.$('#hero .fqk-hl');ok('hero · "Finding it heavy?" link',!!hl);if(hl){await p.click('#hero .fqk-hl');await p.waitForTimeout(800);const s3=await sheet(p);ok('heavy · opens',s3.nudge&&/word for your heart/.test(s3.h1));await p.screenshot({path:path.join(OUT,'3-heavy.png')});await p.click('#sh [data-x]')}
+  const hl=await p.$('#hero .fqk-hl:visible');/* 2 Dec: salah moved from the big Home card to one slim line; the link stays in the salah sheet */if(hl){await p.click('#hero .fqk-hl');await p.waitForTimeout(800);const s3=await sheet(p);ok('heavy · opens',s3.nudge&&/word for your heart/.test(s3.h1));await p.screenshot({path:path.join(OUT,'3-heavy.png')});await p.click('#sh [data-x]')}
   await c.close()}
  // 8. every reminder renders, with a real source
  {const{c,p,errs}=await ctx({date:t(T.asr,30),state:{loc:LOC}});const n=await p.evaluate(()=>fqNudge.all.length);let bad=[],srcs=new Set();
