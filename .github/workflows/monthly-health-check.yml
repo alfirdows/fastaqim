@@ -36,11 +36,21 @@ jobs:
             code=$(printf '%s' "$body" | tail -n1)
             if [ "$code" = 200 ] && printf '%s' "$body" | grep -q "<title>[^<]*$2"; then line ok "$1 ($code)"; else line bad "$1 answered $code or title changed"; fi
           }
-          page https://alfirdows.github.io/fastaqim/ "Fastaqim"
-          page https://alfirdows.github.io/99-names-of-Allah/ "Names of Allah"
-          page https://alfirdows.github.io/99-names-of-Allah/teacher/ ""
-          page https://alfirdows.github.io/tuhfa-/ "Tuhfat"
-          page https://alfirdows.github.io/itqaan/ "Itqaan"
+          # Sites may move from "alfirdows" to "alfirdaws": try both addresses, report the one that works.
+          site() { # path, words the title must contain
+            for o in alfirdaws alfirdows; do
+              body=$(curl -sL --max-time 40 -w "\n%{http_code}" "https://$o.github.io/$1") || body=$'\n000'
+              code=$(printf '%s' "$body" | tail -n1)
+              if [ "$code" = 200 ] && printf '%s' "$body" | grep -q "<title>[^<]*$2"; then line ok "https://$o.github.io/$1 ($code)"; return; fi
+            done
+            line bad "$1 does not open on alfirdaws.github.io or alfirdows.github.io (last answer $code), or its title changed"
+          }
+          site fastaqim/ "Fastaqim"
+          site 99-names-of-Allah/ "Names of Allah"
+          site 99-names-of-Allah/teacher/ "Teacher portal"
+          site tuhfa-/ "Tuhfat"
+          site itqaan/ "Itqaan"
+          site this-page-does-not-exist-test/ "x"  # TEMP failure test
 
           echo >> $r; echo "## Sign-in databases" >> $r
           db() { # name, url, publishable key, table
@@ -51,15 +61,16 @@ jobs:
           db "99 Names teacher portal" https://pvxhnyioqiiaaysgfpix.supabase.co sb_publishable_ypPrmde2SOCjnQQO8pXkSA_-TK1a4iJ classes
 
           echo >> $r; echo "## Keep-awake jobs" >> $r
-          wf() { # repo, workflow file
-            st=$(gh api "repos/$1/actions/workflows/$2" --jq .state 2>/dev/null) || st=missing
-            last=$(gh api "repos/$1/actions/workflows/$2/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""' 2>/dev/null) || last=""
+          wf() { # repo name, workflow file (looks under both account spellings)
+            for o in alfirdaws alfirdows; do
+              st=$(gh api "repos/$o/$1/actions/workflows/$2" --jq .state 2>/dev/null) && break || st=missing
+            done
+            last=$(gh api "repos/$o/$1/actions/workflows/$2/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""' 2>/dev/null) || last=""
             age=999; [ -n "$last" ] && age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 86400 ))
-            if [ "$st" = active ] && [ "$age" -le 7 ]; then line ok "$1 $2 on, last success $age days ago"; else line bad "$1 $2 is $st, last success $age days ago"; fi
+            if [ "$st" = active ] && [ "$age" -le 7 ]; then line ok "$o/$1 $2 on, last success $age days ago"; else line bad "$1 $2 is $st, last success $age days ago"; fi
           }
-          wf alfirdows/fastaqim keep-supabase-awake.yml
-          wf alfirdows/99-names-of-Allah keep-portal-awake.yml
-
+          wf fastaqim keep-supabase-awake.yml
+          wf 99-names-of-Allah keep-portal-awake.yml
           echo >> $r
           if [ $bad = 0 ]; then echo "RESULT: ALL OK ($ok checks)" >> $r; else echo "RESULT: $bad PROBLEM(S), $ok OK" >> $r; fi
           cat $r; cat $r >> "$GITHUB_STEP_SUMMARY"
