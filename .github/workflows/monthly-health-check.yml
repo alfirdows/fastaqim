@@ -1,0 +1,81 @@
+name: Monthly health check of all sites
+# Once a month this checks every site so they keep working for years with nobody touching them:
+# 1) each live page opens and shows its real title,
+# 2) each sign-in database answers,
+# 3) each keep-awake job is switched on and has succeeded in the last 7 days.
+# It writes the result to health/report.md on the "keepalive" branch (never main, so the live
+# site is not rebuilt). The job itself always ends green so nobody gets failure emails;
+# the monthly Claude check reads the report and fixes anything that needs it.
+on:
+  schedule:
+    - cron: "23 3 1 * *"
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-xsf4eb]  # TEMP test, removed before merge
+permissions:
+  contents: write
+  actions: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok=0; bad=0
+          r=report.md
+          echo "# Site health report" > $r
+          echo "Checked $(date -u +%FT%TZ)" >> $r
+          echo >> $r
+          line() { if [ "$1" = ok ]; then ok=$((ok+1)); echo "- OK: $2" >> $r; else bad=$((bad+1)); echo "- PROBLEM: $2" >> $r; fi; }
+
+          echo "## Live pages" >> $r
+          page() { # url, words the title must contain
+            body=$(curl -sL --max-time 40 -w "\n%{http_code}" "$1") || body=$'\n000'
+            code=$(printf '%s' "$body" | tail -n1)
+            if [ "$code" = 200 ] && printf '%s' "$body" | grep -q "<title>[^<]*$2"; then line ok "$1 ($code)"; else line bad "$1 answered $code or title changed"; fi
+          }
+          page https://alfirdows.github.io/fastaqim/ "Fastaqim"
+          page https://alfirdows.github.io/99-names-of-Allah/ "Names of Allah"
+          page https://alfirdows.github.io/99-names-of-Allah/teacher/ ""
+          page https://alfirdows.github.io/tuhfa-/ "Tuhfat"
+          page https://alfirdows.github.io/itqaan/ "Itqaan"
+
+          echo >> $r; echo "## Sign-in databases" >> $r
+          db() { # name, url, publishable key, table
+            code=$(curl -s -o /dev/null --max-time 40 -w "%{http_code}" "$2/rest/v1/$4?select=*&limit=1" -H "apikey: $3") || code=000
+            if [ "$code" -lt 500 ] && [ "$code" != 000 ]; then line ok "$1 database answered ($code)"; else line bad "$1 database not answering ($code), maybe paused"; fi
+          }
+          db Fastaqim https://xnxqibdjjrgjqpszvdbe.supabase.co sb_publishable_FEdG6lWjiGjEhwXEpUw77Q_YxFohEId fastaqim_state
+          db "99 Names teacher portal" https://pvxhnyioqiiaaysgfpix.supabase.co sb_publishable_ypPrmde2SOCjnQQO8pXkSA_-TK1a4iJ classes
+
+          echo >> $r; echo "## Keep-awake jobs" >> $r
+          wf() { # repo, workflow file
+            st=$(gh api "repos/$1/actions/workflows/$2" --jq .state 2>/dev/null) || st=missing
+            last=$(gh api "repos/$1/actions/workflows/$2/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""' 2>/dev/null) || last=""
+            age=999; [ -n "$last" ] && age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 86400 ))
+            if [ "$st" = active ] && [ "$age" -le 7 ]; then line ok "$1 $2 on, last success $age days ago"; else line bad "$1 $2 is $st, last success $age days ago"; fi
+          }
+          wf alfirdows/fastaqim keep-supabase-awake.yml
+          wf alfirdows/99-names-of-Allah keep-portal-awake.yml
+
+          echo >> $r
+          if [ $bad = 0 ]; then echo "RESULT: ALL OK ($ok checks)" >> $r; else echo "RESULT: $bad PROBLEM(S), $ok OK" >> $r; fi
+          cat $r; cat $r >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save report and stay active by itself
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # GitHub pauses scheduled jobs after 60 days with no activity; switch this one back on every run.
+          gh api -X PUT "repos/$REPO/actions/workflows/monthly-health-check.yml/enable" && echo "Schedule kept on"
+          if ! gh api "repos/$REPO/branches/keepalive" >/dev/null 2>&1; then
+            sha=$(gh api "repos/$REPO/git/ref/heads/${{ github.event.repository.default_branch }}" --jq .object.sha)
+            gh api -X POST "repos/$REPO/git/refs" -f ref=refs/heads/keepalive -f sha="$sha" >/dev/null
+          fi
+          old=$(gh api "repos/$REPO/contents/health/report.md?ref=keepalive" --jq .sha 2>/dev/null) || old=""
+          set -- -X PUT "repos/$REPO/contents/health/report.md" -f message="Monthly health report [skip ci]" -f branch=keepalive -f content="$(base64 -w0 report.md)"
+          if [ -n "$old" ]; then set -- "$@" -f sha="$old"; fi
+          gh api "$@" --jq .commit.sha && echo "Report saved"
