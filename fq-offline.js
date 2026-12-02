@@ -86,26 +86,33 @@ if(!FAM){window.syPush=syncNow;window.syPull=()=>syncNow();
  if(SY.t){clearTimeout(SY.t);SY.t=setTimeout(syncNow,1500)}}
 if(!FAM){addEventListener('online',()=>{chip();setTimeout(syncNow,800)});
 addEventListener('offline',()=>chip());
+/* the account server stopped or started answering (fq-auth.js): keep working here, send waiting changes once it is back */
+addEventListener('fq-server',e=>{chip();if(e.detail&&!e.detail.down&&signedIn())setTimeout(syncNow,600)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chip();if(signedIn())syncNow()}});
 setInterval(()=>{if(signedIn()&&navigator.onLine!==false&&pendingN()>0&&!SY.busy)syncNow()},60000);
 /* saving on this phone also refreshes the count */
 window.syncSoon=function(){chip();if(!signedIn())return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,1500)}}
 
+/* family profiles: if a save could not reach the server, try again when the internet or the server is back, and every few minutes */
+if(FAM&&typeof famPush==='function'){const famRetry=()=>{if(SY.st==='err'&&!SY.busy&&navigator.onLine!==false)famPush()};
+ addEventListener('online',()=>setTimeout(famRetry,800));addEventListener('fq-server',e=>{if(e.detail&&!e.detail.down)setTimeout(famRetry,600)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famRetry()});setInterval(famRetry,3*60000)}
+
 /* ---- the "waiting to sync" chip, inside each screen's top bar ---- */
 let flashT=0;
 function chipHTML(){const n=pendingN(),off=navigator.onLine===false;
  if(!signedIn())return '';
- if(n>0)return `<i class="ph ph-cloud-arrow-up"></i><span>${X(n+' waiting to sync','بانتظار المزامنة: '+n)}</span>`;
+ if(n>0)return `<i class="ph ph-cloud-arrow-up"></i><span class="fqo-w">${X(n+' waiting to sync','بانتظار المزامنة: '+(typeof AR==='function'?AR(n):n))}</span><span class="fqo-n">${typeof AR==='function'?AR(n):n}</span>`;
  if(Date.now()<flashT)return `<i class="ph ph-check-circle"></i><span>${X('Synced','تمت المزامنة')}</span>`;
  return ''}
 function chip(fresh){const was=$$('.fqo-chip.on').length>0;const n=pendingN();if(fresh&&was&&n===0&&SY.st==='ok')flashT=Date.now()+2200;
  const h=chipHTML(),had=$$('.fqo-chip.on').length;$$('.scr>.hd,.scr .fh').forEach(hd=>{let c=hd.querySelector('.fqo-chip');if(!c){c=document.createElement('button');c.className='fqo-chip';c.type='button';c.onclick=chipSheet;
    const h1=hd.querySelector('h1,.wm');if(h1&&h1.nextSibling)hd.insertBefore(c,h1.nextSibling);else hd.appendChild(c)}
-  c.innerHTML=h;c.classList.toggle('on',!!h);c.classList.toggle('ok',!!h&&n===0);c.setAttribute('aria-label',h?c.textContent:'')});
+  c.innerHTML=h;c.classList.toggle('on',!!h);c.classList.toggle('ok',!!h&&n===0);c.setAttribute('aria-label',h?((c.querySelector('.fqo-w')||c).textContent):'')});
  if(flashT>Date.now())setTimeout(()=>chip(),2300);if(had!==$$('.fqo-chip.on').length&&typeof fhFit==='function')try{fhFit()}catch(e){}}
-function chipSheet(){const n=pendingN(),off=navigator.onLine===false;
+function chipSheet(){const n=pendingN(),off=navigator.onLine===false,rest=!off&&!!(window.FQA&&FQA.down&&FQA.down());
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Saved on this phone','محفوظ على هذا الهاتف')}</h1>${XB}</div>
- <div class="fqo-info"><i class="ph ph-device-mobile-camera"></i><p>${n?X(`${n} ${n===1?'change is':'changes are'} saved on this phone and will reach your account ${off?'when you are back online':'in a moment'}. You can keep using Fastaqim, and closing it or restarting the phone loses nothing.`,`${n} من التغييرات محفوظة على هذا الهاتف وستصل إلى حسابك ${off?'عند عودة الاتصال':'خلال لحظات'}. يمكنك متابعة استخدام Fastaqim، وإغلاقه أو إعادة تشغيل الهاتف لا يضيّع شيئًا.`):X('Everything is saved on this phone and in your account.','كل شيء محفوظ على هذا الهاتف وفي حسابك.')}</p></div>
+ <div class="fqo-info"><i class="ph ph-device-mobile-camera"></i><p>${n?X(`${n} ${n===1?'change is':'changes are'} saved on this phone and will reach your account ${off?'when you are back online':rest?'automatically as soon as the account server answers again':'in a moment'}. You can keep using Fastaqim, and closing it or restarting the phone loses nothing.`,`${typeof AR==='function'?AR(n):n} من التغييرات محفوظة على هذا الهاتف وستصل إلى حسابك ${off?'عند عودة الاتصال':rest?'تلقائيًا فور عودة خادم الحساب':'خلال لحظات'}. يمكنك متابعة استخدام Fastaqim، وإغلاقه أو إعادة تشغيل الهاتف لا يضيّع شيئًا.`):X('Everything is saved on this phone and in your account.','كل شيء محفوظ على هذا الهاتف وفي حسابك.')}</p></div>
  ${off?'':`<button class="fqo-btn" id="fqoNow"><i class="ph ph-arrows-clockwise"></i>${X('Sync now','زامن الآن')}</button>`}`);
  const b=$('fqoNow');if(b)b.onclick=async()=>{b.disabled=true;await syncNow();closeSheet();toast(pendingN()?X('Still waiting. It will try again by itself.','ما زال بانتظار المزامنة. سيعيد المحاولة تلقائيًا.'):X('Synced','تمت المزامنة'))}}
 

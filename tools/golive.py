@@ -46,7 +46,7 @@ build=datetime.date.today().isoformat()+'.'+allh
 s=re.sub(r'<meta name="fq-build" content="[^"]*">\n?','',s)
 s=s.replace('<link rel="manifest"','<meta name="fq-build" content="%s">\n<link rel="manifest"'%build,1)
 open(R+'index.html','w',encoding='utf8').write(s)
-shell=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/UthmanicHafs.otf','q/meta.json','data/adhkar/words.json']+stamped
+shell=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/UthmanicHafs.otf','q/meta.json','data/adhkar/words.json','vendor/supabase-2.120.0.js']+stamped
 shell+=sorted(os.path.relpath(f,R) for f in glob.glob(R+'ph/fonts/*.woff2')+glob.glob(R+'ph/ph-*/*.woff2'))
 for f in shell:
     assert f=='./' or os.path.exists(R+f.split('?')[0]),f

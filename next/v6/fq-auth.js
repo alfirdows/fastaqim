@@ -9,10 +9,27 @@ const REMST={getItem:k=>{try{return localStorage.getItem(k)??sessionStorage.getI
   removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 let SB=null,USER=null;const subs=[];
-async function sb(){if(SB)return SB;if(!window.supabase)await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-  SB=window.supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:REMST}});
-  try{const {data}=await SB.auth.getSession();USER=data&&data.session?data.session.user:null}catch(e){USER=null}
-  SB.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed)subs.forEach(f=>{try{f(USER)}catch(e){}})});
+/* Works even when the free account server is asleep or unreachable (2 Dec 2026):
+   - the sign-in library is kept inside the site (vendor/), pinned to one tested version, so it never changes by itself;
+   - a server that does not answer, or answers "paused" (540/544) or any 5xx, is treated like "no internet":
+     the saved sign-in is kept (never signed out), everything keeps working from this phone, and saving resumes by itself;
+   - a request that hangs is stopped after 15 s, so nothing waits forever. */
+const DOWN={on:false,at:0};
+function mark(d){if(DOWN.on===d)return;DOWN.on=d;DOWN.at=Date.now();try{dispatchEvent(new CustomEvent('fq-server',{detail:{down:d}}))}catch(e){}}
+function sbFetch(u,o){const url=String(u&&u.url||u);o=Object.assign({},o||{});let t=0;
+  if(!o.signal&&!/\/(storage|functions)\/v1\//.test(url)&&typeof AbortController==='function'){const ac=new AbortController();o.signal=ac.signal;t=setTimeout(()=>ac.abort(),15000)}
+  return fetch(u,o).then(r=>{clearTimeout(t);if(r.status>=500){mark(true);throw new TypeError('Account server unreachable ('+r.status+')')}mark(false);return r},
+    e=>{clearTimeout(t);if(navigator.onLine!==false)mark(true);throw e})}
+const SKEY='sb-'+SUPA.url.split('//')[1].split('.')[0]+'-auth-token';
+function savedUser(){try{const v=JSON.parse(REMST.getItem(SKEY));return v&&v.user&&v.refresh_token?v.user:null}catch(e){return null}}
+async function sb(){if(SB)return SB;
+  if(!window.supabase){try{await load('vendor/supabase-2.120.0.js')}catch(e){await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js')}}
+  SB=window.supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:REMST},global:{fetch:sbFetch}});
+  /* signed in at once from the saved sign-in (no waiting on the server); if the server is asleep and the short-lived key
+     expired, this phone stays signed in and the key refreshes by itself once the server answers */
+  USER=savedUser();
+  try{const {data}=await SB.auth.getSession();USER=data&&data.session?data.session.user:savedUser()}catch(e){USER=savedUser()}
+  SB.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:(ev==='SIGNED_OUT'?null:USER);const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed)subs.forEach(f=>{try{f(USER)}catch(e){}})});
   return SB}
 async function nonce(){const a=new Uint8Array(16);crypto.getRandomValues(a);const raw=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');
   const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return{raw,hashed:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}}
@@ -35,6 +52,6 @@ async function mount(box,t,done){t=Object.assign({google:'Continue with Google',
     google.accounts.id.initialize({client_id:GCID,nonce:n.hashed,ux_mode:'popup',itp_support:true,context:'signin',callback:async r=>{say(t.busy);const {data,error}=await c.auth.signInWithIdToken({provider:'google',token:r.credential,nonce:n.raw});if(error){say(error.message);return}USER=data.user;say('');fin()}});
     const g=q('.fqa-g');google.accounts.id.renderButton(g,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',logo_alignment:'center',width:Math.min(360,Math.max(220,(g.offsetWidth||300))),locale:document.documentElement.lang||'en'})}
   catch(e){q('.fqa-g').innerHTML=`<p class="fqa-m">${esc(t.noG)}</p>`}}
-async function signOut(){const c=await sb();await c.auth.signOut();USER=null;subs.forEach(f=>{try{f(null)}catch(e){}})}
-window.FQA={sb,mount,signOut,user:()=>USER,on:f=>subs.push(f)};
+async function signOut(){const c=await sb();let r=null;try{r=await c.auth.signOut()}catch(e){r={error:e}}if(r&&r.error)try{await c.auth.signOut({scope:'local'})}catch(e){}USER=null;subs.forEach(f=>{try{f(null)}catch(e){}})}
+window.FQA={sb,mount,signOut,user:()=>USER,on:f=>subs.push(f),down:()=>DOWN.on,downSince:()=>DOWN.on?DOWN.at:0};
 })();

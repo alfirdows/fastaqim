@@ -64,6 +64,11 @@ SOFTWARE.
 
 - `onnxruntime-web` 1.30.0, © Microsoft Corporation, **MIT**. Bundled inside `tilawa.mjs`. Full text: `next/v6/vendor/tilawa/LICENSE-onnxruntime.txt`.
 
+## Supabase JS (account sign-in and saving)
+
+- `vendor/supabase-2.120.0.js` (from `next/v6/vendor/`), `@supabase/supabase-js` 2.120.0, © 2020 Supabase, **MIT**. Full text: `vendor/LICENSE-supabase-js.txt`.
+- Kept inside the site and pinned to this tested version since 2 Dec 2026, so the site never depends on an outside download that could change or disappear.
+
 ## html2canvas-pro (save a picture of a card)
 
 - `vendor/h2c.min.js`, html2canvas-pro 2.5.0, **MIT**.
