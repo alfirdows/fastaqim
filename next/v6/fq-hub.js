@@ -82,13 +82,19 @@ const HUB=[
  ['water','ph-drop',['Water','الماء','Bishaan','Biyaha'],()=>openTool('water')],
  ['qibla','ph-compass',['Qibla','القبلة','Qiblaa','Qiblada'],()=>go('qibla')],
  ['all','ph-squares-four',['All tools','كل الأدوات','Meeshaalee hunda','Dhammaan qalabka'],()=>go('tools')]];
+/* the 12 tiles: 7 fixed, then the tools pinned on the Tools page (up to 3), filled up to 11, then All tools */
+function tiles(){const core=['plan','cal','todo','quran','dhikr','tasbih','qibla'].map(id=>HUB.find(x=>x[0]===id));
+ const extra=[];const add=id=>{if(extra.length>=4||extra.some(x=>x[0]===id))return;const fixed=HUB.find(x=>x[0]===id);
+  if(fixed){extra.push(fixed);return}try{const t=toolOf(id);if(t)extra.push([id,null,[tName(t)],()=>openTool(id),t.ic])}catch(e){}};
+ (S.pins||[]).forEach(add);['nasheeds','habits','money','water'].forEach(add);
+ return [...core,...extra,HUB.find(x=>x[0]==='all')]}
 function hub(){const home=$('s-home');if(!home)return;let h=$('fhHub');
  if(!h){h=document.createElement('section');h.id='fhHub';h.className='fhh'}
  const ci=$('ci');const anchor=ci||$('pins');if(anchor&&anchor.nextElementSibling!==h)anchor.insertAdjacentElement('afterend',h);
- const sub=id=>{try{if(['habits','money','water'].includes(id)&&typeof tSub==='function')return tSub(id)}catch(e){}return ''};
- h.innerHTML=`<div class="fhh-h"><b>${X('Everything in one place','كل شيء في مكان واحد','Wanti hundi bakka tokkotti','Wax walba hal meel')}</b></div>
-  <div class="fhh-g">${HUB.map(([id,ic,n])=>`<button type="button" class="fhh-t" data-hub="${id}"><span class="fhh-i"><i class="ph ${ic}"></i></span><b>${X(...n)}</b>${sub(id)?`<small>${sub(id)}</small>`:''}</button>`).join('')}</div>`;
- $$('#fhHub [data-hub]').forEach(b=>b.onclick=()=>{vib(6);const it=HUB.find(x=>x[0]===b.dataset.hub);if(it)it[3]()})}
+ const TL=tiles(); h.innerHTML=`<div class="fhh-h"><b>${X('Everything in one place','كل شيء في مكان واحد','Wanti hundi bakka tokkotti','Wax walba hal meel')}</b></div>
+  <div class="fhh-g">${TL.map(([id,ic,n,f,tic])=>`<button type="button" class="fhh-t" data-hub="${id}"><span class="fhh-i">${ic?`<i class="ph ${ic}"></i>`:TI(tic,24)}</span><b>${esc(n.length>1?X(...n):n[0])}</b></button>`).join('')}</div>`;
+ const mh=$('fqmH');if(mh&&h.nextElementSibling!==mh)h.insertAdjacentElement('afterend',mh); /* Ramadan countdown: after the essentials */
+ $$('#fhHub [data-hub]').forEach(b=>b.onclick=()=>{vib(6);const it=TL.find(x=>x[0]===b.dataset.hub);if(it)it[3]()})}
 /* "5 salah" row in the checklist opens Today's salah */
 function ciFix(){const b=document.querySelector('#ci .cis[data-go="home"]');if(b&&!b._fh){b._fh=1;b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();e.stopPropagation();sheet()}}}
 function all(){try{header()}catch(e){console.error(e)}try{draw()}catch(e){console.error(e)}try{hub()}catch(e){console.error(e)}try{ciFix()}catch(e){}}
