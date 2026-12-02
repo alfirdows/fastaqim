@@ -1,6 +1,9 @@
 /* Fastaqim offline (1 Dec 2026)  (c) Fastaqim, all rights reserved. Sync chip, update card, downloads. */
 .fqo-chip{display:none;align-items:center;gap:5px;flex:none;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--sub);font-weight:600;font-size:12.5px;line-height:1;font-family:inherit;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fqo-chip.on{display:inline-flex;animation:fqoIn .25s ease-out}
+.fqo-chip .fqo-n{display:none;font-variant-numeric:tabular-nums}
+/* Home top bar on a phone: the short form (icon + number) so the buttons beside it always fit; tap explains */
+@media(max-width:480px){.fh .fqo-chip .fqo-w{display:none}.fh .fqo-chip .fqo-n{display:inline}.fh .fqo-chip{padding:0 10px}}
 .fqo-chip i{font-size:15px;color:var(--acc)}
 .fqo-chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,var(--line))}
 .fqo-chip.ok i{color:var(--ok)}
