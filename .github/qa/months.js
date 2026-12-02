@@ -20,7 +20,7 @@ const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(x?' '+x:''));if(!v)fails++
   if(check)await check(p,r);if(shot)await p.screenshot({path:path.join(OUT,shot+'.png'),fullPage:true});await c.close()};
  const openM=async p=>{await p.click('#fqmH');await p.waitForTimeout(500)};
  const month=m=>async p=>{await openM(p);await p.click(`.fqm-yr [data-m="${m}"]`);await p.waitForTimeout(500)};
- await run('Home 23 Nov',{date:'2026-11-23T14:00:00',shot:'home',check:async(p,r)=>{ok('countdown text',/Ramadan in 77 days/.test(r.h),r.h);ok('below salah card',await p.evaluate(()=>document.getElementById('hero').nextElementSibling.id==='fqmH'));ok('next month Rajab',/Rajab/.test(r.h))}});
+ await run('Home 23 Nov',{date:'2026-11-23T14:00:00',shot:'home',check:async(p,r)=>{ok('countdown text',/Ramadan in 77 days/.test(r.h),r.h);ok('after the essentials (Everything grid, 2 Dec)',await p.evaluate(()=>{const h=document.getElementById('fhHub');return (h||document.getElementById('hero')).nextElementSibling.id==='fqmH'}));ok('next month Rajab',/Rajab/.test(r.h))}});
  await run('After Maghrib 23 Nov',{date:'2026-11-23T20:00:00',check:async(p,r)=>ok('day changes at Maghrib',/Ramadan in 76 days/.test(r.h),r.h)});
  await run('Blessed months page',{date:'2026-11-23T14:00:00',act:openM,shot:'months',check:async p=>ok('12 months listed',(await p.$$('.fqm-yr li')).length===12)});
  for(let m=1;m<=12;m++)await run('Month '+m,{date:'2026-11-23T14:00:00',act:month(m),shot:'month'+m,check:async p=>{ok('month '+m+' page open',await p.isVisible('#s-month.on'));const n=await p.$$eval('#s-month .fqm-src',a=>a.filter(x=>x.href).map(x=>x.href));ok('month '+m+' sources link to quran.com / sunnah.com',n.length>0&&n.every(u=>/^https:\/\/(quran\.com|sunnah\.com)\//.test(u)))}});
