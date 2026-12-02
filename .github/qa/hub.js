@@ -49,7 +49,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await p.click('#fhmL');await p.waitForTimeout(700);ok('language opens from the menu',await p.isVisible('#sh'));await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // hub
  ok('hub has 12 tiles',(await p.$$('#fhHub [data-hub]')).length===12);
- for(const [id,chk] of [['todo','#s-todo.on'],['quran','#s-quran.on'],['dhikr','#s-dhikr.on'],['cal','#s-cal.on'],['all','#s-tools.on'],['qibla','#s-qibla.on'],['money','#s-money.on,#s-tool.on'],['nasheeds','#s-tool.on']]){
+ for(const [id,chk] of [['todo','#s-todo.on'],['quran','#s-quran.on'],['dhikr','#s-dhikr.on'],['cal','#s-cal.on'],['all','#s-tools.on'],['qibla','#s-qibla.on'],['money','#s-money.on,#s-tool.on'],['nasheeds','#s-tool.on'],['saved','#s-tool.on']]){
   await p.evaluate(()=>{closeSheet();go('home')});await p.waitForTimeout(400);await p.click('#fhHub [data-hub="'+id+'"]');await p.waitForTimeout(600);ok('hub opens '+id,!!(await p.$(chk)))}
  await p.evaluate(()=>{closeSheet();go('home')});await p.waitForTimeout(300);await p.click('#fhHub [data-hub="plan"]');await p.waitForTimeout(700);ok('hub opens My week',await p.isVisible('#sh')||!!(await p.$('#s-cal.on')));
  await p.evaluate(()=>{closeSheet();go('home')});await p.waitForTimeout(400);await p.evaluate(()=>scrollTo(0,99999));await p.waitForTimeout(300);await shot('6_home_bottom');
