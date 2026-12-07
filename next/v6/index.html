@@ -2020,14 +2020,17 @@ const u8k=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';re
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isSA=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 const pushCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let SWR=null;if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)SWR=navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>null);
-function pushState(){if(!pushCan())return isIOS&&!isSA?'ios':'no';if(isIOS&&!isSA)return 'ios';if(!(window.FQA&&FQA.user()))return 'in';if(Notification.permission==='denied')return 'den';return S.pushOn&&Notification.permission==='granted'?'on':'off'}
+/* 7 Dec 2026: "reminders on" belongs to this phone, so it is kept in this phone's own storage (fq5.pushDev) and never in the synced
+   data (a copy from another device or the old app could drop it, and reminders then quietly stopped). */
+const PUSHDEV='fq5.pushDev',pushDev=()=>{try{return localStorage.getItem(PUSHDEV)==='1'}catch(e){return false}},pushDevSet=v=>{try{v?localStorage.setItem(PUSHDEV,'1'):localStorage.removeItem(PUSHDEV)}catch(e){}};
+function pushState(){if(!pushCan())return isIOS&&!isSA?'ios':'no';if(isIOS&&!isSA)return 'ios';if(!(window.FQA&&FQA.user()))return 'in';if(Notification.permission==='denied')return 'den';return (pushDev()||S.pushOn)&&Notification.permission==='granted'?'on':'off'}
 async function pushOn(){try{if(await Notification.requestPermission()!=='granted'){R.notif();return}await SWR;const r2=await navigator.serviceWorker.ready;
   let sub=await r2.pushManager.getSubscription();if(!sub){const {key}=await (await fetch(PUSHFN+'?key=1')).json();sub=await r2.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(key)})}
-  const sb=await FQA.sb(),u=FQA.user(),j=sub.toJSON();const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:u.id,p256dh:j.keys.p256dh,auth:j.keys.auth});if(error)throw error;
-  S.pushOn=1;save();await pushSyncNow(true);vib([10,30,10]);R.notif()}catch(e){console.warn('push',e);toast(T("Couldn't turn on reminders. Please try again.",'تعذّر تفعيل التذكيرات. حاول مجددًا.'))}}
+  const sb=await FQA.sb(),u=FQA.user(),j=sub.toJSON();const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:u.id,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LX});if(error)throw error;
+  S.pushOn=1;pushDevSet(1);save();await pushSyncNow(true);vib([10,30,10]);R.notif()}catch(e){console.warn('push',e);toast(T("Couldn't turn on reminders. Please try again.",'تعذّر تفعيل التذكيرات. حاول مجددًا.'))}}
 function pushItems(){const n=S.notif||nDef(),out=[],now=Date.now(),on=k=>n.all&&n[k],url=location.pathname.replace(/index\.html$/,'');if(!n.all)return out;
  const at=(d,hm,add)=>{const[h,m]=hm.split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m+(add||0)).getTime()};
- for(let i=0;i<14;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);let P=null;
+ for(let i=0;i<30;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);let P=null;
   if(S.loc&&isFinite(S.loc.lat)){P=prayerTimes(d,S.loc.lat,S.loc.lng,S.loc.meth||'mwl',S.loc.hanafi);const A=S.loc.adj||{};for(const k in A)if(P[k]){const[h,m]=P[k].split(':').map(Number),t=(h*60+m+A[k]+1440)%1440;P[k]=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}}
   if(P)SAL.forEach(s=>{if(on('sal.'+s[0]))out.push({at:at(d,P[s[0]]),title:T('Time for '+s[1],'حان وقت '+s[2]),body:f12(P[s[0]]),tag:'sal-'+s[0]})});
   if(P&&on('zk.morning'))out.push({at:at(d,P.fajr,30),title:T('Morning adhkar','أذكار الصباح'),body:'',tag:'zk-m'});
@@ -2038,16 +2041,27 @@ function pushItems(){const n=S.notif||nDef(),out=[],now=Date.now(),on=k=>n.all&&
   if(on('tk.plan'))out.push({at:at(d,'08:00'),title:T('Plan your day','خطّط يومك'),body:'',tag:'plan'});
   const wd=d.getDay();if(on('fs.mt')&&(wd===0||wd===3))out.push({at:at(d,'20:00'),title:T('Tomorrow is a sunnah fast','غدًا صيام سنة'),body:'',tag:'fs'});
   if(on('fs.wd')&&!(wd===0||wd===3)){try{const nx=new Date(d);nx.setDate(nx.getDate()+1);const hd=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric'}).format(nx);if(hd>=13&&hd<=15)out.push({at:at(d,'20:00'),title:T('Tomorrow is a sunnah fast','غدًا صيام سنة'),body:'',tag:'fs'})}catch(e){}}}
- return out.filter(x=>x.at>now+30000).sort((a,b)=>a.at-b.at).slice(0,400).map(x=>Object.assign(x,{url}))}
+ return out.filter(x=>x.at>now+30000).sort((a,b)=>a.at-b.at).slice(0,600).map(x=>Object.assign(x,{url}))}
 let _psT=0;function pushSync(){clearTimeout(_psT);_psT=setTimeout(()=>pushSyncNow(false),4000)}
 async function pushSyncNow(force){try{if(pushState()!=='on')return;const items=pushItems(),h=JSON.stringify([LX,items.map(x=>[x.at,x.title])]),hk='fq5.pushH';let last={};try{last=JSON.parse(localStorage.getItem(hk)||'{}')}catch(e){}
   if(!force&&last.h===h&&Date.now()-(last.t||0)<864e5)return;const sb=await FQA.sb(),uid=FQA.user().id;
   let {error}=await sb.from('push_queue').delete().eq('user_id',uid).eq('sent',false).eq('keep',false);if(error)throw error;
   for(let i=0;i<items.length;i+=200){({error}=await sb.from('push_queue').insert(items.slice(i,i+200).map(x=>({user_id:uid,at:new Date(x.at).toISOString(),title:x.title.slice(0,120),body:(x.body||'').slice(0,200),tag:x.tag,url:x.url,ref:(x.tag||'fq')+'.'+Math.round(x.at/60000).toString(36),keep:false}))));if(error)throw error}
+  try{await sb.from('push_subs').update({plan_until:items.length?new Date(items[items.length-1].at).toISOString():null,lang:LX}).eq('user_id',uid)}catch(e){}
   localStorage.setItem(hk,JSON.stringify({h,t:Date.now()}))}catch(e){console.warn('pushSync',e)}}
 async function pushTest(){try{const sb=await FQA.sb(),u=FQA.user();const {error}=await sb.from('push_queue').insert({user_id:u.id,at:new Date(Date.now()+5000).toISOString(),title:'Fastaqim',body:T('Reminders are on for this phone','التذكيرات مفعّلة على هذا الهاتف'),tag:'test',url:location.pathname.replace(/index\.html$/,'')});if(error)throw error;toast(T('A test reminder will arrive in about a minute.','سيصل تذكير تجريبي خلال دقيقة تقريبًا.'))}catch(e){toast(T("Couldn't send. Check your internet and try again.",'تعذّر الإرسال. تحقق من الإنترنت وحاول مجددًا.'))}}
-{const _ss=syncSoon;syncSoon=function(){_ss.apply(this,arguments);try{if(S.pushOn)pushSync()}catch(e){}}}
-if(window.FQA)FQA.on(u=>{if(u&&S.pushOn)setTimeout(()=>pushSyncNow(false),3000);if($('s-notif').classList.contains('on'))R.notif()});
+{const _ss=syncSoon;syncSoon=function(){_ss.apply(this,arguments);try{if(pushState()==='on')pushSync()}catch(e){}}}
+/* every time the app opens or comes back: if this phone already allowed reminders and still has its subscription, keep it
+   linked to the account and refresh the list. No tap needed, so reminders can never stay switched off by mistake. */
+async function pushHeal(){try{if(!pushCan()||(isIOS&&!isSA)||!(window.FQA&&FQA.user())||Notification.permission!=='granted')return;
+  await SWR;const r2=await navigator.serviceWorker.ready;const sub=await r2.pushManager.getSubscription();if(!sub)return;
+  if(!pushDev()){pushDevSet(1);if(!S.pushOn){S.pushOn=1;save()}}
+  const sb=await FQA.sb(),u=FQA.user(),j=sub.toJSON(),hk='fq5.pushSubAt';let t=0;try{t=+localStorage.getItem(hk)||0}catch(e){}
+  if(Date.now()-t>864e5){const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:u.id,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LX});if(!error)try{localStorage.setItem(hk,String(Date.now()))}catch(e){}}
+  await pushSyncNow(false)}catch(e){console.warn('pushHeal',e)}}
+if(window.FQA)FQA.sb().then(()=>setTimeout(pushHeal,2500)).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushHeal,2500)});
+if(window.FQA)FQA.on(u=>{if(u)setTimeout(pushHeal,3000);if($('s-notif').classList.contains('on'))R.notif()});
 {const _rn=R.notif;R.notif=()=>{_rn();const st=pushState(),host=$('nGroups');let h='';
   const msg={ios:T('On iPhone, open Fastaqim from your Home Screen to get reminders.','على iPhone، افتح فستقم من الشاشة الرئيسية لتصلك التذكيرات.'),no:T('This browser cannot show reminders.','هذا المتصفح لا يعرض التذكيرات.'),
    in:T('Sign in so reminders can reach this phone.','سجّل الدخول لتصل التذكيرات إلى هذا الهاتف.'),den:T('Reminders were not allowed. You can allow them in your phone settings.','لم يُسمح بالتذكيرات. يمكنك السماح بها من إعدادات الهاتف.'),

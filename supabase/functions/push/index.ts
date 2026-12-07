@@ -37,6 +37,35 @@ async function vapid() {
   return JSON.parse(v!);
 }
 
+// Daily safety check (7 Dec 2026). Each phone writes its next weeks of reminders here when the app opens; if a phone
+// has not opened the app for a long time its list runs out and reminders would stop without anyone noticing.
+// Once a day: any phone whose list ends within 3 days gets one gentle notification asking to open the app once
+// (opening refreshes the list by itself). Phones with every reminder switched off (plan_until empty) are never asked.
+const NUDGE: Record<string, { title: string; body: string }> = {
+  en: { title: "Keep your reminders coming", body: "Open Fastaqim once to refresh your salah reminders." },
+  ar: { title: "لتستمرّ تذكيراتك", body: "افتح Fastaqim مرة واحدة لتتجدّد تذكيرات الصلاة." },
+  om: { title: "Yaadachiisni kee akka itti fufu", body: "Yaadachiisa salaataa haaromsuuf Fastaqim al tokko bani." },
+  so: { title: "Xusuusiyeyaashaadu ha sii socdaan", body: "Fur Fastaqim hal mar si xusuusinta salaaddu u cusboonaato." },
+};
+async function watch(jwk: JsonWebKey) {
+  const soon = new Date(Date.now() + 3 * 864e5).toISOString(), day = new Date(Date.now() - 20 * 3600e3).toISOString();
+  const subs = await db(`push_subs?plan_until=lt.${soon}&or=(nudged_at.is.null,nudged_at.lt.${day})&select=endpoint,user_id,p256dh,auth,lang`);
+  let sent = 0, gone = 0;
+  for (const s of subs || []) {
+    const t = NUDGE[s.lang] || NUDGE.en;
+    try {
+      const st = await send(s, { title: t.title, body: t.body, tag: "fq-refresh", url: "./", ref: "" }, jwk, CONTACT);
+      if (st === 404 || st === 410) { gone++; await db(`push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: "DELETE" }); continue; }
+      if (st < 300) sent++;
+      await db(`push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: "PATCH", body: JSON.stringify({ nudged_at: new Date().toISOString() }) });
+    } catch (_) { /* one bad subscription never stops the rest */ }
+  }
+  const all = await db("push_subs?select=user_id");
+  const res = { watch: new Date().toISOString(), phones: (all || []).length, running_low: (subs || []).length, sent, gone };
+  await db("push_cfg", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ k: "watch", v: JSON.stringify(res) }) });
+  return res;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -46,6 +75,9 @@ Deno.serve(async (req) => {
     const want = await cfg("cron");
     if (!want || req.headers.get("x-cron") !== want) return new Response("no", { status: 401, headers: CORS });
     const jwk = await vapid();
+    let body: { watch?: number } = {};
+    try { body = await req.json(); } catch (_) { /* the every-minute call has an empty body */ }
+    if (body && body.watch) return Response.json(await watch(jwk), { headers: CORS });
     const now = new Date().toISOString(), old = new Date(Date.now() - 30 * 60000).toISOString();
     // due in the last 30 minutes and not sent yet (older ones are dropped, never sent late)
     const q = `push_queue?sent=eq.false&at=lte.${now}&at=gte.${old}&order=at.asc&limit=500&select=id,user_id,title,body,tag,url`;
