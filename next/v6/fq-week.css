@@ -230,3 +230,8 @@ button.dp-sal small{order:5;font-size:11.5px;font-weight:700;color:var(--acc);bo
 .dp-co small{font-size:13px;color:var(--sub)}
 .dp-co>i:last-child{color:var(--sub)}
 #s-todo>.wk-nx{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+/* steps: drag grip + clear edit look (8 Dec) */
+.wk-grip{flex:none;width:30px;height:44px;border:0;background:none;color:#b9b4a8;display:grid;place-items:center;margin-inline-start:-6px;cursor:grab;touch-action:none}
+.wk-st{position:relative;transition:transform .18s ease}
+.wk-st.drag{z-index:3;background:var(--card);transition:none;box-shadow:0 10px 24px rgba(0,0,0,.10);border-radius:12px}
+.wk-st textarea:focus{background:var(--card2);border-radius:10px;padding-inline:8px}
