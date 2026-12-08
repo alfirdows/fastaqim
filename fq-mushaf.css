@@ -121,7 +121,7 @@
 /* ayah sheet */
 .mq-as{padding:2px 18px 26px}
 .mq-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.mq-acts button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,Plex,sans-serif}
+.mq-acts button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,Plex,sans-serif}
 .mq-acts i{font-size:17px;color:var(--acc)}
 .mq-tabs{display:flex;gap:4px;background:var(--card2);border-radius:14px;padding:3px;margin-bottom:12px}
 .mq-tabs button{flex:1;height:40px;border:0;border-radius:11px;background:none;color:var(--sub);font:600 13.5px Inter,Plex,sans-serif}
@@ -140,3 +140,46 @@
 .mq-flip .mq-pg{max-width:min(620px,calc((100dvh - 250px)*.66))}
 .mq-flip.mq-two .mq-pg{flex:0 1 calc((100dvh - 250px)*.66);max-width:calc((100dvh - 250px)*.66)}
 @media (max-width:700px){.mq-flip .mq-pg{max-width:620px}}
+
+/* ===== 8 Dec 2026: settings live in one sheet (sliders button), nothing crowding the page ===== */
+#mqBar,#mqPan,#fqpRb{display:none!important}
+.qs{display:flex;flex-direction:column;gap:12px;padding-bottom:10px}
+.qs-g{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.qs-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qs-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:600 14.5px Inter,Plex,sans-serif;color:var(--ink)}
+.qs-seg button i{font-size:18px}.qs-seg button.on{border-color:var(--acc);background:var(--accT);color:var(--acc)}
+.qs-h{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px}.qs-h b{font-size:14px;color:var(--acc);font-variant-numeric:tabular-nums}
+.qs-z{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.qs-z input{flex:1;accent-color:var(--acc);height:30px}
+.qs-z .s{font:500 15px "FQ Quran",serif;color:var(--sub)}.qs-z .l{font:500 27px "FQ Quran",serif;color:var(--ink)}
+.qs-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--line);padding:6px 0}
+.qs-g>.qs-r:first-child{border-top:0}
+.qs-r>span{display:flex;flex-direction:column;font-size:15px;font-weight:550;color:var(--ink)}.qs-r small{font-size:12.5px;color:var(--sub);font-weight:400;margin-top:2px}
+.qs-lk{border:0;background:none;padding:4px 0;color:var(--acc);font:600 13px Inter,Plex,sans-serif;text-align:start}
+.qs-mini{display:flex;gap:6px}.qs-mini button{min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:600 14px Inter,Plex,sans-serif;color:var(--ink)}.qs-mini button.on{border-color:var(--acc);background:var(--accT);color:var(--acc)}
+.qs-mk{display:flex;flex-direction:column}
+.qs-mk button{display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:start;font:inherit;color:var(--ink);min-height:52px}
+.qs-mk button:first-child{border-top:0}.qs-mk button>span:nth-child(2){flex:1;display:flex;flex-direction:column}.qs-mk b{font-size:14.5px;font-weight:600}.qs-mk small{font-size:12.5px;color:var(--sub);margin-top:2px}
+.qs-mi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--acc);font-size:17px;flex:none}
+.qs-e{margin:0;font-size:13.5px;color:var(--sub);line-height:1.5}
+/* ayah number in a round floral frame, Arabic-Indic digits, like a printed mushaf (never a star) */
+.mq-e{display:inline-grid;place-items:center;width:1.7em;height:1.7em;vertical-align:-.36em;margin:0 .12em;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23fbf7ec' stroke='%23b8955a' stroke-width='2.4'><circle cx='91.00' cy='50.00' r='7.5'/><circle cx='85.51' cy='70.50' r='7.5'/><circle cx='70.50' cy='85.51' r='7.5'/><circle cx='50.00' cy='91.00' r='7.5'/><circle cx='29.50' cy='85.51' r='7.5'/><circle cx='14.49' cy='70.50' r='7.5'/><circle cx='9.00' cy='50.00' r='7.5'/><circle cx='14.49' cy='29.50' r='7.5'/><circle cx='29.50' cy='14.49' r='7.5'/><circle cx='50.00' cy='9.00' r='7.5'/><circle cx='70.50' cy='14.49' r='7.5'/><circle cx='85.51' cy='29.50' r='7.5'/></g><circle cx='50' cy='50' r='38' fill='%23fffdf8' stroke='%23b8955a' stroke-width='2.6'/><circle cx='50' cy='50' r='32' fill='none' stroke='%23b8955a' stroke-width='1.2' opacity='.7'/></svg>") center/contain no-repeat;
+ font-family:Plex,"Noto Naskh Arabic",sans-serif!important;font-size:.62em;font-weight:600;color:#7a5d27!important;line-height:1;letter-spacing:0;text-indent:0}
+.mq-v .mq-e{font-size:.6em;width:1.6em;height:1.6em}
+.mq-e.qm-bk{position:relative}.mq-e.qm-bk:after,.ra.qm-bk .mq-e:after{content:"";position:absolute;top:-.35em;inset-inline-end:-.15em;width:.5em;height:.7em;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.ra.qm-bk .mq-e{position:relative}
+/* soft highlights */
+.hl-y{--hl:#fff1c2}.hl-g{--hl:#dcefdc}.hl-b{--hl:#dce9f6}.hl-a{--hl:#fbe3d3}
+.ra.hl-y,.ra.hl-g,.ra.hl-b,.ra.hl-a{background:linear-gradient(var(--hl),var(--hl));border-radius:14px;box-shadow:0 0 0 6px var(--hl)}
+.mq-x.hl-y,.mq-x.hl-g,.mq-x.hl-b,.mq-x.hl-a{background:var(--hl);border-radius:4px}
+.ra.qm-nt .rar:after{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--acc);margin-inline-start:.3em;vertical-align:middle;opacity:.7}
+.qm{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.qm-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qm-b{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:600 14px Inter,Plex,sans-serif;color:var(--ink)}.qm-b i{font-size:18px}
+.qm-b.on{border-color:var(--acc);background:var(--accT);color:var(--acc)}
+.qm-hl{display:flex;gap:8px;align-items:center}
+.qm-hl button{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(0,0,0,.08);background:var(--hl);padding:0}
+.qm-hl button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.qm-hl .hl-x{background:var(--card);color:var(--sub);display:grid;place-items:center;font-size:14px}
+.qm-n{display:flex;flex-direction:column;gap:6px}.qm-n span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--ink)}.qm-n small{font-weight:400;color:var(--sub);font-size:12px;width:100%}
+.qm-n textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px/1.5 Inter,Plex,sans-serif;background:#fdfcf9;color:var(--ink);resize:vertical}
+.mq-v.mq-pinch .mq-ls{transform:scale(var(--mqpz,1));transform-origin:top center}

@@ -116,7 +116,7 @@
 .wk-fg i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d6ac,#b8955a 60%,#86672e);box-shadow:0 1px 2px rgba(134,103,46,.35);opacity:0;animation:wkBead .5s cubic-bezier(.3,1.6,.5,1) forwards}
 .wk-fg.wk i{width:16px;height:16px}
 .wk-fg.mo{gap:6px;max-width:250px}.wk-fg.mo i{width:12px;height:12px}
-.wk-fg.yr{gap:2.5px;max-width:300px}.wk-fg.yr i{width:6px;height:6px;box-shadow:none;animation-duration:.25s}
+.wk-fg.yr{gap:2px;max-width:300px}.wk-fg.yr i{width:5px;height:5px;box-shadow:none;animation-duration:.25s}
 @keyframes wkBead{0%{opacity:0;transform:translateY(-14px) scale(.4)}100%{opacity:1;transform:none}}
 .wk-fl{width:100%;height:64px;margin-top:auto;overflow:visible}
 .wk-fl .z{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 4}
@@ -230,3 +230,8 @@ button.dp-sal small{order:5;font-size:11.5px;font-weight:700;color:var(--acc);bo
 .dp-co small{font-size:13px;color:var(--sub)}
 .dp-co>i:last-child{color:var(--sub)}
 #s-todo>.wk-nx{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+/* steps: drag grip + clear edit look (8 Dec) */
+.wk-grip{flex:none;width:30px;height:44px;border:0;background:none;color:#b9b4a8;display:grid;place-items:center;margin-inline-start:-6px;cursor:grab;touch-action:none}
+.wk-st{position:relative;transition:transform .18s ease}
+.wk-st.drag{z-index:3;background:var(--card);transition:none;box-shadow:0 10px 24px rgba(0,0,0,.10);border-radius:12px}
+.wk-st textarea:focus{background:var(--card2);border-radius:10px;padding-inline:8px}
