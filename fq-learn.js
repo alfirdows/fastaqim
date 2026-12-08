@@ -48,5 +48,10 @@ function body(){if(TAB==='names')return `<div class="ln-hero"><p lang="ar" dir="
 function open(t){if(t)TAB=t;openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${E(X('Learn','تعلّم','Baradhu','Baro'))}</h1>${XB}</div>
  <div class="cr-tabs wk-seg ln-tabs" role="tablist">${TABS.map(([k,ic,l])=>`<button data-ln="${k}" class="${TAB===k?'on':''}" role="tab"><i class="ph ${ic}"></i><span>${E(l)}</span></button>`).join('')}</div><div id="lnB">${SAW(body())}</div>`.replace(/(<span>[^<]*)ﷺ/g,'$1<span class="saw">ﷺ</span>'));
  $$('#sh [data-ln]').forEach(b=>b.onclick=()=>{TAB=b.dataset.ln;$$('#sh [data-ln]').forEach(x=>x.classList.toggle('on',x===b));$('lnB').innerHTML=SAW(body());vib(6)})}
+/* also a card on the Qur'an screen, so Learn is always one tap away even when Home's grid is full */
+function card(){const q=$('s-quran');if(!q)return;let c=$('lnCard');if(!c){c=document.createElement('button');c.id='lnCard';c.className='cr-card ln-card';const at=$('crBox');if(at)at.after(c);else{const j=q.querySelector('#qJs');if(j&&j.previousElementSibling)j.previousElementSibling.before(c);else q.appendChild(c)}}
+ c.innerHTML=`<span class="cr-top"><span class="cr-ic"><i class="ph ph-graduation-cap"></i></span><span class="cr-tt"><small>${E(X('Learn','تعلّم','Baradhu','Baro'))}</small><b>${E(X('Names, prophets and his family ﷺ','الأسماء والأنبياء وآله ﷺ','Maqaa, nabiyyoota fi maatii isaa ﷺ','Magacyada, nebiyada iyo qoyskiisa ﷺ'))}</b></span><i class="ph ph-caret-right flip cr-cv"></i></span>`;c.onclick=()=>open()}
+if(typeof R==='object'&&R.quran&&!R.quran._ln){const o=R.quran;R.quran=function(){const r=o.apply(this,arguments);try{card()}catch(e){}return r};R.quran._ln=1}
+setTimeout(()=>{try{card()}catch(e){}},1500);
 window.FQLRN={open};
 })();

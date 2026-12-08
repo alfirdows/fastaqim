@@ -88,7 +88,7 @@ const HUB=[
 function tiles(){const core=['coach','plan','cal','todo','quran','dhikr','tasbih','qibla'].map(id=>HUB.find(x=>x[0]===id));
  const extra=[];const add=id=>{if(extra.length>=3||extra.some(x=>x[0]===id))return;const fixed=HUB.find(x=>x[0]===id);
   if(fixed){extra.push(fixed);return}try{const t=toolOf(id);if(t)extra.push([id,null,[tName(t)],()=>openTool(id),t.ic])}catch(e){}};
- add('nasheeds');add('learn');(S.pins||[]).forEach(add);['nasheeds','habits','money','water'].forEach(add);
+ add('nasheeds');(S.pins||[]).forEach(add);['learn','nasheeds','habits','money','water'].forEach(add);
  return [...core,...extra,HUB.find(x=>x[0]==='all')]}
 function hub(){const home=$('s-home');if(!home)return;let h=$('fhHub');
  if(!h){h=document.createElement('section');h.id='fhHub';h.className='fhh'}
