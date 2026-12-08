@@ -219,7 +219,7 @@ function weekSheet(){const k=window.KCSEL||today(),l=LFs().filter(mine),secs=SEC
  <button class="wk-off${isOff(k)?' on':''}" id="wkOff"><span>${IC(isOff(k)?'sun':'briefcase',18)}<b>${esc(dOf(k).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'short'}))}</b></span><em>${isOff(k)?X('Day off','يوم إجازة'):X('Work day','يوم عمل')}</em></button>
  ${(l.length?secs:[]).map(([s,n])=>{const g=grp(s);return `<p class="glh">${n}</p><div class="wk-gl">${g.map(x=>`<button data-sid="${x.id}" class="c-${cat(x.t)}${x.k==='lay'?' lay':''}">${gt(x,k)}<b dir="auto">${esc(x.key==='hifz'?titleOn(x,k):x.t)}</b><em>${esc(dayTx(x.d))}</em></button>`).join('')}<button class="wk-add" data-wadd="${s}">${IC('plus',16)}${X('Add','إضافة')}</button></div>`}).join('')}
  ${l.length?'':`<div class="wk-gl"><button class="wk-add" data-wadd="am">${IC('plus',16)}${X('Or add a block myself','أو أضف وقتًا بنفسي','Ykn mataa kootiin dabaluu','Ama anigu ku dar')}</button></div>`}
- ${!l.length||l.some(x=>/workout|تمرين/i.test(x.t))?'':`<p class="glh">${X('Suggested','مقترح')}</p><div class="wk-gl"><button class="wk-add" id="wkWo">${IC('person-simple-walk',16)}${X('Gentle 10-min workout after Fajr','تمرين خفيف ١٠ دقائق بعد الفجر')}</button></div>`}`);
+ ${!l.length||l.some(x=>/workout|تمرين/i.test(x.t))?'':`<p class="glh">${X('Suggested','مقترح')}</p><div class="wk-gl"><button class="wk-add" id="wkWo">${IC('footprints',16)}${X('Gentle 10-min workout after Fajr','تمرين خفيف ١٠ دقائق بعد الفجر')}</button></div>`}`);
  $('wkOff').onclick=()=>{WK().off[k]=!isOff(k);save();rer();weekSheet()};
  $$('#sh [data-sid]').forEach(b=>b.onclick=e=>{e.stopPropagation();blockSheet(b.dataset.sid,k)});
  $$('#sh [data-wadd]').forEach(b=>b.onclick=()=>{const s=b.dataset.wadd,st={am:'07:00',work:'09:00',cls:'17:00',eve:'19:00',hz:'21:00',we:'10:00',x:'13:00'}[s];
@@ -241,7 +241,7 @@ function decorate(){const k=window.KCSEL||today(),w=WK();
  /* header: My week */
  const hd=$('s-cal')&&$('s-cal').querySelector('.kc-hd');if(hd&&!$('wkBtn')){const a=$('kcAdd');a.insertAdjacentHTML('beforebegin',`<button class="ib wk-btn" id="wkBtn" aria-label="${X('My week','أسبوعي')}">${IC('calendar-check',21)}</button>`);$('wkBtn').onclick=()=>(window.FQWK&&FQWK.weekSheet||weekSheet)()}
  /* first-time hint on the day view */
- const tl=$('kcTl');if(tl&&!w.hint&&tl.querySelector('.kc-bk[data-sid]')&&!$('wkHint')){tl.insertAdjacentHTML('beforebegin',`<p class="wk-hint2" id="wkHint">${IC('hand-grabbing',16)}${X('Press and hold a block to move it. Pull its bottom edge to change the length.','اضغط مطولًا على أي وقت لتحريكه، واسحب حافته السفلى لتغيير مدته.')}<button id="wkHx" aria-label="${X('Close','إغلاق')}">${IC('x',14)}</button></p>`);$('wkHx').onclick=()=>{w.hint=1;save();$('wkHint').remove()}}}
+ const tl=$('kcTl');if(tl&&!w.hint&&tl.querySelector('.kc-bk[data-sid]')&&!$('wkHint')){tl.insertAdjacentHTML('beforebegin',`<p class="wk-hint2" id="wkHint">${IC('arrows-out-cardinal',16)}${X('Press and hold a block to move it. Pull its bottom edge to change the length.','اضغط مطولًا على أي وقت لتحريكه، واسحب حافته السفلى لتغيير مدته.')}<button id="wkHx" aria-label="${X('Close','إغلاق')}">${IC('x',14)}</button></p>`);$('wkHx').onclick=()=>{w.hint=1;save();$('wkHint').remove()}}}
 function todoSteps(){$$('#tList .tr,#tDone .tr').forEach(r=>{const cb=r.querySelector('[data-tk]');if(!cb||r.querySelector('[data-wst]'))return;const id=+cb.dataset.tk,t=(S.tasks||[]).find(x=>x.id===id)||(S.done||[]).find(x=>x.id===id);if(!t)return;
  const st=t.st||[],d=st.filter(s=>s.d).length;const tx=r.querySelector('.tx');if(!tx)return;
  tx.insertAdjacentHTML('beforeend',`<button class="wk-tst" data-wst="${id}">${IC('list-checks',14)}${st.length?`<span class="wk-bar sm"><i style="width:${d/st.length*100}%"></i></span>`:X('Steps','خطوات')}</button>`)})}
@@ -383,5 +383,6 @@ if(typeof R!=='undefined'&&R.home){const _hm=R.home;R.home=function(){const r=_h
 {const _r=rer;rer=function(){_r();try{$('s-home')&&$('s-home').classList.contains('on')&&dayPlan()}catch(e){}}}
 setInterval(()=>{try{if(document.visibilityState==='visible'&&$('s-home')&&$('s-home').classList.contains('on')&&!$('sh').classList.contains('on'))dayPlan()}catch(e){}},60000);
 try{mountSteady()}catch(e){}
+try{if($('s-home')&&$('s-home').classList.contains('on'))dayPlan()}catch(e){}
 window.FQWK={rer:()=>{rer();try{if($('s-home').classList.contains('on'))dayPlan()}catch(e){}},mine,dayPlan,blk,LFs,suggest,blocksOn,blockSheet,taskSteps,weekSheet,suggest,seedList,isOff,titleOn,steadyFilm,activeDays};
 })();

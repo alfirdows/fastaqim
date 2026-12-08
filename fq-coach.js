@@ -23,15 +23,15 @@ const I=(en,ar,when,du,days,o)=>Object.assign({en,ar,when,du,days:days||'all'},o
 const TOP=()=>[
  {id:'quran',ic:'book-open-text',q:X('When can you give a little time to the Qur’an?','متى يمكنك أن تعطي القرآن وقتًا ولو قليلًا؟'),rx:/qur|hifz|muraja|tilaw|tajweed|قرآن|حفظ|مراجعة|تلاوة/i,
   ideas:[I('Read one page a day','قراءة صفحة كل يوم','fajr',15),I('Memorise a little (hifz)','حفظ مقدار يسير','isha',30),I('Review what I memorised','مراجعة ما حفظت','maghrib',20)]},
- {id:'move',ic:'person-simple-walk',q:X('Would you like to move your body a little?','هل تحب أن تحرّك جسمك قليلًا؟'),rx:/walk|gym|workout|exercise|run|swim|stretch|sport|رياضة|مشي|تمرين/i,
+ {id:'move',ic:'footprints',q:X('Would you like to move your body a little?','هل تحب أن تحرّك جسمك قليلًا؟'),rx:/walk|gym|workout|exercise|run|swim|stretch|sport|رياضة|مشي|تمرين/i,
   ideas:[I('Gentle 10-min home workout','تمرين منزلي خفيف ١٠ دقائق','fajr',10,'all',{st:'workout'}),I('Walk outside','المشي في الخارج','asr',20),I('Stretching','تمارين تمدد','am',10)]},
  {id:'learn',ic:'graduation-cap',q:X('Any classes, halaqat or study time?','هل لديك دروس أو حلقات أو وقت للدراسة؟'),rx:/class|halaq|course|study|lesson|درس|حلقة|دراسة|دورة/i,
   ideas:[I('Weekly halaqa or Qur’an class','حلقة أو درس قرآن أسبوعي','maghrib',60,[6]),I('Online course','دورة عبر الإنترنت','isha',45,'wd'),I('Read a beneficial book','قراءة كتاب نافع','isha',20)]},
  {id:'listen',ic:'headphones',q:X('Is there a lecture or podcast you like?','هل هناك محاضرة أو بودكاست تحبه؟'),rx:/podcast|lecture|listen|tafsir|محاضر|بودكاست|استماع|تفسير/i,
   ideas:[I('Islamic lecture or tafsir','محاضرة إسلامية أو تفسير','way',30),I('Learning podcast','بودكاست تعليمي','free',30)]},
- {id:'vol',ic:'hand-heart',q:X('Do you volunteer or help somewhere?','هل تتطوع أو تساعد في مكان ما؟'),rx:/volunt|help|charity|masjid|admin|community|تطوع|مساعدة|خيري|مسجد/i,
+ {id:'vol',ic:'heart',q:X('Do you volunteer or help somewhere?','هل تتطوع أو تساعد في مكان ما؟'),rx:/volunt|help|charity|masjid|admin|community|تطوع|مساعدة|خيري|مسجد/i,
   ideas:[I('Volunteer admin work','عمل إداري تطوعي','free',60),I('Help the community (masjid, food drive)','خدمة المجتمع (المسجد، توزيع الطعام)','asr',120,[6])]},
- {id:'fun',ic:'smiley',q:X('What do you do for fun or to recharge?','ماذا تفعل للترفيه أو لتستعيد نشاطك؟'),rx:/fun|play|game|hobby|park|nature|family|friend|visit|ترفيه|هواية|نزهة|عائلة|أصدقاء|زيارة/i,
+ {id:'fun',ic:'puzzle-piece',q:X('What do you do for fun or to recharge?','ماذا تفعل للترفيه أو لتستعيد نشاطك؟'),rx:/fun|play|game|hobby|park|nature|family|friend|visit|ترفيه|هواية|نزهة|عائلة|أصدقاء|زيارة/i,
   ideas:[I('Time with family','وقت مع العائلة','maghrib',60),I('Walk in nature or a park','نزهة في الطبيعة أو حديقة','asr',60,'we'),I('A hobby I enjoy','هواية أحبها','free',30)]},
  {id:'home',ic:'house-line',q:X('Home jobs you’d like a set time for?','أعمال منزلية تريد لها وقتًا محددًا؟'),rx:/cook|clean|laundry|grocer|dish|tidy|طبخ|تنظيف|غسيل|مشتريات|ترتيب/i,
   ideas:[I('Cooking','الطبخ','asr',60),I('Cleaning & laundry','التنظيف والغسيل','dhuhr',60,'we'),I('Groceries','شراء الحاجيات','asr',45,[6])]},
@@ -69,7 +69,7 @@ function scrIntro(){const a=A(),again=LFs().some(x=>x.co);
  <p>${X('I’ll ask a few easy questions, one at a time. Tap an idea or type your own. Not sure? Tap “I don’t know” and I’ll suggest a gentle start.','سأسألك أسئلة سهلة، واحدًا تلو الآخر. اختر فكرة أو اكتب ما يناسبك. لست متأكدًا؟ اضغط «لا أعرف» وسأقترح بداية خفيفة.')}</p>
  <ul class="co-pts"><li>${IC('sun-horizon',16)}${X('Built around the five salah','مبنيّ حول الصلوات الخمس')}</li><li>${IC('timer',16)}${X('About 3 minutes','نحو ٣ دقائق')}</li><li>${IC('lock-simple',16)}${X('Your answers stay in your account','إجاباتك تبقى في حسابك')}</li></ul>
  ${again?`<p class="co-note">${X('Your week from last time will be replaced by the new answers. Anything you added yourself stays.','سيُستبدل أسبوعك السابق من هذا الدليل بالإجابات الجديدة، وما أضفته بنفسك يبقى.')}</p>`:''}</div>
- ${foot('',X('Start','ابدأ','Jalqabi','Bilow'))}`}
+ ${foot(window.FQPL?`<button class="co-lk" id="coTp">${IC('squares-four',15)}${X('Ready templates','قوالب جاهزة','Qophiilee qophaa’an','Qaabab diyaar ah')}</button>`:'',X('Start','ابدأ','Jalqabi','Bilow'))}`}
 
 function scrWake(){const a=A(),s=sal();
  const W=[['fajr',X('For Fajr, and I stay up','للفجر، وأبقى مستيقظًا')],['fajr2',X('For Fajr, then sleep again','للفجر، ثم أنام مجددًا')],['420',X('Around 7 AM','نحو ٧ صباحًا')],['480',X('Around 8 AM','نحو ٨ صباحًا')],['540',X('9 AM or later','٩ صباحًا أو بعدها')],['?',X('It changes','يتغير')]];
@@ -81,7 +81,7 @@ function scrWake(){const a=A(),s=sal();
  ${foot(`<button class="co-lk" id="coIdk">${X('I don’t know','لا أعرف','Hin beeku','Ma garanayo')}</button>`)}`}
 
 function scrWork(){const w=A().work;
- const O=[['work',X('I work','أعمل'),'briefcase'],['study',X('I study','أدرس'),'student'],['both',X('Both','كلاهما'),'stack'],['no',X('Not right now','ليس حاليًا'),'coffee']];
+ const O=[['work',X('I work','أعمل'),'briefcase'],['study',X('I study','أدرس'),'graduation-cap'],['both',X('Both','كلاهما'),'stack'],['no',X('Not right now','ليس حاليًا'),'coffee']];
  return `<div class="co-q"><span class="co-qi">${IC('briefcase',22)}</span><h2>${X('Do you work or study?','هل تعمل أو تدرس؟')}</h2>
  <div class="co-g">${O.map(([v,n,ic])=>tile(w.on===v,`data-wo="${v}"`,ic,n)).join('')}</div>
  ${w.on&&w.on!=='no'?`<h2 class="co-h2">${X('Which days?','أي أيام؟')}</h2>${daysRow(w.days,'wd')}
@@ -165,7 +165,7 @@ function draw(){const body=STEP==='intro'?scrIntro():STEP==='wake'?scrWake():STE
 function bind(){const a=A(),sh=$('sh');const on=(sel,f)=>$$(sel,sh).forEach(b=>b.onclick=e=>{e.preventDefault();f(b)});
  if($('coBk'))$('coBk').onclick=back;
  const nx=$('coNx');
- if(STEP==='intro'){nx.onclick=()=>{loadPop();next()}}
+ if(STEP==='intro'){nx.onclick=()=>{loadPop();next()};if($('coTp'))$('coTp').onclick=()=>FQPL.templates()}
  if(STEP==='wake'){on('[data-wk]',b=>{a.wake=b.dataset.wk;save();draw()});on('[data-sl]',b=>{a.sleep=b.dataset.sl;save();draw()});
   $('coIdk').onclick=()=>{a.wake=a.wake||'fajr';a.sleep=a.sleep||'1350';save();toast(X('I picked: up for Fajr, sleep around 10:30 PM. You can change it.','اخترت: الاستيقاظ للفجر، والنوم نحو ١٠:٣٠ مساءً. يمكنك تغييره.'));next()};nx.onclick=()=>{save();next()}}
  if(STEP==='work'){const w=a.work;on('[data-wo]',b=>{w.on=b.dataset.wo;save();draw()});on('[data-way]',b=>{w.way=+b.dataset.way;save();draw()});dayTaps(w.days,()=>{save();draw()});
@@ -196,7 +196,7 @@ function open(){STEP='intro';BUILT=null;draw()}
 /* privacy notice (plain words) */
 function privacy(){const P=[['device-mobile',X('What is saved','ما الذي يُحفظ'),X('Your plan, ticks and settings are saved on this phone. If you sign in, they are also saved in your account so they reach your other devices.','خطتك وعلاماتك وإعداداتك تُحفظ على هذا الهاتف. وإذا سجّلت الدخول تُحفظ أيضًا في حسابك لتصل إلى أجهزتك الأخرى.')],
  ['lock-simple',X('Who can see it','من يمكنه رؤيتها'),X('Your plan is yours. Family members see only what is shared with them. The site’s admins can see account details only to keep the site safe and fix problems.','خطتك لك. أفراد العائلة يرون فقط ما تتم مشاركته معهم. ومشرفو الموقع يرون بيانات الحساب فقط لحماية الموقع وإصلاح المشكلات.')],
- ['users-three',X('Better ideas for everyone','أفكار أفضل للجميع'),X('Anonymous, combined patterns help improve the suggestions: when at least 5 different people use the same plan item or steps, it may appear as an idea for everyone. No names, and never one person’s own entry.','الأنماط المجمّعة دون أسماء تساعد في تحسين الاقتراحات: عندما يستخدم ٥ أشخاص مختلفين على الأقل البند نفسه أو الخطوات نفسها، قد تظهر فكرةً للجميع. بلا أسماء، ولا يُعرض إدخال شخص بعينه أبدًا.')],
+ ['lightbulb',X('Better ideas for everyone','أفكار أفضل للجميع'),X('Anonymous, combined patterns help improve the suggestions: when at least 5 different people use the same plan item or steps, it may appear as an idea for everyone. No names, and never one person’s own entry.','الأنماط المجمّعة دون أسماء تساعد في تحسين الاقتراحات: عندما يستخدم ٥ أشخاص مختلفين على الأقل البند نفسه أو الخطوات نفسها، قد تظهر فكرةً للجميع. بلا أسماء، ولا يُعرض إدخال شخص بعينه أبدًا.')],
  ['prohibit',X('Never','أبدًا'),X('No ads. Your data is never sold or shared with advertisers.','لا إعلانات. لا تُباع بياناتك ولا تُشارك مع المعلنين.')],
  ['trash',X('Deleting','الحذف'),X('Use “Report a problem” to ask for your account and its data to be deleted.','استخدم «الإبلاغ عن مشكلة» لطلب حذف حسابك وبياناته.')]];
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Privacy','الخصوصية','Dhuunfaa','Asturnaanta')}</h1>${XB}</div><div class="co-pv">${P.map(([ic,h,t])=>`<div class="co-pvr">${IC(ic,20)}<span><b>${h}</b><small>${t}</small></span></div>`).join('')}<p class="co-pvd">${X('Updated 2 December 2026','آخر تحديث: ٢ ديسمبر ٢٠٢٦')}</p></div>`)}
