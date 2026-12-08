@@ -48,6 +48,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  for(const s of ['quran','dhikr','cal','more']){await p.evaluate(x=>go(x),s);await p.waitForTimeout(400);ok(s+': no sideways scroll',await wide())}
  // menu refresh
  await p.evaluate(()=>go('home'));await p.waitForTimeout(300);await p.click('#fhMenu');await p.waitForTimeout(400);ok('Menu has Refresh',await p.isVisible('#cmRf'));await p.evaluate(()=>closeSheet());
+ ok('Home Screen app: Open in Safari on Home',process.env.STANDALONE?await p.isVisible('#cmWeb'):!(await p.isVisible('#cmWeb')));
  ok('no page errors',errs.length===0,errs.join(' | '));
  // game page: Refresh + Report
  if(!LQ){const g=await c.newPage();await g.goto('http://fq.test'+BASE+'game-next.html?from=v6');await g.waitForTimeout(3500);

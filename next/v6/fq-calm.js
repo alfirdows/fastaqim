@@ -120,7 +120,15 @@ const TACC=()=>[
  ['sty','wkSty','chart-line-up',X('Small steps add up','الخطوات الصغيرة تتراكم','Tarkaanfiin xiqqaan walitti dabalama','Tallaabooyinka yaryar way isku darmaan'),()=>''],
  ['vday','vpBox','clock',X('My day on a timeline','يومي على خط زمني','Guyyaa koo sararaan','Maalintayda oo xariiq ah'),()=>'']];
 function todoFolds(){if(phone())folds('s-todo',TACC(),20)}
-function home(){if(!$('s-home'))return;
+/* =============== Home Screen app: open the full website in Safari =============== */
+function webBtn(){const h=$('s-home');if(!h||!SA)return;let b=$('cmWeb');
+ if(!b){b=document.createElement('button');b.type='button';b.id='cmWeb';b.className='cmw';h.appendChild(b);b.onclick=openSafari}
+ b.innerHTML=`<span class="cmw-i">${IC('compass',18)}</span><span><b>${X('Open in Safari','افتح في Safari','Safari keessatti bani','Ku fur Safari')}</b><small>${X('The full website, with Safari’s refresh and share','الموقع كاملًا مع تحديث Safari والمشاركة','Weebsaayitii guutuu','Websaydka oo dhan')}</small></span>${IC('arrow-up-right',15)}`}
+function openSafari(){vib(8);const u=location.origin+location.pathname.replace(/index\.html$/,'')+'?from=app#home';
+ /* iPhone: x-safari-https opens Safari itself (iOS 17+); older iPhones get a normal new-window link */
+ const t=Date.now();try{location.href='x-safari-'+u}catch(e){}
+ setTimeout(()=>{if(document.visibilityState==='visible'&&Date.now()-t<2500){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}},900)}
+function home(){if(!$('s-home'))return;try{webBtn()}catch(e){}
  try{strip()}catch(e){console.error(e)}try{nextCard()}catch(e){console.error(e)}try{pinCard()}catch(e){console.error(e)}try{accs()}catch(e){console.error(e)}}
 
 /* =============== 5. one small thing (tired days) =============== */
