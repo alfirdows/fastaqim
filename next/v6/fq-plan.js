@@ -29,6 +29,7 @@ const LN=[
  {k:'much',ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',en:'Allah does not charge a soul except with what it can bear.',r:'Qur’an 2:286',ra:'القرآن ٢:٢٨٦',u:'https://quran.com/2/286'},
  {k:'start',ar:'فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ',en:'When you have decided, rely upon Allah.',r:'Qur’an 3:159',ra:'القرآن ٣:١٥٩',u:'https://quran.com/3/159'},
  {k:'go',ar:'وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا',en:'Those who strive for Us, We will surely guide them to Our ways.',r:'Qur’an 29:69',ra:'القرآن ٢٩:٦٩',u:'https://quran.com/29/69'},
+ {k:'go',ar:'وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ',en:'And that there is not for man except that for which he strives.',r:'Qur’an 53:39',ra:'القرآن ٥٣:٣٩',u:'https://quran.com/53/39'},
  {k:'behind',ar:'لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ',en:'Do not despair of the mercy of Allah.',r:'Qur’an 39:53',ra:'القرآن ٣٩:٥٣',u:'https://quran.com/39/53'},
  {k:'start',ar:'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',en:'Whoever relies upon Allah, He is sufficient for him.',r:'Qur’an 65:3',ra:'القرآن ٦٥:٣',u:'https://quran.com/65/3'},
  {k:'start',ar:'احْرِصْ عَلَى مَا يَنْفَعُكَ وَاسْتَعِنْ بِاللَّهِ وَلَا تَعْجِزْ',en:'Be eager for what benefits you, seek Allah’s help, and do not give up.',r:'Sahih Muslim 2664',ra:'صحيح مسلم ٢٦٦٤',u:'https://sunnah.com/muslim:2664'},
