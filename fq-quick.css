@@ -37,3 +37,10 @@ html.dark .fqq-copy button,html.dark .fqq-lk button{color:#120e1b}
 .fqq-lk button{width:44px;padding:0;justify-content:center;background:var(--bg);color:var(--acc);border:1.5px solid var(--line)}
 .fqq-lk button.ok{color:#fff}
 .fqq-note{margin:4px 20px 24px;font-size:12.5px;line-height:1.5;color:var(--sub)}
+/* 8 Dec: shorter sheet */
+.fqq-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--acc);font:inherit;font-size:14px;font-weight:650;text-decoration:none}
+.fqq-btn.ok{border-color:var(--acc);background:var(--accT)}
+.fqq-more{margin:14px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.fqq-more summary{min-height:48px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;list-style:none}
+.fqq-more summary::-webkit-details-marker{display:none}
+.fqq-more[open]{padding-bottom:10px}

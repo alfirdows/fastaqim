@@ -109,8 +109,8 @@ const KN=()=>[['fix',X('Fixed','ثابت'),'lock-simple'],['flex',X('Can move','
 const SECS=()=>[['am',X('Morning','الصباح')],['work',X('Work / school','العمل / الدراسة')],['cls',X('Classes & halaqat','الدروس والحلقات')],['eve',X('Evening','المساء')],['hz',X("Qur'an & hifz",'القرآن والحفظ',"Qur'aana fi hifzii","Qur'aanka iyo xifdiga")],['free',X('When I’m free','عندما أتفرغ','Yeroon bilisa ta’u','Markaan firaaqo helo')],['we',X('Weekend','نهاية الأسبوع')],['x',X('Weekly extras','إضافات أسبوعية')]];
 function stepsHTML(list,done,pre){const n=list.length,d=list.filter(s=>done.includes(s.id)).length;
  return `<div class="wk-sp"><div class="wk-sph"><b>${X('Steps','الخطوات')}</b><span class="wk-bar" aria-label="${d} / ${n}"><i style="width:${n?d/n*100:0}%"></i></span></div>
- <p class="wk-spn">${X('Tick them in any order. Half done still counts.','علّمها بأي ترتيب. النصف إنجاز أيضًا.')}</p>
- <div class="wk-sl">${list.map(s=>`<div class="wk-st${done.includes(s.id)?' on':''}"><button class="cb${done.includes(s.id)?' on':''}" data-${pre}k="${s.id}" aria-label="${X('Done','تم')}">✓</button><textarea rows="1" data-${pre}e="${s.id}" dir="auto" maxlength="120" enterkeyhint="done">${esc(s.t)}</textarea><button class="wk-x" data-${pre}r="${s.id}" aria-label="${X('Remove','إزالة')}">${IC('x',15)}</button></div>`).join('')}</div>
+ <p class="wk-spn">${X('Tap a step to change its words. Drag ⋮⋮ to move it.','اضغط على الخطوة لتعديلها، واسحب ⋮⋮ لتغيير ترتيبها.','Jecha jijjiiruuf tuqi. Sochoosuuf ⋮⋮ harkisi.','Taabo si aad u beddesho. ⋮⋮ jiid si aad u dhaqaajiso.')}</p>
+ <div class="wk-sl">${list.map(s=>`<div class="wk-st${done.includes(s.id)?' on':''}" data-${pre}row="${s.id}">${n>1?`<button class="wk-grip" data-${pre}m="${s.id}" aria-label="${X('Hold and drag to move','اسحب لتغيير الترتيب','Harkisi','Jiid')}">${IC('dots-six-vertical',18)}</button>`:''}<button class="cb${done.includes(s.id)?' on':''}" data-${pre}k="${s.id}" aria-label="${X('Done','تم')}">✓</button><textarea rows="1" data-${pre}e="${s.id}" dir="auto" maxlength="120" enterkeyhint="done">${esc(s.t)}</textarea><button class="wk-x" data-${pre}r="${s.id}" aria-label="${X('Remove','إزالة')}">${IC('x',15)}</button></div>`).join('')}</div>
  <div class="wk-sa"><button data-${pre}a>${IC('plus',16)}${X('Add a step','أضف خطوة')}</button>${n?'':`<button data-${pre}g>${IC('magic-wand',16)}${X('Suggest steps','اقترح خطوات')}</button>`}</div></div>`}
 function bindSteps(box,list,getDone,setDone,pre,redraw){
  $$(`[data-${pre}k]`,box).forEach(b=>b.onclick=()=>{const id=b.dataset[pre+'k'],d=getDone(),i=d.indexOf(id);if(i>=0)d.splice(i,1);else{d.push(id);vib(12)}setDone(d);redraw();const all=list.length&&list.every(s=>d.includes(s.id));if(all&&i<0){vib([18,40,18]);try{const nb=box.querySelector(`[data-${pre}k="${id}"]`);if(window.ciBurst&&nb)ciBurst(nb)}catch(e){}toast(X('All steps done. MashaAllah!','أنجزت كل الخطوات. ما شاء الله!'))}});
@@ -118,7 +118,13 @@ function bindSteps(box,list,getDone,setDone,pre,redraw){
  $$(`[data-${pre}e]`,box).forEach(b=>b.onchange=()=>{const s=list.find(x=>x.id===b.dataset[pre+'e']);const v=b.value.trim();if(s&&v){s.t=v;save()}});
  $$(`[data-${pre}r]`,box).forEach(b=>b.onclick=()=>{const i=list.findIndex(x=>x.id===b.dataset[pre+'r']);if(i>=0){const s=list.splice(i,1)[0];save();redraw();undoToast(X('Step removed','حُذفت الخطوة'),()=>{list.splice(i,0,s);save();redraw()})}});
  const a=box.querySelector(`[data-${pre}a]`);if(a)a.onclick=()=>{list.push({id:uid(),t:''});save();redraw();const ins=$$(`[data-${pre}e]`,box);const last=ins[ins.length-1];if(last)last.focus()};
- const g=box.querySelector(`[data-${pre}g]`);if(g)g.onclick=()=>{list.push(...suggest(g.dataset.t||''));save();redraw()}}
+ const g=box.querySelector(`[data-${pre}g]`);if(g)g.onclick=()=>{list.push(...suggest(g.dataset.t||''));save();redraw()}
+ /* drag to reorder (8 Dec): hold the grip, move, let go */
+ $$(`[data-${pre}m]`,box).forEach(h=>{h.style.touchAction='none';h.onpointerdown=e=>{e.preventDefault();const row=h.closest('.wk-st'),wrap=row.parentNode;const rows=[...wrap.children];const r0=row.getBoundingClientRect(),y0=e.clientY;let to=rows.indexOf(row);const from=to;
+  row.classList.add('drag');vib(10);try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2});
+  h.onpointermove=ev=>{const dy=ev.clientY-y0;row.style.transform=`translateY(${dy}px)`;const c=r0.top+r0.height/2+dy;let t=0;mids.forEach((m,i)=>{if(i!==from&&c>m)t++});if(t!==to){to=t;let k=0;rows.forEach((r,i)=>{if(i===from)return;const shift=(i>from&&i<=to)?-r0.height:(i<from&&i>=to)?r0.height:0;r.style.transform=shift?`translateY(${shift}px)`:'';k++});vib(6)}};
+  h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;rows.forEach(r=>{r.style.transform=''});row.classList.remove('drag');if(to!==from){const it=list.splice(from,1)[0];list.splice(to,0,it);save();redraw()}}}})}
 function blockSheet(id,k){const x=blk(id);if(!x)return;k=k||today();x.st=x.st||[];const w=WK();
  let d=[...x.d],kind=x.k||'fix';const ov=(w.ov[k]||{})[x.id];const cur0=x.an?blocksOn(k).find(q=>q.sid===x.id):null,S0=cur0?hm(cur0.a):x.s,E0=cur0?hm(cur0.b%1440):x.e;
  const draw=()=>{const done=((w.sd[k]||{})[x.id])||[];
@@ -274,17 +280,19 @@ function steadyFilm(){const RM=matchMedia('(prefers-reduced-motion: reduce)').ma
  <div class="wk-fb"><button class="kc-big" id="wfR">${IC('arrow-counter-clockwise',17)}${X('Watch again','أعد المشاهدة','Irra deebi’ii ilaali','Dib u daawo')}</button></div>`);
  const run=++FILM,alive=()=>run===FILM&&$('wkFilm')&&$('sh').classList.contains('on');
  const G=$('wfG'),K=$('wfK'),Nn=$('wfN'),U=$('wfU'),P=$('wfP'),Hh=$('wfH');
- const scenes=[[1,X('One small step','خطوة صغيرة واحدة','Tarkaanfii xiqqaa tokko','Hal tallaabo oo yar'),X('one dhikr, one page, one task','ذكر واحد، صفحة واحدة، مهمة واحدة','zikrii tokko, fuula tokko, hojii tokko','hal dhikr, hal bog, hal hawl')],
-  [7,X('Every day for a week','كل يوم لمدة أسبوع','Guyyaa guyyaan torban tokkoof','Maalin kasta muddo toddobaad ah'),X('steps','خطوات','tarkaanfii','tallaabo')],
-  [30,X('Every day for a month','كل يوم لمدة شهر','Guyyaa guyyaan ji’a tokkoof','Maalin kasta muddo bil ah'),X('steps','خطوة','tarkaanfii','tallaabo')],
-  [365,X('Every day for a year','كل يوم لمدة سنة','Guyyaa guyyaan waggaa tokkoof','Maalin kasta muddo sannad ah'),X('steps, a little at a time','خطوة، قليلًا قليلًا','tarkaanfii, xiqqaa xiqqaan','tallaabo, wax yar wax yar')]];
+ /* 8 Dec 2026: she said the old film (1, 7, 30, 365 "steps") made no sense. Now one real, checkable example:
+    2 pages of the mushaf a day. 604 pages in the Madinah mushaf, so 302 days = a whole khatm. */
+ const scenes=[[2,X('Just 2 pages of Qur\'an a day','صفحتان فقط من القرآن كل يوم','Guyyaatti fuula Qur\'aanaa 2 qofa','Maalintii 2 bog oo Qur\'aan ah oo keliya'),X('pages today, about 5 minutes','صفحتان اليوم، نحو ٥ دقائق','fuula har\'a, daqiiqaa 5 naannoo','bog maanta, qiyaastii 5 daqiiqo')],
+  [14,X('After one week','بعد أسبوع','Torban tokko booda','Toddobaad kadib'),X('pages','صفحة','fuula','bog')],
+  [60,X('After one month','بعد شهر','Ji\'a tokko booda','Bil kadib'),X('pages: 3 juz','صفحة: ٣ أجزاء','fuula: juz 3','bog: 3 juz')],
+  [604,X('After 302 days','بعد ٣٠٢ يومًا','Guyyaa 302 booda','302 maalmood kadib'),X('pages: the whole Qur\'an','صفحة: القرآن كاملًا','fuula: Qur\'aana guutuu','bog: Qur\'aanka oo dhan')]];
  const num=n=>L==='ar'?AR(n):String(n);
  function beads(n,cls){let h='';for(let i=0;i<n;i++)h+=`<i style="animation-delay:${RM?0:Math.min(i*(n>40?4:n>8?45:120),1500)}ms"></i>`;G.className='wk-fg '+cls;G.innerHTML=h}
  function count(to,ms){if(RM){Nn.textContent=num(to);return}const t0=performance.now(),from=+Nn.dataset.v||0;(function f(t){if(!alive())return;const p=Math.min(1,(t-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));Nn.textContent=num(v);Nn.dataset.v=v;if(p<1)requestAnimationFrame(f)})(t0)}
- function rise(n){const pts=[];for(let i=0;i<=24;i++){const x=i/24*300,y=62-Math.pow(i/24,1.4)*(n===1?2:n===7?14:n===30?30:52);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}P.setAttribute('d',pts.join(' '))}
+ function rise(n){const pts=[];for(let i=0;i<=24;i++){const x=i/24*300,y=62-Math.pow(i/24,1.4)*(n<=2?2:n<=14?14:n<=60?30:52);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}P.setAttribute('d',pts.join(' '))}
  const step=i=>{if(!alive())return;if(i>=scenes.length){$('wkFilm').classList.add('end');vib([10,40,10]);return}const[n,k,u]=scenes[i];
-  $('wkFilm').classList.remove('wk-go');void G.offsetWidth;$('wkFilm').classList.add('wk-go');K.textContent=k;U.textContent=u;count(n,n===1?300:n===365?2200:1200);beads(n,n===365?'yr':n===30?'mo':'wk');rise(n);vib(8);
-  setTimeout(()=>step(i+1),RM?900:(n===365?3600:n===30?2800:2300))};
+  $('wkFilm').classList.remove('wk-go');void G.offsetWidth;$('wkFilm').classList.add('wk-go');K.textContent=k;U.textContent=u;count(n,n<=2?300:n>=604?2200:1200);beads(n,n>=604?'yr':n>=60?'mo':'wk');rise(n);vib(8);
+  setTimeout(()=>step(i+1),RM?900:(n>=604?3600:n>=60?2800:2300))};
  $('wfR').onclick=()=>steadyFilm();Hh.classList.remove('on');step(0)}
 let FILM=0;
 if(typeof R!=='undefined'&&R.todo){const _t2=R.todo;R.todo=function(){const r=_t2.apply(this,arguments);try{mountSteady()}catch(e){console.error(e)}try{mountNext()}catch(e){console.error(e)}return r}}

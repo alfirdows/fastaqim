@@ -177,3 +177,11 @@ html.fqp-haswp body:has(#s-home.on){background:transparent!important}
 .fqp-rp{color:var(--sub);font-size:19px}.fqp-rp:active{transform:scale(.94)}
 .scr > .hd:not(.sub) > h1{flex:1}
 .fh .fqp-rp{width:38px;height:38px;font-size:17px}
+/* 8 Dec: mark the problem on the picture */
+.fqp-sb{display:flex !important;flex-direction:row !important;column-gap:18px !important;flex-wrap:wrap;margin-top:4px}
+.fqp-shot .fqp-sb button.mk{color:var(--acc);display:inline-flex;align-items:center;gap:4px}
+.fqp-mk{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+.fqp-mkh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}.fqp-mkh b{font-size:16px;text-align:center;flex:1;color:var(--ink)}
+.fqp-mkh .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;color:var(--ink);display:grid;place-items:center}
+.fqp-mkc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:8px 0}
+.fqp-mkc canvas{border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);background:#fff}

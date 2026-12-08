@@ -92,7 +92,7 @@ async function renderPages(p){const r=o();const V=pv();if(r.vw!=='p'){V.hidden=t
   requestAnimationFrame(()=>{const el=V.querySelector(`[data-p="${p}"]`);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-topOff());flashKey()});moreObs()}
  else{const set=pageSet(p);V.innerHTML=`<div class="mq-spread" id="mqSp">${set.map(pageHTML).join('')}</div>${navHTML(set)}`;fitAll($$('.mq-pg',V));navWire();
   if(RD.scroll!==false){RD.scroll=false;scrollTo(0,0)}flashKey()}
- header(p);hl();savePage(p)}
+ header(p);hl();savePage(p);paintMarks()}
 const range=(a,b)=>{const x=[];for(let i=a;i<=b;i++)x.push(i);return x};
 const topOff=()=>{const h=document.querySelector('#s-read .rdh'),b=$('mqBar');return (h?h.offsetHeight:60)+(b?b.offsetHeight:0)+8};
 function pv(){let V=$('mqV');if(!V){$('rdB').insertAdjacentHTML('afterend','<div id="mqV" class="mq-v" hidden></div>');V=$('mqV');wireV(V)}return V}
@@ -141,13 +141,14 @@ function tfFind(map,ay,su){let a=ay;while(a>0&&!map[a])a--;if(!a)return null;let
 async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-sel').forEach(x=>x.classList.remove('mq-sel'));$$(`#mqV [data-mk="${k}"]`).forEach(x=>x.classList.add('mq-sel'));vib(6);
  const tabs=[['me',X('Meaning','المعنى','Hiika','Macnaha')],...(L==='ar'?[['sadi','السعدي'],['ika','ابن كثير']]:[['ik','Ibn Kathir'],['sadi',X("as-Sa'di (Arabic)",'السعدي')]])];if(L==='ar')tabs.shift();
  let cur=S.rd.tf&&tabs.some(t=>t[0]===S.rd.tf)?S.rd.tf:tabs[0][0];
- const ttl=(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay);
+ const ttl=L==='ar'?SU[su-1][1]+' '+AD(su)+':'+AD(ay):SU[su-1][0]+' '+su+':'+ay;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(ttl)}</h1>${XB}</div>
- <div class="mq-as"><div class="mq-acts"><button data-a="play"><i class="ph-fill ph-play"></i>${X('Play from here','شغّل من هنا')}</button><button data-a="mark"><i class="ph ph-bookmark-simple"></i>${X('Save my place','احفظ موضعي')}</button><button data-a="ayat"><i class="ph ph-list-dashes"></i>${X('Ayah by ayah','آية آية')}</button></div>
+ <div class="mq-as"><div class="mq-acts"><button data-a="play"><i class="ph-fill ph-play"></i>${X('Play from here','شغّل من هنا')}</button><button data-a="mark"><i class="ph ph-bookmark-simple"></i>${X('Save my place','احفظ موضعي')}</button>${o().vw==='p'?`<button data-a="ayat"><i class="ph ph-list-dashes"></i>${X('Ayah by ayah','آية آية')}</button>`:''}</div>
+ ${markRow(k)}
  <div class="mq-tabs" role="tablist">${tabs.map(t=>`<button role="tab" data-t="${t[0]}" class="${t[0]===cur?'on':''}">${t[1]}</button>`).join('')}</div><div class="mq-tb" id="mqTb"></div></div>`);
  $('sh').addEventListener('transitionend',()=>{},{once:true});
  const closeSel=new MutationObserver(()=>{if(!$('sh').classList.contains('on')){$$('#mqV .mq-sel').forEach(x=>x.classList.remove('mq-sel'));closeSel.disconnect()}});closeSel.observe($('sh'),{attributes:true,attributeFilter:['class']});
- $('sh').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='play'){const ks=[];for(let i=ay;i<=SU[su-1][2];i++)ks.push(su+':'+i);playAyat(ks,(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay));closeSheet()}
+ wireMarks(k);$('sh').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='play'){const ks=[];for(let i=ay;i<=SU[su-1][2];i++)ks.push(su+':'+i);playAyat(ks,(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay));closeSheet()}
   else if(a==='mark'){try{await qJ(su)}catch(e){}qSave(su,ay);vib(12);toast(X('Place saved','تم حفظ الموضع'));closeSheet()}
   else{closeSheet();o().vw='a';save();RD={su,ay,scroll:true};RQ.key='';bar();rdDraw()}});
  const draw=async()=>{const B=$('mqTb');if(!B)return;$('sh').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===cur));
@@ -172,14 +173,72 @@ function curKey(){if(o().vw==='p'){return MD?firstKey(curPage):null}const y=topO
 
 /* ---------- hook into the reader ---------- */
 const od=window.rdDraw;
-window.rdDraw=rdDraw=async function(){const r=o();bar();applyTheme();const ob=$('rdO');if(ob&&!ob._mq){ob._mq=1;ob.onclick=()=>panel();ob.setAttribute('aria-label',X('Reading options','خيارات القراءة'));ob.setAttribute('aria-expanded','false')}
+window.rdDraw=rdDraw=async function(){const r=o();bar();applyTheme();const ob=$('rdO');if(ob&&!ob._mq){ob._mq=1;ob.onclick=()=>rsheet();ob.innerHTML='<i class="ph ph-sliders-horizontal"></i>';ob.setAttribute('aria-label',X('Reading options','خيارات القراءة'));ob.setAttribute('aria-expanded','false')}
  if(r.vw==='p'){const su=RD.su,ay=RD.ay||1;try{await load()}catch(e){}flashK=ay>1?su+':'+ay:null;const fb=$('fqpRb');if(fb)fb.hidden=true;return renderPages(MD?pgOf(su,ay):1)}
  const V=$('mqV');if(V){V.hidden=true;V.innerHTML=''}$('rdB').hidden=false;const fb=$('fqpRb');if(fb)fb.hidden=false;
  if(r.tj&&!MD){try{await load()}catch(e){}}
- const res=await od.apply(this,arguments);try{enhanceAyat()}catch(e){console.warn(e)}return res};
+ const res=await od.apply(this,arguments);try{enhanceAyat();paintMarks()}catch(e){console.warn(e)}return res};
 /* the list is re-drawn by other parts (word wrap); keep the marks */
-new MutationObserver(()=>{if(o().vw==='a')try{enhanceAyat()}catch(e){}}).observe($('rdB'),{childList:true});
+new MutationObserver(()=>{if(o().vw==='a')try{enhanceAyat();paintMarks()}catch(e){}}).observe($('rdB'),{childList:true});
 /* opening the Qur'an tab gets the whole mushaf ready in the background (one file, kept for offline by the site's offline store) */
 {const _q=R.quran;R.quran=function(){const r=_q.apply(this,arguments);setTimeout(()=>load().catch(()=>{}),800);return r}}
-window.FQM={load,renderPages,pageSet,get page(){return curPage},opt:o};
+
+/* ================= 8 Dec 2026: one settings sheet, zoom like the adhkar reader, marks on each ayah ================= */
+const QA=()=>(S.qa=S.qa||{});
+const HLC=[['y',X('Soft yellow','أصفر هادئ')],['g',X('Soft green','أخضر هادئ')],['b',X('Soft blue','أزرق هادئ')],['a',X('Soft peach','خوخي هادئ')]];
+const sw=(id,on,lab)=>`<button class="sw ${on?'on':''}" id="${id}" role="switch" aria-checked="${!!on}" aria-label="${esc(lab)}"></button>`;
+function rsheet(){const r=o(),pg=r.vw==='p',ar=L==='ar',ro=S.rd;const z=pg?(r.psz||1):(r.sz||1);
+ const marks=Object.entries(QA()).filter(([k,v])=>v&&(v.b||v.n||v.h)).sort((a,b)=>{const[x1,y1]=a[0].split(':').map(Number),[x2,y2]=b[0].split(':').map(Number);return x1-x2||y1-y2});
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Reading settings','إعدادات القراءة','Qindaaʼina dubbisaa','Habaynta akhriska')}</h1>${XB}</div>
+ <div class="qs">
+ <div class="qs-g"><div class="qs-seg" role="group">${[['a','list-dashes',X('Ayah by ayah','آية آية','Aayaa aayaan','Aayad aayad')],['p','book-open',X('Mushaf page','صفحة المصحف','Fuula Qur\'aanaa','Bogga Qur\'aanka')]].map(([v,ic,l])=>`<button data-qv="${v}" class="${r.vw===v?'on':''}" aria-pressed="${r.vw===v}"><i class="ph ph-${ic}"></i>${l}</button>`).join('')}</div></div>
+ <div class="qs-g"><div class="qs-h"><span>${X('Text size','حجم الخط','Hamma barreeffamaa','Cabbirka qoraalka')}</span><b id="qsZv">${Math.round(z*100)}%</b></div>
+  <div class="qs-z"><span class="s" lang="ar">ع</span><input type="range" id="qsZ" min="${pg?100:80}" max="${pg?200:250}" step="5" value="${Math.round(z*100)}" aria-label="${X('Text size','حجم الخط')}"><span class="l" lang="ar">ع</span></div>
+  <div class="qs-r"><span>${X('Pinch with two fingers to zoom','التكبير بإصبعين','Quba lamaan guddisi','Labo farood ku weynee')}<small>${X('Turn off if it gets in the way','أطفئه إن كان يزعجك','Yoo si rakkise cufi','Dami haddii uu ku dhibo')}</small></span>${sw('qsPz',r.pz!==0,X('Pinch to zoom','التكبير بإصبعين'))}</div></div>
+ <div class="qs-g">
+  <div class="qs-r"><span>${X('Tajweed colours','ألوان التجويد','Halluu tajwiidaa','Midabada tajwiidka')}<small><button class="qs-lk" id="qsKey">${X('What do the colours mean?','ماذا تعني الألوان؟','Halluun maal jechuu?','Midabadu maxay ka dhigan yihiin?')}</button></small></span>${sw('qsTj',r.tj,X('Tajweed colours','ألوان التجويد'))}</div>
+  ${ar||pg?'':`<div class="qs-r"><span>${X('Meaning under each ayah','المعنى تحت كل آية','Hiika aayaa jala','Macnaha aayad kasta hoosteeda')}</span>${sw('qsMe',ro.me,X('Meaning','المعنى'))}</div>
+  <div class="qs-r"><span>${X('Tap a word to see its meaning','اضغط كلمة لترى معناها','Jecha tuqii hiika isaa ilaali','Taabo eray si aad u aragto macnihiisa')}</span>${sw('qsWm',ro.wm!==0,X('Tap a word','اضغط كلمة'))}</div>`}</div>
+ <div class="qs-g"><div class="qs-h"><span>${X('Page colour','لون الصفحة','Halluu fuulaa','Midabka bogga')}</span></div><div class="mq-th">${THEMES.map(t=>`<button data-qth="${t[0]}" class="mq-t-${t[0]} ${r.th===t[0]?'on':''}" aria-pressed="${r.th===t[0]}"><i></i><small>${X(t[1],t[2],t[3],t[4])}</small></button>`).join('')}</div></div>
+ ${pg?`<div class="qs-g"><div class="qs-r"><span>${X('Turn pages','تقليب الصفحات','Fuula garagalchuu','Rogidda bogagga')}</span><div class="qs-mini">${[['f',X('Swipe','سحب','Harkisi','Jiid')],['s',X('Scroll','تمرير','Gadi buusi','Hoos u dhaadhici')]].map(([v,l])=>`<button data-qtn="${v}" class="${r.tn===v?'on':''}">${l}</button>`).join('')}</div></div>
+  ${wide()?`<div class="qs-r"><span>${X('Two pages side by side','صفحتان متجاورتان','Fuula lama','Laba bog')}</span>${sw('qsSp',r.sp===2,X('Two pages','صفحتان'))}</div>`:''}</div>`:''}
+ <div class="qs-g"><div class="qs-h"><span>${X('My marks and notes','علاماتي وملاحظاتي','Mallattoo fi yaadannoo koo','Calaamadahayga iyo qoraalladayda')}</span><b>${marks.length?AD(marks.length):''}</b></div>
+  ${marks.length?`<div class="qs-mk">${marks.slice(0,40).map(([k,v])=>{const[su,ay]=k.split(':').map(Number);return `<button data-qk="${k}"><span class="qs-mi ${v.h?'hl-'+v.h:''}">${v.n?'<i class="ph ph-note-pencil"></i>':v.b?'<i class="ph-fill ph-bookmark-simple"></i>':'<i class="ph ph-highlighter"></i>'}</span><span><b>${esc((L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay))}</b>${v.n?`<small>${esc(v.n.slice(0,80))}</small>`:''}</span><i class="ph ph-caret-right flip"></i></button>`}).join('')}</div>`
+  :`<p class="qs-e">${X('Tap any ayah number to bookmark it, highlight it or write your own reflection.','اضغط رقم أي آية لتضع علامة أو تظلّلها أو تكتب تدبّرك.','Lakkoofsa aayaa kamiyyuu tuqi.','Taabo lambarka aayad kasta.')}</p>`}</div>
+ </div>`);
+ const sh=$('sh'),re=()=>rsheet();
+ sh.querySelectorAll('[data-qv]').forEach(b=>b.onclick=()=>{if(r.vw===b.dataset.qv)return;const k=curKey();r.vw=b.dataset.qv;save();vib(8);if(k)RD={su:+k.split(':')[0],ay:+k.split(':')[1],scroll:true};RQ.key='';bar();rdDraw();re()});
+ const Z=$('qsZ');Z.oninput=()=>{const v=Z.value/100;$('qsZv').textContent=Z.value+'%';setZoom(v,false)};Z.onchange=()=>{setZoom(Z.value/100,true)};
+ $('qsPz').onclick=()=>{r.pz=r.pz===0?1:0;save();vib(8);re()};
+ $('qsTj').onclick=()=>{r.tj=r.tj?0:1;save();vib(8);applyTheme();if(r.vw==='p')renderPages(curPage);else{RQ.key='';rdDraw()}re()};
+ $('qsKey').onclick=e=>{e.stopPropagation();tjKey()};
+ const me=$('qsMe');if(me)me.onclick=()=>{ro.me=ro.me?0:1;save();vib(8);RQ.key='';rdDraw();re()};
+ const wm=$('qsWm');if(wm)wm.onclick=()=>{ro.wm=ro.wm===0?1:0;save();vib(8);if(!ro.wm)$$('#rdB .fqp-wm').forEach(b=>b.remove());re()};
+ sh.querySelectorAll('[data-qth]').forEach(b=>b.onclick=()=>{r.th=b.dataset.qth;save();vib(6);applyTheme();re()});
+ sh.querySelectorAll('[data-qtn]').forEach(b=>b.onclick=()=>{r.tn=b.dataset.qtn;save();vib(6);renderPages(curPage);re()});
+ const sp=$('qsSp');if(sp)sp.onclick=()=>{r.sp=r.sp===2?1:2;save();vib(6);renderPages(curPage);re()};
+ sh.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>{const[su,ay]=b.dataset.qk.split(':').map(Number);closeSheet();RD={su,ay,scroll:true};flashK=b.dataset.qk;RQ.key='';rdDraw()})}
+let zT=0;function setZoom(v,final){const r=o();if(r.vw==='p'){r.psz=Math.max(1,Math.min(2,v));save();if(final)renderPages(curPage);else{clearTimeout(zT);zT=setTimeout(()=>renderPages(curPage),120)}}
+ else{r.sz=Math.max(.8,Math.min(2.5,v));$('rdB').style.setProperty('--rz',r.sz);if(final)save()}}
+/* pinch with two fingers, on both views (can be switched off) */
+{let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const on=el=>{el.addEventListener('touchstart',e=>{if(e.touches.length===2&&o().pz!==0){d0=dist(e.touches);z0=o().vw==='p'?(o().psz||1):(o().sz||1)}},{passive:true});
+  el.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0&&o().pz!==0){e.preventDefault();const v=z0*dist(e.touches)/d0;if(o().vw==='p'){el.style.setProperty('--mqpz',Math.max(1,Math.min(2,v))/(o().psz||1));el.classList.add('mq-pinch')}else setZoom(v,false)}},{passive:false});
+  el.addEventListener('touchend',e=>{if(d0&&e.touches.length<2){const sc=parseFloat(getComputedStyle(el).getPropertyValue('--mqpz'))||1;d0=0;if(o().vw==='p'){el.classList.remove('mq-pinch');el.style.removeProperty('--mqpz');setZoom((o().psz||1)*sc,true)}else save()}},{passive:true})};
+ on($('rdB'));setTimeout(()=>on(pv()),0)}
+/* marks: bookmark, soft highlight, private reflection (tadabbur), on any ayah */
+function markRow(k){const v=QA()[k]||{};return `<div class="qm"><div class="qm-r"><button class="qm-b ${v.b?'on':''}" id="qmB" aria-pressed="${!!v.b}"><i class="${v.b?'ph-fill':'ph'} ph-bookmark-simple"></i>${v.b?X('Bookmarked','عليها علامة','Mallattoon jira','Calaamad leh'):X('Bookmark','ضع علامة','Mallattoo godhi','Calaamadee')}</button>
+ <div class="qm-hl" role="group" aria-label="${X('Highlight','تظليل','Ifsi','Iftiimi')}">${HLC.map(([c,l])=>`<button data-hl="${c}" class="hl-${c} ${v.h===c?'on':''}" aria-label="${esc(l)}" aria-pressed="${v.h===c}"></button>`).join('')}<button data-hl="" class="hl-x" aria-label="${X('No highlight','بلا تظليل')}"><i class="ph ph-x"></i></button></div></div>
+ <label class="qm-n"><span><i class="ph ph-note-pencil"></i>${X('My reflection (tadabbur)','تدبّري','Yaada koo (tadabbur)','Fikirkayga (tadabbur)')}<small>${X('Private, only you see it','خاص، لا يراه غيرك','Dhuunfaa, si qofaatu arga','Gaar ah, adiga keliya ayaa arka')}</small></span>
+ <textarea id="qmN" rows="${v.n?3:2}" maxlength="2000" placeholder="${X('What does this ayah ask of me today?','ماذا تطلب مني هذه الآية اليوم؟','Aayaan kun har\'a maal na gaafata?','Maxay aayaddani iga rabtaa maanta?')}">${esc(v.n||'')}</textarea></label></div>`}
+function setMark(k,f){const q=QA(),v=Object.assign({},q[k]||{});f(v);if(!v.b&&!v.h&&!v.n)delete q[k];else{v.t=Date.now();q[k]=v}save();paintMarks()}
+function wireMarks(k){const b=$('qmB');if(!b)return;b.onclick=()=>{setMark(k,v=>{v.b=v.b?0:1});vib(10);const v=QA()[k]||{};b.classList.toggle('on',!!v.b);b.innerHTML=`<i class="${v.b?'ph-fill':'ph'} ph-bookmark-simple"></i>${v.b?X('Bookmarked','عليها علامة','Mallattoon jira','Calaamad leh'):X('Bookmark','ضع علامة','Mallattoo godhi','Calaamadee')}`};
+ $$('#sh [data-hl]').forEach(x=>x.onclick=()=>{const c=x.dataset.hl;setMark(k,v=>{v.h=c||undefined});vib(8);$$('#sh [data-hl]').forEach(y=>y.classList.toggle('on',!!c&&y.dataset.hl===c))});
+ const n=$('qmN');let t=0;n.oninput=()=>{clearTimeout(t);t=setTimeout(()=>setMark(k,v=>{v.n=n.value.trim()||undefined}),500)};n.onblur=()=>{clearTimeout(t);setMark(k,v=>{v.n=n.value.trim()||undefined})}}
+function paintMarks(){const q=QA();
+ $$('#rdB .ra').forEach(ra=>{const k=RD.su+':'+ra.dataset.n,v=q[k]||{};ra.classList.remove('hl-y','hl-g','hl-b','hl-a');if(v.h)ra.classList.add('hl-'+v.h);ra.classList.toggle('qm-bk',!!v.b);ra.classList.toggle('qm-nt',!!v.n)});
+ $$('#mqV [data-mk]').forEach(w=>{const v=q[w.dataset.mk]||{};w.classList.remove('hl-y','hl-g','hl-b','hl-a');if(v.h)w.classList.add('hl-'+v.h);if(w.classList.contains('mq-e')){w.classList.toggle('qm-bk',!!v.b);w.classList.toggle('qm-nt',!!v.n)}})}
+/* ayah-by-ayah: tapping the ayah number opens its sheet (bookmark, highlight, reflection, tafsir) */
+$('rdB').addEventListener('click',e=>{const m=e.target.closest('.mq-e');if(!m)return;const ra=m.closest('.ra');if(!ra)return;e.stopPropagation();ayahSheet(RD.su+':'+ra.dataset.n)},true);
+window.FQM={load,renderPages,pageSet,get page(){return curPage},opt:o,rsheet,paintMarks};
 })();

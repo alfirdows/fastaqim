@@ -34,11 +34,11 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  // counting: counter button, tap button, double tap, said/good-deeds row
  const ia=await p.evaluate(()=>FQZ.steps('morning').findIndex(s=>/رَضِيتُ/.test(s.ar||'')));
  await p.evaluate(i=>FQZ.go(i,false),ia);await p.waitForTimeout(400);
- await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1/'));
- await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2/'));
- ok('said today next to good deeds',await p.evaluate(()=>{const t=document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));return /2/.test(t)&&/20\+/.test(t)}));
+ await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1'));
+ await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2'));
+ ok('said today shown, no made-up good-deed total',await p.evaluate(()=>{const t=document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));return /2/.test(t)&&!/20\+/.test(t)}));
  await snap('a2_count');
- await p.click('#fzAi');await p.waitForTimeout(400);ok('info shows the Qur\'an sources',await p.evaluate(()=>['6/160','bukhari:6491','2/261','98/5'].every(u=>document.querySelector(`#sh a[href*="${u}"]`))));await snap('a3_ajr_info');
+ ok('no good-deed info button any more',!(await p.$('#fzAi')));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
  // finishing: extra taps while moving on are ignored; undo stays and cancels the move
  await p.waitForTimeout(150);await p.click('#fzTap');await p.waitForTimeout(150);

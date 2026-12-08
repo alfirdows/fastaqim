@@ -231,9 +231,9 @@ const OLD_FB=window.fbSheet;
 let H2C=null;
 const H2C_SRC=(document.currentScript&&document.currentScript.src||'fq-plus.js').replace(/fq-plus\.js.*$/,'')+'vendor/h2c.min.js';
 function h2cLoad(){if(window.html2canvas)return Promise.resolve();if(H2C)return H2C;H2C=new Promise((ok,no)=>{const s=document.createElement('script');s.src=H2C_SRC;s.onload=ok;s.onerror=()=>{H2C=null;no()};document.head.appendChild(s)});return H2C}
-async function snap(){await h2cLoad();const W=innerWidth,H=innerHeight;
+async function snap(keep){await h2cLoad();const W=innerWidth,H=innerHeight;
  const c=await html2canvas(document.body,{x:scrollX,y:scrollY,width:W,height:H,windowWidth:W,windowHeight:H,scale:Math.min(2,devicePixelRatio||1),useCORS:true,logging:false,backgroundColor:getComputedStyle(document.body).backgroundColor||'#fbf9f4',
-  ignoreElements:el=>el.id==='toast'||el.id==='utoast'||el.id==='scrim'||el.id==='sh'||el.classList&&el.classList.contains('fqp-flash')});
+  ignoreElements:el=>el.id==='toast'||el.id==='utoast'||(!keep&&(el.id==='scrim'||el.id==='sh'))||el.id==='fqpMk'||el.classList&&el.classList.contains('fqp-flash')});
  let cv=c;if(c.width>900){cv=document.createElement('canvas');cv.width=900;cv.height=Math.round(c.height*900/c.width);cv.getContext('2d').drawImage(c,0,0,cv.width,cv.height)}
  let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}return d.length<=600000?d:null}
 const SCR_NAMES=()=>({home:X('Home','الرئيسية'),quran:X("Qur'an",'القرآن'),index:X('All surahs','كل السور'),read:X("Qur'an reader",'قارئ القرآن'),dhikr:X('Dhikr','الذكر'),todo:X('To-do','المهام'),more:X('More','المزيد'),notif:X('Notifications','الإشعارات'),cal:X('Calendar','التقويم'),tools:X('Tools','الأدوات'),tool:X('Tool','أداة'),stars:X('Stars','النجوم'),qibla:X('Qibla','القبلة'),settings:X('Settings','الإعدادات'),guide:X('Daily checklist guide','دليل قائمة اليوم'),news:X("What's new",'ما الجديد'),team:X('Team','الفريق'),apv:X('Approvals','الموافقات'),log:X('Change log','سجل التغييرات')});
@@ -242,7 +242,7 @@ let lastScr='home';{const g=window.go;window.go=go=function(s){const c=curScr();
 function flash(){const f=document.createElement('div');f.className='fqp-flash';document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 let RP={shot:null,where:'',busy:false};
 const within=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-const snapSafe=()=>within(snap(),9000).catch(e=>{console.warn('snap',e);return null});
+const snapSafe=k=>within(snap(k),9000).catch(e=>{console.warn('snap',e);return null});
 /* reports that could not be sent are kept on the phone and sent later, so nothing is lost */
 const OB='fq5.reportOutbox';
 const obGet=()=>{try{return JSON.parse(localStorage.getItem(OB)||'[]')}catch(e){return []}};
@@ -253,7 +253,7 @@ async function sendRow(row){const sb=await within(FQA.sb(),15000);let {error}=aw
 async function obFlush(){const a=obGet();if(!a.length||!navigator.onLine)return;const left=[];for(const r of a){try{await sendRow(r)}catch(e){left.push(r)}}obSet(left);if(a.length&&!left.length)toast(X('Your saved report was sent. Thank you!','أُرسل بلاغك المحفوظ. شكرًا لك!'))}
 addEventListener('online',()=>setTimeout(obFlush,1500));setTimeout(obFlush,6000);
 async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr(),busy:false};const nm=SCR_NAMES();
- const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><button id="fqpShX">${X('Remove','إزالة')}</button></span></div>`
+ const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(String(RP.where).split(' › ').map((w,i)=>i?w:(nm[w]||w)).join(' › '))}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Circle the problem','حدّد مكان المشكلة','Bakka rakkoo mari','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
   :`<button class="fqp-addshot" id="fqpShA"><i class="ph ph-camera"></i><span><b>${X('Add a picture of a screen','أضف صورة شاشة')}</b><small>${esc(X('Takes you to ','ينقلك إلى ')+(nm[lastScr]||X('Home','الرئيسية'))+X(' for a second','لثانية'))}</small></span></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato')}</h1>${XB}</div>
  <p class="note">${X('Tell us what happened. We read every message.','أخبرنا بما حدث. نقرأ كل رسالة.')}</p>
@@ -262,6 +262,7 @@ async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr()
  <label class="fbi"><input type="checkbox" id="fbI" checked><span>${X('Include device details (phone type, screen size)','أرفق معلومات الجهاز (نوع الهاتف، حجم الشاشة)')}</span></label>
  <button class="big" id="fbS">${X('Send','إرسال')}</button><p class="fqa-m" id="fbM"></p>`);
  const wire=()=>{const x=$('fqpShX');if(x)x.onclick=()=>{RP.shot=null;$('fqpShB').innerHTML=shotBox();wire()};
+  const m=$('fqpShM');if(m)m.onclick=()=>markup(RP.shot,d=>{RP.shot=d;$('fqpShB').innerHTML=shotBox();wire()});
   const a=$('fqpShA');if(a)a.onclick=async()=>{const txt=$('fbT').value,back=curScr();closeSheet();const tgt=lastScr&&$('s-'+lastScr)?lastScr:'home';go(tgt,false);await new Promise(r=>setTimeout(r,450));const s=await snapSafe();flash();go(back,false);reportSheet(s,tgt);$('fbT').value=txt}};wire();
  $('fbS').onclick=async()=>{const body=$('fbT').value.trim(),M=$('fbM'),btn=$('fbS');if(body.length<3&&!RP.shot){M.textContent=X('Please write a few words first.','اكتب بضع كلمات أولًا.');return}
   btn.disabled=true;M.textContent=X('Sending…','جارٍ الإرسال…');let txt=(body||X('(picture only)','(صورة فقط)'))+'\n\n['+'#'+RP.where;
@@ -271,8 +272,24 @@ async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr()
   try{await sendRow(row);closeSheet();vib([10,30,10]);toast(X('Sent. Thank you!','أُرسلت. شكرًا لك!'))}
   catch(e){console.warn('report',e);obSet(obGet().concat([row]));closeSheet();vib([10,30,10]);toast(X('Saved on your phone. It will send by itself when the internet is back.','حُفظ على هاتفك، وسيُرسل تلقائيًا عند عودة الإنترنت.'))}}}
 window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(null,lastScr);return OLD_FB.apply(this,arguments)};
-async function shakeReport(){if($('sh')&&$('sh').classList.contains('on'))return;const where=curScr();vib([12,40,12]);
- const sp=snapSafe();reportSheet(null,where);const box=$('fqpShB');if(box)box.innerHTML=`<div class="fqp-shot fqp-wait"><span><b>${X('Adding a picture of this screen…','جارٍ إضافة صورة الشاشة…')}</b></span></div>`;
+/* 8 Dec: circle or tap the part you mean on the picture (draw with a finger; a tap leaves a ring) */
+function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.className='fqp-mk';
+ o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Circle or tap the problem','ارسم دائرة أو اضغط على المشكلة','Rakkoo marsi ykn tuqi','Wareeji ama taabo dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
+ <div class="fqp-mkc"><canvas id="mkC"></canvas></div><button class="big" id="mkOk">${X('Done','تم','Xumure','Dhammaad')}</button>`;
+ document.body.appendChild(o);const img=new Image();img.onload=()=>{const C=$('mkC'),box=o.querySelector('.fqp-mkc'),bw=box.clientWidth,bh=box.clientHeight,r=Math.min(bw/img.width,bh/img.height);
+  C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null;
+  const lw=Math.max(4,img.width/110),col='#d9472b';
+  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(m=>{g.beginPath();if(m.length<4){const[x,y]=m[0];g.arc(x,y,img.width/14,0,Math.PI*2)}else{g.moveTo(m[0][0],m[0][1]);m.forEach(p=>g.lineTo(p[0],p[1]))}g.stroke()})};paint();
+  const pt=e=>{const b=C.getBoundingClientRect();return[(e.clientX-b.left)/b.width*C.width,(e.clientY-b.top)/b.height*C.height]};
+  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();cur=[pt(e)];marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
+  C.onpointermove=e=>{if(!cur)return;cur.push(pt(e));paint()};C.onpointerup=C.onpointercancel=()=>{cur=null;paint()};
+  $('mkU').onclick=()=>{marks.pop();paint();vib(6)};
+  $('mkOk').onclick=()=>{let q=.8,d=C.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=C.toDataURL('image/jpeg',q)}o.remove();if(marks.length)done(d)}};
+ img.src=src;$('mkX').onclick=()=>o.remove()}
+async function shakeReport(){if($('fqpMk'))return;const open=$('sh')&&$('sh').classList.contains('on');if(open&&$('fbT'))return;
+ /* 8 Dec: works over open sheets too: the picture keeps the sheet, then the report opens */
+ let where=curScr();if(open){const h=$('sh').querySelector('h1');where=(where+' › '+(h?h.textContent.trim():'sheet')).slice(0,60)}vib([12,40,12]);
+ const sp=snapSafe(open);if(open){await sp.catch(()=>{});}reportSheet(null,where);const box=$('fqpShB');if(box)box.innerHTML=`<div class="fqp-shot fqp-wait"><span><b>${X('Adding a picture of this screen…','جارٍ إضافة صورة الشاشة…')}</b></span></div>`;
  const shot=await sp;if(!$('fqpShB')||!$('sh').classList.contains('on'))return;flash();RP.shot=shot;const t=$('fbT')?$('fbT').value:'';reportSheet(shot,where);if($('fbT'))$('fbT').value=t}
 window.fqReport=shakeReport;
 /* shake: on iPhone, motion only arrives after the permission is asked from a tap. iPhone may forget it when the app

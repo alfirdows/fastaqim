@@ -1,0 +1,5 @@
+/* Fastaqim silent Excused row (8 Dec 2026) (c) Fastaqim */
+.sp-ex{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.sp-ex span{flex:1;display:flex;flex-direction:column;min-width:0}.sp-ex b{font-size:15px;color:var(--ink)}.sp-ex small{font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:2px}
+.sp-ex button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--acc);font:inherit;font-weight:650;font-size:14px}
+.sp-ex.on{background:var(--card2)}.sp-ex.on button{color:var(--sub)}

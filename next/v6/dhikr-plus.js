@@ -250,6 +250,26 @@ const DK=()=>dkey(NOW());
 function getN(){if(ctx&&ctx.key)return (store(ctx.key)||{})[DK()]||0;return store('tsb')||0}
 function setN(n){if(ctx&&ctx.key){const o=store(ctx.key)||{},dk=DK();o[dk]=n;Object.keys(o).forEach(x=>{if(x<dkey(new Date(NOW()-40*864e5)))delete o[x]});store(ctx.key,o)}else store('tsb',n)}
 const goal=()=>ctx?ctx.goal:st.goal;
+/* 8 Dec 2026: pick any dhikr and set ANY count (e.g. the du'a of Yunus 1,000 times). Where the site has a clean recording
+   of exactly that dhikr, "Listen" repeats it and each repeat counts one, until the goal. No recording = no audio button. */
+const AB='../../hisn/';
+const DZ=[
+ {id:'free',ar:'',en:['Free count','عدّ حرّ','Lakkoofsa bilisaa','Tirin xor ah']},
+ {id:'subhan',ar:'سُبْحَانَ اللَّهِ',en:['SubhanAllah','سبحان الله'],au:'clips/subhanallah.m4a'},
+ {id:'hamd',ar:'الْحَمْدُ لِلَّهِ',en:['Alhamdulillah','الحمد لله'],au:'clips/alhamdulillah.m4a'},
+ {id:'akbar',ar:'اللَّهُ أَكْبَرُ',en:['Allahu akbar','الله أكبر'],au:'clips/allahu-akbar.m4a'},
+ {id:'tahlil',ar:'لَا إِلَٰهَ إِلَّا اللَّهُ',en:['La ilaha illallah','لا إله إلا الله']},
+ {id:'tahlil2',ar:'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',en:['La ilaha illallahu wahdahu la sharika lah…','لا إله إلا الله وحده لا شريك له…'],au:'a/93.m4a'},
+ {id:'wabihamdih',ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',en:['SubhanAllahi wa bihamdih','سبحان الله وبحمده'],au:'clips/subhan-wabihamdih.m4a'},
+ {id:'istighfar',ar:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',en:['Astaghfirullaha wa atubu ilayh','أستغفر الله وأتوب إليه'],au:'clips/astaghfir-atub.m4a'},
+ {id:'yunus',ar:'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',en:['The du\'a of Yunus','دعاء يونس'],au:'a/124.m4a'},
+ {id:'hawla',ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',en:['La hawla wa la quwwata illa billah','لا حول ولا قوة إلا بالله']},
+ {id:'salawat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',en:['Salawat on the Prophet ﷺ','الصلاة على النبي ﷺ']},
+ {id:'ibrahimiyya',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى أَزْوَاجِهِ وَذُرِّيَّتِهِ…',en:['Salawat, the full wording','الصلاة الإبراهيمية'],au:'a/54.m4a'}];
+const dzName=d=>L==='ar'?(d.en[1]||d.en[0]):(LI===0&&d.en[2])?d.en[2]:(LI===1&&d.en[3])?d.en[3]:d.en[0];
+st.dg=st.dg||{};
+function dzCtx(id){const d=DZ.find(x=>x.id===id);if(!d||id==='free')return null;return{key:'tbd.'+id,dz:id,title:dzName(d),phrase:d.ar,au:d.au,goal:st.dg[id]!=null?st.dg[id]:33}}
+function setGoal(g){if(ctx){ctx.goal=g;if(ctx.key==='salF'){st.salGoal=g;if(g>0){S.gn=S.gn||{};S.gn.salGoal=g;save()}}else if(ctx.dz)st.dg[ctx.dz]=g}else st.goal=g;saveSt();paintGoal();paintCount(getN())}
 function strongAt(n){const g=goal();if(n<=0)return false;if(g===100){const w=((n-1)%100)+1;return w===33||w===66||w===100}if(g===0)return n%33===0||n%100===0;return n%33===0}
 function curTab(){const a=document.querySelector('#tab a.on');return a?a.dataset.tab:'home'}
 function count(){
@@ -267,27 +287,31 @@ function ensurePage(){
 }
 let OPEN=false;
 function tasbihPlus(o){
-  ctx=o&&o.key?o:null;
+  ctx=o&&o.key?o:(st.dz&&st.dz!=='free'?dzCtx(st.dz):null);
   const p=ensurePage();OPEN=true;
   p.innerHTML=`<div class="tbw">
   <div class="hd sub"><button class="ib" id="tbBack" aria-label="${esc(TX('Back','رجوع','Duubatti','Dib u noqo'))}"><i class="ph ph-caret-left flip"></i></button><h1 id="tbT"></h1><span class="tb-av"><button class="ib tb-mu" id="tbSndB"></button><button class="ib tb-mu" id="tbVibB"></button></span></div>
   ${styRow()}
+  <button type="button" class="tb-dz" id="tbDz"><span id="tbDzN"></span><i class="ph ph-caret-down"></i></button>
   <p class="tb-ph" id="tbPh" lang="ar" dir="rtl" hidden></p>
   <div class="tb-cn" id="tbCn" aria-live="polite"><b id="tbN"></b><small id="tbOf"></small><span class="tb-pr"><i id="tbPr"></i></span><span class="tb-rg" id="tbRg"></span></div>
   <div class="tb-stage" id="tbStage"></div>
   <p class="tb-hint" id="tbHint"></p>
-  <div class="tb-goal" role="group" aria-label="${esc(TX('Goal','الهدف','Galma','Hadaf'))}">${[33,99,100,0].map(g=>`<button data-g="${g}">${g?AR(g):'∞'}</button>`).join('')}</div>
+  <div class="tb-goal" role="group" aria-label="${esc(TX('Goal','الهدف','Galma','Hadaf'))}">${[33,99,100,0].map(g=>`<button data-g="${g}">${g?AR(g):'∞'}</button>`).join('')}<button data-gc="1" id="tbGc"><i class="ph ph-pencil-simple"></i><span></span></button></div>
+  <div class="tb-au" id="tbAu" hidden><button type="button" id="tbPlay"><i class="ph-fill ph-play"></i><span></span></button></div>
   <div class="tb-bar"><button class="tb-mat" id="tbMat"><img alt="" id="tbMatI"><span id="tbMatN"></span><i class="ph ph-caret-down"></i></button><button class="tb-rs" id="tbUndo"><i class="ph ph-arrow-u-up-left flip"></i><span>${TX('Undo','تراجع','Deebisi','Ka noqo')}</span></button><button class="tb-rs" id="tbReset"><i class="ph ph-arrow-counter-clockwise"></i><span>${TX('Reset','تصفير','Haqi','Tirtir')}</span></button></div>
   </div>`;
-  document.getElementById('tbT').textContent=ctx?ctx.title:T('Tasbih','التسبيح');
-  if(ctx&&ctx.phrase){const ph=document.getElementById('tbPh');ph.textContent=ctx.phrase;ph.hidden=false}
+  paintDz();
   p.classList.add('on');document.documentElement.classList.add('tbx-open');
   document.getElementById('tbBack').onclick=closePage;
   // sound and vibration are two separate switches (no popup: the button itself shows on / off)
   document.getElementById('tbSndB').onclick=()=>{st.snd=!st.snd;saveSt();paintAV();if(st.snd)clack(false)};
   document.getElementById('tbVibB').onclick=()=>{st.vib=!st.vib;saveSt();paintAV();hsw();if(st.vib&&!IS_IOS)haptic(false)};
   p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.m)return;st.mode=b.dataset.m;saveSt();haptic(false);paintMode()});
-  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ctx){ctx.goal=g;st.salGoal=g}else st.goal=g;saveSt();haptic(false);paintGoal();paintCount(getN())});
+  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{haptic(false);setGoal(+b.dataset.g)});
+  document.getElementById('tbGc').onclick=()=>{haptic(false);customGoal()};
+  document.getElementById('tbDz').onclick=dzSheet;
+  document.getElementById('tbPlay').onclick=()=>{auToggle()};
   document.getElementById('tbMat').onclick=styleSheet;
   document.getElementById('tbUndo').onclick=()=>{if(!getN())return;if(beads&&beads.undo)beads.undo();else uncount();if(beads&&beads.paint)beads.paint()};
   document.getElementById('tbReset').onclick=()=>{const was=getN();if(!was)return;setN(0);paintCount(0);try{renderTab(curTab())}catch(e){}
@@ -296,7 +320,7 @@ function tasbihPlus(o){
   document.addEventListener('keydown',onKey);
   ac();// prepare audio inside the opening tap
 }
-function closePage(){const p=document.getElementById('tbx');if(!p)return;OPEN=false;p.classList.remove('on');document.documentElement.classList.remove('tbx-open');
+function closePage(){const p=document.getElementById('tbx');if(!p)return;OPEN=false;auStop();p.classList.remove('on');document.documentElement.classList.remove('tbx-open');
   document.removeEventListener('keydown',onKey);if(beads)beads.stop();beads=null;
   try{if(document.getElementById('s-dhikr').classList.contains('on'))R.dhikr();R.home&&R.home()}catch(e){}}
 function onKey(e){if(!OPEN)return;if(document.getElementById('sh').classList.contains('on'))return;
@@ -311,13 +335,44 @@ function paintAV(){
   sb.setAttribute('aria-label',TX('Bead sound','صوت الحبّات','Sagalee callee','Codka kuusha')+': '+(st.snd?TX('on','يعمل','banaa','shidan'):TX('off','مُطفأ','cufaa','dansan')));
   vb.innerHTML=`<i class="ph ph-vibrate"></i>`;vb.setAttribute('aria-pressed',String(st.vib));vb.classList.toggle('off',!st.vib);
   vb.setAttribute('aria-label',TX('Vibration','الاهتزاز','Raafama','Gariir')+': '+(st.vib?TX('on','يعمل','banaa','shidan'):TX('off','مُطفأ','cufaa','dansan')))}
-function paintGoal(){const g=goal();document.querySelectorAll('#tbx [data-g]').forEach(b=>{const on=+b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function paintGoal(){const g=goal();document.querySelectorAll('#tbx [data-g]').forEach(b=>{const on=+b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const c=document.getElementById('tbGc');if(c){const cu=![33,99,100,0].includes(g);c.classList.toggle('on',cu);c.querySelector('span').textContent=cu?AR(g.toLocaleString('en-US')):TX('Any','أي عدد','Kamiyyuu','Tiro kasta');c.setAttribute('aria-label',TX('Set your own number','اختر عددك','Lakkoofsa kee filadhu','Dooro tiradaada'))}
+  paintAu()}
+function paintDz(){const t=document.getElementById('tbT');if(!t)return;t.textContent=ctx?ctx.title:T('Tasbih','التسبيح');
+  const ph=document.getElementById('tbPh');ph.textContent=ctx&&ctx.phrase?ctx.phrase:'';ph.hidden=!(ctx&&ctx.phrase);
+  const dz=document.getElementById('tbDz');dz.hidden=!!(ctx&&ctx.key==='salF');document.getElementById('tbDzN').textContent=ctx&&ctx.dz?TX('Change dhikr','غيّر الذكر','Zikrii jijjiiri','Beddel dhikriga'):TX('Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri');paintAu()}
+function dzSheet(){haptic(false);const cur=ctx&&ctx.dz?ctx.dz:'free';
+  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(TX('Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri'))}</h1>${XB}</div>
+  <div class="tb-dzl">${DZ.map(d=>`<button type="button" data-dz="${d.id}" class="${d.id===cur?'on':''}">${d.ar?`<span class="ar" lang="ar" dir="rtl">${d.ar}</span>`:''}<small>${esc(dzName(d))}${d.au?` · <i class="ph ph-speaker-simple-high"></i>`:''}</small>${d.id===cur?'<i class="ph-bold ph-check ck"></i>':''}</button>`).join('')}</div>`);
+  document.querySelectorAll('#sh [data-dz]').forEach(b=>b.onclick=()=>{auStop();st.dz=b.dataset.dz;saveSt();ctx=dzCtx(st.dz);closeSheet();paintDz();paintGoal();paintCount(getN());haptic(false)})}
+function customGoal(){const g=goal(),cu=![33,99,100,0].includes(g);
+  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(TX('Your own number','عددك أنت','Lakkoofsa kee','Tiradaada'))}</h1>${XB}</div>
+  <p class="note">${esc(TX('Any number you like. The counter goes up to it, and Listen repeats the recording that many times.','أي عدد تريده. يعدّ العدّاد حتى يصل إليه، وزر الاستماع يكرّر التسجيل بعدده.','Lakkoofsa barbaadde kamiyyuu. Lakkaawwichi hamma isaatti ol baʼa.','Tiro kasta oo aad rabto. Tiriyuhu wuu gaarayaa.'))}</p>
+  <div class="tb-cg"><input id="tbCgI" class="inp" type="number" inputmode="numeric" min="1" max="100000" placeholder="1000" value="${cu?g:''}"></div>
+  <div class="tb-cgq">${[300,500,1000,3000].map(v=>`<button type="button" data-v="${v}">${AR(v.toLocaleString('en-US'))}</button>`).join('')}</div>
+  <button class="big" id="tbCgS">${esc(TX('Set','تم','Kaaʼi','Deji'))}</button><p class="fqa-m" id="tbCgM"></p>`);
+  const I=document.getElementById('tbCgI');document.querySelectorAll('#sh .tb-cgq [data-v]').forEach(b=>b.onclick=()=>{I.value=b.dataset.v;haptic(false)});
+  document.getElementById('tbCgS').onclick=()=>{const v=Math.round(+String(I.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+   if(!(v>=1&&v<=100000)){document.getElementById('tbCgM').textContent=TX('Type a number from 1 to 100,000.','اكتب عددًا من ١ إلى ١٠٠٬٠٠٠.','Lakkoofsa 1 hanga 100,000 barreessi.','Qor tiro 1 ilaa 100,000.');return}
+   closeSheet();setGoal(v);vib&&vib(10)}}
+/* Listen: plays the recording again and again; every full repeat counts one, until the goal */
+let AU=null,AUon=false;
+function auLeft(){const g=goal(),n=getN();if(!(g>0))return 0;const w=n>0?((n-1)%g)+1:0;return w>=g?g:g-w}
+function paintAu(){const w=document.getElementById('tbAu');if(!w)return;const has=!!(ctx&&ctx.au);w.hidden=!has;if(!has)return;
+  const b=document.getElementById('tbPlay'),g=goal(),left=auLeft();
+  b.classList.toggle('on',AUon);b.querySelector('i').className='ph-fill '+(AUon?'ph-pause':'ph-play');
+  b.querySelector('span').textContent=AUon?TX('Listening · counts each time','يستمع · يعدّ كل مرة','Dhaggeeffachaa · yeroo hunda lakkaaʼa','Dhageysi · mar walba wuu tirinayaa'):g>0?TX('Listen and count ×'+left.toLocaleString('en-US'),'استمع وعُدّ ×'+AR(left),'Dhaggeeffadhuu lakkaaʼi ×'+left,'Dhageyso oo tiri ×'+left):TX('Listen and count','استمع وعُدّ','Dhaggeeffadhuu lakkaaʼi','Dhageyso oo tiri')}
+function auStop(){AUon=false;if(AU){AU.onended=null;try{AU.pause()}catch(e){}}paintAu()}
+function auToggle(){if(!ctx||!ctx.au)return;if(AUon){auStop();return}
+  if(!AU)AU=new Audio();AU.src=AB+ctx.au;AUon=true;paintAu();
+  AU.onended=()=>{if(!AUon)return;count();const g=goal(),n=getN();if(g>0&&n%g===0){auStop();return}AU.currentTime=0;AU.play().catch(()=>auStop())};
+  AU.play().catch(()=>{auStop();toast(TX('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin'))})}
 function paintMat(){document.getElementById('tbMatI').src=beadImg(st.mat,0,72);document.getElementById('tbMatN').textContent=matName(st.mat)}
 function paintCount(n,bump){const ub=document.getElementById('tbUndo');if(ub)ub.disabled=!n;
   const g=goal(),b=document.getElementById('tbN');if(!b)return;b.textContent=AR(n);
   const within=g>0?(n>0?((n-1)%g)+1:0):n,round=g>0?Math.max(1,Math.ceil(n/g)):0;
-  document.getElementById('tbOf').textContent=g>0?TX(`${within} of ${g} · Round ${round}`,`${AR(within)} من ${AR(g)} · الجولة ${AR(round)}`,`${within} keessaa ${g} · Marsaa ${round}`,`${within} ka mid ah ${g} · Wareeg ${round}`):TX('No goal','بلا هدف','Galma malee','Hadaf la\'aan');
-  document.getElementById('tbPr').style.width=(g>0?within/g*100:0)+'%';
+  document.getElementById('tbOf').textContent=g>0?TX(`${within.toLocaleString('en-US')} of ${g.toLocaleString('en-US')} · Round ${round}`,`${AR(within)} من ${AR(g)} · الجولة ${AR(round)}`,`${within} keessaa ${g} · Marsaa ${round}`,`${within} ka mid ah ${g} · Wareeg ${round}`):TX('No goal','بلا هدف','Galma malee','Hadaf la\'aan');
+  document.getElementById('tbPr').style.width=(g>0?within/g*100:0)+'%';paintAu();
   document.getElementById('tbCn').classList.toggle('nog',!(g>0));
   if(bump){b.classList.remove('bp');void b.offsetWidth;b.classList.add('bp')}
   const tapB=document.getElementById('tbTap');if(tapB)tapB.querySelector('b').textContent=AR(n);
@@ -615,7 +670,7 @@ const tb=document.getElementById('tsbBtn');if(tb)tb.onclick=()=>tasbihPlus(null)
 
 /* ---------- Friday salawat (local day) ---------- */
 const SAL_AR=['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ،','كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ،','إِنَّكَ حَمِيدٌ مَجِيدٌ،','اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ،','كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ،','إِنَّكَ حَمِيدٌ مَجِيدٌ'];
-function salCtx(){return{key:'salF',title:TX('Salawat on the Prophet ﷺ','الصلاة على النبي ﷺ','Salawaata Nabiyyii ﷺ','Salawaadka Nabiga ﷺ'),phrase:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',goal:st.salGoal!=null?st.salGoal:0}}
+function salCtx(){return{key:'salF',title:TX('Salawat on the Prophet ﷺ','الصلاة على النبي ﷺ','Salawaata Nabiyyii ﷺ','Salawaadka Nabiga ﷺ'),phrase:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',goal:(S.gn&&S.gn.salGoal)||500}}
 function friday(){
   const sec=document.getElementById('s-dhikr');if(!sec)return;let c=document.getElementById('frC');
   const isFri=NOW().getDay()===5||new URLSearchParams(location.search).get('fri')==='1';
