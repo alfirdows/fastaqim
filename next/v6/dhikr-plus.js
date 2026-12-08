@@ -336,7 +336,7 @@ function paintAV(){
   vb.innerHTML=`<i class="ph ph-vibrate"></i>`;vb.setAttribute('aria-pressed',String(st.vib));vb.classList.toggle('off',!st.vib);
   vb.setAttribute('aria-label',TX('Vibration','الاهتزاز','Raafama','Gariir')+': '+(st.vib?TX('on','يعمل','banaa','shidan'):TX('off','مُطفأ','cufaa','dansan')))}
 function paintGoal(){const g=goal();document.querySelectorAll('#tbx [data-g]').forEach(b=>{const on=+b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  const c=document.getElementById('tbGc');if(c){const cu=![33,99,100,0].includes(g);c.classList.toggle('on',cu);c.querySelector('span').textContent=cu?AR(g.toLocaleString('en-US')):TX('Any','أي عدد','Kamiyyuu','Tiro kasta');c.setAttribute('aria-label',TX('Set your own number','اختر عددك','Lakkoofsa kee filadhu','Dooro tiradaada'))}
+  const c=document.getElementById('tbGc');if(c){const cu=![33,99,100,0].includes(g);c.classList.toggle('on',cu);c.querySelector('span').textContent=cu?AR(g.toLocaleString('en-US')):'';c.querySelector('i').style.display=cu?'none':'';c.setAttribute('aria-label',TX('Set your own number','اختر عددك','Lakkoofsa kee filadhu','Dooro tiradaada'))}
   paintAu()}
 function paintDz(){const t=document.getElementById('tbT');if(!t)return;t.textContent=ctx?ctx.title:T('Tasbih','التسبيح');
   const ph=document.getElementById('tbPh');ph.textContent=ctx&&ctx.phrase?ctx.phrase:'';ph.hidden=!(ctx&&ctx.phrase);

@@ -167,4 +167,4 @@ label.tb-ckb{cursor:pointer;position:relative}
 /* 8 Dec: goal row never wider than the screen (long words in Oromo/Somali, small iPhones) */
 .tb-goal{flex-wrap:nowrap;padding:0 12px;max-width:100%;box-sizing:border-box}
 .tb-goal button{flex:1 1 0;min-width:0}
-.tb-goal button[data-gc]{flex:1.4 1 0;overflow:hidden}.tb-goal button[data-gc] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tb-goal button[data-gc] i{font-size:17px}.tb-goal button[data-gc].on{flex:1.5 1 0}
