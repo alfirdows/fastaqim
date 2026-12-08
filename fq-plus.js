@@ -214,7 +214,7 @@ function delSheet(){const u=window.FQA&&FQA.user();if(!u){acctSheet();return}
  $('fqpDelAcc').onclick=async()=>{const b=$('fqpDelAcc');b.disabled=true;try{const sb=await FQA.sb(),u2=FQA.user();const {data,error}=await sb.from('fastaqim_state').select('state').eq('user_id',u2.id).maybeSingle();if(error)throw error;
    const st=Object.assign({},(data&&data.state)||{},{deletedAt:Date.now()});const r=data?await sb.from('fastaqim_state').update({state:st}).eq('user_id',u2.id):await sb.from('fastaqim_state').insert({user_id:u2.id,state:st});if(r.error)throw r.error;
    try{await sb.from('push_queue').delete().eq('user_id',u2.id).eq('sent',false)}catch(e){}try{await sb.from('push_subs').delete().eq('user_id',u2.id)}catch(e){}
-   S.pushOn=0;save();await FQA.signOut();closeSheet();toast(X('Your account will be deleted in 30 days.','سيُحذف حسابك بعد ٣٠ يومًا.'));R.settings()}
+   S.pushOn=0;try{localStorage.removeItem('fq5.pushDev')}catch(e){}save();await FQA.signOut();closeSheet();toast(X('Your account will be deleted in 30 days.','سيُحذف حسابك بعد ٣٠ يومًا.'));R.settings()}
   catch(e){b.disabled=false;$('fqpDelM').textContent=T("Couldn't send. Check your internet and try again.",'تعذّر الإرسال. تحقق من الإنترنت وحاول مجددًا.')}}}
 async function delCheck(){const d=await delStatus();if(!d)return;const end=new Date(d+30*864e5).toLocaleDateString(L==='ar'?'ar':'en-US',{day:'numeric',month:'long'});
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Keep your account?','إبقاء حسابك؟')}</h1>${XB}</div>
