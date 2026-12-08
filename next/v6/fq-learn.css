@@ -1,0 +1,20 @@
+/* Fastaqim Learn corner (8 Dec 2026) (c) Fastaqim */
+.ln-hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ln-hero p{font-family:'IBM Plex Sans Arabic',system-ui;font-size:19px;line-height:1.9;color:var(--ink);margin:0}
+.ln-hero small{font-size:14px;color:var(--ink);line-height:1.55;margin-top:2px}
+.ln-src{font-size:12px;color:var(--sub);text-decoration:none;margin-bottom:6px}
+.ln-go{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;line-height:56px}
+.ln-list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px}
+.ln-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.ln-r:last-child{border-bottom:0}
+.ln-r>b{font-family:'IBM Plex Sans Arabic',system-ui;font-size:19px;color:var(--acc);min-width:92px;text-align:center}
+.ln-r span{flex:1;display:flex;flex-direction:column}.ln-r span b{font-size:15px;color:var(--ink)}.ln-r span small{font-size:12.5px;color:var(--sub)}
+.ln-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ln-grid a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;text-decoration:none;min-height:96px;justify-content:center}
+.ln-grid small{font-size:10.5px;color:var(--sub)}.ln-grid b{font-family:'IBM Plex Sans Arabic',system-ui;font-size:19px;color:var(--ink);font-weight:600}
+.ln-grid em{font-style:normal;font-size:13px;color:var(--ink);font-weight:600}.ln-grid span{font-size:11px;color:var(--acc)}
+.ln-h{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:18px 4px 8px;font-weight:650}
+.ln-chain{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.ln-chain span{font-size:15px;font-weight:600;color:var(--ink);padding:4px 12px;border-radius:10px}.ln-chain span.me{color:var(--acc);background:var(--accT)}
+.ln-chain i{color:#c9c3b6;font-size:14px}
+.ln-tags{display:flex;flex-wrap:wrap;gap:6px}.ln-tags span{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.saw{font-family:'IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui;font-weight:400;font-size:1.05em;line-height:1}
