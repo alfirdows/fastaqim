@@ -29,7 +29,7 @@ function bqParts(n){const out=[],per=286/n;for(let i=0;i<n;i++){const a=Math.rou
 /* =================== 1) My Baqarah khatm =================== */
 const BQ=()=>{const g=G();if(!g.bq)g.bq={at:0,pace:3,start:dkey(NOW()),rounds:0,days:{}};return g.bq};
 /* her own reading so far (she wrote on 8 Dec: started today, stopped at ayah 62), only on her account */
-function seedHers(){try{const u=window.FQA&&FQA.user&&FQA.user();if(u&&String(u.id).startsWith('959df6b8')&&!G().bq){G().bq={at:62,pace:3,start:'2026-12-08',rounds:0,days:{'2026-12-08':1},seeded:1};save();paint()}}catch(e){}}
+function seedHers(){try{const u=window.FQA&&FQA.user&&FQA.user();if(u&&String(u.id).startsWith('959df6b8')&&!G().bq){G().bq={at:62,pace:3,start:'2026-12-08',rounds:0,days:{},seeded:1};save();paint()}}catch(e){}}
 const PACES=[[1,X('Every day','كل يوم','Guyyaa guyyaan','Maalin kasta')],[3,X('Every 3 days','كل ٣ أيام','Guyyaa 3 tokko','3 maalmood kasta')],[7,X('Every week','كل أسبوع','Torban tokko','Toddobaad kasta')],[0,X('My own pace','على راحتي','Akkuma danda\'e','Sida aan karo')]];
 function share(b){if(!b.pace)return null;const d=Math.floor((new Date(dkey(NOW())+'T12:00')-new Date(b.start+'T12:00'))/864e5);const day=((d%b.pace)+b.pace)%b.pace;return Math.min(286,Math.ceil((day+1)*286/b.pace))}
 function ring(p,sz){const r=(sz/2)-5,C=2*Math.PI*r;return `<svg viewBox="0 0 ${sz} ${sz}" class="cr-ring" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="tr"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="pg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/></svg>`}
