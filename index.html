@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-08.42506b1f38">
+<meta name="fq-build" content="2026-12-08.267b2f069a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -1639,7 +1639,8 @@ function tSub(id){const t=toolOf(id),d=tData(id),dk=dkey(NOW());if(!t)return'';
 /* undo toast */
 function undoToast(msg,undo){let u=$('utoast');if(!u){u=document.createElement('div');u.id='utoast';u.className='utoast';u.setAttribute('role','status');document.body.appendChild(u)}
  u.innerHTML=`<span>${esc(msg)}</span><button>${T('Undo','تراجع')}</button>`;u.classList.add('on');clearTimeout(u._t);
- u.querySelector('button').onclick=()=>{u.classList.remove('on');undo();vib(10)};u._t=setTimeout(()=>u.classList.remove('on'),6000)}
+ u.querySelector('button').onclick=()=>{u.classList.remove('on');undo();vib(10)};/* 8 Dec: never let Undo vanish behind a reward moment; it stays until 4 s after the reward closes */
+ let cov=0;const hide=()=>{if(document.getElementById('wz')){cov=1;u._t=setTimeout(hide,400);return}if(cov){cov=0;u._t=setTimeout(hide,4000);return}u.classList.remove('on')};u._t=setTimeout(hide,6000)}
 /* Home: pinned tools */
 function renderPins(){S.pins=S.pins.filter(toolOf).slice(0,3);
  $('pins').innerHTML=S.pins.map(id=>{const t=toolOf(id);return `<button class="pchip" data-tool="${id}">${TI(t.ic,19)}<span><b>${esc(tName(t))}</b><small>${esc(tSub(id))}</small></span></button>`}).join('')+`<button class="pchip add" data-go="tools" aria-label="${T('Tools','الأدوات')}">${TI('plus',17)}</button>`}
