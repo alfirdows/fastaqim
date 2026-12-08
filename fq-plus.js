@@ -274,7 +274,7 @@ window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(nul
 async function shakeReport(){if($('sh')&&$('sh').classList.contains('on'))return;const where=curScr();vib([12,40,12]);
  const sp=snapSafe();reportSheet(null,where);const box=$('fqpShB');if(box)box.innerHTML=`<div class="fqp-shot fqp-wait"><span><b>${X('Adding a picture of this screen…','جارٍ إضافة صورة الشاشة…')}</b></span></div>`;
  const shot=await sp;if(!$('fqpShB')||!$('sh').classList.contains('on'))return;flash();RP.shot=shot;const t=$('fbT')?$('fbT').value:'';reportSheet(shot,where);if($('fbT'))$('fbT').value=t}
-window.fqReport=shakeReport;
+window.fqReport=shakeReport;window.FQREPORT=reportSheet; /* 8 Dec: the game page sends its picture here */
 /* shake: on iPhone, motion only arrives after the permission is asked from a tap. iPhone may forget it when the app
    is closed, so it is asked again on the first tap of a visit whenever no motion has arrived yet (no prompt if already allowed) */
 const needAsk=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
