@@ -28,32 +28,25 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 /* ---- the page ---- */
 function step(n,t,s){return `<li><span class="fqq-n">${n}</span><span class="fqq-st"><b>${t}</b>${s?`<small>${s}</small>`:''}</span></li>`}
 function sheet(){const url=BASE+'#tasbih';
- openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Lock screen & quick open','شاشة القفل والفتح السريع')}</h1>${XB}</div>
+ /* 8 Dec: much shorter. One result picture, 3 short steps, one honest line. Extras folded away. */
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Tasbih on your lock screen','التسبيح على شاشة القفل')}</h1>${XB}</div>
  <div class="fqq-hero"><div class="fqq-ph" aria-hidden="true"><span class="fqq-tm">9:41</span><span class="fqq-dt">${esc(new Date().toLocaleDateString(L==='ar'?'ar':'en',{weekday:'long'}))}</span><span class="fqq-bt l"><i class="ph ph-circles-three"></i></span><span class="fqq-bt r"><i class="ph ph-camera"></i></span></div>
-  <p>${X('Put a Tasbih button on your lock screen. Tap it, look at your phone, and the counter opens, also without internet.','ضع زر التسبيح على شاشة القفل. اضغطه وانظر إلى هاتفك فيفتح العدّاد، حتى بدون إنترنت.')}</p></div>
- <p class="glh">${X('1. Make the button (once)','١. اصنع الزر (مرة واحدة)')}</p>
- <div class="fqq-card"><p class="fqq-lab">${X('Your Tasbih link','رابط التسبيح')}</p><div class="fqq-copy"><code dir="ltr">${esc(url)}</code><button id="fqqCp"><i class="ph ph-copy"></i><span>${X('Copy','نسخ')}</span></button></div>
-  <ol class="fqq-ol">${step(1,X('Open the Shortcuts app','افتح تطبيق الاختصارات'),`<a class="fqq-a" href="shortcuts://">${X('Open Shortcuts','افتح الاختصارات')} <i class="ph ph-arrow-up-right"></i></a>`)}
-  ${step(2,X('Tap + then "Add Action"','اضغط + ثم «إضافة إجراء»'),X('Search for "Open URLs" and tap it.','ابحث عن «فتح عناوين URL» واضغطه.'))}
-  ${step(3,X('Tap "URL" and paste the link','اضغط «URL» والصق الرابط'),X('Then tap the name at the top and call it Tasbih. Tap Done.','ثم اضغط الاسم في الأعلى وسمّه «تسبيح». اضغط تم.'))}</ol></div>
- <p class="glh">${X('2. Put it where you like','٢. ضعه حيث تحب')}</p>
- <div class="fqq-card"><p class="fqq-opt"><i class="ph ph-lock-simple"></i><b>${X('Lock screen','شاشة القفل')}</b><em>iOS 18+</em></p>
-  <ol class="fqq-ol">${step(1,X('Press and hold the lock screen, tap Customize','اضغط مطولًا على شاشة القفل ثم «تخصيص»'),X('Then tap Lock Screen.','ثم اضغط «شاشة القفل».'))}
-  ${step(2,X('Tap − on the torch (or camera) button','اضغط − على زر المصباح (أو الكاميرا)'),'')}
-  ${step(3,X('Tap +, choose "Shortcut", then Tasbih','اضغط + واختر «اختصار» ثم «تسبيح»'),X('Tap Done. Press the button to open the tasbih.','اضغط تم. اضغط الزر لفتح التسبيح.'))}</ol></div>
- <div class="fqq-card"><p class="fqq-opt"><i class="ph ph-device-mobile"></i><b>${X('Action Button','زر الإجراءات')}</b><em>${X('iPhone 15 Pro and newer','آيفون ١٥ برو وأحدث')}</em></p>
-  <p class="fqq-tx">${X('Settings → Action Button → swipe to Shortcut → choose Tasbih.','الإعدادات ← زر الإجراءات ← اسحب إلى «اختصار» ← اختر «تسبيح».')}</p></div>
- <div class="fqq-card"><p class="fqq-opt"><i class="ph ph-hand-tap"></i><b>${X('Back Tap','النقر على الظهر')}</b><em>${X('any recent iPhone','أي آيفون حديث')}</em></p>
-  <p class="fqq-tx">${X('Settings → Accessibility → Touch → Back Tap → Double Tap → Tasbih. Then tap the back of your phone twice.','الإعدادات ← تسهيلات الاستخدام ← اللمس ← النقر على الظهر ← نقر مزدوج ← «تسبيح». ثم انقر على ظهر هاتفك مرتين.')}</p></div>
- <p class="glh">${X('Other quick links','روابط سريعة أخرى')}</p>
- <div class="fqq-card fqq-links">${LINKS.slice(1).map(l=>`<div class="fqq-lk"><i class="ph ${l[1]}"></i><span>${l[2]}</span><button data-cp="${esc(BASE+'#'+l[0])}" aria-label="${esc(X('Copy link','نسخ الرابط'))}"><i class="ph ph-copy"></i></button></div>`).join('')}</div>
- <p class="fqq-note">${X('Apple lets only App Store apps put widgets on the lock screen, so this uses Apple\'s own free Shortcuts app. Nothing is installed from anyone else.','تسمح Apple بأدوات شاشة القفل لتطبيقات المتجر فقط، لذلك نستخدم تطبيق الاختصارات المجاني من Apple نفسها. لا يُثبَّت شيء من جهة أخرى.')}</p>`);
+  <p><b>${X('One tap on the lock screen, and the counter is open.','ضغطة واحدة على شاشة القفل، فيفتح العدّاد.')}</b></p></div>
+ <div class="fqq-card"><ol class="fqq-ol">
+  ${step(1,X('Copy your Tasbih link','انسخ رابط التسبيح'),`<button class="fqq-btn" id="fqqCp"><i class="ph ph-copy"></i>${X('Copy link','نسخ الرابط')}</button>`)}
+  ${step(2,X('In Shortcuts: + › Open URLs › paste › name it Tasbih','في الاختصارات: + › فتح عناوين URL › الصق › سمّه «تسبيح»'),`<a class="fqq-btn" href="shortcuts://create-shortcut"><i class="ph ph-arrow-square-out"></i>${X('Open Shortcuts','افتح الاختصارات')}</a>`)}
+  ${step(3,X('Hold the lock screen › Customize › replace the torch with Tasbih','اضغط مطولًا على شاشة القفل › تخصيص › ضع «تسبيح» مكان المصباح'),'')}</ol></div>
+ <p class="fqq-note">${X('Honest note: it opens Fastaqim straight on the counter, without the Home page. A real lock-screen widget is only possible for App Store apps, which cost a yearly fee, so this is the free way.','بصراحة: يفتح فاستقم مباشرة على العدّاد دون الصفحة الرئيسية. أدوات شاشة القفل الحقيقية متاحة لتطبيقات المتجر فقط وهي برسوم سنوية، لذلك هذه هي الطريقة المجانية.')}</p>
+ <details class="fqq-more"><summary>${X('Other places: Action Button, Back Tap, adhkar links','أماكن أخرى: زر الإجراءات، النقر على الظهر، روابط الأذكار')}</summary>
+  <p class="fqq-tx"><b>${X('Action Button','زر الإجراءات')}</b> · ${X('Settings › Action Button › Shortcut › Tasbih','الإعدادات › زر الإجراءات › اختصار › تسبيح')}</p>
+  <p class="fqq-tx"><b>${X('Back Tap','النقر على الظهر')}</b> · ${X('Settings › Accessibility › Touch › Back Tap › Double Tap › Tasbih','الإعدادات › تسهيلات الاستخدام › اللمس › النقر على الظهر › نقر مزدوج › تسبيح')}</p>
+  <div class="fqq-links">${LINKS.slice(1).map(l=>`<div class="fqq-lk"><i class="ph ${l[1]}"></i><span>${l[2]}</span><button data-cp="${esc(BASE+'#'+l[0])}" aria-label="${esc(X('Copy link','نسخ الرابط'))}"><i class="ph ph-copy"></i></button></div>`).join('')}</div></details>`);
  const sh=$('sh');
- const done=(b,ok)=>{vib&&vib(10);toast(ok?X('Link copied','تم نسخ الرابط'):X('Press and hold the link to copy it','اضغط مطولًا على الرابط لنسخه'));if(ok){b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1600)}};
+ const done=(b,ok)=>{vib&&vib(10);toast(ok?X('Link copied. Now open Shortcuts.','تم نسخ الرابط. افتح الاختصارات الآن.'):X('Press and hold to copy','اضغط مطولًا للنسخ'));if(ok){b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1600)}};
  $('fqqCp').onclick=async e=>{const b=e.currentTarget;done(b,await copy(url))};
  sh.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>done(b,await copy(b.dataset.cp)))}
 function moreRow(){const m=$('s-more');if(!m)return;if($('mQuick'))return;const after=$('mOff')||$('fqpGoSet');if(!after)return;
- const b=document.createElement('button');b.id='mQuick';b.innerHTML=`<span class="ic c-a"><i class="ph ph-lock-simple"></i></span><span>${X('Lock screen & quick open','شاشة القفل والفتح السريع')}</span><em></em><i class="ph ph-caret-right cv flip"></i>`;b.onclick=sheet;after.after(b)}
+ const b=document.createElement('button');b.id='mQuick';b.innerHTML=`<span class="ic c-a"><i class="ph ph-lock-simple"></i></span><span>${X('Tasbih on lock screen','التسبيح على شاشة القفل')}</span><em></em><i class="ph ph-caret-right cv flip"></i>`;b.onclick=sheet;after.after(b)}
 if(typeof window.go==='function'){const _go=window.go;window.go=function(s){const r=_go.apply(this,arguments);if(s==='more')try{moreRow()}catch(e){}return r}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{boot();moreRow()});else{boot();moreRow()}
 window.FQQUICK={openKey,sheet};
