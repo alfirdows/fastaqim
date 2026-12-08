@@ -70,6 +70,7 @@ function menu(){const nb=document.querySelector('#s-home .fh .fqn-btn'),dark=nb&
  if($('fhmR'))$('fhmR').onclick=after(()=>{const r=document.querySelector('.fqp-rp');if(r)r.click()})}
 /* ---- Everything in one place ---- */
 const HUB=[
+ ['coach','ph-signpost',['Coach','المدرّب','Gorsaa','Tababbare'],()=>{if(window.FQPL)FQPL.hub();else if(window.FQCO)FQCO.open()}],
  ['plan','ph-calendar-check',['My week','أسبوعي','Torbee koo','Toddobaadkayga'],()=>{if(window.FQWK&&FQWK.weekSheet)FQWK.weekSheet();else go('cal')}],
  ['cal','ph-calendar-dots',['Calendar','التقويم','Kaalaandara','Jadwalka'],()=>go('cal')],
  ['todo','ph-list-checks',['To-do','المهام','Hojii','Hawlaha'],()=>go('todo')],
@@ -83,8 +84,8 @@ const HUB=[
  ['qibla','ph-compass',['Qibla','القبلة','Qiblaa','Qiblada'],()=>go('qibla')],
  ['all','ph-squares-four',['All tools','كل الأدوات','Meeshaalee hunda','Dhammaan qalabka'],()=>go('tools')]];
 /* the 12 tiles: 7 fixed, then the tools pinned on the Tools page (up to 3), filled up to 11, then All tools */
-function tiles(){const core=['plan','cal','todo','quran','dhikr','tasbih','qibla'].map(id=>HUB.find(x=>x[0]===id));
- const extra=[];const add=id=>{if(extra.length>=4||extra.some(x=>x[0]===id))return;const fixed=HUB.find(x=>x[0]===id);
+function tiles(){const core=['coach','plan','cal','todo','quran','dhikr','tasbih','qibla'].map(id=>HUB.find(x=>x[0]===id));
+ const extra=[];const add=id=>{if(extra.length>=3||extra.some(x=>x[0]===id))return;const fixed=HUB.find(x=>x[0]===id);
   if(fixed){extra.push(fixed);return}try{const t=toolOf(id);if(t)extra.push([id,null,[tName(t)],()=>openTool(id),t.ic])}catch(e){}};
  (S.pins||[]).forEach(add);['nasheeds','habits','money','water'].forEach(add);
  return [...core,...extra,HUB.find(x=>x[0]==='all')]}
