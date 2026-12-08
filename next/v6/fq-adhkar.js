@@ -252,8 +252,8 @@ function card(){const s=cur(),ss=steps(ZS.set),p=zProg(ZS.set),c=cnt(s,p);
  paintCount()}
 // said today in this set, next to the good deeds it brings: at least ten for each one (Qur'an 6:160); the info sheet explains
 function paintAjr(){const a=$('fzAj');if(!a)return;const p=zProg(ZS.set);const tot=steps(ZS.set).reduce((t,x)=>t+Math.min(cnt(x,p),x.n),0);
- a.innerHTML=`<span><small>${esc(FT('Said today','قلتَ اليوم','Har\'a jette','Maanta waad tiri'))}</small><b>${N(tot)}</b></span><i class="fz-ajd"></i><span><small>${esc(FT('Good deeds','حسنات','Hojii gaarii','Xasanaad'))}</small><b>${N(tot*10)}<em>+</em></b></span><button type="button" class="fz-ai" id="fzAi" aria-label="${esc(FT('How this is counted','كيف تُحسب','Akkamitti akka lakkaa\'amu','Sida loo xisaabiyo'))}"><i class="ph ph-info"></i></button>`;
- $('fzAi').onclick=e=>{e.stopPropagation();ajrInfo()}}
+ /* 8 Dec 2026: only what is really known: how many times you said it today. No good-deed total (she: "stop making up stuff"). */
+ a.innerHTML=tot?`<i class="ph ph-check"></i>${esc(FT('Said today · '+tot,'قلتَ اليوم · '+N(tot),'Har\'a jette · '+tot,'Maanta waad tiri · '+tot))}`:'';a.hidden=!tot}
 function ajrInfo(){const q=(t,ref,url)=>`<blockquote class="fz-q"><p lang="ar" dir="rtl">${t}</p><a href="${url}" target="_blank" rel="noopener">${esc(ref)} ↗</a></blockquote>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(FT('How good deeds are counted','كيف تُحسب الحسنات','Akkaataa lakkoofsaa','Sida loo xisaabiyo'))}</h1>${XB}</div><div class="fz-opt fz-ajx">
  <p>${esc(FT('Each time you say a dhikr is one good deed, and Allah writes every good deed at least ten times. So the number shown is the minimum: said × 10.','كل مرة تقول فيها الذكر حسنة، والله يكتب الحسنة بعشر أمثالها على الأقل. فالرقم المعروض هو الحد الأدنى: العدد × ١٠.'))}</p>
@@ -263,14 +263,16 @@ function ajrInfo(){const q=(t,ref,url)=>`<blockquote class="fz-q"><p lang="ar" d
  <p>${esc(FT('The real reward is with Allah alone. People differ in it by their sincerity, and by Allah accepting it. Say it for Allah alone.','الأجر الحقيقي عند الله وحده، ويتفاوت الناس فيه بإخلاصهم وبقبول الله. قلها لله وحده.'))}</p>
  ${q('وَمَا أُمِرُوا إِلَّا لِيَعْبُدُوا اللَّهَ مُخْلِصِينَ لَهُ الدِّينَ',FT("Qur'an, Surah Al-Bayyinah 98:5",'القرآن، سورة البينة ٩٨:٥'),'https://quran.com/98/5')}</div>`)}
 function paintCount(pop){const s=cur();if(!s)return;const p=zProg(ZS.set),c=Math.min(cnt(s,p),s.n),done=c>=s.n,el=$('fzC');if(!el)return;paintAjr();
- const arc=window.FQ&&FQ.arc?FQ.arc(c,s.n,{w:60}):'';
- el.innerHTML=`${c?`<button class="fz-un" id="fzU" aria-label="${esc(FT('Undo one','تراجع عن واحدة','Tokko deebisi','Mid ka noqo'))}"><i class="ph ph-arrow-counter-clockwise"></i></button>`:''}<button type="button" class="fz-arc${pop?' pop':''}" id="fzCB" aria-label="${esc(FT('Count one','عُدّ واحدة','Tokko lakkaa\'i','Mid tiri'))}">${arc}<span class="fz-num">${done?esc(FT('Done','تمّ','Xumurame','Waa dhammaatay')):`${N(c)}<i>/</i>${N(s.n)}`}</span></button>`;
+ const arc=ring(c,s.n);
+ el.innerHTML=`${c?`<button class="fz-un" id="fzU" aria-label="${esc(FT('Undo one','تراجع عن واحدة','Tokko deebisi','Mid ka noqo'))}"><i class="ph ph-arrow-counter-clockwise"></i></button>`:''}<button type="button" class="fz-arc${pop?' pop':''}" id="fzCB" aria-label="${esc(FT('Count one','عُدّ واحدة','Tokko lakkaa\'i','Mid tiri'))}">${arc}<span class="fz-num">${done?'<i class="ph-bold ph-check"></i>':`<b>${N(c)}</b><small>${esc(FT('of '+s.n,'من '+N(s.n),'keessaa '+s.n,'ee '+s.n))}</small>`}</span></button>`;
  const u=$('fzU');if(u)u.onclick=e=>{e.stopPropagation();undo()};const cb=$('fzCB');if(cb)cb.onclick=e=>{e.stopPropagation();tapCount()};
  $('zCard').classList.toggle('done',done);
  const last=ZS.i>=steps(ZS.set).length-1;
  $('fzHint').innerHTML=done?(last?'':(st.auto?`<span class="fz-mv">${esc(FT('Moving to the next one','الانتقال إلى التالي','Gara itti aanutti','U gudbaya kan xiga'))}</span>`:`<button class="fz-next" id="fzN">${esc(FT('Next','التالي','Itti aanu','Xiga'))} <i class="ph ph-arrow-right flip"></i></button>`))
   :`<button type="button" class="fz-tap" id="fzTap"><i class="ph-fill ph-hand-tap"></i>${esc(s.n>1?FT('Tap here to count · '+s.n+' times','اضغط هنا للعدّ · '+N(s.n)+(s.n>2&&s.n<11?' مرات':' مرة'),'Lakkaa\'uuf as tuqi · yeroo '+s.n,'Halkan taabo si aad u tiriso · '+s.n+' jeer'):FT('Tap here when you have said it','اضغط هنا بعد أن تقوله','Erga jettee booda as tuqi','Halkan taabo markaad tiraahdo'))}</button><small class="fz-lw"><i class="ph ph-hand-tap"></i>${esc(st.tapw?FT('Tap a word to hear it and see its meaning','اضغط على كلمة لتسمعها وترى معناها','Jecha tokko tuqii dhaggeeffadhu, hiika isaas argi','Eray taabo si aad u maqasho una aragto macnihiisa'):FT('Press and hold a word to hear it and see its meaning','اضغط مطوّلًا على كلمة لتسمعها وترى معناها','Jecha tokko qabadhuu dhaggeeffadhu, hiika isaas argi','Eray ku hay farta si aad u maqasho una aragto macnihiisa'))}</small>`;
  const tp=$('fzTap');if(tp)tp.onclick=e=>{e.stopPropagation();tapCount()};const n=$('fzN');if(n)n.onclick=e=>{e.stopPropagation();const nx=nextOpen();go(nx>=0?nx:ZS.i+1,false)}}
+/* 8 Dec 2026: the counter is a thin ring with the number inside (no pill, no segments) */
+function ring(c,n){const r=27,C=2*Math.PI*r,f=n?Math.min(1,c/n):0;return `<svg class="fz-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="tr"/><circle cx="32" cy="32" r="${r}" class="pg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"/></svg>`}
 const fmt=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const RATES=[.5,.75,1,1.25,1.5];
 const REPS={n:['As many times as needed','بعدد المرات المطلوبة','Hamma barbaachisu','Inta loo baahdo'],one:['Play once','مرة واحدة','Yeroo tokko','Hal mar'],loop:['Keep repeating','كرّر دائمًا','Irra deebi\'i','Ku celi']};

@@ -24,8 +24,8 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  const vw=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.getElementById('fzD').getBoundingClientRect().bottom,innerHeight]);
  ok('nothing wider than the screen',vw[0]<=vw[1]+1);ok('player fully on screen',vw[2]<=vw[3]+1);
  await p.mouse.click(195,330);await p.waitForTimeout(300);
- ok('tap on the text counts',num(await p.textContent('.fz-num')).startsWith('1/'));
- await p.click('#fzU');await p.waitForTimeout(200);ok('undo takes one off',num(await p.textContent('.fz-num')).startsWith('0/'));
+ ok('tap on the text counts',num(await p.textContent('.fz-num')).startsWith('1'));
+ await p.click('#fzU');await p.waitForTimeout(200);ok('undo takes one off',num(await p.textContent('.fz-num')).startsWith('0'));
  for(let i=0;i<3;i++){await p.mouse.click(195,300);await p.waitForTimeout(150)}
  await p.waitForTimeout(1200);ok('done after 3 taps and moved on by itself',await p.evaluate(()=>ZS.i===2));
  const tr=await p.evaluate(()=>!!document.querySelector('.fz-tr')&&document.querySelector('.fz-tr').textContent.length>5);ok('transliteration shown for the surah',tr);

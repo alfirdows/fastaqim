@@ -274,17 +274,19 @@ function steadyFilm(){const RM=matchMedia('(prefers-reduced-motion: reduce)').ma
  <div class="wk-fb"><button class="kc-big" id="wfR">${IC('arrow-counter-clockwise',17)}${X('Watch again','أعد المشاهدة','Irra deebi’ii ilaali','Dib u daawo')}</button></div>`);
  const run=++FILM,alive=()=>run===FILM&&$('wkFilm')&&$('sh').classList.contains('on');
  const G=$('wfG'),K=$('wfK'),Nn=$('wfN'),U=$('wfU'),P=$('wfP'),Hh=$('wfH');
- const scenes=[[1,X('One small step','خطوة صغيرة واحدة','Tarkaanfii xiqqaa tokko','Hal tallaabo oo yar'),X('one dhikr, one page, one task','ذكر واحد، صفحة واحدة، مهمة واحدة','zikrii tokko, fuula tokko, hojii tokko','hal dhikr, hal bog, hal hawl')],
-  [7,X('Every day for a week','كل يوم لمدة أسبوع','Guyyaa guyyaan torban tokkoof','Maalin kasta muddo toddobaad ah'),X('steps','خطوات','tarkaanfii','tallaabo')],
-  [30,X('Every day for a month','كل يوم لمدة شهر','Guyyaa guyyaan ji’a tokkoof','Maalin kasta muddo bil ah'),X('steps','خطوة','tarkaanfii','tallaabo')],
-  [365,X('Every day for a year','كل يوم لمدة سنة','Guyyaa guyyaan waggaa tokkoof','Maalin kasta muddo sannad ah'),X('steps, a little at a time','خطوة، قليلًا قليلًا','tarkaanfii, xiqqaa xiqqaan','tallaabo, wax yar wax yar')]];
+ /* 8 Dec 2026: she said the old film (1, 7, 30, 365 "steps") made no sense. Now one real, checkable example:
+    2 pages of the mushaf a day. 604 pages in the Madinah mushaf, so 302 days = a whole khatm. */
+ const scenes=[[2,X('Just 2 pages of Qur\'an a day','صفحتان فقط من القرآن كل يوم','Guyyaatti fuula Qur\'aanaa 2 qofa','Maalintii 2 bog oo Qur\'aan ah oo keliya'),X('pages today, about 5 minutes','صفحتان اليوم، نحو ٥ دقائق','fuula har\'a, daqiiqaa 5 naannoo','bog maanta, qiyaastii 5 daqiiqo')],
+  [14,X('After one week','بعد أسبوع','Torban tokko booda','Toddobaad kadib'),X('pages','صفحة','fuula','bog')],
+  [60,X('After one month','بعد شهر','Ji\'a tokko booda','Bil kadib'),X('pages: 3 juz','صفحة: ٣ أجزاء','fuula: juz 3','bog: 3 juz')],
+  [604,X('After 302 days','بعد ٣٠٢ يومًا','Guyyaa 302 booda','302 maalmood kadib'),X('pages: the whole Qur\'an','صفحة: القرآن كاملًا','fuula: Qur\'aana guutuu','bog: Qur\'aanka oo dhan')]];
  const num=n=>L==='ar'?AR(n):String(n);
  function beads(n,cls){let h='';for(let i=0;i<n;i++)h+=`<i style="animation-delay:${RM?0:Math.min(i*(n>40?4:n>8?45:120),1500)}ms"></i>`;G.className='wk-fg '+cls;G.innerHTML=h}
  function count(to,ms){if(RM){Nn.textContent=num(to);return}const t0=performance.now(),from=+Nn.dataset.v||0;(function f(t){if(!alive())return;const p=Math.min(1,(t-t0)/ms),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));Nn.textContent=num(v);Nn.dataset.v=v;if(p<1)requestAnimationFrame(f)})(t0)}
- function rise(n){const pts=[];for(let i=0;i<=24;i++){const x=i/24*300,y=62-Math.pow(i/24,1.4)*(n===1?2:n===7?14:n===30?30:52);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}P.setAttribute('d',pts.join(' '))}
+ function rise(n){const pts=[];for(let i=0;i<=24;i++){const x=i/24*300,y=62-Math.pow(i/24,1.4)*(n<=2?2:n<=14?14:n<=60?30:52);pts.push((i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1))}P.setAttribute('d',pts.join(' '))}
  const step=i=>{if(!alive())return;if(i>=scenes.length){$('wkFilm').classList.add('end');vib([10,40,10]);return}const[n,k,u]=scenes[i];
-  $('wkFilm').classList.remove('wk-go');void G.offsetWidth;$('wkFilm').classList.add('wk-go');K.textContent=k;U.textContent=u;count(n,n===1?300:n===365?2200:1200);beads(n,n===365?'yr':n===30?'mo':'wk');rise(n);vib(8);
-  setTimeout(()=>step(i+1),RM?900:(n===365?3600:n===30?2800:2300))};
+  $('wkFilm').classList.remove('wk-go');void G.offsetWidth;$('wkFilm').classList.add('wk-go');K.textContent=k;U.textContent=u;count(n,n<=2?300:n>=604?2200:1200);beads(n,n>=604?'yr':n>=60?'mo':'wk');rise(n);vib(8);
+  setTimeout(()=>step(i+1),RM?900:(n>=604?3600:n>=60?2800:2300))};
  $('wfR').onclick=()=>steadyFilm();Hh.classList.remove('on');step(0)}
 let FILM=0;
 if(typeof R!=='undefined'&&R.todo){const _t2=R.todo;R.todo=function(){const r=_t2.apply(this,arguments);try{mountSteady()}catch(e){console.error(e)}try{mountNext()}catch(e){console.error(e)}return r}}

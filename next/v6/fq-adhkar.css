@@ -238,3 +238,27 @@ button.fz-arc:active{background:var(--card2);transform:scale(.96)}
 .fz-tap i{font-size:20px}.fz-tap:active{transform:scale(.98);background:#e3ece3}
 .fz-ar i{font-size:22px;-webkit-text-stroke:.6px currentColor}
 .fz-b{-webkit-text-stroke:.5px currentColor}
+
+/* ---- 8 Dec 2026: calmer header. Thin step line, ring counter with the number inside, one quiet "said today" line ---- */
+.fz-path{gap:3px}.fz-path button{height:44px;padding:20px 0}
+.fz-path i{height:4px;border-radius:0}.fz-path button:first-child i{border-radius:2px 0 0 2px}.fz-path button:last-child i{border-radius:0 2px 2px 0}
+.fz-path .cur i{background:var(--acc);box-shadow:none;transform:scaleY(1.75)}
+.fz-path .dn i{background:#9cbf9e}
+.fz-top{align-items:flex-start;gap:14px;margin-bottom:4px}
+.fz-lbl{text-align:start;padding-top:4px}
+.fz-lbl small{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.fz-lbl b{font-size:17px;font-weight:700;line-height:1.3;margin-top:4px;letter-spacing:-.01em}
+button.fz-arc{width:68px;height:68px;min-width:68px;padding:0;border-radius:50%;display:grid;place-items:center;position:relative}
+button.fz-arc:active{background:none;transform:scale(.94)}
+.fz-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fz-ring circle{fill:none;stroke-width:3.5}.fz-ring .tr{stroke:var(--line)}
+.fz-ring .pg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.2,1)}
+.fz-num{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;margin:0;color:var(--ink)}
+.fz-num b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.fz-num small{font-size:10.5px;font-weight:600;color:var(--sub);margin-top:3px}
+.fz-num .ph-check{font-size:26px;color:var(--acc)}
+.fz-card.done .fz-ring .pg{stroke:var(--acc)}
+.fz-card.done button.fz-arc{background:var(--accT)}
+.fz-cnt{gap:8px}.fz-un{width:36px;height:36px;font-size:16px;margin-top:16px}
+.fz-aj{display:flex;align-items:center;gap:6px;background:none;padding:0;margin:0 0 10px;width:auto;border-radius:0;font-size:12.5px;color:var(--sub);font-weight:500;justify-content:flex-start}
+.fz-aj[hidden]{display:none}.fz-aj .ph-check{color:var(--acc);font-size:13px}
