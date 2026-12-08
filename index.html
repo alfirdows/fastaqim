@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-07.0e90221caa">
+<meta name="fq-build" content="2026-12-08.7085d7593d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -2196,16 +2196,18 @@ function pinNew(title,cb){pinPad(title,T('Choose a 4-digit PIN','اختر رمز
 function inSheet(title,ph,val,cb,type){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(title)}</h1>${XB}</div><input class="inp" id="fiI" type="${type||'text'}" maxlength="${type==='email'?120:40}" dir="auto" autocomplete="off" placeholder="${esc(ph)}" value="${esc(val||'')}"><button class="big" id="fiGo">${T('Next','التالي')}</button>`);
  const go2=()=>{const n=$('fiI').value.trim();if(!n||(type==='email'&&!/\S+@\S+\.\S+/.test(n))){$('fiI').focus();return}cb(n)};$('fiGo').onclick=go2;$('fiI').onkeydown=e=>{if(e.key==='Enter')go2()};setTimeout(()=>$('fiI').focus(),250)}
 function famConfirm(title,body,yes,cb){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(title)}</h1>${XB}</div><p class="note">${esc(body)}</p><button class="dang" id="fcY">${esc(yes)}</button><button class="rzo" data-x>${T('Cancel','إلغاء')}</button>`);$$('#sh [data-x]').forEach(b=>b.onclick=closeSheet);$('fcY').onclick=cb}
+/* only the schedule part of a saved plan (same as the database's fam_sched_of) */
+function famSchedOf(st){const v=st&&st.v6&&st.v6.state||{},l=v.life||{},w=v.wk||{};return {sch:l.sch||[],fam:l.fam||[],me:v.vp&&v.vp.me,wk:{ov:w.ov||{},off:w.off||{}}}}
 /* owner side: More, Family */
 const PF6={rows:null,code:null};
-async function pfLoad(){const sb=await FQA.sb(),u=FQA.user();const {data,error}=await sb.from('fastaqim_profiles').select('id,name,transfer_email').eq('owner',u.id).order('created_at');if(error)throw error;PF6.rows=data||[];
+async function pfLoad(){const sb=await FQA.sb(),u=FQA.user();const {data,error}=await sb.from('fastaqim_profiles').select('id,name,transfer_email,role').eq('owner',u.id).order('created_at');if(error)throw error;PF6.rows=data||[];
  if(PF6.rows.length){try{const r=await sb.rpc('family_code');PF6.code=r.data||null}catch(e){}}}
 async function famSheet(){const u=window.FQA&&FQA.user();
  if(!u){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Family','العائلة')}</h1>${XB}</div><p class="note">${T('Sign in to add family profiles. Each person gets their own plan and a 4-digit PIN.','سجّل الدخول لإضافة ملفات العائلة. لكل شخص خطته الخاصة ورمز من 4 أرقام.')}</p><button class="big" id="fsIn">${T('Sign in','تسجيل الدخول')}</button>`);$('fsIn').onclick=acctSheet;return}
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Family','العائلة')}</h1>${XB}</div><p class="rload">${T('Loading…','جارٍ التحميل…')}</p>`);
  try{await pfLoad()}catch(e){famErr();closeSheet();return}const R6=PF6.rows;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Family','العائلة')}</h1>${XB}</div>
-  ${R6.length?`<div class="gl">${R6.map(r=>`<button data-pf="${r.id}"><span class="ic c-a"><i class="ph ph-user"></i></span><span class="tx"><b dir="auto">${esc(r.name)}</b>${r.transfer_email?`<small>${T('Waiting for','بانتظار')} ${esc(r.transfer_email)}</small>`:''}</span><i class="ph ph-caret-right cv flip"></i></button>`).join('')}</div>`:`<p class="note">${T('Add a profile for each person. They get their own plan, and sign in on their own phone with the family code and their PIN.','أضف ملفًا لكل شخص. لكل منهم خطته، ويدخل من هاتفه برمز العائلة ورمزه الخاص.')}</p>`}
+  ${R6.length?`<div class="gl">${R6.map(r=>`<button data-pf="${r.id}"><span class="ic c-a"><i class="ph ph-user"></i></span><span class="tx"><b dir="auto">${esc(r.name)}</b>${r.role==='carer'?`<small>${T('Caregiver · can view schedules','مُرافق · يرى الجداول')}</small>`:''}${r.transfer_email?`<small>${T('Waiting for','بانتظار')} ${esc(r.transfer_email)}</small>`:''}</span><i class="ph ph-caret-right cv flip"></i></button>`).join('')}</div>`:`<p class="note">${T('Add a profile for each person. They get their own plan, and sign in on their own phone with the family code and their PIN.','أضف ملفًا لكل شخص. لكل منهم خطته، ويدخل من هاتفه برمز العائلة ورمزه الخاص.')}</p>`}
   ${R6.length&&PF6.code?`<div class="fcode"><small>${T('Family code','رمز العائلة')}</small><b dir="ltr" class="notranslate">${fmtCode(PF6.code)}</b><div><button class="chip" id="fcCp"><i class="ph ph-copy"></i> ${T('Copy','نسخ')}</button><button class="chip" id="fcNw">${T('New code','رمز جديد')}</button></div><p>${T('Family members sign in on their own phone with this code and their own PIN. They never use your email or password.','يدخل أفراد العائلة من هواتفهم بهذا الرمز ورمزهم الخاص، ولا يستخدمون بريدك أو كلمة مرورك أبدًا.')}</p></div>`:''}
   <button class="big" id="pfAdd"><i class="ph ph-plus"></i> ${T('Add profile','أضف ملفًا')}</button>`);
  $$('#sh [data-pf]').forEach(b=>b.onclick=()=>pfManage(b.dataset.pf));
@@ -2217,12 +2219,17 @@ async function famSheet(){const u=window.FQA&&FQA.user();
 function pfManage(id){const r=(PF6.rows||[]).find(x=>x.id===id);if(!r)return;
  const upd=async o=>{try{const sb=await FQA.sb();const {error}=await sb.from('fastaqim_profiles').update(o).eq('id',id);if(error)throw error;toast(T('Saved','تم الحفظ'));famSheet()}catch(e){famErr()}};
  openSheet(`<div class="hd sub"><button class="ib" id="pmB" aria-label="${T('Back','رجوع')}"><i class="ph ph-caret-left flip"></i></button><h1 dir="auto">${esc(r.name)}</h1>${XB}</div>
-  <button class="big" id="pmO"><i class="ph ph-pencil-simple"></i> ${T('Open their plan','افتح خطته')}</button>
+  <button class="big" id="pmV"><i class="ph ph-calendar-dots"></i> ${T('View their schedule','اعرض جدوله')}</button>
+  <div class="gl" style="margin-top:12px"><button id="pmO"><span class="ic c-a"><i class="ph ph-pencil-simple"></i></span><span class="tx"><b>${T('Edit their plan','عدّل خطته')}</b><small>${T('Opens their plan on this phone until you tap Back','تُفتح خطته على هذا الهاتف حتى تضغط رجوع')}</small></span><i class="ph ph-caret-right cv flip"></i></button>
+  <button id="pmC" role="switch" aria-checked="${r.role==='carer'}"><span class="ic c-a"><i class="ph ph-eye"></i></span><span class="tx"><b>${T('Caregiver','مُرافق')}</b><small>${T('Can tap to view each person\'s schedule. View only.','يستطيع عرض جدول كل شخص عند الضغط. للعرض فقط.')}</small></span><span class="pt-box" style="${r.role==='carer'?'background:var(--gold);border-color:var(--gold)':''}">${r.role==='carer'?'<i class="ph ph-check"></i>':''}</span></button></div>
   <div class="gl" style="margin-top:12px"><button id="pmR"><span class="ic c-a"><i class="ph ph-textbox"></i></span><span class="tx"><b>${T('Rename','إعادة التسمية')}</b></span><i class="ph ph-caret-right cv flip"></i></button>
   <button id="pmP"><span class="ic c-a"><i class="ph ph-lock-key"></i></span><span class="tx"><b>${T('Reset PIN','إعادة تعيين الرمز')}</b></span><i class="ph ph-caret-right cv flip"></i></button>
   <button id="pmM"><span class="ic c-a"><i class="ph ph-paper-plane-tilt"></i></span><span class="tx"><b>${T('Move to own account','انقل إلى حساب خاص')}</b>${r.transfer_email?`<small>${T('Waiting for','بانتظار')} ${esc(r.transfer_email)}</small>`:''}</span><i class="ph ph-caret-right cv flip"></i></button></div>
   <button class="dang" id="pmD">${T('Delete profile','احذف الملف')}</button>`);
  $('pmB').onclick=famSheet;
+ $('pmV').onclick=async()=>{try{const sb=await FQA.sb();const {data,error}=await sb.from('fastaqim_profiles').select('name,state').eq('id',id).maybeSingle();if(error||!data)throw error;
+  window.FQPT&&FQPT.open({name:data.name,sched:famSchedOf(data.state),compare:true,edit:()=>famEnter({k:'pf',id,name:data.name},data.state)})}catch(e){famErr()}};
+ $('pmC').onclick=()=>{r.role=r.role==='carer'?'member':'carer';upd({role:r.role})};
  $('pmO').onclick=async()=>{try{const sb=await FQA.sb();const {data,error}=await sb.from('fastaqim_profiles').select('name,state').eq('id',id).maybeSingle();if(error||!data)throw error;famEnter({k:'pf',id,name:data.name},data.state)}catch(e){famErr()}};
  $('pmR').onclick=()=>inSheet(T('Rename','إعادة التسمية'),T('Profile name','اسم الملف'),r.name,n=>upd({name:n}));
  $('pmP').onclick=()=>pinNew(r.name,async pin=>{try{const sb=await FQA.sb();const {error}=await sb.rpc('set_profile_pin',{p_id:id,p_pin:pin});if(error)throw error;toast(T('Saved','تم الحفظ'))}catch(e){famErr()}});
@@ -2245,19 +2252,20 @@ function famSignIn(){openSheet(`<div class="hd sub"><span style="width:44px"></s
   $$('#sh [data-fp]').forEach(b=>b.onclick=()=>{const r=data.find(x=>x.id===b.dataset.fp);
    pinPad(r.name,T('Enter your PIN','أدخل رمزك'),async(pin,api)=>{let res=null;try{const sb=await FQA.sb();const q=await sb.rpc('family_login',{p_code:code,p_id:r.id,p_pin:pin});if(q.error)throw q.error;res=q.data}catch(e){api.err(T("Couldn't connect. Check your internet.",'تعذّر الاتصال. تحقّق من الإنترنت.'));return}
     if(!res||!res.ok){api.err(res&&res.err==='locked'?T('Too many tries. Wait 15 minutes or ask the account owner.','محاولات كثيرة. انتظر 15 دقيقة أو اسأل صاحب الحساب.'):res&&res.err==='pin'?T('Wrong PIN.','رمز خاطئ.')+' '+T(res.left+' tries left','المحاولات المتبقية: '+AR(res.left)):T('Code not found. Check it with the account owner.','الرمز غير موجود. تحقّق منه مع صاحب الحساب.'));return}
-    try{const sb=await FQA.sb();const q=await sb.rpc('fam_get',{p_token:res.token});if(q.error||!q.data)throw q.error;famEnter({k:'fam',token:res.token,id:q.data.id,name:q.data.name},q.data.state)}catch(e){api.err(T("Couldn't connect. Check your internet.",'تعذّر الاتصال. تحقّق من الإنترنت.'))}},
+    try{const sb=await FQA.sb();const q=await sb.rpc('fam_get',{p_token:res.token});if(q.error||!q.data)throw q.error;famEnter({k:'fam',token:res.token,id:q.data.id,name:q.data.name,role:q.data.role||'member'},q.data.state)}catch(e){api.err(T("Couldn't connect. Check your internet.",'تعذّر الاتصال. تحقّق من الإنترنت.'))}},
     `<p class="pnf">${T('Forgot your PIN? Ask the account owner.','نسيت رمزك؟ اسأل صاحب الحساب.')}</p>`)})}}
 /* account row, banner and More row */
 function famBadge(){if(!ACT6)return;const b=$('mAcct');if(b)b.querySelector('.tx').innerHTML=`<b dir="auto">${esc(ACT6.name)}</b><small>${ACT6.k==='fam'?T('Signed in with the family code','داخل برمز العائلة'):T('Editing this family profile','تعدّل هذا الملف العائلي')}</small>`}
-function famActSheet(){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1 dir="auto">${esc(ACT6.name)}</h1>${XB}</div><p class="note">${ACT6.k==='fam'?T('Signed in with the family code. Your plan is saved to your family profile.','داخل برمز العائلة. تُحفظ خطتك في ملفك العائلي.'):T('You are editing this family profile. Changes save to it.','أنت تعدّل هذا الملف العائلي، وتُحفظ التغييرات فيه.')}</p><button class="big" id="faB">${ACT6.k==='fam'?T('Sign out','تسجيل الخروج'):T('Back to my plan','العودة إلى خطتي')}</button>`);$('faB').onclick=()=>famLeave(false)}
+function famActSheet(){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1 dir="auto">${esc(ACT6.name)}</h1>${XB}</div><p class="note">${ACT6.k==='fam'?T('Signed in with the family code. Your plan is saved to your family profile.','داخل برمز العائلة. تُحفظ خطتك في ملفك العائلي.'):T('You are editing this family profile. Changes save to it.','أنت تعدّل هذا الملف العائلي، وتُحفظ التغييرات فيه.')}</p>${ACT6.role==='carer'?`<button class="big" id="faS"><i class="ph ph-calendar-dots"></i> ${T('Family schedules','جداول العائلة')}</button>`:''}<button class="${ACT6.role==='carer'?'rzo':'big'}" id="faB">${ACT6.k==='fam'?T('Sign out','تسجيل الخروج'):T('Back to my plan','العودة إلى خطتي')}</button>`);$('faB').onclick=()=>famLeave(false);if($('faS'))$('faS').onclick=()=>window.FQPT&&FQPT.carerList(ACT6.token)}
+function famCarerRow(){const g=$('mFamG');if(!g||!ACT6||ACT6.k!=='fam')return;const on=ACT6.role==='carer';g.hidden=!on;if(on&&!$('mFamS')){g.innerHTML=`<button id="mFamS"><span class="ic c-a"><i class="ph ph-calendar-dots"></i></span><span class="tx"><b>${T('Family schedules','جداول العائلة')}</b><small>${T('Tap a name to view. View only.','اضغط اسمًا للعرض. للعرض فقط.')}</small></span><i class="ph ph-caret-right cv flip"></i></button>`;$('mFamS').onclick=()=>window.FQPT&&FQPT.carerList(ACT6.token)}}
 if(ACT6){
  syncSoon=function(){clearTimeout(SY.t);SY.t=setTimeout(()=>famPush(false),1500)};syPull=async function(){};syBadge=famBadge;acctSheet=famActSheet;
  if(!S.name){S.name=ACT6.name;save()}
  document.body.insertAdjacentHTML('afterbegin',`<div class="fambar" id="famBar"><i class="ph ph-user"></i><span dir="auto">${ACT6.k==='fam'?esc(ACT6.name):T('Editing','تعديل')+' <b>'+esc(ACT6.name)+'</b>'}</span><button id="famBk">${ACT6.k==='fam'?T('Sign out','خروج'):T('Back to my plan','العودة إلى خطتي')}</button></div>`);document.documentElement.classList.add('famon');
  $('famBk').onclick=()=>famLeave(false);if($('mAcct'))$('mAcct').onclick=famActSheet;famBadge();
- if(ACT6.k==='fam')FQA.sb().then(async sb=>{const q=await sb.rpc('fam_get',{p_token:ACT6.token});if(!q.error&&!q.data)famLeave(true)}).catch(()=>{});
+ if(ACT6.k==='fam')FQA.sb().then(async sb=>{const q=await sb.rpc('fam_get',{p_token:ACT6.token});if(!q.error&&!q.data)famLeave(true);else if(q.data){const ro=q.data.role||'member';if(ro!==ACT6.role){ACT6.role=ro;localStorage.setItem(ACTK,JSON.stringify(ACT6))}famCarerRow()}}).catch(()=>{});
  setTimeout(()=>famPush(false),2500)}
-{const acct=$('mAcct');if(acct&&!$('mFam')){acct.closest('.gl').insertAdjacentHTML('afterend',`<div class="gl" id="mFamG"${ACT6?' hidden':''}><button id="mFam"><span class="ic c-a"><i class="ph ph-users-three"></i></span><span class="tx"><b>${T('Family','العائلة')}</b><small>${T('Profiles with their own PIN','ملفات برمز خاص لكل شخص')}</small></span><i class="ph ph-caret-right cv flip"></i></button></div>`);$('mFam').onclick=famSheet}}
+{const acct=$('mAcct');if(acct&&!$('mFam')){acct.closest('.gl').insertAdjacentHTML('afterend',`<div class="gl" id="mFamG"${ACT6?' hidden':''}><button id="mFam"><span class="ic c-a"><i class="ph ph-users-three"></i></span><span class="tx"><b>${T('Family','العائلة')}</b><small>${T('Profiles with their own PIN','ملفات برمز خاص لكل شخص')}</small></span><i class="ph ph-caret-right cv flip"></i></button></div>`);$('mFam').onclick=famSheet}if(ACT6)setTimeout(famCarerRow,0)}
 if(!ACT6){const _as=acctSheet;acctSheet=function(){const r=_as.apply(this,arguments);try{if(!(window.FQA&&FQA.user())){const sh=$('sh');if(sh&&!$('acFam'))sh.insertAdjacentHTML('beforeend',`<button class="rzo" id="acFam"><i class="ph ph-users-three"></i> ${T('Family sign in (code and PIN)','دخول العائلة (رمز ورقم سري)')}</button>`);if($('acFam'))$('acFam').onclick=famSignIn}}catch(e){}return r};if($('mAcct'))$('mAcct').onclick=acctSheet;
  if(window.FQA&&!P.has('nosync'))FQA.on(u=>{if(u)setTimeout(famClaimCheck,1500)})}
 
@@ -2456,6 +2464,8 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-offline.js?v=e9fd096a2c" defer></script>
 <link rel="stylesheet" href="fq-week.css?v=c518745873">
 <script src="fq-week.js?v=85c4a6dd2d" defer></script>
+<link rel="stylesheet" href="fq-portal.css?v=bffa705cc0">
+<script src="fq-portal.js?v=a59e782e9d" defer></script>
 <link rel="stylesheet" href="fq-coach.css?v=30b34b8df9">
 <script src="fq-coach.js?v=57604a616b" defer></script>
 <link rel="stylesheet" href="fq-quick.css?v=c5dd3e6905">

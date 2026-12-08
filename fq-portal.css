@@ -1,0 +1,48 @@
+/* Fastaqim "Family portals" (8 Dec 2026)  (c) Fastaqim, all rights reserved. */
+.pt{padding:0 2px 10px}
+.pt-who{display:flex;align-items:center;gap:7px;margin:-2px 2px 12px;color:var(--sub);font-size:13.5px}
+.pt-who i{color:var(--gold)}
+/* days: square tiles, never pills */
+.pt-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 14px}
+.pt-d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;padding:6px 0 9px;transition:border-color .15s,background .15s,transform .1s}
+.pt-d:active{transform:scale(.96)}
+.pt-d small{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pt-d b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.pt-d.on{border-color:var(--acc);background:var(--accT)}
+.pt-d.on small{color:var(--acc)}
+.pt-dot{position:absolute;bottom:6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:2px;background:transparent}
+.pt-dot.on{background:var(--gold)}
+/* compare: a full-width row with a square box */
+.pt-cmp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px;text-align:start;font:inherit;color:var(--ink);margin:0 0 14px}
+.pt-cmp.on{border-color:var(--gold);background:var(--goldT)}
+.pt-box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--sub);display:grid;place-items:center;color:#fff}
+.pt-cmp.on .pt-box{background:var(--gold);border-color:var(--gold)}
+.pt-ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pt-ct b{font-size:15.5px}
+.pt-ct small{font-size:12.5px;color:var(--sub);line-height:1.35}
+/* the day */
+.pt-list{display:flex;flex-direction:column;gap:7px}
+.pt-it{position:relative;display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 11px 15px;overflow:hidden}
+.pt-it::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--vc,var(--acc))}
+.pt-tm{flex:none;width:68px;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.35}
+.pt-tm small{font-weight:500;color:var(--sub);font-size:12px}
+.pt-bd{display:flex;flex-direction:column;gap:3px;min-width:0;justify-content:center}
+.pt-bd b{font-size:15.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.pt-ov{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--gold);font-weight:600}
+.pt-cl{border-color:var(--gold)}
+.pt-me{background:transparent;border:1.5px dashed var(--gold);margin-inline-start:22px}
+.pt-me::before{display:none}
+.pt-me b{font-weight:500;color:var(--sub)}
+.pt-tag{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.pt-gap{margin:0;padding:6px 4px 6px 15px;font-size:12.5px;color:#8f8b82;border-inline-start:2px dotted var(--line);margin-inline-start:6px}
+.pt-sal{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:12.5px;color:var(--gold);font-weight:600}
+.pt-sal::after{content:"";flex:1;height:1px;background:var(--gl,rgba(184,149,90,.28))}
+.pt-sal em{font-style:normal;font-weight:500;color:var(--sub);order:3}
+.pt-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 10px;color:var(--sub);text-align:center}
+.pt-empty i{color:var(--line)}
+.pt-empty p{margin:0;font-size:15px}
+.pt .big{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px}
+.pt-foot{margin:14px 4px 0;font-size:12px;color:var(--sub);text-align:center;line-height:1.4}
+@media (max-width:350px){.pt-days{gap:4px}.pt-d{min-height:56px}.pt-tm{width:60px}}
+.gl button .pt-box{flex:0 0 26px;width:26px;height:26px;min-width:0;padding:0;border-radius:8px;margin-inline-start:auto}
+.gl .pt-box i{color:#fff;font-size:16px}
