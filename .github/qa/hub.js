@@ -9,7 +9,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
   if(fs.existsSync(f))r.fulfill({body:fs.readFileSync(f),contentType:MT[path.extname(f)]||'application/octet-stream'});else r.fulfill({status:404,body:''})});
  if(process.env.STANDALONE)await c.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});const m=matchMedia;window.matchMedia=q=>/standalone/.test(q)?{matches:true,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}}:m(q)});
- const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('crash',()=>console.log('PAGE CRASHED (engine) after: '+errs.join(' | ')));p.on('console',m=>{if(m.type()==='error')console.log('console error: '+m.text().slice(0,300))});
  await p.clock.install({time:new Date('2026-12-01T18:45:00-08:00')});
  await p.goto('http://fq.test'+BASE+'?wz=1'+(LQ?'&'+LQ:'')+'#home');await p.waitForTimeout(1800);
  const shot=n=>p.screenshot({path:path.join(OUT,n+'.png')});
