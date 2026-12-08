@@ -269,7 +269,7 @@ const DZ=[
 const dzName=d=>L==='ar'?(d.en[1]||d.en[0]):(LI===0&&d.en[2])?d.en[2]:(LI===1&&d.en[3])?d.en[3]:d.en[0];
 st.dg=st.dg||{};
 function dzCtx(id){const d=DZ.find(x=>x.id===id);if(!d||id==='free')return null;return{key:'tbd.'+id,dz:id,title:dzName(d),phrase:d.ar,au:d.au,goal:st.dg[id]!=null?st.dg[id]:33}}
-function setGoal(g){if(ctx){ctx.goal=g;if(ctx.key==='salF')st.salGoal=g;else if(ctx.dz)st.dg[ctx.dz]=g}else st.goal=g;saveSt();paintGoal();paintCount(getN())}
+function setGoal(g){if(ctx){ctx.goal=g;if(ctx.key==='salF'){st.salGoal=g;if(g>0){S.gn=S.gn||{};S.gn.salGoal=g;save()}}else if(ctx.dz)st.dg[ctx.dz]=g}else st.goal=g;saveSt();paintGoal();paintCount(getN())}
 function strongAt(n){const g=goal();if(n<=0)return false;if(g===100){const w=((n-1)%100)+1;return w===33||w===66||w===100}if(g===0)return n%33===0||n%100===0;return n%33===0}
 function curTab(){const a=document.querySelector('#tab a.on');return a?a.dataset.tab:'home'}
 function count(){
@@ -371,7 +371,7 @@ function paintMat(){document.getElementById('tbMatI').src=beadImg(st.mat,0,72);d
 function paintCount(n,bump){const ub=document.getElementById('tbUndo');if(ub)ub.disabled=!n;
   const g=goal(),b=document.getElementById('tbN');if(!b)return;b.textContent=AR(n);
   const within=g>0?(n>0?((n-1)%g)+1:0):n,round=g>0?Math.max(1,Math.ceil(n/g)):0;
-  document.getElementById('tbOf').textContent=g>0?TX(`${within} of ${g} · Round ${round}`,`${AR(within)} من ${AR(g)} · الجولة ${AR(round)}`,`${within} keessaa ${g} · Marsaa ${round}`,`${within} ka mid ah ${g} · Wareeg ${round}`):TX('No goal','بلا هدف','Galma malee','Hadaf la\'aan');
+  document.getElementById('tbOf').textContent=g>0?TX(`${within.toLocaleString('en-US')} of ${g.toLocaleString('en-US')} · Round ${round}`,`${AR(within)} من ${AR(g)} · الجولة ${AR(round)}`,`${within} keessaa ${g} · Marsaa ${round}`,`${within} ka mid ah ${g} · Wareeg ${round}`):TX('No goal','بلا هدف','Galma malee','Hadaf la\'aan');
   document.getElementById('tbPr').style.width=(g>0?within/g*100:0)+'%';paintAu();
   document.getElementById('tbCn').classList.toggle('nog',!(g>0));
   if(bump){b.classList.remove('bp');void b.offsetWidth;b.classList.add('bp')}
@@ -670,7 +670,7 @@ const tb=document.getElementById('tsbBtn');if(tb)tb.onclick=()=>tasbihPlus(null)
 
 /* ---------- Friday salawat (local day) ---------- */
 const SAL_AR=['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ،','كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ،','إِنَّكَ حَمِيدٌ مَجِيدٌ،','اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ،','كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ،','إِنَّكَ حَمِيدٌ مَجِيدٌ'];
-function salCtx(){return{key:'salF',title:TX('Salawat on the Prophet ﷺ','الصلاة على النبي ﷺ','Salawaata Nabiyyii ﷺ','Salawaadka Nabiga ﷺ'),phrase:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',goal:st.salGoal!=null?st.salGoal:0}}
+function salCtx(){return{key:'salF',title:TX('Salawat on the Prophet ﷺ','الصلاة على النبي ﷺ','Salawaata Nabiyyii ﷺ','Salawaadka Nabiga ﷺ'),phrase:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',goal:(S.gn&&S.gn.salGoal)||500}}
 function friday(){
   const sec=document.getElementById('s-dhikr');if(!sec)return;let c=document.getElementById('frC');
   const isFri=NOW().getDay()===5||new URLSearchParams(location.search).get('fri')==='1';
