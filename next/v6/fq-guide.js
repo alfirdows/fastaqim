@@ -137,7 +137,7 @@ const TAYAM=[
 
 /* chapters */
 const CH=[
- {id:'how',ic:'ph-list-numbers',g:'s',t:['How to pray, step by step','صفة الصلاة خطوة بخطوة'],i:['Do it the way he ﷺ did. Tap a step to open it.','كما كان يصلي ﷺ. اضغط على الخطوة لفتحها.'],L:STEPS},
+ {id:'how',ic:'ph-list-numbers',g:'s',t:['How to pray, step by step','صفة الصلاة خطوة بخطوة'],i:['Pray the way the Prophet ﷺ prayed. Tap a step to open it.','كما كان يصلي ﷺ. اضغط على الخطوة لفتحها.'],L:STEPS},
  {id:'shurut',ic:'ph-check-square-offset',g:'s',t:['Conditions (shurut)','شروط الصلاة'],i:['9 things needed before salah starts. Without one, it is not valid.','تسعة أمور قبل الدخول في الصلاة، لا تصح بدون أحدها.'],L:SHURUT,school:1},
  {id:'arkan',ic:'ph-columns',g:'s',t:['Pillars (arkan)','أركان الصلاة'],i:['14 parts of salah. Missing one, even by mistake, must be made up.','أربعة عشر ركنًا، لا تسقط عمدًا ولا سهوًا.'],L:ARKAN,school:1},
  {id:'wajibat',ic:'ph-list-checks',g:'s',t:['Required acts (wajibat)','واجبات الصلاة'],i:['8 acts. Left on purpose, the salah breaks. Forgotten, two sujud as-sahw cover it.','ثمانية واجبات، تبطل الصلاة بتركها عمدًا، ويجبرها سجود السهو إن تُركت سهوًا.'],L:WAJIBAT,school:1},

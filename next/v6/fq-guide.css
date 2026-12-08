@@ -71,3 +71,4 @@ html[lang=ar] .gd-gh,[dir=rtl] .gd-gh{letter-spacing:0}
 /* all sheets: the sticky title backdrop (.hd:before, 16px wider each side) made long sheets scroll 16px sideways once scrolled (Learn too) */
 #sh{overflow-x:hidden}
 .gd-b>.gd-ss:first-child{border-top:0;margin-top:0}
+#sh [class^="gd-"] .saw{font-size:1.45em;vertical-align:-.18em;line-height:0}
