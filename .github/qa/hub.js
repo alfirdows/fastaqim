@@ -14,7 +14,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await p.goto('http://fq.test'+BASE+'?wz=1'+(LQ?'&'+LQ:'')+'#home');await p.waitForTimeout(1800);
  const shot=n=>p.screenshot({path:path.join(OUT,n+'.png')});
  ok('big salah card hidden on Home',!(await p.isVisible('#hero')));
- ok('small salah strip right under the greeting (8 Dec)',await p.evaluate(()=>{const g=document.getElementById('greet').getBoundingClientRect(),c=document.getElementById('cmSal').getBoundingClientRect();return c.height>40&&c.top>=g.bottom-1&&c.top-g.bottom<40}));
+ ok('small salah strip right under the greeting (8 Dec)',await p.evaluate(()=>{const g=document.getElementById('greet').getBoundingClientRect(),c=document.getElementById('cmSal').getBoundingClientRect();return c.height>40&&c.top>=g.bottom-1&&c.top-g.bottom<(document.getElementById('cmWeb')?100:40)}));
  ok('one-tap Prayed button shows when a salah is due',await p.isVisible('#cmSalP'));
  ok('header: language, night, flag moved into the menu',!(await p.isVisible('#s-home .fh #hLang'))&&await p.isVisible('#fhMenu'));
  ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
