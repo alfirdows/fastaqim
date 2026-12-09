@@ -126,7 +126,8 @@ html.dark .cont .go{color:#08251d}
 .tr .tx{flex:1;min-width:0}.tr .tx b{font-weight:550;display:block}.tr .tx small{color:var(--sub);font-size:12.5px}
 .tr.dn .tx b{text-decoration:line-through;color:var(--sub)}
 .pri{width:8px;height:8px;border-radius:50%;flex:none}
-.qa{display:flex;gap:8px;margin-bottom:12px}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.qa>input{flex:1 1 0}.qa>.qaw{order:9;flex:0 0 100%;margin:0}.qa>.qaw-n{order:10;flex:0 0 100%;margin:0 2px}
+.qaw{display:flex;gap:8px;margin:0 0 12px;align-items:stretch}.qa .qaw-x,.qaw-x{width:44px!important;height:44px!important;border-radius:12px!important;flex:none;background:var(--card);color:var(--mut,#777);font-size:18px;border:1.5px solid var(--line);border-radius:12px}.qaw-f{position:relative;flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 15px Inter,Plex,sans-serif;overflow:hidden}.qaw-f i{font-size:20px;color:var(--acc);flex:none}.qaw-f span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qaw-f.set{border-color:var(--acc)}.qaw-f input,.qa .qaw-f input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;border:0!important;margin:0!important;padding:0!important;font-size:16px!important;-webkit-appearance:none;appearance:none;min-width:0;flex:none}.qaw-x{flex:none;width:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--mut,#777);font-size:18px;display:grid;place-items:center}.qaw-x[hidden],.qaw-n[hidden]{display:none!important}.qaw-n{margin:-4px 2px 12px;font-size:13px;color:var(--mut,#777)}
 .qa input{flex:1;height:52px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font:16px Inter,Plex,sans-serif;color:var(--ink);outline:none}
 .qa input:focus{border-color:var(--acc)}
 .qa button{width:52px;height:52px;border-radius:18px;border:0;background:var(--acc);color:#fff;font-size:24px;display:grid;place-items:center}
@@ -969,7 +970,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 <section class="scr" id="s-todo">
  <div class="hd"><h1 data-t="To-do|المهام"></h1></div>
  <div class="en" id="en"></div>
- <form class="qa" id="qa"><input id="qaIn" autocomplete="off"><button aria-label="Add"><i class="ph ph-plus"></i></button></form>
+ <form class="qa" id="qa"><input id="qaIn" autocomplete="off"><button aria-label="Add"><i class="ph ph-plus"></i></button><div class="qaw" id="qaW"><label class="qaw-f"><i class="ph ph-calendar-blank"></i><span id="qaDl"></span><input type="date" id="qaD" aria-label="Day"></label><label class="qaw-f"><i class="ph ph-alarm"></i><span id="qaTl"></span><input type="time" id="qaT" aria-label="Time"></label><button type="button" class="qaw-x" id="qaX" hidden><i class="ph ph-x"></i></button></div><p class="qaw-n" id="qaN" hidden></p></form>
  <div class="tk" id="tList"></div>
  <div class="sec"><h2 data-t="Done today|أُنجز اليوم"></h2></div>
  <div class="tk" id="tDone"></div>
@@ -1315,7 +1316,7 @@ function renderHero(){const now=NOW(),{next,prev}=salahState(now);$('hero').data
   <p class="nw-q">${T('The deed most beloved to Allah: salah at its time.','أحبّ العمل إلى الله: الصلاة على وقتها.')} <a href="https://sunnah.com/bukhari:527" target="_blank" rel="noopener">${T('Bukhari 527','البخاري ٥٢٧')}</a></p>`;
  const mk=$('hero').querySelector('[data-mk]');if(mk)mk.onclick=()=>salSheet(mk.dataset.mk)}
 
-const tTime=t=>{const m=/(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(t.due||'');if(!m||!/Today|اليوم/.test(t.due||''))return null;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
+const tTime=t=>{if(t.dt&&t.s!=null)return t.dt===dkey(NOW())?t.s:null;const m=/(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(t.due||'');if(!m||!/Today|اليوم/.test(t.due||''))return null;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
 function renderPath(){const now=NOW(),dk=dkey(now),day=S.salah[dk]||{},{next}=salahState(now),nm=now.getHours()*60+now.getMinutes();
  const it=SAL.map(x=>{const[h,m]=x[3].split(':').map(Number);return{k:'s',x,m:h*60+m}}).concat(S.tasks.map(t=>({k:'t',t,m:tTime(t)})).filter(o=>o.m!==null));
  it.sort((a,b)=>a.m-b.m);let html='',nowDone=false;
@@ -1505,10 +1506,21 @@ const SZ={s:T('5 min','٥ د'),m:T('15 min','١٥ د'),l:T('1 hr+','ساعة+')}
 function renderEn(){const e=S.energy||'';$('en').innerHTML=`<b>${T('Energy right now','طاقتك الآن')}</b>${[['low',T('Low','منخفضة')],['ok',T('Okay','متوسطة')],['high',T('High','عالية')]].map(([v,l])=>`<button data-en="${v}" class="${e===v?'on':''}">${l}</button>`).join('')}`;
  $$('#en [data-en]').forEach(b=>b.onclick=()=>{S.energy=S.energy===b.dataset.en?'':b.dataset.en;save();vib(8);R.todo()})}
 const enSort=L0=>{const e=S.energy,o={s:0,m:1,l:2};if(!e)return L0;return L0.slice().sort((a,b)=>e==='low'?o[a.sz||'m']-o[b.sz||'m']:e==='high'?o[b.sz||'m']-o[a.sz||'m']:0)};
-R.todo=()=>{renderEn();$('qaIn').placeholder=T('Add a task…','أضف مهمة…');
+R.todo=()=>{renderEn();$('qaIn').placeholder=T('Add a task…','أضف مهمة…');try{qaLab()}catch(e){}
  $('tList').innerHTML=S.tasks.length?(S.energy==='low'?`<p class="note" style="margin:0 0 8px">${T('Quick ones first.','السريعة أولًا.')}</p>`:S.energy==='high'?`<p class="note" style="margin:0 0 8px">${T('Big ones first, while you have the energy.','الكبيرة أولًا ما دامت طاقتك عالية.')}</p>`:'')+enSort(S.tasks).map(t=>taskRow(t)).join(''):`<p class="empty">${S.done.length?T('Nothing left. Well done!','لا شيء متبقٍ. أحسنت!'):T('No tasks yet. Type one above or tap the mic.','لا مهام بعد. اكتب مهمة أعلاه أو اضغط على الميكروفون.')}</p>`;
  $('tDone').innerHTML=S.done.length?S.done.map(t=>taskRow(t,1)).join(''):`<p class="empty">${T('Finished tasks show here','تظهر هنا المهام المنجزة')}</p>`;bindTasks($('tList'));bindTasks($('tDone'))};
-$('qa').onsubmit=e=>{e.preventDefault();const v=$('qaIn').value.trim();if(!v)return;const m=v.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);S.tasks.unshift({id:Date.now(),t:m?v.replace(m[0],'').trim():v,due:m?T('Today, '+m[1]+':'+(m[2]||'00')+' '+m[3].toUpperCase(),'اليوم'):T('Today','اليوم'),p:'m'});save();$('qaIn').value='';vib(10);R.todo()};
+const qaReset=()=>{const d=$('qaD'),t=$('qaT');if(d)d.value='';if(t)t.value='';qaLab()};
+function qaLab(){const d=$('qaD'),t=$('qaT');if(!d)return;const k=d.value,tk=dkey(NOW()),tm=new Date(NOW());tm.setDate(tm.getDate()+1);
+ $('qaDl').textContent=!k||k===tk?T('Today','اليوم'):k===dkey(tm)?T('Tomorrow','غدًا'):new Date(k+'T12:00').toLocaleDateString(L==='ar'?'ar':'en-US',{weekday:'short',month:'short',day:'numeric'});
+ $('qaTl').textContent=t.value?f12(t.value):T('Add time','أضف وقتًا');$('qaD').parentNode.classList.toggle('set',!!k&&k!==tk);t.parentNode.classList.toggle('set',!!t.value);
+ $('qaX').hidden=!(t.value||(k&&k!==tk));const n=$('qaN');n.hidden=!t.value;if(t.value)n.textContent=typeof pushState==='function'&&pushState()==='on'?T('You will get a reminder at this time.','سيصلك تذكير في هذا الوقت.'):T('Shows in your plan at this time. Turn on reminders in Settings to get a notification.','يظهر في خطتك في هذا الوقت. فعّل التذكيرات من الإعدادات ليصلك إشعار.')}
+if($('qaD')){$('qaD').onchange=qaLab;$('qaT').onchange=qaLab;$('qaT').oninput=qaLab;$('qaX').onclick=qaReset}
+$('qa').onsubmit=e=>{e.preventDefault();const v=$('qaIn').value.trim();if(!v)return;const m=v.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+ const dk=($('qaD')&&$('qaD').value)||dkey(NOW());let s=null;const tv=$('qaT')&&$('qaT').value;
+ if(tv){const[h,mi]=tv.split(':').map(Number);s=h*60+mi}else if(m){s=(+m[1]%12+(/pm/i.test(m[3])?12:0))*60+(+m[2]||0)}
+ const t={id:Date.now(),t:m&&!tv?v.replace(m[0],'').trim()||v:v,dt:dk,p:'m'};if(s!=null)t.s=s;
+ t.due=window.FQV&&FQV.due?FQV.due(dk,s,null):T('Today','اليوم')+(s!=null?', '+f12(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')):'');
+ S.tasks.unshift(t);save();$('qaIn').value='';vib(10);qaReset();R.todo();if(s!=null)toast(t.due)};
 
 /* ---------- more ---------- */
 /* salah this week: prayed (on time or made up) out of the prayers due so far; excused ones are not counted at all */
@@ -2029,6 +2041,8 @@ async function pushOn(){try{if(await Notification.requestPermission()!=='granted
   let sub=await r2.pushManager.getSubscription();if(!sub){const {key}=await (await fetch(PUSHFN+'?key=1')).json();sub=await r2.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(key)})}
   const sb=await FQA.sb(),u=FQA.user(),j=sub.toJSON();const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:u.id,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LX});if(error)throw error;
   S.pushOn=1;pushDevSet(1);save();await pushSyncNow(true);vib([10,30,10]);R.notif()}catch(e){console.warn('push',e);toast(T("Couldn't turn on reminders. Please try again.",'تعذّر تفعيل التذكيرات. حاول مجددًا.'))}}
+function sleepAt(d,isha,at){let m=21*60+30;try{if(window.FQWK&&FQWK.blocksOn){const b=FQWK.blocksOn(dkey(d)).find(x=>/^(sleep|نوم|النوم|rafuu|hurdo)/i.test(x.t||''));if(b)m=b.a-15}}catch(e){}
+ const[h,mi]=isha.split(':').map(Number);return at(d,'00:00',Math.max(m,h*60+mi+15))}
 function pushItems(){const n=S.notif||nDef(),out=[],now=Date.now(),on=k=>n.all&&n[k],url=location.pathname.replace(/index\.html$/,'');if(!n.all)return out;
  const at=(d,hm,add)=>{const[h,m]=hm.split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m+(add||0)).getTime()};
  for(let i=0;i<30;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);let P=null;
@@ -2036,7 +2050,7 @@ function pushItems(){const n=S.notif||nDef(),out=[],now=Date.now(),on=k=>n.all&&
   if(P)SAL.forEach(s=>{if(on('sal.'+s[0]))out.push({at:at(d,P[s[0]]),title:T('Time for '+s[1],'حان وقت '+s[2]),body:f12(P[s[0]]),tag:'sal-'+s[0]})});
   if(P&&on('zk.morning'))out.push({at:at(d,P.fajr,30),title:T('Morning adhkar','أذكار الصباح'),body:'',tag:'zk-m'});
   if(P&&on('zk.evening'))out.push({at:at(d,P.asr,30),title:T('Evening adhkar','أذكار المساء'),body:'',tag:'zk-e'});
-  if(P&&on('zk.sleep'))out.push({at:at(d,P.isha,15),title:T('Before sleep','أذكار النوم'),body:'',tag:'zk-s'});
+  if(P&&on('zk.sleep'))out.push({at:sleepAt(d,P.isha,at),title:T('Before sleep','أذكار النوم'),body:'',tag:'zk-s'});
   if(on('qu.vod'))out.push({at:at(d,'09:00'),title:T('Ayah of the day','آية اليوم'),body:'',tag:'vod'});
   if(on('qu.kh')&&S.kh.length)out.push({at:at(d,'20:00'),title:T("Today's khatmah portion",'ورد الختمة اليوم'),body:'',tag:'kh'});
   if(on('tk.plan'))out.push({at:at(d,'08:00'),title:T('Plan your day','خطّط يومك'),body:'',tag:'plan'});
@@ -2046,8 +2060,9 @@ function pushItems(){const n=S.notif||nDef(),out=[],now=Date.now(),on=k=>n.all&&
 let _psT=0;function pushSync(){clearTimeout(_psT);_psT=setTimeout(()=>pushSyncNow(false),4000)}
 async function pushSyncNow(force){try{if(pushState()!=='on')return;const items=pushItems(),h=JSON.stringify([LX,items.map(x=>[x.at,x.title])]),hk='fq5.pushH';let last={};try{last=JSON.parse(localStorage.getItem(hk)||'{}')}catch(e){}
   if(!force&&last.h===h&&Date.now()-(last.t||0)<864e5)return;const sb=await FQA.sb(),uid=FQA.user().id;
-  let {error}=await sb.from('push_queue').delete().eq('user_id',uid).eq('sent',false).eq('keep',false);if(error)throw error;
+  let {data:old,error}=await sb.from('push_queue').select('id').eq('user_id',uid).eq('sent',false).eq('keep',false).order('id',{ascending:false}).limit(1);if(error)throw error;const mx=old&&old[0]?old[0].id:0;
   for(let i=0;i<items.length;i+=200){({error}=await sb.from('push_queue').insert(items.slice(i,i+200).map(x=>({user_id:uid,at:new Date(x.at).toISOString(),title:x.title.slice(0,120),body:(x.body||'').slice(0,200),tag:x.tag,url:x.url,ref:(x.tag||'fq')+'.'+Math.round(x.at/60000).toString(36),keep:false}))));if(error)throw error}
+  if(mx){({error}=await sb.from('push_queue').delete().eq('user_id',uid).eq('sent',false).eq('keep',false).lte('id',mx));if(error)throw error}
   try{await sb.from('push_subs').update({plan_until:items.length?new Date(items[items.length-1].at).toISOString():null,lang:LX}).eq('user_id',uid)}catch(e){}
   localStorage.setItem(hk,JSON.stringify({h,t:Date.now()}))}catch(e){console.warn('pushSync',e)}}
 async function pushTest(){try{const sb=await FQA.sb(),u=FQA.user();const {error}=await sb.from('push_queue').insert({user_id:u.id,at:new Date(Date.now()+5000).toISOString(),title:'Fastaqim',body:T('Reminders are on for this phone','التذكيرات مفعّلة على هذا الهاتف'),tag:'test',url:location.pathname.replace(/index\.html$/,'')});if(error)throw error;toast(T('A test reminder will arrive in about a minute.','سيصل تذكير تجريبي خلال دقيقة تقريبًا.'))}catch(e){toast(T("Couldn't send. Check your internet and try again.",'تعذّر الإرسال. تحقق من الإنترنت وحاول مجددًا.'))}}

@@ -296,7 +296,7 @@ function undo(){const l=VP.last;if(!l)return;S.tasks=S.tasks.filter(t=>!l.add.in
 function rer(){try{R.todo&&R.todo()}catch(e){}try{R.home&&R.home()}catch(e){}try{R.fam&&$('s-fam')&&$('s-fam').classList.contains('on')&&R.fam()}catch(e){}}
 
 /* keep "Today / Tomorrow" labels true as days pass */
-function roll(){let ch=0;S.tasks.forEach(t=>{if(t.vp&&t.dt){const d=due(t.dt,t.s,t.du);if(d!==t.due){t.due=d;ch=1}}});if(ch)save()}
+function roll(){let ch=0;S.tasks.forEach(t=>{if(t.dt){const d=due(t.dt,t.s,t.du);if(d!==t.due){t.due=d;ch=1}}});if(ch)save()}
 
 /* ---------------- To-do: mic button + "Your day" line ---------------- */
 function dayCard(){const k=VPD||today(),items=busy(k).filter(x=>!x.sal),sl=salFor(k),n=NOW(),nm=n.getHours()*60+n.getMinutes(),isT=k===today();

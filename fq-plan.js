@@ -268,7 +268,7 @@ function extraPush(){const n=S.notif||(typeof nDef==='function'?nDef():{all:1}),
  if(onB&&window.FQWK)for(let i=0;i<14;i++){const d=new Date(NOW());d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const k=dkey(d),sd=(WK().sd[k]||{});let l=[];try{l=FQWK.blocksOn(k)}catch(e){}
   l.forEach(x=>{if(x.lay||salRx.test(x.t||'')||(sd[x.sid]||[]).includes('_d'))return;const at=d.getTime()+(x.a%1440)*60000;if(x.a>=1440)return;
    out.push({at,title:String(x.t||'').slice(0,90)+' · '+fm(x.a%1440),body:pushLine(c++),tag:'blk-'+String(x.sid).slice(-10)})})}
- if(onT&&typeof tTime==='function')(S.tasks||[]).forEach(t=>{const m=tTime(t);if(m==null)return;const d=new Date(NOW());d.setHours(0,0,0,0);if(/Tomorrow|غد|Boru|Berri/i.test(t.due||''))d.setDate(d.getDate()+1);
+ if(onT&&typeof tTime==='function')(S.tasks||[]).forEach(t=>{let m,d;if(t.dt&&t.s!=null){m=t.s;d=new Date(t.dt+'T00:00')}else{m=tTime(t);if(m==null)return;d=new Date(NOW());d.setHours(0,0,0,0);if(/Tomorrow|غد|Boru|Berri/i.test(t.due||''))d.setDate(d.getDate()+1)}
   out.push({at:d.getTime()+m*60000,title:String(t.t||'').slice(0,90)+' · '+fm(m),body:pushLine(c++),tag:'td-'+t.id})});
  return out.filter(x=>x.at>now+30000).map(x=>Object.assign(x,{url}))}
 if(typeof window.pushItems==='function'&&!window.pushItems._pl){const _pi=window.pushItems;window.pushItems=function(){const base=_pi.apply(this,arguments)||[];let ex=[];try{ex=extraPush()}catch(e){console.warn('plan push',e)}

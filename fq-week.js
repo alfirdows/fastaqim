@@ -162,8 +162,14 @@ function blockSheet(id,k){const x=blk(id);if(!x)return;let MORE=false; /* 8 Dec:
  draw()}
 
 /* ---------------- steps for a to-do ---------------- */
+/* 9 Dec: day + time for a to-do, always visible at the top of its sheet (a time = a reminder at that time) */
+function whenHTML(t){const k=t.dt||today(),tm=(()=>{const d=new Date(NOW());d.setDate(d.getDate()+1);return dkey(d)})(),dl=k===today()?X('Today','اليوم','Har\'a','Maanta'):k===tm?X('Tomorrow','غدًا','Boru','Berri'):dOf(k).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
+ return `<div class="qaw tsw"><label class="qaw-f${k!==today()?' set':''}">${IC('calendar-blank',20)}<span>${esc(dl)}</span><input type="date" id="tsD" value="${k}" aria-label="${X('Day','اليوم')}"></label><label class="qaw-f${t.s!=null?' set':''}">${IC('alarm',20)}<span>${t.s!=null?fm(t.s):X('Add time','أضف وقتًا','Yeroo dabali','Ku dar waqti')}</span><input type="time" id="tsT" value="${t.s!=null?hm(t.s):''}" aria-label="${X('Time','الوقت')}"></label>${t.s!=null?`<button type="button" class="qaw-x" id="tsX" aria-label="${X('Remove time','احذف الوقت')}">${IC('x',18)}</button>`:''}</div>`}
+function bindWhen(t,draw){const up=()=>{const d=$('tsD').value||today(),v=$('tsT').value;t.dt=d;if(v)t.s=toM(v);else delete t.s;delete t.flex;
+  t.due=window.FQV&&FQV.due?FQV.due(d,t.s!=null?t.s:null,t.s!=null&&t.du?t.du:null):t.due;save();try{rer()}catch(e){}try{R.todo()}catch(e){}draw()};
+ $('tsD').onchange=up;$('tsT').onchange=up;const x=$('tsX');if(x)x.onclick=()=>{$('tsT').value='';up()}}
 function taskSteps(id){const t=(S.tasks||[]).find(x=>x.id===id)||(S.done||[]).find(x=>x.id===id);if(!t)return;t.st=t.st||[];const done=()=>t.st.filter(s=>s.d).map(s=>s.id);
- const draw=()=>{const sc=$('sh').scrollTop;openSheet(`<div class="hd sub"><span style="width:44px"></span><h1 dir="auto">${esc(t.t)}</h1>${XB}</div><div class="wk-sh">${stepsHTML(t.st,done(),'s')}</div>`);$('sh').scrollTop=sc;
+ const draw=()=>{const sc=$('sh').scrollTop;openSheet(`<div class="hd sub"><span style="width:44px"></span><h1 dir="auto">${esc(t.t)}</h1>${XB}</div><div class="wk-sh">${whenHTML(t)}${stepsHTML(t.st,done(),'s')}</div>`);$('sh').scrollTop=sc;bindWhen(t,draw);
   const sh=$('sh');const g=sh.querySelector('[data-sg]');if(g)g.dataset.t=t.t;
   bindSteps(sh,t.st,done,v=>{t.st.forEach(s=>s.d=v.includes(s.id)?1:0);save();rer()},'s',draw)};
  if(!t.st.length){t.st.push(...suggest(t.t));save()}draw()}
