@@ -25,30 +25,16 @@ phrases:[["Are you hiring?","Hojjettoota qacaraa jirtuu?"],["I can work on weeke
 ["bus","awtobusii"],["bus stop","buufata awtobusii"],["left","bitaa"],["right","mirga"],["straight","qajeelaa"],["near","dhihoo"],["far","fagoo"],["ticket","tikeetii"],["parking","iddoo konkolaataa dhaabuu"],["downtown","gidduu magaalaa"]],
 phrases:[["Where is the bus stop?","Buufanni awtobusii eessa jira?"],["Does this bus go downtown?","Awtobusiin kun gara gidduu magaalaa deemaa?"],["Turn left.","Gara bitaatti goru."],["Is it far?","Fagoo dhaa?"],["Can you show me on the map?","Kaartaa irratti na agarsiisuu dandeessaa?"]]}
 ];
-window.UI={
-start:["Find my level","Sadarkaa koo argadhu"],
-startSub:["A short check, about 5 minutes","Qorannoo gabaabaa, daqiiqaa 5 qofa"],
-skip:["Start from Level 1","Sadarkaa 1 irraa jalqabi"],
-listen:["Listen","Dhaggeeffadhu"],slow:["Slow","Suuta"],
-next:["Next","Itti aanu"],idk:["I don't know","Hin beeku"],
-pick:["What does it mean?","Hiikni isaa maali?"],
-pickEn:["Which is the English?","Ingiliffaan isaa kami?"],
-right:["Correct","Sirrii"],wrong:["The answer is","Deebiin sirriin"],
-learn:["Learn","Baradhu"],practice:["Practice","Shaakali"],test:["Level test","Qormaata sadarkaa"],
-words:["Words","Jechoota"],phrases:["Sentences","Hima"],
-passed:["Level passed","Sadarkaa darbiteetta"],
-again:["Almost there. Practice and try again.","Dhiyaatteetta. Shaakaliitii irra deebi'ii yaali."],
-yourLevel:["Your starting level","Sadarkaa jalqabaa kee"],
-locked:["Pass the level before","Duraan sadarkaa duraa darbi"],
-help:["Help cards","Kaardii gargaarsaa"],
-helpSub:["Show this screen to the person","Fuula kana nama sanatti agarsiisi"],
-home:["Home","Mana"],done:["Done","Xumurameera"],
-review:["Review","Irra deebi'ii ilaali"],
-gotit:["I know it","Nan beeka"]
-};
 window.HELP=[
 ["I am learning English. Please speak slowly.","Ingiliffa baraa jira. Maaloo suuta dubbadhu."],
 ["I need an Oromo interpreter, please.","Maaloo, turjumaana Afaan Oromoo nan barbaada."],
 ["Can you write it down for me, please?","Maaloo naaf barreessuu dandeessaa?"],
 ["Can you text me the information?","Odeeffannoo kana ergaa barreeffamaan naaf erguu dandeessaa?"]
 ];
+/* Tap-a-word dictionary: English word -> Afaan Oromoo. Short and plain. */
+window.GLOSS={a:"tokko",about:"waa'ee",absent:"hin dhufne",address:"teessoo",afternoon:"waaree booda",aisle:"karaa gidduu",am:"(ani) ...dha",amina:"maqaa",an:"tokko",apply:"iyyachuu",appointment:"beellama",are:"...dha / jiru",available:"ni argama",back:"deebi'ee",birth:"dhaloota",box:"saanduqa",bring:"fidi",bus:"awtobusii",busy:"hojii qaba",call:"bilbiluu",calling:"bilbilaa jira",can:"danda'a",cancel:"haquu",card:"kaardii",cash:"qarshii harkaa",cheap:"rakasa",check:"mirkaneessuu / mallattoo",child:"mucaa",city:"magaalaa",class:"kutaa",code:"koodii",contact:"quunnamtii",cooking:"nyaata bilcheessuu",cough:"qufaa",date:"guyyaa",day:"guyyaa",do:"godhi",doctor:"doktora",does:"ni ...?",doing:"godhaa jira",down:"gadi",downtown:"gidduu magaalaa",email:"imeelii",emergency:"hatattamaa",end:"dhuma",english:"Ingiliffa",expensive:"qaalii",experience:"muuxannoo",far:"fagoo",fever:"ho'a qaamaa",fill:"guutuu",first:"jalqabaa",for:"...f / ...dhaaf",form:"unka",full:"guutuu",go:"deemuu",grades:"qabxii",has:"qaba",have:"qaba",headache:"dhukkubbii mataa",hello:"haloo / akkam",help:"gargaarsa",here:"as",hiring:"qacaruu",hold:"qabadhu",homework:"hojii manaa",hour:"sa'aatii",how:"akkam",hurts:"dhukkuba",i:"ani",in:"keessa",information:"odeeffannoo",insurance:"inshuraansii",interpreter:"turjumaana",interview:"af-gaaffii",is:"...dha / jira",it:"isa",job:"hojii",last:"dhumaa",learning:"baraa jira",left:"bitaa",manager:"hoji-gaggeessaa",many:"baay'ee",map:"kaartaa",me:"na / naaf",medicine:"qoricha",meet:"wal arguu",meeting:"walga'ii",message:"ergaa",milk:"aannan",monday:"Wiixata",morning:"ganama",much:"baay'ee",my:"koo",name:"maqaa",near:"dhihoo",need:"barbaachisa",number:"lakkoofsa",of:"kan",office:"waajjira",on:"irra",oromo:"Oromoo",out:"ala",pain:"dhukkubbii",parking:"iddoo konkolaataa dhaabuu",part:"kutaa",pay:"kaffaluu / mindaa",paycheck:"mindaa",per:"tokkotti",pharmacy:"mana qorichaa",phone:"bilbila",pick:"filachuu / fudhachuu",please:"maaloo",price:"gatii",print:"qubee gurguddaan barreessi",receipt:"nagahee",repeat:"irra deebi'uu",required:"dirqama",return:"deebisuu",right:"mirga / sirrii",sale:"gurgurtaa",schedule:"sagantaa",school:"mana barumsaa",shift:"shiftii",show:"agarsiisi",sick:"dhukkubsataa",sign:"mallatteessi",signature:"mallattoo",size:"safara",slowly:"suuta",smaller:"xiqqaa",son:"ilma",speak:"dubbachuu",spell:"qubeessuu",start:"jalqabuu",state:"isteetii",stomachache:"dhukkubbii garaa",stop:"dhaabbii",straight:"qajeelaa",teacher:"barsiisaa",text:"ergaa barreeffamaa",that:"sana",the:"(-ichi)",this:"kana",ticket:"tikeetii",time:"yeroo",times:"si'a",to:"gara / ...f",today:"har'a",tomorrow:"boru",turn:"goruu",understand:"hubachuu",up:"ol",voicemail:"ergaa sagalee",want:"barbaaduu",weekends:"dhuma torbanii",what:"maal",where:"eessa",with:"wajjin",work:"hojii",write:"barreessuu",wrong:"dogoggora",you:"ati / isin",your:"kee",zip:"koodii poostaa",
+two:"lama",too:"akkasumas",four:"afur",by:"bira / ...n",buy:"bitachuu",bye:"nagaatti",our:"keenya",hear:"dhaga'uu",know:"beekuu",no:"lakki",sail:"bishaan irra deemuu",sun:"aduu",meat:"foon",pane:"daawwitii (galaasa)",wait:"eeguu",weight:"ulfaatina",week:"torban",weak:"dadhabaa",site:"iddoo / marsariitii",sight:"argaa (ija)",cite:"wabeeffachuu",see:"arguu",sea:"galaana",there:"achi",their:"kan isaanii",new:"haaraa",knew:"beeke",one:"tokko",won:"mo'ate",mail:"xalayaa / poostaa",male:"dhiira",eight:"saddeet",ate:"nyaate",flour:"daakuu",flower:"abaaboo",cents:"saantima",sense:"hubannoo"};
+/* Amharic help for words where Oromo uses a borrowed word. Text only (iPhone has no Amharic voice). */
+window.AMH={appointment:"ቀጠሮ",insurance:"ኢንሹራንስ",pharmacy:"መድኃኒት ቤት",medicine:"መድኃኒት",fever:"ትኩሳት",interpreter:"አስተርጓሚ",emergency:"ድንገተኛ",receipt:"ደረሰኝ",signature:"ፊርማ",interview:"ቃለ መጠይቅ",experience:"ልምድ",paycheck:"ደመወዝ",schedule:"የጊዜ ሰሌዳ",manager:"ሥራ አስኪያጅ",shift:"ፈረቃ",voicemail:"የድምፅ መልዕክት",homework:"የቤት ሥራ",grades:"ውጤት",office:"ቢሮ",ticket:"ትኬት",parking:"መኪና ማቆሚያ",downtown:"መሃል ከተማ",required:"ግዴታ",address:"አድራሻ",apply:"ማመልከት",aisle:"መተላለፊያ",cough:"ሳል",headache:"ራስ ምታት",stomachache:"የሆድ ሕመም",available:"ዝግጁ / ይገኛል",cancel:"መሰረዝ",form:"ቅጽ",print:"በግልጽ ፊደል ጻፍ"};
+/* Words that sound the same */
+window.HOMO=[["right","write"],["here","hear"],["to","two","too"],["for","four"],["by","buy","bye"],["our","hour"],["no","know"],["sale","sail"],["son","sun"],["meet","meat"],["pain","pane"],["wait","weight"],["week","weak"],["site","sight","cite"],["see","sea"],["there","their"],["new","knew"],["one","won"],["mail","male"],["eight","ate"],["flour","flower"],["cents","sense"]];
