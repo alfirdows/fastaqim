@@ -19,5 +19,5 @@ yourLevel:["Your level","Sadarkaa kee"],score:["Score","Qabxii"],
 tapWord:["Tap a word to learn it","Jecha tuqi"],noOm:["No Oromo word","Jechi Oromoo hin jiru"],amh:["Amharic","Afaan Amaaraa"],sounds:["Sounds the same","Sagaleen isaa tokko"],
 voice:["Voice","Sagalee"],woman:["Woman","Dubartii"],man:["Man","Dhiira"],
 name:["Your name","Maqaa kee"],save:["Save","Olkaa'i"],done:["Done","Xumurame"],
-home:["Home","Mana"],close:["Close","Cufi"],noVoice:["No English voice on this phone","Bilbila kana irratti sagaleen Ingiliffaa hin jiru"]
+home:["Home","Mana"],report:["Report a problem","Rakkoo himi"],repSub:["Write in Oromo or English","Afaan Oromootiin ykn Ingiliffaan barreessi"],send:["Send","Ergi"],sent:["Sent. Thank you!","Ergameera. Galatoomi!"],sending:["Sending","Ergamaa jira"],later:["No internet. It will send later.","Interneetiin hin jiru. Booda ni ergama."],shake:["Shake the phone to report","Rakkoo himuuf bilbila raasi"],shakeOn:["Turn on","Banuu"],shot:["A picture of the screen is added","Suuraan fuulaa dabalameera"],write3:["Write a few words","Jecha muraasa barreessi"],close:["Close","Cufi"],noVoice:["No English voice on this phone","Bilbila kana irratti sagaleen Ingiliffaa hin jiru"]
 };
