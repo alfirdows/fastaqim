@@ -17,7 +17,7 @@ assert '../design' not in s
 # Home Screen icon + app name, like the old main page
 rep('<meta name="theme-color" content="#fbf9f4">','<meta name="theme-color" content="#fbf9f4">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<meta name="apple-mobile-web-app-title" content="Fastaqim">')
 open(R+'index.html','w',encoding='utf8').write(s)
-for f in ['fq-english.js','fq-english.css','fq-auth.js','life-data.js','life.css','life.js','dhikr-plus.css','sources.html','fq-own.css','fq-own.js','fq-plus.css','fq-plus.js','fq-voice.css','fq-voice.js','fq-night.css','fq-night.js','fq-months.css','fq-months.js','fq-adhkar.css','fq-adhkar.js','fq-why.css','fq-why.js','fq-salinfo.css','fq-salinfo.js','fq-salhist.css','fq-salhist.js','fq-recite.css','fq-recite.js','fq-cal.css','fq-cal.js','fq-money.css','fq-money.js','fq-nudge.css','fq-nudge.js','fq-polish.css','fq-polish.js','fq-cup.css','fq-cup.js','fq-depth.css','fq-depth.js','fq-mushaf.css','fq-mushaf.js','fq-hifz.css','fq-hifz.js','fq-offline.css','fq-offline.js','fq-week.css','fq-week.js','fq-portal.css','fq-portal.js','fq-coach.css','fq-coach.js','fq-plan.css','fq-plan.js','fq-quick.css','fq-quick.js','fq-hub.css','fq-hub.js','fq-worth.css','fq-worth.js','fq-calm.css','fq-calm.js']:
+for f in ['fq-english.js','fq-english.css','fq-auth.js','fq-fb.js','life-data.js','life.css','life.js','dhikr-plus.css','sources.html','fq-own.css','fq-own.js','fq-plus.css','fq-plus.js','fq-voice.css','fq-voice.js','fq-night.css','fq-night.js','fq-months.css','fq-months.js','fq-adhkar.css','fq-adhkar.js','fq-why.css','fq-why.js','fq-salinfo.css','fq-salinfo.js','fq-salhist.css','fq-salhist.js','fq-recite.css','fq-recite.js','fq-cal.css','fq-cal.js','fq-money.css','fq-money.js','fq-nudge.css','fq-nudge.js','fq-polish.css','fq-polish.js','fq-cup.css','fq-cup.js','fq-depth.css','fq-depth.js','fq-mushaf.css','fq-mushaf.js','fq-hifz.css','fq-hifz.js','fq-offline.css','fq-offline.js','fq-week.css','fq-week.js','fq-portal.css','fq-portal.js','fq-coach.css','fq-coach.js','fq-plan.css','fq-plan.js','fq-quick.css','fq-quick.js','fq-hub.css','fq-hub.js','fq-worth.css','fq-worth.js','fq-calm.css','fq-calm.js']:
     if os.path.exists(V+f):shutil.copy(V+f,R+f)
 d=open(V+'dhikr-plus.js',encoding='utf8').read().replace('../../hisn/clips/','hisn/clips/');open(R+'dhikr-plus.js','w',encoding='utf8').write(d)
 if os.path.exists(R+'vendor'):shutil.rmtree(R+'vendor')
@@ -46,7 +46,7 @@ build=datetime.date.today().isoformat()+'.'+allh
 s=re.sub(r'<meta name="fq-build" content="[^"]*">\n?','',s)
 s=s.replace('<link rel="manifest"','<meta name="fq-build" content="%s">\n<link rel="manifest"'%build,1)
 open(R+'index.html','w',encoding='utf8').write(s)
-shell=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/UthmanicHafs.otf','q/meta.json','data/adhkar/words.json','vendor/supabase-2.120.0.js']+stamped
+shell=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/UthmanicHafs.otf','q/meta.json','data/adhkar/words.json','vendor/supabase-2.120.0.js','vendor/firebase-12.19.0.js','fq-fb.js']+stamped
 shell+=sorted(os.path.relpath(f,R) for f in glob.glob(R+'ph/fonts/*.woff2')+glob.glob(R+'ph/ph-*/*.woff2'))
 for f in shell:
     assert f=='./' or os.path.exists(R+f.split('?')[0]),f
