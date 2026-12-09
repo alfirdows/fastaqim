@@ -31,7 +31,7 @@ function plan(){const b=block(),cur=b?b.s:'15:00';
  const d=document.getElementById('fqenDel');if(d)d.onclick=()=>{const i=blocks().indexOf(block());if(i>=0)blocks().splice(i,1);save();closeSheet();try{window.FQWK&&FQWK.rer()}catch(e){}draw()}}
 function draw(){const home=document.getElementById('s-home');if(!home)return;let c=document.getElementById('fqEn');
  if(!c){c=document.createElement('section');c.id='fqEn';c.className='fqen'}
- const anchor=document.getElementById('fhHub');if(anchor){if(anchor.nextElementSibling!==c)anchor.insertAdjacentElement('afterend',c)}else if(!c.parentNode)home.appendChild(c);
+ /* after the Ramadan card when it shows, so the countdown stays right under the essentials */const anchor=document.getElementById('fqmQ')||document.getElementById('fqmH')||document.getElementById('fhHub');if(anchor){if(anchor.nextElementSibling!==c)anchor.insertAdjacentElement('afterend',c)}else if(!c.parentNode)home.appendChild(c);
  const b=block();
  c.innerHTML=`<button type="button" class="fqen-m" id="fqenGo"><span class="fqen-i" aria-hidden="true">Aa</span><span class="fqen-t"><b>Daily English</b><small>${E(status())}</small></span><i class="ph ph-caret-right" aria-hidden="true"></i></button>
  <button type="button" class="fqen-p" id="fqenPl"><i class="ph ph-clock" aria-hidden="true"></i>${b?X('Every day at '+f12_(b.s),'يوميًا '+f12_(b.s),'Guyyaa guyyaan '+f12_(b.s)):X('Plan a time','حدّد وقتًا','Yeroo murteessi')}</button>`;
