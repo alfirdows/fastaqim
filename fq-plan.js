@@ -62,8 +62,11 @@ const MC=()=>[
 const mcOf=c=>MC().find(x=>x[0]===c);
 /* one idea from what they chose: their own named item first, then the category */
 function idea(salt,prefer){const m=M();let cs=m.c.slice();if(!cs.length)cs=['wudu','walk','quran','air'];
- if(prefer){const p=cs.filter(c=>prefer.includes(c));if(p.length)cs=p}
- const c=cs[((salt||0)+dayN()+nowM()%7)%cs.length];
+ /* 8 Dec: "Another idea" went back and forth between 2 ideas. Now: their own picks that fit first, then every other idea
+    that fits (seated ones first when tired), so each tap shows something new. */
+ if(prefer){const p=cs.filter(c=>prefer.includes(c));cs=p.concat(prefer.filter(c=>!p.includes(c)))}
+ else cs=cs.concat(['wudu','walk','air','drink','tidy','quran','sit','dhikr','water'].filter(c=>!cs.includes(c)));
+ const c=cs[((salt||0)+dayN())%cs.length];
  let named=m.it.filter(i=>i.c===c);if(c==='nasheed'){try{named=named.concat((tItems('nasheeds')||[]).filter(n=>n&&n.t).map(n=>({c,t:n.t,u:(String(n.n||'').match(/https?:\/\/\S+/)||[])[0]})))}catch(e){}}
  const it=named.length?named[((salt||0)+dayN())%named.length]:null,nm=it?'“'+it.t+'”':'';
  const T_={nasheed:nm?X('Play '+nm+' and let it wake you up.','شغّل '+nm+' ودعه يوقظ همّتك.','“'+it.t+'” taphachiisi.','Shid '+nm+'.'):X('Play a nasheed you love (voice only).','شغّل نشيدًا تحبه (بالصوت فقط).'),
@@ -78,8 +81,11 @@ function idea(salt,prefer){const m=M();let cs=m.c.slice();if(!cs.length)cs=['wud
   call:nm?X('Call '+nm+' for a few minutes.','اتصل بـ'+nm+' دقائق قليلة.'):X('Call or message someone who lifts you.','اتصل أو راسل شخصًا يرفع همّتك.'),
   tidy:X('Clear one small spot, like your desk.','رتّب مكانًا صغيرًا، مثل مكتبك.'),
   drink:X('Make a warm drink, then start.','حضّر مشروبًا دافئًا ثم ابدأ.'),
-  place:X('Move to a different spot to work.','انتقل إلى مكان آخر للعمل.')};
- return{c,ic:(mcOf(c)||[])[1]||'lightning',tx:T_[c]||T_.wudu,u:it&&okUrl(it.u)?it.u:null}}
+  place:X('Move to a different spot to work.','انتقل إلى مكان آخر للعمل.'),
+  sit:X('Stay where you are. Sit up, roll your shoulders, take three slow breaths.','ابقَ مكانك. اعتدل في جلستك وحرّك كتفيك وخذ ثلاثة أنفاس هادئة.','Achuma jirtutti hafi. Ol taa’i, garbaa sochoosi, si suuta sadii hafuura baafadhu.','Meesha aad joogto joog. Toos u fadhiiso, garbaha dhaqaaji, saddex neef oo tartiib ah qaado.'),
+  dhikr:X('Right where you are, say SubhanAllah 10 times.','وأنت في مكانك، قل سبحان الله ١٠ مرات.','Achuma jirtutti, SubhanAllah si 10 jedhi.','Meesha aad joogto, dheh SubhanAllah 10 jeer.'),
+  water:X('Take a few sips of water. Your body needs it.','اشرب رشفات من الماء؛ جسمك يحتاجه.','Bishaan muraasa dhugi. Qaamni kee ni barbaachisa.','Cab dhowr qurub oo biyo ah. Jidhkaagu wuu u baahan yahay.')};
+ return{c,ic:(mcOf(c)||[])[1]||{sit:'armchair',dhikr:'circles-three',water:'drop-half'}[c]||'lightning',tx:T_[c]||T_.wudu,u:it&&okUrl(it.u)?it.u:null}}
 function ideaAct(d){if(d.u){location.href=d.u;return}
  if(d.c==='quran'){closeSheet();go('quran');return}
  if(d.c==='nasheed'){closeSheet();openTool('nasheeds');return}}
@@ -188,7 +194,7 @@ function stuck(){SALT=0;const st=state();
  <div class="co-g one">${R_.map(([v,ic,t])=>`<button class="co-t row" data-sr="${v}">${IC(ic,19)}<b>${t}</b></button>`).join('')}</div></div></div>`);
  $$('#sh [data-sr]').forEach(b=>b.onclick=()=>{vib(8);help(b.dataset.sr)})}
 function help(why){const st=state(),m=M(),tgt=st.now||st.slip[st.slip.length-1]||st.nx,step=tgt&&(tgt.step||tgt.t);
- const pref={tired:['wudu','walk','air','drink','workout','nasheed'],phone:['place','walk','quran','lecture','tidy'],start:['nasheed','quran','podcast','lecture','story','wudu','tidy'],much:null,behind:null}[why];
+ const pref={tired:['sit','water','dhikr','nasheed','quran','drink','air','wudu','walk','workout'],phone:['place','walk','quran','lecture','tidy','sit','dhikr'],start:['nasheed','quran','podcast','lecture','story','wudu','tidy','sit','water','dhikr'],much:null,behind:null}[why];
  const d=idea(SALT,pref),ln=line(why==='phone'?'start':why,SALT);
  const H={start:X('Starting is the hardest part. Make it tiny.','البداية أصعب جزء. اجعلها صغيرة جدًا.'),tired:X('Low energy is real. Recharge first, then one easy step.','قلة الطاقة حقيقية. اشحن نفسك أولًا ثم خطوة سهلة.'),much:X('Pick ONE for now','اختر شيئًا واحدًا الآن'),behind:X('No guilt. Let’s re-plan the rest of today.','بلا لوم. لنُعِد ترتيب بقية اليوم.'),phone:X('Put the phone face down in another room.','ضع الهاتف مقلوبًا في غرفة أخرى.')}[why];
  let mid='';
