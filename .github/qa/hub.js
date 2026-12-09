@@ -14,13 +14,13 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await p.goto('http://fq.test'+BASE+'?wz=1'+(LQ?'&'+LQ:'')+'#home');await p.waitForTimeout(1800);
  const shot=n=>p.screenshot({path:path.join(OUT,n+'.png')});
  ok('big salah card hidden on Home',!(await p.isVisible('#hero')));
- ok('slim salah line right under the greeting',await p.evaluate(()=>document.getElementById('greet').nextElementSibling.id==='fhSal'));
- ok('one-tap Prayed button shows when a salah is due',await p.isVisible('#fhSalP'));
+ ok('small salah strip right under the greeting (8 Dec)',await p.evaluate(()=>{const g=document.getElementById('greet').getBoundingClientRect(),c=document.getElementById('cmSal').getBoundingClientRect();return c.height>40&&c.top>=g.bottom-1&&c.top-g.bottom<(document.getElementById('cmWeb')?100:40)}));
+ ok('one-tap Prayed button shows when a salah is due',await p.isVisible('#cmSalP'));
  ok('header: language, night, flag moved into the menu',!(await p.isVisible('#s-home .fh #hLang'))&&await p.isVisible('#fhMenu'));
  ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await shot('1_home');
  // one tap marks the salah
- await p.click('#fhSalP');await p.waitForTimeout(300);
+ await p.click('#cmSalP');await p.waitForTimeout(300);
  ok('one tap marks Isha as prayed in its time',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).isha==='on'));
  await p.waitForTimeout(3200);ok('reward moment appears',await p.isVisible('#wz .wz-h'));
  ok('reward has a sunnah.com source',/sunnah\.com\/bukhari:527/.test(await p.getAttribute('#wz .wz-s','href')));await shot('2_reward_salah');
@@ -28,7 +28,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  // undo
  const ub=await p.$('#utoast.on button');if(ub){await ub.click();await p.waitForTimeout(300);ok('Undo clears the mark',await p.evaluate(()=>!(S.salah[dkey(NOW())]||{}).isha))}else ok('Undo toast shown',false);
  // sheet: every salah one tap
- await p.click('#fhSalO');await p.waitForTimeout(600);ok("Today's salah sheet opens",await p.isVisible('#fhSS'));
+ await p.click('#cmSalO');await p.waitForTimeout(600);ok("Today's salah sheet opens",await p.isVisible('#fhSS'));
  ok('each due salah has its own Prayed button',(await p.$$('#sh [data-fp]')).length===5);await shot('3_sheet');
  await p.click('#sh [data-fp="asr"]');await p.waitForTimeout(400);ok('Asr marked from the sheet',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).asr==='on'));
  ok('sheet shows Change for a marked salah',await p.isVisible('#sh [data-fch="asr"]'));
@@ -36,7 +36,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await p.click('#sh [data-fch="asr"]');await p.waitForTimeout(600);ok('Change opens the full choice',await p.isVisible('#sh [data-v="late"]'));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // checklist: reward line before, moment after
- await p.evaluate(()=>{CIOPEN=true;renderCI()});await p.waitForTimeout(400);
+ await p.evaluate(()=>{FQCALM.openAcc('ci',true);CIOPEN=true;renderCI()});await p.waitForTimeout(400);
  ok('Ayat al-Kursi row shows its reward and time',/death/i.test(await p.textContent('#ci [data-ci="kursi"] .wz-t').catch(()=>''))||LQ!=='');
  await p.click('#ci [data-ci="kursi"] .ck3');await p.waitForTimeout(3300);
  ok('Ayat al-Kursi reward moment',await p.isVisible('#wz'));ok('Ayat al-Kursi source = sunnah.com/virtues:13',/virtues:13/.test((await p.getAttribute('#wz .wz-s','href'))||''));await shot('4_reward_kursi');
@@ -45,10 +45,10 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  // "5 salah" row opens the salah sheet
  await p.click('#ci .cis[data-go="home"]');await p.waitForTimeout(600);ok('"5 salah" row opens Today\'s salah',await p.isVisible('#fhSS'));await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // menu
- await p.click('#fhMenu');await p.waitForTimeout(500);ok('menu has night mode, language, settings, report',(await p.$$('#sh .fhm-r')).length===4);await shot('5_menu');
+ await p.click('#fhMenu');await p.waitForTimeout(500);ok('menu has night mode, language, refresh, settings, report',(await p.$$('#sh .fhm-r')).length===5&&!!(await p.$('#cmRf')));await shot('5_menu');
  await p.click('#fhmL');await p.waitForTimeout(700);ok('language opens from the menu',await p.isVisible('#sh'));await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // hub
- ok('hub has 12 tiles',(await p.$$('#fhHub [data-hub]')).length===12);
+ await p.evaluate(()=>FQCALM.openAcc('hub',true));await p.waitForTimeout(300);ok('hub has 12 tiles',(await p.$$('#fhHub [data-hub]')).length===12);
  for(const [id,chk] of [['todo','#s-todo.on'],['quran','#s-quran.on'],['dhikr','#s-dhikr.on'],['cal','#s-cal.on'],['all','#s-tools.on'],['qibla','#s-qibla.on'],['money','#s-money.on,#s-tool.on'],['nasheeds','#s-tool.on'],['saved','#s-tool.on']]){
   await p.evaluate(()=>{closeSheet();go('home')});await p.waitForTimeout(400);await p.click('#fhHub [data-hub="'+id+'"]');await p.waitForTimeout(600);ok('hub opens '+id,!!(await p.$(chk)))}
  await p.evaluate(()=>{closeSheet();go('home')});await p.waitForTimeout(300);await p.click('#fhHub [data-hub="plan"]');await p.waitForTimeout(700);ok('hub opens My week',await p.isVisible('#sh')||!!(await p.$('#s-cal.on')));

@@ -45,7 +45,7 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  c=await ctx(b,()=>{window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return Promise.resolve('granted')}});
  p=await c.newPage();await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(1500);
  /* tap a checklist row: it opens its reader (a fixed spot on screen moves whenever Home changes) */
- await p.evaluate(()=>{const r=document.querySelector('#ci [data-ci="morning"]');if(r)r.scrollIntoView({block:'center'})});await p.locator('#ci [data-ci="morning"]').first().click();await p.waitForTimeout(300);
+ await p.evaluate(()=>{if(window.FQCALM)FQCALM.openAcc('ci',true);const r=document.querySelector('#ci [data-ci="morning"]');if(r)r.scrollIntoView({block:'center'})});await p.waitForTimeout(300);await p.locator('#ci [data-ci="morning"]').first().click();await p.waitForTimeout(300);
  ok('first visit: no surprise iPhone prompt on a random tap',await p.evaluate(()=>window.__ask===0));
  await p.evaluate(()=>{try{closeSheet()}catch(e){}try{qOpen('1:1')}catch(e){}});await p.waitForTimeout(5000);
  ok('first visit: waits while a reader is open',await p.evaluate(()=>!document.getElementById('fqpShOn')));

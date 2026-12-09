@@ -100,11 +100,13 @@ if(FAM&&typeof famPush==='function'){const famRetry=()=>{if(SY.st==='err'&&!SY.b
 
 /* ---- the "waiting to sync" chip, inside each screen's top bar ---- */
 let flashT=0;
+/* 8 Dec: "1 waiting to sync" after every tap was noise. Saving to the account is quiet now; a calm note shows only
+   when the phone is offline, or a change could not reach the account for 10 minutes. No "Synced" flash. */
+let pendSince=0;
 function chipHTML(){const n=pendingN(),off=navigator.onLine===false;
  if(!signedIn())return '';
- if(n>0)return `<i class="ph ph-cloud-arrow-up"></i><span class="fqo-w">${X(n+' waiting to sync','بانتظار المزامنة: '+(typeof AR==='function'?AR(n):n))}</span><span class="fqo-n">${typeof AR==='function'?AR(n):n}</span>`;
- if(Date.now()<flashT)return `<i class="ph ph-check-circle"></i><span>${X('Synced','تمت المزامنة')}</span>`;
- return ''}
+ if(n>0){if(!pendSince)pendSince=Date.now();if(off||Date.now()-pendSince>10*60e3)return `<i class="ph ph-device-mobile"></i><span class="fqo-w">${X('Saved on this phone','محفوظ على هذا الهاتف','Bilbila kana irratti olkaa’ame','Waxaa lagu kaydiyey taleefankan')}</span>`;return ''}
+ pendSince=0;return ''}
 function chip(fresh){const was=$$('.fqo-chip.on').length>0;const n=pendingN();if(fresh&&was&&n===0&&SY.st==='ok')flashT=Date.now()+2200;
  const h=chipHTML(),had=$$('.fqo-chip.on').length;$$('.scr>.hd,.scr .fh').forEach(hd=>{let c=hd.querySelector('.fqo-chip');if(!c){c=document.createElement('button');c.className='fqo-chip';c.type='button';c.onclick=chipSheet;
    const h1=hd.querySelector('h1,.wm');if(h1&&h1.nextSibling)hd.insertBefore(c,h1.nextSibling);else hd.appendChild(c)}

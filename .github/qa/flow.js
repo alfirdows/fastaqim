@@ -6,6 +6,8 @@ const OUT=process.argv[2]||'flow';fs.mkdirSync(OUT,{recursive:true});
  await c.addInitScript(()=>{if(!sessionStorage.getItem('qa')){sessionStorage.setItem('qa','1');localStorage.setItem('fq5.state',JSON.stringify({pins:['water','money','saved'],pinsV:2}))}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  const L=process.env.LANGQ||'';
  await p.goto('http://fq.test'+(process.env.BASE||'/next/v6/')+L+'#home');await p.waitForTimeout(700);
+ /* 8 Dec: the phone Home folds the checklist and the Everything grid; open them for this test */
+ await p.evaluate(()=>{if(window.FQCALM){FQCALM.openAcc('ci',true);FQCALM.openAcc('hub',true)}});await p.waitForTimeout(300);
  const ok=(n,v)=>console.log((v?'PASS ':'FAIL ')+n);const snap=async n=>p.screenshot({path:OUT+'/'+n+'.png'});
  // Today's path expand
  await p.click('#ciH');await p.waitForTimeout(300);ok('path expands',await p.$eval('#ci',e=>e.classList.contains('open')));await p.click('#ciH');
