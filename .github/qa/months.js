@@ -13,6 +13,8 @@ const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(x?' '+x:''));if(!v)fails++
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   if(date)await p.clock.install({time:new Date(date)});
   await p.goto('http://fq.test'+BASE+'?nosync=1&lang='+lang+'#home');await p.waitForTimeout(1200);
+  /* 8 Dec: the phone Home folds the blessed days card; open it for this test */
+  await p.evaluate(()=>{if(window.FQCALM)FQCALM.openAcc('rm',true)});await p.waitForTimeout(200);
   if(act)await act(p);
   const r=await p.evaluate(()=>{const W=innerWidth,bad=[];document.querySelectorAll('#fqmH *,#s-months.on *,#s-month.on *').forEach(e=>{const R=e.getBoundingClientRect();if(R.width&&(R.right>W+1||R.left<-1))bad.push(e.className)});
    const h=document.getElementById('fqmH');return{h:h?h.innerText.replace(/\n/g,' | '):'',sw:document.documentElement.scrollWidth,W,bad:bad.slice(0,3),font:document.fonts.check('20px "FQ Quran"')}});

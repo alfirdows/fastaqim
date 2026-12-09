@@ -119,7 +119,7 @@ function bindSteps(box,list,getDone,setDone,pre,redraw){
  $$(`[data-${pre}r]`,box).forEach(b=>b.onclick=()=>{const i=list.findIndex(x=>x.id===b.dataset[pre+'r']);if(i>=0){const s=list.splice(i,1)[0];save();redraw();undoToast(X('Step removed','حُذفت الخطوة'),()=>{list.splice(i,0,s);save();redraw()})}});
  const a=box.querySelector(`[data-${pre}a]`);if(a)a.onclick=()=>{list.push({id:uid(),t:''});save();redraw();const ins=$$(`[data-${pre}e]`,box);const last=ins[ins.length-1];if(last)last.focus()};
  const g=box.querySelector(`[data-${pre}g]`);if(g)g.onclick=()=>{list.push(...suggest(g.dataset.t||''));save();redraw()}}
-function blockSheet(id,k){const x=blk(id);if(!x)return;k=k||today();x.st=x.st||[];const w=WK();
+function blockSheet(id,k){const x=blk(id);if(!x)return;let MORE=false; /* 8 Dec: days, kind, link and delete sit under More options, so the sheet shows one clear thing */k=k||today();x.st=x.st||[];const w=WK();
  let d=[...x.d],kind=x.k||'fix';const ov=(w.ov[k]||{})[x.id];const cur0=x.an?blocksOn(k).find(q=>q.sid===x.id):null,S0=cur0?hm(cur0.a):x.s,E0=cur0?hm(cur0.b%1440):x.e;
  const draw=()=>{const done=((w.sd[k]||{})[x.id])||[];
   openSheet(`<div class="hd sub"><button class="tlk" id="wbC">${X('Cancel','إلغاء')}</button><h1>${X('Edit','تعديل')}</h1><button class="tlk b" id="wbOk">${X('Save','حفظ')}</button></div>
@@ -127,9 +127,11 @@ function blockSheet(id,k){const x=blk(id);if(!x)return;k=k||today();x.st=x.st||[
    <input class="wk-tt" id="wbT" value="${esc(x.t)}" dir="auto" maxlength="80" aria-label="${X('Title','العنوان')}">
    <p class="wk-when">${IC('calendar-blank',15)}${esc(dOf(k).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'short'}))}${ov&&ov!=='x'?` · <b>${X('changed for this day only','تغيّر لهذا اليوم فقط')}</b> <button class="wk-lnk" id="wbRs">${X('Undo change','تراجع')}</button>`:''}</p>
    ${stepsHTML(x.st,done,'s')}
-   <p class="fl2">${X('Every week','كل أسبوع')}</p>
    <div class="wk-two"><label>${X('From','من')}<input type="time" id="wbS" value="${S0}"></label><label>${X('To','إلى')}<input type="time" id="wbE" value="${E0}"></label></div>
    ${x.an?`<p class="wk-hint">${IC('sun-horizon',14)} ${X('Moves with '+SALN(x.an)+' time each day. Change the time to keep it fixed.','يتبع وقت '+SALN(x.an)+' كل يوم. غيّر الوقت لتثبيته.','Guyyaa guyyaan yeroo '+SALN(x.an)+' waliin socha’a. Akka hin sochoone yeroo jijjiiri.','Maalin kasta wuxuu la socdaa waqtiga '+SALN(x.an)+'. Beddel waqtiga si uu u go’naado.')}</p>`:x.any?`<p class="wk-hint">${IC('shuffle',14)} ${X('When you’re free, no set time. Change the time to give it a place in your day.','عندما تكون متفرغًا، بلا وقت محدد. غيّر الوقت لتضعه في يومك.','Yeroo bilisaa taatu, yeroo murtaa’e malee. Guyyaa kee keessatti bakka akka qabaatuuf yeroo jijjiiri.','Markaad firaaqo hesho, waqti go’an ma leh. Beddel waqtiga si aad maalintaada meel ugu yeelato.')}</p>`:''}
+   <button type="button" class="wk-more${MORE?' open':''}" id="wbMore" aria-expanded="${MORE}">${IC('sliders-horizontal',16)}<span>${X('More options','خيارات أخرى','Filannoo dabalataa','Doorashooyin kale')}</span><small>${esc(d.map(DN).join(', '))}</small>${IC('caret-down',15)}</button>
+   <div class="wk-mo"${MORE?'':' hidden'}>
+   <p class="fl2">${X('Every week','كل أسبوع')}</p>
    <div class="vp-days">${[0,1,2,3,4,5,6].map(i=>`<button data-wd="${i}" class="${d.includes(i)?'on':''}">${esc(DN(i))}</button>`).join('')}</div>
    <p class="fl2">${X('Kind','النوع')}</p>
    <div class="wk-kind">${KN().map(([v,n,ic])=>`<button data-wkn="${v}" class="${kind===v?'on':''}">${IC(ic,16)}${n}</button>`).join('')}</div>
@@ -137,7 +139,9 @@ function blockSheet(id,k){const x=blk(id);if(!x)return;k=k||today();x.st=x.st||[
    <label class="wk-lk">${X('Video or link (optional)','فيديو أو رابط (اختياري)')}<input type="url" id="wbL" value="${esc(x.url||'')}" placeholder="https://"></label>
    ${x.url?`<a class="wk-open" href="${esc(x.url)}" target="_blank" rel="noopener">${IC('play-circle',18)}${X('Open the link','افتح الرابط')}</a>`:''}
    <div class="wk-acts"><button id="wbSk">${IC('calendar-x',16)}${X('Skip only this day','تخطَّ هذا اليوم فقط')}</button><button class="danger" id="wbDel">${IC('trash',16)}${X('Delete every week','احذف من كل أسبوع')}</button></div>
+   </div>
   </div>`);
+  $('wbMore').onclick=()=>{MORE=!MORE;vib(6);const o=$('sh').querySelector('.wk-mo');o.hidden=!MORE;$('wbMore').classList.toggle('open',MORE);$('wbMore').setAttribute('aria-expanded',MORE)};
   const sh=$('sh');
   bindSteps(sh,x.st,()=>(((w.sd[k]=w.sd[k]||{})[x.id])=((w.sd[k]||{})[x.id]||[])),v=>{(w.sd[k]=w.sd[k]||{})[x.id]=v;save();rer()},'s',keep);
   const g=sh.querySelector('[data-sg]');if(g)g.dataset.t=x.key==='hifz'?'hifz':x.t;
@@ -376,5 +380,5 @@ if(typeof R!=='undefined'&&R.home){const _hm=R.home;R.home=function(){const r=_h
 setInterval(()=>{try{if(document.visibilityState==='visible'&&$('s-home')&&$('s-home').classList.contains('on')&&!$('sh').classList.contains('on'))dayPlan()}catch(e){}},60000);
 try{mountSteady()}catch(e){}
 try{if($('s-home')&&$('s-home').classList.contains('on'))dayPlan()}catch(e){}
-window.FQWK={rer:()=>{rer();try{if($('s-home').classList.contains('on'))dayPlan()}catch(e){}},mine,dayPlan,blk,LFs,suggest,blocksOn,blockSheet,taskSteps,weekSheet,suggest,seedList,isOff,titleOn,steadyFilm,activeDays};
+window.FQWK={rer:()=>{rer();try{if($('s-home').classList.contains('on'))dayPlan()}catch(e){}},mine,dayPlan,blk,LFs,suggest,blocksOn,blockSheet,taskSteps,weekSheet,suggest,seedList,isOff,titleOn,steadyFilm,activeDays,dayModel,nextOf,rowHTML,bindPlan};
 })();

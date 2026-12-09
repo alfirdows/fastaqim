@@ -26,7 +26,8 @@ let ROW=null;
  await A.evaluate(()=>{Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true});dispatchEvent(new Event('offline'))});
  await add(A,'A2');await add(A,'A3');await A.evaluate(()=>{S.tasks.find(t=>t.t==='A1').t='A1 edited';save()});await A.waitForTimeout(1800);
  const pn=await A.evaluate(()=>FQOFF.pendingN());ok('3 waiting to sync ('+pn+')',pn===3);
- ok('chip shows the count',/[3٣]/.test(await A.evaluate(()=>(document.querySelector('#s-todo .fqo-chip.on')||{}).textContent||'')));await A.screenshot({path:path.join(OUT,'1_waiting.png')});
+ /* 8 Dec: no count any more; offline it calmly says the changes are saved on this phone */
+ ok('offline: chip says Saved on this phone',/Saved on this phone|محفوظ على هذا الهاتف/.test(await A.evaluate(()=>(document.querySelector('#s-todo .fqo-chip.on')||{}).textContent||'')));await A.screenshot({path:path.join(OUT,'1_waiting.png')});
  ok('nothing sent while offline',!(ROW.v6.state.tasks||[]).some(t=>t.t==='A2'));
  await A.reload();await A.waitForTimeout(1500);ok('offline changes survive a restart',(await list(A))==='A1 edited,A2,A3');
  await add(B,'B1');await sync(B);
