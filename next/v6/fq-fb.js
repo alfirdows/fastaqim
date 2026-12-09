@@ -159,7 +159,7 @@ function makeApi(real){
       const [u,v]=await Promise.all([slow(F.getDocs(F.collection(DB,'users'))),slow(F.getDocs(F.collection(DB,'viewreq')))]);const vr={};v.docs.forEach(d=>vr[d.id]=d.data());
       /* accounts their owners deleted more than 30 days ago are removed for good here (the free plan has no timed jobs) */
       const gone=new Set();for(const d of u.docs){let st={};try{st=JSON.parse(d.data().state||'{}')||{}}catch(e){}
-        if(st.deletedAt&&Date.now()-Number(st.deletedAt)>30*864e5){try{const rc=await F.getDocs(F.collection(DB,'users',d.id,'receipts'));for(const x of rc.docs)await F.deleteDoc(x.ref);await F.deleteDoc(d.ref);gone.add(d.id)}catch(e){}}}
+        if(st.deletedAt&&Date.now()-Number(st.deletedAt)>30*864e5){try{await F.deleteDoc(d.ref);gone.add(d.id)}catch(e){} /* receipts stay their full year, as promised */}}
       return u.docs.filter(d=>!gone.has(d.id)).map(d=>{const x=d.data();let st={};try{st=JSON.parse(x.state||'{}')||{}}catch(e){}const r=vr[d.id]||{};
         return {id:d.id,email:x.email||'',name:st.name||null,avatar:st.avatar||null,created_at:x.created_at||x.updated_at||null,updated_at:x.updated_at||null,status:r.status||null,guardian:!!r.guardian}})
         .sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))}
