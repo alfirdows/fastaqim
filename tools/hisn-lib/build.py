@@ -1,3 +1,4 @@
+# NOTE 24 Dec 2026: the raw English inputs (source.json, sunnah.json) were removed from the repo because their English wording could not be confirmed free. data/hisn/lib.json now holds our own English and is the single source; do not regenerate it from those files.
 """Build data/hisn/lib.json for the reader from data/hisn/source.json (chapters, counts) + data/hisn/sunnah.json (sunnah.com/hisn text and the book's reference notes).
 Only adhkar whose reference shows al-Bukhari, Muslim, the Qur'an, or a sahih/hasan grading are kept; anything graded weak or with no clear grading is left out.
 Qur'an-only adhkar get their ayah keys (shown in the mushaf text with Saad al-Ghamdi's recitation). Writes data/hisn/qkeys.json too."""
