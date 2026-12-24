@@ -5,7 +5,7 @@
 const L4=a=>a[{en:0,ar:1,om:2,so:3}[LG]]||a[0];
 Object.assign(T,{m_stack:['Stack Tower','برج التكديس','Masaraa Tuuluu','Munaaradda Isku-dul'],m_brick:['Block Breaker','كاسر الطوب','Cabsaa Bulookii','Jebiye Bulooga'],
  m_sort:['Color Sort','ترتيب الألوان','Halluu Qindeessi','Kala-sooc Midabada'],m_pop:['Bubble Pop','فقاعات','Bubbulii Dhoosi','Xumbo Qarxi'],
- th:['Theme','الطابع','Bifa','Muuqaal'],th_ice:['Ice','جليد','Cabbii','Baraf'],th_desert:['Desert','صحراء','Gammoojjii','Saxare'],th_candy:['Candy','حلوى','Mi\'aawaa','Nacnac'],th_sky:['Sky','سماء','Samii','Cir'],
+ th:['Theme','الطابع','Bifa','Muuqaal'],th_ice:['Ice','جليد','Cabbii','Baraf'],th_desert:['Desert','صحراء','Gammoojjii','Saxare'],th_candy:['Blush','وردي','Pinki','Bink'],th_sky:['Sky','سماء','Samii','Cir'],
  h_do:['How to play','طريقة اللعب','Akkaataa taphaa','Sida loo ciyaaro'],h_sc:['Points','النقاط','Qabxii','Dhibcaha'],h_lo:['You lose','تخسر','Ni moo\'amta','Waad guuldareysataa'],h_ok:['Got it','فهمت','Hubadheera','Waan fahmay'],
  lv:['Level','المستوى','Sadarkaa','Heer'],undo:['Undo','تراجع','Duubatti','Ka noqo'],tgt2:['Target','الهدف','Galma','Hadaf'],nice2:['Perfect!','ممتاز!','Baay\'ee gaarii!','Heer sare!']});
 /* ---------- themes (light, calm) ---------- */
