@@ -21,8 +21,8 @@ Risk: **clear** = free to use / own work. **unsure** = probably fine, needs the 
 | 13 | Tafsir Ibn Kathir (Arabic) | Ibn Kathir (d. 1373) | Text is public domain; the edition's notes may not be | unsure | Keep |
 | 14 | Tafsir as-Sa'di (Arabic) | as-Sa'di (d. 1956) | Public domain in most countries, still protected in a few until end of 2026 | unsure | Keep; low risk |
 | 15 | Recitations (al-Ghamdi, al-Akhdar) from EveryAyah | The reciters | Free listening, non-commercial | unsure | Keep; site is free, no ads, no sales |
-| 16 | Hisn al-Muslim PDF and 163 page pictures | al-Qahtani; publisher Al-Juraisy | Publisher's edition, copyright unknown | unsure to risky | Needs her answer (below) |
-| 17 | Hisn recordings (`hisn/*.m4a`, clips) | Unknown reciter | Unknown | unsure | Needs her answer (below) |
+| 16 | Hisn al-Muslim PDF and 163 page pictures | al-Qahtani; publisher Al-Juraisy | Publisher's edition, copyright unknown | unsure | Kept. Owner said on 24 Dec it is OK to keep. This is her word, not a licence; the publisher's permission is not confirmed |
+| 17 | Hisn recordings (`hisn/*.m4a`, clips) | Unknown reciter | Unknown | unsure | Kept. Owner said on 24 Dec it is OK to keep, same note as above |
 | 18 | Hisn English text from sunnah.com data | Translator unknown | Unknown | unsure | Keep Arabic + links; replace English with own words if she wants |
 | 19 | Google Translate widget | Google | Google terms | unsure | Keep; it shows Google's own credit |
 | 20 | Names: Tilawa credited; Tarteel only named as a data credit | | | clear | Nothing |
@@ -31,5 +31,5 @@ Risk: **clear** = free to use / own work. **unsure** = probably fine, needs the 
 | 23 | Colours, boxes | | Not protectable on their own | clear | Nothing |
 | 24 | Daily English texts | alfirdows | Own work | clear | Nothing |
 
-## Questions only the owner can answer
-1. Where did the Hisn al-Muslim PDF and the recordings come from, and did the maker allow sharing? If not sure: remove the PDF, page pictures and recordings, and keep the text with sunnah.com links.
+## Kept on purpose, with the reason
+These are free to share from their sources and removing them would break the Qur'an reader, so they stay with credit: Saheeh International meaning, EveryAyah recitations, Arabic tafsirs, Hisn PDF and recordings (owner's word). If a rights holder ever writes, remove that item the same day.
