@@ -36,7 +36,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.evaluate(i=>FQZ.go(i,false),ia);await p.waitForTimeout(400);
  await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1/'));
  await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2/'));
- ok('said today next to good deeds',await p.evaluate(()=>{const t=document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));return /2/.test(t)&&/20\+/.test(t)}));
+ ok('said today next to good deeds',await p.evaluate(()=>{const t=document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));return /Times said today\s*2/.test(t)&&/Good deeds, at least\s*20(?!\d)/.test(t)}));
  await snap('a2_count');
  await p.click('#fzAi');await p.waitForTimeout(400);ok('info shows the Qur\'an sources',await p.evaluate(()=>['6/160','bukhari:6491','2/261','98/5'].every(u=>document.querySelector(`#sh a[href*="${u}"]`))));await snap('a3_ajr_info');
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
