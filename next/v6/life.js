@@ -44,7 +44,7 @@ function hadithCard(k){const h=LH[k];if(!h)return'';
 function ayahCard(key){return `<figure class="lf-ref" data-lfq="${key}"><p class="lf-ar" lang="ar" dir="rtl">…</p><figcaption></figcaption></figure>`}
 async function fillAyat(root){const els=$$('[data-lfq]',root);for(const el of els){const[su,ay]=el.dataset.lfq.split(':').map(Number);
  try{const d=await qJ(su),v=d.v[ay-1];let me=v[1];if(L!=='ar'&&LI>=0){const t=await qTrCh(su);if(t&&t[ay-1])me=t[ay-1]}
-  const nm=SU[su-1];el.innerHTML=`<p class="lf-ar lfq" lang="ar" dir="rtl">${ayLines(v[0]).map(esc).join('<br>')} <span class="lf-an">﴿${AR(ay)}﴾</span></p>${L==='ar'?'':`<p class="lf-me">${esc(me)}</p>`}<figcaption><a href="https://quran.com/${su}:${ay}" target="_blank" rel="noopener">${L==='ar'?'القرآن الكريم، سورة '+nm[1]+' '+AR(ay):T("Qur'an, Surah "+nm[0]+' '+su+':'+ay,'')}</a></figcaption>`}catch(e){el.remove()}}}
+  const nm=SU[su-1];el.innerHTML=`<p class="lf-ar lfq" lang="ar" dir="rtl">${ayLines(v[0]).map(esc).join('<br>')} <span class="lf-an">﴿${AR(ay)}﴾</span></p>${L==='ar'?'':`<p class="lf-me">${qEn(me)}</p>`}<figcaption><a href="https://quran.com/${su}:${ay}" target="_blank" rel="noopener">${L==='ar'?'القرآن الكريم، سورة '+nm[1]+' '+AR(ay):T("Qur'an, Surah "+nm[0]+' '+su+':'+ay,'')}</a></figcaption>`}catch(e){el.remove()}}}
 const refHTML=r=>(r||[]).map(x=>x.startsWith('q:')?ayahCard(x.slice(2)):hadithCard(x.slice(2))).join('');
 
 /* =================== ABOUT FASTAQIM (bug fix: name meaning + audio on the signed-in page) =================== */

@@ -238,3 +238,6 @@ button.fz-arc:active{background:var(--card2);transform:scale(.96)}
 .fz-tap i{font-size:20px}.fz-tap:active{transform:scale(.98);background:#e3ece3}
 .fz-ar i{font-size:22px;-webkit-text-stroke:.6px currentColor}
 .fz-b{-webkit-text-stroke:.5px currentColor}
+
+/* line under a Hisn al-Muslim dhikr: word meanings by tapping, the full English on sunnah.com */
+.fz-ml2{margin:14px 0 0;text-align:center;font-size:14px;line-height:1.6;opacity:.8}.fz-ml2 a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}

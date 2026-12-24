@@ -19,12 +19,10 @@ const NEWS=[
   ['new',X("Qur'an: the Mushaf view. The 15-line Madinah page with page numbers, surah and juz at the top. Turn by swiping or tapping, or scroll. Two pages side by side on iPad and computer.",'القرآن: عرض المصحف. صفحة المدينة ذات الخمسة عشر سطرًا مع رقم الصفحة واسم السورة والجزء في الأعلى. قلّب بالسحب أو اللمس أو مرّر. صفحتان متجاورتان على الآيباد والحاسوب.')],
   ['new',X('Tajweed colours are on, with a switch right on the reading page. The ayah-end sign follows every ayah.','ألوان التجويد مفعّلة مع زر تشغيل وإيقاف في صفحة القراءة نفسها، وعلامة نهاية الآية بعد كل آية.')],
   ['new',X('Page colours (white, cream, light brown, soft green, soft grey) and text size, in the Aa button on the reading page.','ألوان الصفحة (أبيض، كريمي، بني فاتح، أخضر هادئ، رمادي هادئ) وحجم الخط من زر Aa في صفحة القراءة.')],
-  ['new',X("Tap any ayah for its meaning and tafsir: Ibn Kathir and as-Sa'di.",'اضغط أي آية لترى معناها وتفسيرها: ابن كثير والسعدي.')]]},
+  ['new',X("Tap any ayah for its meaning, with links to its tafsir on Quran.com.",'اضغط أي آية لترى روابط تفسيرها على Quran.com.')]]},
  {id:'2026-12-01-hifz',d:'2026-12-01',items:[
   ['new',X("Deen: Hifz. Your own hifz plan: a new lesson, recent review and long review (muraja'a) every day, nothing piles up. Teacher test practice for every 3 and 5 juz, and games: Carry on, What comes next, Which surah, Missing word.",'الدين: الحفظ. خطة حفظك الخاصة: درس جديد ومراجعة للقريب والبعيد كل يوم دون تراكم. تدريب على اختبارات المعلّم كل ٣ و٥ أجزاء، وألعاب: أكمل، ما الآية التالية، من أي سورة، الكلمة الناقصة.')],
   ['new',X('Listen and repeat: repeat any ayah or any single word as many times as you like, at normal, slow or slower speed, with a natural voice.','استمع وكرّر: كرّر أي آية أو أي كلمة بالعدد الذي تريد، بسرعة عادية أو بطيئة أو أبطأ، بصوت طبيعي.')]]},
- {id:'2026-11-24-recite',d:'2026-11-24',items:[
-  ['new',X("Qur'an: Recite from memory. Recite out loud and Fastaqim follows word by word, then shows any missed, changed or extra words. Your voice stays on your phone.",'القرآن: تسميع الحفظ. اقرأ بصوتك ويتابعك فاستقم كلمة كلمة، ثم يُريك الكلمات المتروكة أو المختلفة أو الزائدة. صوتك يبقى على هاتفك.')]]},
  {id:'2026-11-21',d:'2026-11-21',items:[
   ['fix',X('Ayat al-Kursi now plays in Before-sleep and morning/evening adhkar, like the last ayat of Al-Baqarah.','آية الكرسي تُشغَّل الآن في أذكار النوم والصباح والمساء مثل خواتيم البقرة.')],
   ['fix',X('The red dot on the bell now goes away once you have seen what is new.','النقطة الحمراء على الجرس تختفي بعد رؤية الجديد.')],

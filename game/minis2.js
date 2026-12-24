@@ -207,7 +207,7 @@ Object.assign(GIC,{stack:'<svg viewBox="0 0 48 48"><path d="M10 34h28v8H10z" fil
  brick:'<svg viewBox="0 0 48 48"><rect x="5" y="7" width="11" height="6" rx="2" fill="#f87171"/><rect x="18.5" y="7" width="11" height="6" rx="2" fill="#fbbf24"/><rect x="32" y="7" width="11" height="6" rx="2" fill="#60a5fa"/><rect x="5" y="15" width="11" height="6" rx="2" fill="#c084fc"/><rect x="32" y="15" width="11" height="6" rx="2" fill="#4ade80"/><circle cx="26" cy="30" r="4" fill="#0ea5e9"/><rect x="14" y="38" width="20" height="5" rx="2.5" fill="#6366f1"/></svg>',
  sort:'<svg viewBox="0 0 48 48"><rect x="8" y="6" width="12" height="36" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="28" y="6" width="12" height="36" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="14" cy="35" r="4.5" fill="#f87171"/><circle cx="14" cy="26" r="4.5" fill="#60a5fa"/><circle cx="34" cy="35" r="4.5" fill="#60a5fa"/><circle cx="34" cy="26" r="4.5" fill="#f87171"/><circle cx="14" cy="17" r="4.5" fill="#facc15"/></svg>',
  pop:'<svg viewBox="0 0 48 48"><circle cx="14" cy="33" r="8" fill="#60a5fa"/><circle cx="31" cy="33" r="8" fill="#60a5fa"/><circle cx="22.5" cy="18" r="8" fill="#f472b6"/><circle cx="38" cy="17" r="6" fill="#facc15"/><circle cx="11" cy="30" r="2" fill="#fff" opacity=".7"/><circle cx="28" cy="30" r="2" fill="#fff" opacity=".7"/><circle cx="20" cy="15" r="2" fill="#fff" opacity=".7"/></svg>'});
-/* ---------- dhikr: meaning + transliteration + listen + change, in every game (Tasnim 24 Nov) ---------- */
+/* ---------- dhikr: meaning + transliteration + change, in every game (Tasnim 24 Nov) ---------- */
 const DZM=[['Glory be to Allah','Rabbiin hir\'ina hunda irraa qulqulluu dha','Ilaahay waa ka nasahan yahay ceeb kasta'],
  ['All praise is for Allah','Galanni hundi kan Rabbii ti','Mahad oo dhan Ilaahay ayaa iska leh'],
  ['Allah is the Greatest','Rabbiin waan hundaa caala guddaa dha','Ilaahay waa ka weyn yahay wax walba'],
@@ -216,20 +216,17 @@ const DZM=[['Glory be to Allah','Rabbiin hir\'ina hunda irraa qulqulluu dha','Il
  ['I ask Allah for forgiveness','Rabbii dhiifama nan kadhadha','Ilaahay dambi dhaaf ayaan weydiisanayaa'],
  ['There is no power or strength except with Allah','Humnii fi jijjiiramni Allaahiin malee hin jiru','Awood iyo xoog midna ma jiro Ilaahay mooyee'],
  ['O Allah, send blessings upon Muhammad','Yaa Rabbii, Muhammad irratti rahmata buusi','Ilaahayow, naxariis ku naxariiso Muxammad']];
-const DZCLIP={0:'subhanallah.m4a',1:'alhamdulillah.m4a',2:'allahu-akbar.m4a',4:'subhan-wabihamdih.m4a'};
-Object.assign(T,{dz_l:['Listen','استمع','Dhaggeeffadhu','Dhageyso'],dz_c:['Change','تغيير','Jijjiiri','Beddel'],dz_m:['Meaning','المعنى','Hiika','Macnaha'],dz_pick:['Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri']});
+Object.assign(T,{dz_c:['Change','تغيير','Jijjiiri','Beddel'],dz_m:['Meaning','المعنى','Hiika','Macnaha'],dz_pick:['Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri']});
 const dzMean=i=>LG==='ar'?'':DZM[i][{en:0,om:1,so:2}[LG]||0];
 const dzShow=()=>ST.dzx!==false;
-let dzA=null;function dzListen(b){const f=DZCLIP[ST.dz||0];if(!f)return;try{if(dzA&&!dzA.paused){dzA.pause();dzA=null;if(b)b.classList.remove('on');return}dzA=new Audio('hisn/clips/'+f);dzA.play();if(b){b.classList.add('on');dzA.onended=()=>b.classList.remove('on')}}catch(e){}}
-const ICL='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const ICC='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 8h13l-3-3M20 16H7l3 3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dzFill(root){const i=ST.dz||0,z=DZ[i];const q=s=>root.querySelector(s);if(q('.dza'))q('.dza').textContent=z.ar;
  const tr=q('.dztl'),mn=q('.dzm');if(tr){tr.textContent=z.tr;tr.hidden=!dzShow()||LG==='ar'}if(mn){mn.textContent=dzMean(i);mn.hidden=!dzShow()||!dzMean(i)}
- const L=q('[data-dz="l"]');if(L)L.hidden=!DZCLIP[i];const X=q('[data-dz="x"]');if(X){X.hidden=LG==='ar';X.classList.toggle('on',dzShow())}}
-function dzBtns(){return `<button data-dz="l">${ICL}<span>${tl('dz_l')}</span></button><button data-dz="c">${ICC}<span>${tl('dz_c')}</span></button><button data-dz="x"><span>${tl('dz_m')}</span></button>`}
+ const X=q('[data-dz="x"]');if(X){X.hidden=LG==='ar';X.classList.toggle('on',dzShow())}}
+function dzBtns(){return `<button data-dz="c">${ICC}<span>${tl('dz_c')}</span></button><button data-dz="x"><span>${tl('dz_m')}</span></button>`}
 function dzList(onPick){return [`<div class="dk">${DZ.map((d,i)=>`<button data-z="${i}" class="${(ST.dz||0)===i?'on':''}"><span class="ar">${d.ar}</span>${LG==='ar'?'':`<small>${esc(d.tr)} · ${esc(dzMean(i))}</small>`}</button>`).join('')}</div>`,(c,cl)=>c.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ST.dz=+b.dataset.z;stSave();cl();onPick()})]}
 function dzBind(root,pause,resume){root.querySelectorAll('[data-dz]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.dz;
-  if(k==='l')dzListen(b);else if(k==='x'){ST.dzx=!dzShow();stSave();dzFill(root)}
+  if(k==='x'){ST.dzx=!dzShow();stSave();dzFill(root)}
   else{pause();const [h,bd]=dzList(()=>{dzFill(root);resume()});pickSheet(tl('dz_pick'),h,bd);const pk=$('pk');if(pk){pk.style.zIndex=60;pk.querySelectorAll('.pkx,.pkb').forEach(x=>x.addEventListener('click',resume))}}})}
 /* panel inside the small games */
 function dzPanel(){const d=$('mini'),m=cur();if(!d||!m||m.mode!=='dhikr'||d.querySelector('.dzp'))return;

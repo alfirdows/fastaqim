@@ -1,8 +1,7 @@
 # Run from anywhere: python3 tools/golive.py  (repo root is found from this file's place)
-# Makes the main page (root index.html) from next/v6, keeping the old main page as index-before-v6.html
+# Makes the main page (root index.html) from next/v6
 import os,shutil,re,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';V=R+'next/v6/'
-if not os.path.exists(R+'index-before-v6.html'):shutil.copy(R+'index.html',R+'index-before-v6.html')
 s=open(V+'index.html',encoding='utf8').read()
 def rep(a,b,n=1):
     global s
@@ -10,16 +9,15 @@ def rep(a,b,n=1):
     assert c>=n,(a,c);s=s.replace(a,b)
 rep("serviceWorker.register('../../sw.js',{scope:'../../'})","serviceWorker.register('sw.js',{updateViaCache:'none'})")
 rep("'../../game-next.html?from=v6'","'game-next.html?from=v6'")
-rep("'../../audio/g/","'audio/g/")
 s=s.replace("'../../'","''").replace('../../','').replace('../design/v/','ph/')
 assert '../../' not in s,[m.start() for m in re.finditer(r'\.\./\.\./',s)][:3]
 assert '../design' not in s
 # Home Screen icon + app name, like the old main page
 rep('<meta name="theme-color" content="#fbf9f4">','<meta name="theme-color" content="#fbf9f4">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-180.png">\n<meta name="apple-mobile-web-app-title" content="Fastaqim">')
 open(R+'index.html','w',encoding='utf8').write(s)
-for f in ['fq-english.js','fq-english.css','fq-auth.js','life-data.js','life.css','life.js','dhikr-plus.css','sources.html','fq-own.css','fq-own.js','fq-plus.css','fq-plus.js','fq-voice.css','fq-voice.js','fq-night.css','fq-night.js','fq-months.css','fq-months.js','fq-adhkar.css','fq-adhkar.js','fq-why.css','fq-why.js','fq-salinfo.css','fq-salinfo.js','fq-salhist.css','fq-salhist.js','fq-recite.css','fq-recite.js','fq-cal.css','fq-cal.js','fq-money.css','fq-money.js','fq-nudge.css','fq-nudge.js','fq-polish.css','fq-polish.js','fq-cup.css','fq-cup.js','fq-depth.css','fq-depth.js','fq-mushaf.css','fq-mushaf.js','fq-hifz.css','fq-hifz.js','fq-offline.css','fq-offline.js','fq-week.css','fq-week.js','fq-portal.css','fq-portal.js','fq-coach.css','fq-coach.js','fq-plan.css','fq-plan.js','fq-quick.css','fq-quick.js','fq-hub.css','fq-hub.js','fq-worth.css','fq-worth.js','fq-calm.css','fq-calm.js']:
+for f in ['fq-english.js','fq-english.css','fq-auth.js','life-data.js','life.css','life.js','dhikr-plus.css','sources.html','fq-own.css','fq-own.js','fq-plus.css','fq-plus.js','fq-voice.css','fq-voice.js','fq-night.css','fq-night.js','fq-months.css','fq-months.js','fq-adhkar.css','fq-adhkar.js','fq-why.css','fq-why.js','fq-salinfo.css','fq-salinfo.js','fq-salhist.css','fq-salhist.js','fq-cal.css','fq-cal.js','fq-money.css','fq-money.js','fq-nudge.css','fq-nudge.js','fq-polish.css','fq-polish.js','fq-cup.css','fq-cup.js','fq-depth.css','fq-depth.js','fq-mushaf.css','fq-mushaf.js','fq-hifz.css','fq-hifz.js','fq-offline.css','fq-offline.js','fq-week.css','fq-week.js','fq-portal.css','fq-portal.js','fq-coach.css','fq-coach.js','fq-plan.css','fq-plan.js','fq-quick.css','fq-quick.js','fq-hub.css','fq-hub.js','fq-worth.css','fq-worth.js','fq-calm.css','fq-calm.js']:
     if os.path.exists(V+f):shutil.copy(V+f,R+f)
-d=open(V+'dhikr-plus.js',encoding='utf8').read().replace('../../hisn/clips/','hisn/clips/');open(R+'dhikr-plus.js','w',encoding='utf8').write(d)
+shutil.copy(V+'dhikr-plus.js',R+'dhikr-plus.js')
 if os.path.exists(R+'vendor'):shutil.rmtree(R+'vendor')
 if os.path.exists(V+'vendor'):shutil.copytree(V+'vendor',R+'vendor')
 if os.path.exists(R+'q'):shutil.rmtree(R+'q')
@@ -57,15 +55,15 @@ w=re.sub(r'const SHELL=\[[^\]]*\];','const SHELL=%s;'%json.dumps(seen,separators
 open(R+'sw.js','w',encoding='utf8').write(w)
 print('stamped',len(stamped),'shell',len(seen),'build',build)
 
-# ---- offline download packs (data/offline-packs.json): Essentials are saved by themselves, Hisn is one tap ----
+# ---- offline download pack (data/offline-packs.json): Essentials are saved on the phone by themselves ----
+# The recitation of the adhkar ayat is played from EveryAyah.com (40 kbit/s), it is not stored in this project.
+W=json.load(open(R+'data/adhkar/words.json',encoding='utf8'))
 def pack(audio,data):
-    audio=sorted(set(audio));data=sorted(set(data))
-    hh=hashlib.sha1()
-    for f in audio+data:hh.update(f.encode());hh.update(open(R+f,'rb').read())
-    v=lambda L:[f+'?v='+h8(R+f) for f in L]  # a changed file (re-cut clip) gets a new stamp, so phones fetch it again
-    return {'h':hh.hexdigest()[:10],'bytes':sum(os.path.getsize(R+f) for f in audio+data),'audio':v(audio),'data':v(data)}
+    audio=sorted(audio);data=sorted(set(data));hh=hashlib.sha1()
+    for f in audio:hh.update(f.encode())
+    for f in data:hh.update(f.encode());hh.update(open(R+f,'rb').read())
+    return {'h':hh.hexdigest()[:10],'bytes':sum(os.path.getsize(R+f) for f in data)+int(sum(W['dur'].values())*5000),'audio':audio,'data':[f+'?v='+h8(R+f) for f in data]}
 rel=lambda g:[os.path.relpath(f,R) for f in glob.glob(R+g)]
-P={'ess':pack(rel('audio/g/*.mp3')+rel('hisn/clips/*.m4a')+rel('hisn/*.m4a'),rel('q/*.json')+rel('data/adhkar/*.json')+['data/hisn/lib.json']),
-   'hisn':pack(rel('hisn/a/*.m4a'),['data/hisn/lib.json'])}
+P={'ess':pack(list(W['dur']),rel('q/*.json')+rel('data/adhkar/*.json')+['data/hisn/lib.json'])}
 json.dump(P,open(R+'data/offline-packs.json','w'),separators=(',',':'))
-print('packs ess %.1f MB, hisn %.1f MB'%(P['ess']['bytes']/1048576,P['hisn']['bytes']/1048576))
+print('pack ess %.1f MB'%(P['ess']['bytes']/1048576))
