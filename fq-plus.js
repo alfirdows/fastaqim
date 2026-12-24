@@ -295,10 +295,10 @@ setTimeout(()=>{if(shakeOn())h2cLoad().catch(()=>{})},4000);
    Now: keep trying on each real tap until iPhone answers; only ask silently once it was allowed before (fq5.shakeOk);
    the first time, a short friendly sheet explains it and the ask comes from its own button, so it is never a surprise. */
 function shakeGrant(r){if(r==='granted'){ls.set('fq5.shakeOk',1);shakeArm();return true}return false}
-if(needAsk&&shakeOn()&&ls.get('fq5.shakeOk',0)){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true)};
+if(needAsk&&shakeOn()&&ls.get('fq5.shakeOk',0)){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true);removeEventListener('pointerup',once,true)};
  let busy=false;const once=e=>{if(e&&e.isTrusted===false||busy)return;if(shk.got||!shakeOn()){off();return}let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}busy=true;
   Promise.resolve(p).then(r=>{off();shakeGrant(r)}).catch(()=>{/* not counted as a tap: try again on the next one */}).then(()=>{busy=false})};
- addEventListener('touchend',once,true);addEventListener('click',once,true)}
+ addEventListener('touchend',once,true);addEventListener('click',once,true);addEventListener('pointerup',once,true)}
 function shakeIntro(){if(!needAsk||!shakeOn()||ls.get('fq5.shakeOk',0)||ls.get('fq5.shakeIntro',0)||shk.got)return;
  if(($('sh')&&$('sh').classList.contains('on'))||curScr()!=='home'){setTimeout(shakeIntro,8000);return}ls.set('fq5.shakeIntro',1);
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Shake to report','هزّ للإبلاغ','Rakkoo gabaasuuf raasi','Lulid si aad u soo sheegto')}</h1>${XB}</div>
