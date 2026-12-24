@@ -101,7 +101,7 @@ const ACC=()=>[
  ['ci','ci','list-checks',X('Daily checklist','قائمة اليوم','Tarree guyyaa','Liiska maalinta'),()=>{const t=$('ci')&&$('ci').querySelector('.cih small,.ci-h small,small');return t?t.textContent.trim().slice(0,26):''}],
  ['coach','plC','signpost',X('Your coach','مدرّبك','Gorsaa kee','Tababbarahaaga'),()=>''],
  ['hub','fhHub','squares-four',X('Everything in one place','كل شيء في مكان واحد','Wanti hundi bakka tokkotti','Wax walba hal meel'),()=>''],
- ['rm','fqmH','moon-stars',X('Blessed days','الأيام الفاضلة','Guyyoota eebbifamoo','Maalmaha barakaysan'),()=>{const t=$('fqmH')&&$('fqmH').querySelector('b,h3,strong');return t?t.textContent.trim().slice(0,24):''}],
+ ['rm','fqmH','moon-stars',X('Blessed days','الأيام الفاضلة','Guyyoota eebbifamoo','Maalmaha barakaysan'),()=>{const t=$('fqmH')&&$('fqmH').querySelector('b,h3,strong');return t?t.textContent.trim().slice(0,48):''}],
  ['why','fqWhy','heart',X('My reasons','أسبابي','Sababoota koo','Sababahayga'),()=>'']];
 let OPEN=ls.get('fq5.cmOpen',{});
 function openAcc(k,force){OPEN[k]=force===true?true:!OPEN[k];ls.set('fq5.cmOpen',OPEN);accs();todoFolds();if(OPEN[k]){const el=$('cmA-'+k);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60)}}
