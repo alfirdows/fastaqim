@@ -73,8 +73,9 @@ function knock(a,t,f,q,dec,vol){
 // [rate, lowpass Hz, gain] - gain evens out loudness between warm (filtered) and bright materials
 const SND={olive:[.95,3000,1.46],sandal:[1,3400,1.42],amber:[1.08,4800,1.26],onyx:[1.18,0,.6],jade:[1.15,0,.6],lapis:[1.12,0,.6],
   crystal:[1.42,0,.6],frost:[1.28,6500,1.28],smoky:[1.32,0,.6],pearl:[1.2,5800,1.28],steel:[1.55,0,.65],ceramic:[1.24,6200,1.26]};
+const SFX=/\/next\/v6\//.test(location.pathname)?'../../sfx/':'sfx/';
 let BEADS=null,BLOAD=false;
-function loadBeads(a){if(BLOAD||!a)return;BLOAD=true;const base=HCB.replace('hisn/clips/','sfx/');
+function loadBeads(a){if(BLOAD||!a)return;BLOAD=true;const base=SFX;
   Promise.all([1,2,3,4,5].map(i=>fetch(base+'bead-'+i+'.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>{const pr=a.decodeAudioData(b,ok,no);if(pr&&pr.then)pr.then(ok,no)}))))
    .then(L=>{BEADS=L}).catch(()=>{BLOAD=false})}
 function bead(a,t,gain,rate,lp){const src=a.createBufferSource();src.buffer=BEADS[Math.floor(Math.random()*BEADS.length)];
@@ -633,33 +634,6 @@ function friday(){
 if(R&&R.dhikr){const o=R.dhikr;R.dhikr=function(){const r=o.apply(this,arguments);try{friday()}catch(e){}return r}}
 try{friday()}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{friday()}catch(e){}});
-
-/* ---------- Hisn al-Muslim audio per dhikr (cut from the site's own Hisn recording) ---------- */
-// set -> item index -> clip in /hisn/clips (cut by tools/hisn/cut.py from the site's Hisn recording).
-// Qur'an items read only by name in that recording (Ayat al-Kursi, the 3 Quls) and evening "Amsayna" (read as a note) have no clip.
-const HISN_CLIPS={
- morning:{1:'m-asbahna.m4a',2:'m-bika-asbahna.m4a',3:'sayyid-istighfar.m4a',4:'bismillah-la-yadurr.m4a',5:'subhan-adada.m4a',6:'subhan-wabihamdih.m4a',7:'astaghfir-atub.m4a'},
- evening:{2:'e-bika-amsayna.m4a',3:'sayyid-istighfar.m4a',4:'bismillah-la-yadurr.m4a',5:'audhu-kalimat.m4a',6:'subhan-wabihamdih.m4a'},
- sleep:{1:'baqarah-285-286.m4a',3:'bismika-rabbi.m4a',4:'bismika-amutu.m4a',5:'subhanallah.m4a',6:'alhamdulillah.m4a',7:'allahu-akbar.m4a'}
-};
-const HCB='hisn/clips/';
-let hA=null,hKey='';
-function hisnBtn(){
-  if(typeof ZS!=='object'||!ZS)return;const f=(HISN_CLIPS[ZS.set]||{})[ZS.i];const top=document.querySelector('#zCard .top');if(!top)return;
-  const old=document.getElementById('zHa');if(old)old.remove();if(!f)return;
-  const key=ZS.set+':'+ZS.i,playing=hA&&!hA.paused&&hKey===key;
-  const b=document.createElement('button');b.id='zHa';b.className='zha'+(playing?' on':'');
-  b.setAttribute('aria-label',TX('Listen','استمع','Dhaggeeffadhu','Dhageyso'));
-  b.innerHTML=`<i class="ph-fill ${playing?'ph-pause':'ph-play'}"></i><span>${esc(TX('Listen','استمع','Dhaggeeffadhu','Dhageyso'))}</span>`;
-  b.onclick=e=>{e.stopPropagation();if(!hA){hA=new Audio();hA.preload='none';hA.onended=hA.onpause=hA.onplay=()=>hisnBtn()}
-    if(hKey===key&&!hA.paused){hA.pause();return}
-    if(hKey!==key){hA.src=HCB+f;hKey=key}hA.play().catch(()=>toast(TX('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin')))};
-  top.appendChild(b)
-}
-if(typeof window.zDraw==='function'){const oz=window.zDraw;window.zDraw=function(){const r=oz.apply(this,arguments);try{hisnBtn()}catch(e){}return r}}
-if(typeof window.zClose==='function'){const oc=window.zClose;window.zClose=function(){if(hA)hA.pause();return oc.apply(this,arguments)}}
-{const zx=document.getElementById('zrX');if(zx)zx.onclick=()=>window.zClose()}
-try{if(typeof ZS==='object'&&ZS)hisnBtn()}catch(e){}
 
 /* deep links for previews/tests: ?tbx=beads|tap&mat=jade */
 const QP=new URLSearchParams(location.search);

@@ -27,14 +27,21 @@ if(!ZK.kursi&&ZK.morning&&ZK.morning.items[0]&&ZK.morning.items[0]._qk&&ZK.morni
 let W=null,WP=null;
 function loadWords(){if(!WP)WP=fetch(ROOT+'data/adhkar/words.json').then(r=>r.json()).then(d=>{W=d;return d}).catch(()=>{W={q:{},h:{},c:{},g:{},dur:{}};return W});return WP}
 loadWords();
-// exact word times for every recording, and each recording cut to the dhikr only (tools/hisn-align)
-let AL=null;const ALP=fetch(ROOT+'data/adhkar/align.json').then(r=>r.ok?r.json():{}).then(d=>AL=d||{}).catch(()=>AL={});
+// Qur'an recitation is played from EveryAyah.com, never stored in this project
+const AYAH='https://everyayah.com/data/Ghamadi_40kbps/';
+const srcOf=f=>/^https:/.test(f)?f:ROOT+f;
+// how to say each Qur'an word and its meaning: asked live from Quran.com and kept only while the page is open
+const QWL={};
+function qLive(keys){keys.filter(k=>k!=='|'&&!QWL[k]).forEach(k=>{QWL[k]=1;
+ fetch('https://api.quran.com/api/v4/verses/by_key/'+k+'?words=true&word_translation_language=en').then(r=>r.ok?r.json():null).then(j=>{const ws=((j&&j.verse&&j.verse.words)||[]).filter(w=>w.char_type_name==='word');const wd=W&&W.q[k]&&W.q[k].w;
+  if(!wd||ws.length!==wd.length){QWL[k]=0;return}ws.forEach((w,i)=>{wd[i][1]=(w.transliteration&&w.transliteration.text)||'';wd[i][2]=(w.translation&&w.translation.text)||''});
+  const s=cur();if(s&&s.q&&qFor(s).some(x=>x.tm===k)){const t=$('fzT');if(t)t.innerHTML=qText(s)}}).catch(()=>{QWL[k]=0})})}
 
 const SUR={1:['Al-Fatihah','الفاتحة'],2:['Al-Baqarah','البقرة'],3:['Al Imran','آل عمران'],21:['Al-Anbiya','الأنبياء'],112:['Al-Ikhlas','الإخلاص'],113:['Al-Falaq','الفلق'],114:['An-Nas','الناس']};
 const QULS=['112:1','112:2','112:3','112:4','|','113:1','113:2','113:3','113:4','113:5','|','114:1','114:2','114:3','114:4','114:5','114:6'];
 const ISTI='أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ';
-// set -> item -> clip file in hisn/clips (male reader of the site's Hisn al-Muslim recording, cut at the dhikr's own words)
-const CLIP={
+// set -> item -> short name (see NAME)
+const KEY={
  morning:{2:'m-asbahna',3:'m-bika-asbahna',4:'sayyid-istighfar',5:'bismillah-la-yadurr',8:'subhan-adada',9:'subhan-wabihamdih',10:'astaghfir-atub'},
  evening:{3:'e-bika-amsayna',4:'sayyid-istighfar',5:'bismillah-la-yadurr',8:'audhu-kalimat',9:'subhan-wabihamdih'},  // item 0 = Ayat al-Kursi (24 Nov); 6-7 = al-'afwa wal-'afiyah and radeetu (1 Dec)
  sleep:{3:'bismika-rabbi',4:'bismika-amutu',5:'subhanallah',6:'alhamdulillah',7:'allahu-akbar'},
@@ -62,7 +69,7 @@ const EVE=[[/^اصبحنا$/,'أَمْسَيْنَا'],[/^اصبحت$/,'أَمْ
 function eveWord(t){const m=/^([\s\S]*?)([،,.؛:]*)$/.exec(t);let core=m[1],pun=m[2];let pre='';let n=lo(nrm2(core));if(/^[وف]/.test(n)&&n.length>4){pre=n[0]==='و'?'وَ':'فَ';n=n.slice(1)}
  for(const [re,to] of EVE)if(re.test(n))return pre+to+pun;return null}
 const isEve=()=>ZS&&ZS.set==='ex';
-function shownWords(s){const ws=hWords(s.ar);if(isEve())ws.forEach(w=>{const r=eveWord(w.ar);if(r){w.ar=r;w.ev=1}});return ws}
+function shownWords(s){const ws=hWords(s.ar);if(isEve())ws.forEach(w=>{const r=eveWord(w.ar);if(r){const g=W&&W.h[nkey(r)];w.ar=r;w.ev=1;w.tr=g?g[0]:'';w.en=g?g[1]:''}});return ws}
 function hWords(ar){return strip(ar).split(' ').filter(Boolean).map(w=>{const k=nkey(w),g=(W&&W.h[k])||['',''];return{ar:w,k,tr:g[0],en:g[1]}})}
 
 /* ---------- steps: Qur'an items split per surah; ruqyah "bismillah x3 then ... x7" split in two ---------- */
@@ -77,13 +84,11 @@ function steps(set){if(CACHE[set])return CACHE[set];const z=ZK[set],out=[];
   if(set==='ruqyah'&&/\(×\s*3\)/.test(it.ar)){const a='بِسْمِ اللَّهِ',b=strip(it.ar).replace(/^بِسْمِ اللَّهِ\s*/,'');
    out.push({j,k:0,parts:2,n:3,q:false,ar:a,tr:'Bismillāh',me:FT('In the name of Allah. Put your hand on the place that hurts and say it three times.','بسم الله، ضع يدك على الذي تألّم من جسدك وقلها ثلاثًا.'),it,src:it.src,name:'r-bism3'});
    out.push({j,k:1,parts:2,n:7,q:false,ar:b,tr:'Aʿūdhu billāhi wa qudratihi min sharri mā ajidu wa uḥādhir',me:FT('I seek refuge in Allah and His power from the evil of what I feel and what I fear. Say it seven times.','أعوذ بالله وقدرته من شر ما أجد وأحاذر، سبع مرات.'),it,src:it.src,name:'r-qudrah'});return}
-  if(it.au){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
-  const clip=(CLIP[set]||{})[j];const la=clip?null:libAu(it.ar);
-  out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,clip,name:clip||HNAME[set+':'+j],au:la&&la.f,mw:la&&la.mw})});
+  out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,name:(KEY[set]||{})[j]||HNAME[set+':'+j],hn:it.lib})});
  return CACHE[set]=out}
 function title(s){if(s.q){if(s.keys.length===1&&s.keys[0]==='2:255')return FT('Ayat al-Kursi','آية الكرسي','Aayaat al-Kursii','Aayatul Kursi');const su=+s.keys[0].split(':')[0],a=s.keys[0].split(':')[1],b=s.keys[s.keys.length-1].split(':')[1],nm=SUR[su]||['Surah '+su,'سورة '+su];
   const whole=su>=112||su===1;return whole?FT(nm[0],'سورة '+nm[1]):FT(nm[0]+' '+a+(b!==a?'–'+b:''),nm[1]+' '+N(a)+(b!==a?'–'+N(b):''))}
- const nm=NAME[s.name];if(nm)return FT(nm[0],nm[1]);if(s.ti)return FT(s.ti[0],s.ti[1]||s.ti[0]);return ''}
+ const nm=NAME[s.name];return nm?FT(nm[0],nm[1]):''}
 
 /* ---------- progress (kept in S.zk like before, so Home and Today's list stay right) ---------- */
 function P(){const dk=dkey(NOW());S.zk[dk]=S.zk[dk]||{};return S.zk[dk][ZS.set]=S.zk[dk][ZS.set]||{}}
@@ -96,15 +101,14 @@ const isDone=(s,p)=>cnt(s,p)>=s.n;
 const A=new Audio();A.preload='auto';A.setAttribute('playsinline','');
 const AU={q:[],qi:0,step:-1,on:false,word:null,gap:0,round:0};
 function qFor(s){if(s.q){const L=[];const su=+s.keys[0].split(':')[0];
-  if(s.keys[0].endsWith(':1')&&su!==1&&su!==9)L.push({f:'audio/g/001001.mp3',tm:'1:1',basm:1});
-  s.keys.forEach(k=>{const [a,b]=k.split(':');L.push({f:'audio/g/'+String(a).padStart(3,'0')+String(b).padStart(3,'0')+'.mp3',tm:k})});return L}
- if(s.au)return [{f:s.au}];
- return s.clip?[{f:'hisn/clips/'+s.clip+'.m4a',clip:s.clip}]:[]}
+  if(s.keys[0].endsWith(':1')&&su!==1&&su!==9)L.push({f:AYAH+'001001.mp3',tm:'1:1',basm:1});
+  s.keys.forEach(k=>{const [a,b]=k.split(':');L.push({f:AYAH+String(a).padStart(3,'0')+String(b).padStart(3,'0')+'.mp3',tm:k})});return L}
+ return []}
 function segDur(x){const d=W&&W.dur&&W.dur[x.f];return d||(AU.q[AU.qi]===x&&isFinite(A.duration)?A.duration:0)}
 function total(){return AU.q.reduce((t,x)=>t+segDur(x),0)}
 function elapsed(){let t=0;for(let i=0;i<AU.qi;i++)t+=segDur(AU.q[i]);return t+(A.currentTime||0)}
 function setRate(){A.defaultPlaybackRate=st.rate;A.playbackRate=st.rate;try{A.preservesPitch=true;A.webkitPreservesPitch=true}catch(e){}}
-function loadSeg(i,t){AU.qi=i;const x=AU.q[i];const url=ROOT+x.f;if(!A.src.endsWith(x.f)){A.src=url}setRate();if(t){const go=()=>{try{A.currentTime=t}catch(e){}};if(A.readyState>0)go();else A.addEventListener('loadedmetadata',go,{once:true})}}
+function loadSeg(i,t){AU.qi=i;const x=AU.q[i];const url=srcOf(x.f);if(!A.src.endsWith(x.f)){A.src=url}setRate();if(t){const go=()=>{try{A.currentTime=t}catch(e){}};if(A.readyState>0)go();else A.addEventListener('loadedmetadata',go,{once:true})}}
 function play(){if(!AU.q.length)return;AU.word=null;AU.on=true;if(A.ended||!A.src)loadSeg(AU.qi||0);setRate();A.play().catch(()=>{AU.on=false;toast(FT('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin'));paintPlayer()});paintPlayer();media()}
 function pause(){AU.on=false;clearTimeout(AU.gap);A.pause();paintPlayer()}
 function stop(){AU.on=false;clearTimeout(AU.gap);try{waStop()}catch(e){}try{A.pause()}catch(e){}AU.word=null;paintPlayer()}
@@ -124,30 +128,16 @@ function roundEnd(){const s=cur();if(!s){stop();return}AU.round++;
 // highlight the word being read
 let RAF=0;function tick(){cancelAnimationFrame(RAF);if(A.paused&&!AU.word){return}const x=AU.q[AU.qi];if(x&&!AU.word){hl(wordAt(x,A.currentTime))}paintTime();RAF=requestAnimationFrame(tick)}
 A.addEventListener('playing',tick);A.addEventListener('seeked',()=>{const x=AU.q[AU.qi];if(x)hl(wordAt(x,A.currentTime));paintTime()});
-// match the clip's aligned words to the words shown, so each shown word knows where it is in the audio
-const nrm=w=>String(w).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640،,.؛]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^و(?=..)/,'').replace(/^ال/,'');
-const MAPC={};
-function clipTimes(clip){if(MAPC[clip])return MAPC[clip];const cw=W.c[clip];if(!cw||!cw.length)return null;const s=cur();if(!s)return null;const dw=hWords(s.ar);
- const sim=(a,b)=>{a=nrm(a);b=nrm(b);if(a===b)return 1;if(!a||!b)return 0;let m=0;for(const ch of a)if(b.includes(ch))m++;return m/Math.max(a.length,b.length)};
- const T=new Array(dw.length).fill(null);let j=0;
- dw.forEach((w,i)=>{let best=-1,bs=.55;for(let k=j;k<Math.min(cw.length,j+3);k++){const v=sim(w.ar,cw[k][2]);if(v>bs){bs=v;best=k}}if(best>=0){T[i]=[cw[best][0],cw[best][1]];j=best+1}});
- // fill gaps by sharing the time between known neighbours
- for(let i=0;i<T.length;i++){if(T[i])continue;let a=i;while(a<T.length&&!T[a])a++;const t0=i?T[i-1][1]:cw[0][0],t1=a<T.length?T[a][0]:cw[cw.length-1][1],n=a-i;for(let k=0;k<n;k++)T[i+k]=[t0+(t1-t0)*k/n,t0+(t1-t0)*(k+1)/n];i=a}
- return MAPC[clip]=T}
 const nrm2=w=>String(w).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[^\u0621-\u064A]/g,'');
 const lo=w=>w.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-// the recording's aligned words matched to the words on screen; a word that differs (evening wording) gets no audio
-function alTimes(f){const a=AL&&AL[f];const s=cur();if(!a||!a.w||!a.t||!s||s.q)return null;const ws=shownWords(s);const key=f+'|'+ws.map(w=>w.ar).join(' ');if(MAPC[key])return MAPC[key];
- const T=new Array(ws.length).fill(null);let j=0;ws.forEach((w,i)=>{if(w.ev)return;const n=lo(nrm2(w.ar));if(!n){return}for(let k=j;k<Math.min(a.t.length,j+4);k++){if(lo(a.t[k])===n){T[i]=a.w[k];j=k+1;return}}});
- return MAPC[key]=T}
-function timesFor(x){if(!W)return null;if(x.f&&AL&&AL[x.f]&&!x.tm){const t=alTimes(x.f);if(t)return t}if(x.clip)return clipTimes(x.clip);const t=W.g[x.tm];return t?t.map(v=>[v[1]/1000,v[2]/1000]):null}
+function timesFor(x){if(!W)return null;const t=W.g[x.tm];return t?t.map(v=>[v[1]/1000,v[2]/1000]):null}
 function wordAt(x,t){const T=timesFor(x);if(!T)return -1;for(let i=0;i<T.length;i++){if(T[i]&&t>=T[i][0]-.03&&t<T[i][1]+.04)return (x.off||0)+i}return -2}
 let HL=-1;function hl(i){if(i===-2)return;if(i===HL)return;HL=i;const c=$('fzT');if(!c)return;c.querySelectorAll('.fzw.on').forEach(e=>e.classList.remove('on'));if(i<0)return;const seg=AU.qi;const e=c.querySelector(`.fzw[data-s="${seg}"][data-i="${i}"]`);if(e){e.classList.add('on');const r=e.getBoundingClientRect(),b=$('fzB').getBoundingClientRect();if(r.bottom>b.bottom-130||r.top<b.top+20)e.scrollIntoView({block:'center',behavior:'smooth'})}}
 // play one word
 // one word, cut exactly: the word is decoded once and played sample-accurately from its start to its end (no spill into the next word)
 const WA={ctx:null,buf:{},src:null};
 function waCtx(){if(!WA.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}WA.ctx=new C()}if(WA.ctx.state!=='running')WA.ctx.resume().catch(()=>{});return WA.ctx}
-function waBuf(url){if(!WA.buf[url])WA.buf[url]=fetch(url).then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>WA.ctx.decodeAudioData(ab,ok,no))).catch(e=>{delete WA.buf[url];throw e});return WA.buf[url]}
+function waBuf(url){if(!WA.buf[url])WA.buf[url]=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>WA.ctx.decodeAudioData(ab,ok,no))).catch(e=>{delete WA.buf[url];throw e});return WA.buf[url]}
 function waStop(){clearTimeout(WA.rt);if(WA.src){try{WA.src.onended=null;WA.src.stop()}catch(e){}WA.src=null}}
 // slow without the deep voice: the word is stretched to twice its length keeping its pitch (WSOLA)
 function stretch(ctx,b,a,d,rate){const sr=b.sampleRate,x0=b.getChannelData(0),s0=Math.max(0,Math.floor(a*sr)),n=Math.min(x0.length-s0,Math.floor(d*sr));const x=x0.subarray(s0,s0+n);
@@ -160,11 +150,12 @@ function sayWord(seg,i,slow,left){const s=cur();if(!s)return;const x=AU.q[seg];c
  clearTimeout(AU.gap);AU.on=false;try{A.pause()}catch(e){}waStop();const ctx=waCtx();if(!ctx)return false;
  if(left==null)left=st.wr||1;
  const a=Math.max(0,T[i][0]),d=Math.max(.08,T[i][1]-a);hl(i);paintPlayer();
- waBuf(ROOT+x.f).then(b=>{waStop();const src=ctx.createBufferSource(),g=ctx.createGain();let off=a,len=d;
+ waBuf(srcOf(x.f)).then(b=>{waStop();const src=ctx.createBufferSource(),g=ctx.createGain();let off=a,len=d;
   if(slow){const k='s|'+x.f+'|'+a;WA.sb=WA.sb||{};if(!WA.sb[k])WA.sb[k]=stretch(ctx,b,a,d,.5);src.buffer=WA.sb[k];off=0;len=src.buffer.duration}else src.buffer=b;
   src.connect(g);g.connect(ctx.destination);
   const now=ctx.currentTime+.02;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.01);g.gain.setValueAtTime(1,Math.max(now+.01,now+len-.02));g.gain.linearRampToValueAtTime(0,now+len);
-  src.start(now,off,len);src.onended=()=>{if(WA.src!==src)return;WA.src=null;const more=left===0||left>1;if(more){WA.rt=setTimeout(()=>sayWord(seg,i,slow,left===0?0:left-1),slow?500:350)}else hl(-1)};WA.src=src}).catch(()=>{});
+  src.start(now,off,len);src.onended=()=>{if(WA.src!==src)return;WA.src=null;const more=left===0||left>1;if(more){WA.rt=setTimeout(()=>sayWord(seg,i,slow,left===0?0:left-1),slow?500:350)}else hl(-1)};WA.src=src}).catch(()=>{ // the sound could not be opened for cutting: play it from the word's start and stop at its end
+  if(AU.qi!==seg||!A.src)loadSeg(seg,a);AU.word={e:a+d};const go=()=>{try{A.currentTime=a}catch(e){}A.playbackRate=slow?.5:1;A.play().catch(()=>{AU.word=null;hl(-1)})};if(A.readyState>0)go();else{A.addEventListener('loadedmetadata',go,{once:true});A.load()}});
  return true}
 function media(){try{if(!('mediaSession' in navigator))return;const s=cur();navigator.mediaSession.metadata=new MediaMetadata({title:title(s)||ZK[ZS.set].t,artist:'Fastaqim',album:ZK[ZS.set].t,artwork:[{src:ROOT+'icon-512.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('play',play);navigator.mediaSession.setActionHandler('pause',pause);
@@ -213,18 +204,18 @@ function build(){const zr=$('zr');zr.classList.add('fz');
 function paintSteps(){const ss=steps(ZS.set),p=zProg(ZS.set);$('fzS').innerHTML=`<div class="fz-path">${ss.map((s,i)=>`<button type="button" data-go="${i}" class="${isDone(s,p)?'dn':''} ${i===ZS.i?'cur':''}" aria-label="${esc(FT('Go to '+(i+1),'اذهب إلى '+N(i+1)))}"><i></i></button>`).join('')}</div>`;
  $('fzS').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,false));
  const pv=$('fzPv'),nx=$('fzNx');if(pv)pv.disabled=ZS.i<=0;if(nx)nx.disabled=ZS.i>=ss.length-1}
-function qText(s){let h='',segs=qFor(s),si=0;
+function qText(s){let h='',segs=qFor(s),si=0;qLive(segs.map(x=>x.tm));
  if(s.pre)h+=`<div class="fz-pre"><small>${esc(FT('First say','قل أولًا','Dura jedhi','Marka hore dheh'))}</small><span lang="ar" dir="rtl">${ISTI}</span></div>`;
  segs.forEach((x,i)=>{const isB=!!x.basm;const key=x.tm;const wd=(W&&W.q[key]&&W.q[key].w)||null;
   const words=wd?qWords(key):(QD[key]?QD[key].a.split(' ').map(a=>({ar:a,tr:'',en:''})):[]);
   if(!words.length&&!isB){if(i===segs.findIndex(y=>!y.basm))h+=`<div class="fz-h" lang="ar" dir="rtl">${esc(strip(s.it.ar))}</div>`;return}
   h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}${isB?'':` <span class="fz-ae" aria-label="${esc(FT('End of ayah '+key.split(':')[1],'نهاية الآية '+N(key.split(':')[1])))}">${N(key.split(':')[1])}</span>`}</div>`;
-  if(st.tr&&!isB&&wd)h+=`<p class="fz-tr">${esc(wd.map(w=>w[1]).join(' '))}</p>`;
-  if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${esc(qMean(key))}</p>`});
+  if(st.tr&&!isB&&wd&&wd.some(w=>w[1]))h+=`<p class="fz-tr">${esc(wd.map(w=>w[1]).join(' '))}</p>`;
+  if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${qEn(qMean(key))}</p>`});
  return h}
 // older Quran.com text: join a stop sign to its word and use the font's own tanween forms, so nothing shows as a dotted circle
 // words of an ayah, shown in the site's own Madinah-mushaf text (exactly what the Hafs font expects)
-function qWords(key){const wd=(W&&W.q[key]&&W.q[key].w)||[];const hq=QD[key]&&QD[key].a?QD[key].a.split(' '):null;return wd.map((w,k)=>({ar:(hq&&hq.length===wd.length)?hq[k]:fixQ(w[0]),tr:w[1],en:w[2]}))}
+function qWords(key){const wd=(W&&W.q[key]&&W.q[key].w)||[];const hq=QD[key]&&QD[key].a?QD[key].a.split(' '):null;return wd.map((w,k)=>({ar:(hq&&hq.length===wd.length)?hq[k]:fixQ(w[0]),tr:w[1]||'',en:w[2]||''}))}
 function fixQ(t){return String(t).replace(/\s+([\u06D6-\u06DC])/g,'$1').replace(/\u064C\u06ED/g,'\u064C').replace(/\u064B\u06ED/g,'\u064B').replace(/\u064D\u06ED/g,'\u064D').replace(/\u0652/g,'\u06E1')}
 function qMean(k){try{if(LI>=0&&typeof QTR_ID!=='undefined'){const c=JSON.parse(localStorage.getItem('fq5.qtr.'+QTR_ID)||'{}');if(c[k])return c[k]}}catch(e){}return QD[k]?QD[k].en:''}
 function wcell(w,seg,i,q){return `<span class="fzw${w.ev?' ev':''}" data-s="${seg}" data-i="${i}">${esc(w.ar)}</span>`}
@@ -232,10 +223,11 @@ function phrases(words,seg){// keep each phrase (up to a comma) together, so lin
  const out=[];let cur=[];words.forEach((w,i)=>{cur.push(wcell(w,seg,i,false));if(/[،,]$/.test(w.ar)){out.push(cur);cur=[]}});if(cur.length)out.push(cur);
  return out.map(p=>`<span class="fz-ph">${p.join(' ')}</span>`).join(' ')}
 function hText(s){const ws=shownWords(s);let h=`<div class="fz-h" lang="ar" dir="rtl">${phrases(ws,0)}</div>`;
- if(ws.some(w=>w.ev)||s.mw)h=`<p class="fz-eve"><i class="ph ph-moon"></i><span>${esc(FT('Evening wording is shown in green. The recording says the morning words (aṣbaḥnā / aṣbaḥtu); you say the evening words: amsaynā / amsaytu.','كلمات المساء مكتوبة باللون الأخضر. التسجيل بلفظ الصباح (أصبحنا / أصبحتُ)، وأنت تقول لفظ المساء: أمسينا / أمسيتُ.','Jechoota galgalaa magariisaan barreeffaman. Sagaleen jecha ganamaa jedha; ati kan galgalaa jedhi.','Erayada fiidka waxaa lagu qoray cagaar. Codku wuxuu leeyahay erayada subaxa; adigu dheh kuwa fiidka.'))}</span></p>`+h;
+ if(ws.some(w=>w.ev))h=`<p class="fz-eve"><i class="ph ph-moon"></i><span>${esc(FT('Evening wording is shown in green: amsaynā / amsaytu.','كلمات المساء مكتوبة باللون الأخضر: أمسينا / أمسيتُ.','Jechoota galgalaa magariisaan barreeffaman.','Erayada fiidka waxaa lagu qoray cagaar.'))}</span></p>`+h;
  if(s.it&&s.it.hn===93&&ZS.set==='ex'&&tahlilAM())h=`<p class="fz-note"><i class="ph-fill ph-star"></i><span>${esc(FT('You said this 100 times this morning. Saying it again now is extra, with extra points and free play. "No one brings anything better than this, except someone who did more."','قلتها ١٠٠ مرة هذا الصباح. قولها الآن زيادة، ولك نقاط ولعب حر إضافي. «ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك».','Ganama kana yeroo 100 jette. Amma irra deebi\'uun dabalataa dha.','Subaxnimadan 100 jeer ayaad tiri. Hadda inaad mar kale tiraahdo waa dheeri.'))} <a href="https://sunnah.com/bukhari:3293" target="_blank" rel="noopener">Bukhari 3293 ↗</a></span></p>`+h;
- if(st.tr&&s.tr)h+=`<p class="fz-tr">${esc(s.tr)}</p>`;
- const me=s.me!=null?s.me:s.it.me;if(st.me&&me&&L!=='ar')h+=`<p class="fz-me">${esc(me)}</p>`;return h}
+ const tr=s.tr||(s.hn?ws.map(w=>w.tr).filter(Boolean).join(' '):'');if(st.tr&&tr)h+=`<p class="fz-tr">${esc(tr)}</p>`;
+ const me=s.me!=null?s.me:s.it.me;if(st.me&&me&&L!=='ar')h+=`<p class="fz-me">${esc(me)}</p>`;
+ if(st.me&&!me&&s.hn&&L!=='ar')h+=`<p class="fz-ml2">${esc(FT('Tap any word for its meaning.','','Hiika jechaa arguuf jecha tuqi.','Eray taabo si aad macnihiisa u aragto.'))} <a href="${esc(s.src[1])}" target="_blank" rel="noopener">${esc(FT('Read the full English meaning on sunnah.com','','Hiika guutuu sunnah.com irratti dubbisi','Macnaha oo dhan ka akhri sunnah.com'))} ↗</a></p>`;return h}
 function card(){const s=cur(),ss=steps(ZS.set),p=zProg(ZS.set),c=cnt(s,p);
  const src=s.q?`<a href="https://quran.com/${s.keys[0].split(':')[0]}/${s.keys[0].split(':')[1]}${s.keys.length>1?'-'+s.keys[s.keys.length-1].split(':')[1]:''}" target="_blank" rel="noopener">${esc(FT("Qur'an",'القرآن','Qur\'aana','Qur\'aanka'))} ${s.keys[0]}${s.keys.length>1?'–'+s.keys[s.keys.length-1].split(':')[1]:''} ↗</a>`:'';
  const hs=s.src?`<a href="${esc(s.src[1])}" target="_blank" rel="noopener">${esc(s.src[0])} ↗</a>`:'';
@@ -269,13 +261,13 @@ function paintCount(pop){const s=cur();if(!s)return;const p=zProg(ZS.set),c=Math
  $('zCard').classList.toggle('done',done);
  const last=ZS.i>=steps(ZS.set).length-1;
  $('fzHint').innerHTML=done?(last?'':(st.auto?`<span class="fz-mv">${esc(FT('Moving to the next one','الانتقال إلى التالي','Gara itti aanutti','U gudbaya kan xiga'))}</span>`:`<button class="fz-next" id="fzN">${esc(FT('Next','التالي','Itti aanu','Xiga'))} <i class="ph ph-arrow-right flip"></i></button>`))
-  :`<button type="button" class="fz-tap" id="fzTap"><i class="ph-fill ph-hand-tap"></i>${esc(s.n>1?FT('Tap here to count · '+s.n+' times','اضغط هنا للعدّ · '+N(s.n)+(s.n>2&&s.n<11?' مرات':' مرة'),'Lakkaa\'uuf as tuqi · yeroo '+s.n,'Halkan taabo si aad u tiriso · '+s.n+' jeer'):FT('Tap here when you have said it','اضغط هنا بعد أن تقوله','Erga jettee booda as tuqi','Halkan taabo markaad tiraahdo'))}</button><small class="fz-lw"><i class="ph ph-hand-tap"></i>${esc(st.tapw?FT('Tap a word to hear it and see its meaning','اضغط على كلمة لتسمعها وترى معناها','Jecha tokko tuqii dhaggeeffadhu, hiika isaas argi','Eray taabo si aad u maqasho una aragto macnihiisa'):FT('Press and hold a word to hear it and see its meaning','اضغط مطوّلًا على كلمة لتسمعها وترى معناها','Jecha tokko qabadhuu dhaggeeffadhu, hiika isaas argi','Eray ku hay farta si aad u maqasho una aragto macnihiisa'))}</small>`;
+  :`<button type="button" class="fz-tap" id="fzTap"><i class="ph-fill ph-hand-tap"></i>${esc(s.n>1?FT('Tap here to count · '+s.n+' times','اضغط هنا للعدّ · '+N(s.n)+(s.n>2&&s.n<11?' مرات':' مرة'),'Lakkaa\'uuf as tuqi · yeroo '+s.n,'Halkan taabo si aad u tiriso · '+s.n+' jeer'):FT('Tap here when you have said it','اضغط هنا بعد أن تقوله','Erga jettee booda as tuqi','Halkan taabo markaad tiraahdo'))}</button><small class="fz-lw"><i class="ph ph-hand-tap"></i>${esc(st.tapw?FT(AU.q.length?'Tap a word to hear it and see its meaning':'Tap a word to see its meaning',AU.q.length?'اضغط على كلمة لتسمعها وترى معناها':'اضغط على كلمة لترى معناها','Jecha tokko tuqii dhaggeeffadhu, hiika isaas argi','Eray taabo si aad u maqasho una aragto macnihiisa'):FT(AU.q.length?'Press and hold a word to hear it and see its meaning':'Press and hold a word to see its meaning',AU.q.length?'اضغط مطوّلًا على كلمة لتسمعها وترى معناها':'اضغط مطوّلًا على كلمة لترى معناها','Jecha tokko qabadhuu dhaggeeffadhu, hiika isaas argi','Eray ku hay farta si aad u maqasho una aragto macnihiisa'))}</small>`;
  const tp=$('fzTap');if(tp)tp.onclick=e=>{e.stopPropagation();tapCount()};const n=$('fzN');if(n)n.onclick=e=>{e.stopPropagation();const nx=nextOpen();go(nx>=0?nx:ZS.i+1,false)}}
 const fmt=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const RATES=[.5,.75,1,1.25,1.5];
 const REPS={n:['As many times as needed','بعدد المرات المطلوبة','Hamma barbaachisu','Inta loo baahdo'],one:['Play once','مرة واحدة','Yeroo tokko','Hal mar'],loop:['Keep repeating','كرّر دائمًا','Irra deebi\'i','Ku celi']};
 function paintPlayer(){const d=$('fzD');if(!d||!ZS)return;const s=cur();const has=AU.q.length>0;
- if(!has){d.innerHTML=`<p class="fz-noau">${esc(FT('No recording for this one yet. Read it and tap to count.','لا يوجد تسجيل لهذا الذكر بعد. اقرأه واضغط للعدّ.','Kanaaf sagaleen hin jiru. Dubbisii tuqi.','Midkan cod weli uma laha. Akhri oo taabo.'))}</p>`;return}
+ if(!has){d.innerHTML=`<p class="fz-noau">${esc(FT('Read it and tap to count.','اقرأه واضغط للعدّ.','Dubbisii tuqi.','Akhri oo taabo.'))}</p>`;return}
  const on=AU.on&&!A.paused||AU.on;
  if(!d.querySelector('.fz-pl')){d.innerHTML=`<div class="fz-pl"><div class="fz-seek"><span id="fzE">0:00</span><input type="range" id="fzR" min="0" max="1000" value="0" aria-label="${esc(FT('Position','الموضع','Bakka','Meesha'))}"><span id="fzL">0:00</span></div>
   <div class="fz-ctl"><button id="fzRe" aria-label="${esc(FT('Start again','من البداية','Jalqabaa','Bilow'))}"><i class="ph ph-arrow-counter-clockwise"></i></button>
@@ -323,7 +315,7 @@ function wordPop(seg,i){const all=wordList();let at=all.findIndex(w=>w.seg===seg
   el.innerHTML=`<div class="fz-pt"><span>${N(at+1)} / ${N(all.length)}</span><button class="fz-px" aria-label="${esc(FT('Close','إغلاق','Cufi','Xir'))}"><i class="ph ph-x"></i></button></div>
   <div class="fz-wa" lang="ar" dir="rtl">${esc(w.ar.replace(/[،,]$/,''))}</div>${w.tr?`<div class="fz-wt" dir="ltr">${esc(w.tr)}</div>`:''}${w.en&&L!=='ar'?`<div class="fz-wm" dir="ltr">${esc(w.en)}</div>`:''}
   <div class="fz-pb"><button class="fz-pn" data-d="-1" ${at?'':'disabled'} aria-label="${esc(FT('Previous word','الكلمة السابقة'))}"><i class="ph ph-caret-left"></i></button>
-  ${can?`<button class="fz-wp" data-sl="0"><i class="ph-fill ph-speaker-high"></i>${esc(FT('Hear','استمع','Dhaggeeffadhu','Dhageyso'))}</button><button class="fz-wp lt" data-sl="1" aria-label="${esc(FT('Hear slowly','استمع ببطء','Suuta dhaggeeffadhu','Si tartiib ah u dhageyso'))}"><i class="ph ph-gauge"></i>${esc(FT('Slow','ببطء','Suuta','Tartiib'))}</button><button class="fz-wp lt fz-wr" aria-label="${esc(FT('Times to repeat','عدد التكرار','Irra deebii','Ku celin'))}"><i class="ph ph-repeat"></i>${st.wr===0?'∞':'×'+N(st.wr||1)}</button>`:`<span class="fz-wn">${esc(FT('No recording of this word yet','لا يوجد تسجيل لهذه الكلمة بعد','Sagaleen jecha kanaa hin jiru','Erayga cod uma laha weli'))}</span>`}
+  ${can?`<button class="fz-wp" data-sl="0"><i class="ph-fill ph-speaker-high"></i>${esc(FT('Hear','استمع','Dhaggeeffadhu','Dhageyso'))}</button><button class="fz-wp lt" data-sl="1" aria-label="${esc(FT('Hear slowly','استمع ببطء','Suuta dhaggeeffadhu','Si tartiib ah u dhageyso'))}"><i class="ph ph-gauge"></i>${esc(FT('Slow','ببطء','Suuta','Tartiib'))}</button><button class="fz-wp lt fz-wr" aria-label="${esc(FT('Times to repeat','عدد التكرار','Irra deebii','Ku celin'))}"><i class="ph ph-repeat"></i>${st.wr===0?'∞':'×'+N(st.wr||1)}</button>`:''}
   <button class="fz-pn" data-d="1" ${at<all.length-1?'':'disabled'} aria-label="${esc(FT('Next word','الكلمة التالية'))}"><i class="ph ph-caret-right"></i></button></div>`;
   el.querySelector('.fz-px').onclick=popClose;el.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>sayWord(w.seg,w.i,b.dataset.sl==='1'));
   const wr=el.querySelector('.fz-wr');if(wr)wr.onclick=()=>{const o=[1,3,5,0];st.wr=o[(o.indexOf(st.wr==null?1:st.wr)+1)%4];saveSt();wr.innerHTML=`<i class="ph ph-repeat"></i>${st.wr===0?'∞':'×'+N(st.wr)}`;sayWord(w.seg,w.i,false)};
@@ -340,7 +332,7 @@ const wordSheet=wordPop;
 
 /* ---------- choose another set: a panel that unfolds under the title ---------- */
 const SETS=[['morning','ph-sun-horizon',['After Fajr','بعد الفجر','Fajrii booda','Fajarka kadib']],['evening','ph-sun-dim',['After Asr','بعد العصر','Asrii booda','Casarka kadib']],['sleep','ph-bed',['Before you sleep','قبل النوم','Hirriba dura','Hurdada ka hor']],['ruqyah','ph-shield-check',['Protection and healing','الحفظ والشفاء','Eegumsaa fi fayyina','Ilaalin iyo bogsiin']],['dua','ph-heart',['When worried','عند الهمّ','Yeroo yaaddoftu','Marka aad welwesho']]];
-function stepTitle(s){const t=title(s);if(t)return t;if(s.ti)return FT(s.ti[0],s.ti[1]||s.ti[0]);const w=strip(s.ar||'').split(' ');return w.slice(0,5).join(' ')+(w.length>5?' …':'')}
+function stepTitle(s){const t=title(s);if(t)return t;const w=L!=='ar'&&s.hn&&W?hWords(s.ar).map(x=>x.tr).filter(Boolean):strip(s.ar||'').split(' ');return w.slice(0,5).join(' ')+(w.length>5?' …':'')}
 function menuSets(){return SETS.filter(x=>ZK[x[0]]).concat(typeof HISN_SETS==='function'?HISN_SETS():[])}
 function setMenu(){const zr=$('zr');let m=$('fzM');if(m){menuClose();return}
  const rows=menuSets().map(([k,ic,sub])=>{const ss=steps(k),p=zProg(k),d=ss.filter(s=>isDone(s,p)).length,f=d/ss.length;
@@ -398,12 +390,12 @@ function pinch(el){const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clien
 })();
 
 /* ---------- Hisn al-Muslim: the whole book, and "keep going" after the daily essentials ---------- */
-// data/hisn/lib.json: chapters of Hisn al-Muslim with only sahih/hasan adhkar (each with its sunnah.com/hisn page) and a male recording per dhikr
+// data/hisn/lib.json: chapters of Hisn al-Muslim with only sahih/hasan adhkar (Arabic text, count and source; each links to its sunnah.com/hisn page)
 let LIB=null;const XS={morning:'mx',evening:'ex',sleep:'sx'};
 const nar=t=>String(t||'').replace(/<[^>]+>/g,' ').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/[^ء-ي ]/g,' ').replace(/\s+/g,' ').trim();
 function hItem(x){const src=['Hisn al-Muslim '+x.n,'https://sunnah.com/hisn:'+x.n];
- if(x.qk&&x.qk.length){const o={ar:x.ar,n:x.c||1,mt:'q',_qk:x.qk,hn:x.n,src,ti:x.ti||null,pre:/^\(?\s*أعوذ/.test(x.ar)?'isti':''};Object.defineProperty(o,'me',{get(){return x.en},enumerable:true});return o}
- return {ar:x.ar,tr:x.tr||'',n:x.c||1,mt:'h',au:'hisn/a/'+x.n+'.m4a',hn:x.n,_en:x.en,ti:x.ti||null,src,why:x.ref?x.ref.replace(/\s*\|\s*/g,' '):''}}
+ if(x.qk&&x.qk.length){const o={ar:x.ar,n:x.c||1,mt:'q',_qk:x.qk,hn:x.n,src,pre:/^\(?\s*أعوذ/.test(x.ar)?'isti':''};return o}
+ return {ar:x.ar,tr:'',n:x.c||1,mt:'h',hn:x.n,lib:1,src,why:x.ref?x.ref.replace(/\s*\|\s*/g,' '):''}}
 function libSets(){if(!LIB)return;LIB.cats.forEach(c=>{const k='h'+c.id;if(!ZK[k])ZK[k]={t:FT(c.en,c.ar),items:c.items.map(hItem),hisn:c.id}});
  // "keep going": the rest of that chapter, without the ones already in the daily set
  [['morning',27],['evening',27],['sleep',28]].forEach(([set,cid])=>{const c=LIB.cats.find(x=>x.id===cid);if(!c||!ZK[set])return;
@@ -417,10 +409,6 @@ function libSets(){if(!LIB)return;LIB.cats.forEach(c=>{const k='h'+c.id;if(!ZK[k
 function loadLib(){return fetch(ROOT+'data/hisn/lib.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.cats){LIB=d;libSets()}return LIB}).catch(()=>null)}
 loadLib();
 window.HISN_SETS=function(){const out=[];Object.entries(XS).forEach(([set,k])=>{if(ZK[k]&&ZK[k].items.length)out.push([k,'ph-plus-circle',FT(ZK[k].items.length+' more from Hisn al-Muslim',N(ZK[k].items.length)+' ذكرًا إضافيًا من حصن المسلم')])});return out};
-// a recording from Hisn al-Muslim for a dhikr that has none (same words); evening "amsaynā" uses the morning recording
-function libAu(ar){if(!LIB||!ar)return null;const h=nar(ar).split(' ').slice(0,4).join(' ');if(!h)return null;
- if(/^امسينا وامسى الملك لله/.test(h))return {f:'hisn/a/77.m4a',mw:1};
- for(const c of LIB.cats)for(const x of c.items){if(x.qk)continue;if(nar(x.ar).split(' ').slice(0,4).join(' ')===h)return {f:'hisn/a/'+x.n+'.m4a'}}return null}
 function tahlilAM(){try{const z=ZK.mx;if(!z)return false;const j=z.items.findIndex(it=>it.hn===93);if(j<0)return false;return (zProg('mx')[j]||0)>=z.items[j].n}catch(e){return false}}
 const isExtra=set=>!!(ZK[set]&&(ZK[set].extra||ZK[set].hisn));
 // extra credit: +1 star per extra dhikr finished (once a day each) and +1 minute of game free play;
@@ -459,7 +447,7 @@ function book(){popClose();stop();let z=+(localStorage.getItem('fq.bookz')||1);c
  el.querySelector('[data-bx]').onclick=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),220)};
  pre(Array.from({length:BOOK_N},(_,k)=>pg(k+1)))}
 // everything in a set is saved on the phone when it is opened, so it plays offline later
-function preSet(set){try{const L=[];steps(set).forEach(s=>qFor(s).forEach(x=>L.push(ROOT+x.f)));pre([...new Set(L)])}catch(e){}}
+function preSet(set){try{const L=[];steps(set).forEach(s=>qFor(s).forEach(x=>L.push(srcOf(x.f))));pre([...new Set(L)])}catch(e){}}
 
 /* ---------- take over the old reader ---------- */
 const oldClose=window.zClose;

@@ -3,10 +3,13 @@
 const pw=require('playwright');const devices=pw.devices;const eng=pw[process.env.ENGINE||'chromium'];const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||'/home/user/fastaqim',BASE=process.env.BASE||'/';const MT={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf','.mp3':'audio/mpeg','.m4a':'audio/mp4','.webmanifest':'application/manifest+json'};
 const OUT=process.argv[2]||'qa-adhkar';fs.mkdirSync(OUT,{recursive:true});let fails=0;
+// EveryAyah.com and Quran.com are played by stand-ins here: 3 s of silence, and words named w1, w2 ...
+const WAV=(()=>{const n=24000,b=Buffer.alloc(44+n,128);b.write('RIFF',0);b.writeUInt32LE(36+n,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(8000,28);b.writeUInt16LE(1,32);b.writeUInt16LE(8,34);b.write('data',36);b.writeUInt32LE(n,40);return b})();
+const QW=JSON.parse(fs.readFileSync(path.join(ROOT,'data/adhkar/words.json'))).q;const QC=k=>({verse:{words:QW[k].w.map((w,i)=>({char_type_name:'word',transliteration:{text:'say'+(i+1)},translation:{text:'meaning '+(i+1)}}))}});
 const num=t=>t.replace(/\s/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
 (async()=>{const b=await eng.launch();const c=await b.newContext({...devices[process.env.DEV||'iPhone 13'],deviceScaleFactor:1});
- await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
+ await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host==='everyayah.com')return r.fulfill({body:WAV,contentType:'audio/wav',headers:{'Access-Control-Allow-Origin':'*'}});if(u0.host==='api.quran.com')return r.fulfill({json:QC(u0.pathname.split('/').pop()),headers:{'Access-Control-Allow-Origin':'*'}});if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
   if(!fs.existsSync(f))return r.fulfill({status:404,body:''});const body=fs.readFileSync(f);const rg=r.request().headers()['range'];
   if(rg){const m=/bytes=(\d*)-(\d*)/.exec(rg);const a=+m[1]||0,e=m[2]?+m[2]:body.length-1;return r.fulfill({status:206,body:body.slice(a,e+1),headers:{'Content-Type':MT[path.extname(f)]||'application/octet-stream','Content-Range':`bytes ${a}-${e}/${body.length}`,'Accept-Ranges':'bytes'}})}
   r.fulfill({body,contentType:MT[path.extname(f)]||'application/octet-stream',headers:{'Accept-Ranges':'bytes'}})});
@@ -38,7 +41,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  ok('slider makes the text bigger',await p.evaluate(()=>getComputedStyle(document.getElementById('zCard')).getPropertyValue('--fz').trim()==='1.5'));
  ok('no whole-page word mode switch',!(await p.$('#sh [data-k="wbw"]')));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
- await p.evaluate(()=>FQZ.go(6,false));await p.waitForTimeout(400);
+ await p.evaluate(()=>FQZ.go(1,false));await p.waitForTimeout(400);
  const wb=await p.evaluate(()=>{const r=document.querySelectorAll('#zCard .fzw')[2].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
  const c0=num(await p.textContent('.fz-num'));
  await p.mouse.move(wb[0],wb[1]);await p.mouse.down();await p.waitForTimeout(550);await p.mouse.up();await p.waitForTimeout(400);await snap('5_word');
@@ -56,10 +59,10 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.click('#fzM .fz-mg.open .fz-go[data-set="morning"]');await p.waitForTimeout(800);
  ok('menu switches to morning',await p.evaluate(()=>ZS.set==='morning'&&FQZ.steps('morning')[0].keys[0]==='2:255'));
  await p.click('#fzTi');await p.waitForTimeout(300);await p.click('#fzM .fz-mg:nth-child(2) .fz-mr');await p.waitForTimeout(200);await p.click('#fzM .fz-go[data-set="evening"]');await p.waitForTimeout(800);
- await p.evaluate(()=>{const z=FQZ.st;z.size=1;z.rate=2;FQZ.go(7,false)});
+ await p.evaluate(()=>{const z=FQZ.st;z.size=1;z.rate=2;FQZ.go(2,false)});
  await p.click('#fzP');let moved=false,played=false;
- for(let t=0;t<45;t++){await p.waitForTimeout(1000);const r=await p.evaluate(()=>[ZS.i,!FQZ.A.paused]);if(r[1])played=true;if(r[0]===8){moved=true;break}}
- console.log('INFO audio played: '+played);if(played)ok('audio repeated 3 times, then moved to the next dhikr',moved);
+ for(let t=0;t<45;t++){await p.waitForTimeout(1000);const r=await p.evaluate(()=>[ZS.i,!FQZ.A.paused]);if(r[1])played=true;if(r[0]===3){moved=true;break}}
+ console.log('INFO audio played: '+played);if(played)ok('audio repeated 3 times, then moved to the next surah',moved);
  await snap('6_audio');
  await p.evaluate(()=>document.querySelector('[data-go="1"]').click());await p.waitForTimeout(400);
  ok('moving away stops the audio',await p.evaluate(()=>FQZ.A.paused&&!FQZ.AU.on));

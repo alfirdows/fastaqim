@@ -40,7 +40,7 @@ let ROW=null;
  await A.evaluate(()=>{go('home');FQOFF.updReady=true});await A.waitForTimeout(300);ok('New version card',await A.isVisible('.fqo-upd .go'));await A.screenshot({path:path.join(OUT,'2_update.png')});
  await A.click('.fqo-upd .x');ok('card closes',!(await A.isVisible('.fqo-upd')));
  await A.evaluate(()=>go('more'));await A.waitForTimeout(400);ok('Offline & downloads row in More',await A.isVisible('#mOff'));
- await A.click('#mOff');await A.waitForTimeout(1200);ok('downloads page lists Essentials and Hisn',await A.isVisible('.fqo-row[data-pk="hisn"] .act'));await A.screenshot({path:path.join(OUT,'3_downloads.png')});
+ await A.click('#mOff');await A.waitForTimeout(1200);ok('downloads page lists Essentials',await A.isVisible('.fqo-row[data-pk="ess"] .act'));await A.screenshot({path:path.join(OUT,'3_downloads.png')});
  const ov=await A.evaluate(()=>[...document.querySelectorAll('#sh *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&e.offsetParent&&(r.right>innerWidth+1||r.left<-1)}).map(e=>e.tagName+'.'+e.className).slice(0,5));
  ok('nothing cut off on the downloads page '+JSON.stringify(ov),!ov.length);
  ok('no page errors '+JSON.stringify(errs),!errs.length);await b.close();process.exit(fails?1:0)})();

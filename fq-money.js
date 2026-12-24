@@ -202,7 +202,7 @@ const VIRT=[
  {ar:'«الصَّدَقَةُ عَلَى الْمِسْكِينِ صَدَقَةٌ، وَهِيَ عَلَى ذِي الرَّحِمِ ثِنْتَانِ: صَدَقَةٌ وَصِلَةٌ»',en:'"Charity to a poor person is charity, and to a relative it is two: charity and keeping ties."',ref:"Jami' at-Tirmidhi 658 (hasan)",u:'https://sunnah.com/tirmidhi:658'}];
 const sqRec=()=>M().rec.find(r=>r.sq&&(!r.end||r.end>=today()));
 const SQF=[['d',X('Daily','يوميًا','Guyyaa guyyaan','Maalin kasta')],['w',X('Weekly','أسبوعيًا','Torbaniin','Toddobaadle')],['m',X('Monthly','شهريًا','Ji\'aan','Bishii')]];
-const virOf=i=>{const v=VIRT[((i%VIRT.length)+VIRT.length)%VIRT.length];return `<figure class="mn-vir"><p class="ar" dir="rtl" lang="ar">${v.ar.replace(/([ۗۚۖ،:])\s/g,'$1<br>')}</p>${L==='ar'?'':`<p class="en">${esc(v.en)}</p>`}<figcaption><a href="${v.u}" target="_blank" rel="noopener">${esc(v.ref)} ${IC('arrow-up-right',13)}</a></figcaption></figure>`};
+const virOf=i=>{const v=VIRT[((i%VIRT.length)+VIRT.length)%VIRT.length];return `<figure class="mn-vir"><p class="ar" dir="rtl" lang="ar">${v.ar.replace(/([ۗۚۖ،:])\s/g,'$1<br>')}</p>${L==='ar'?'':`<p class="en">${qEn(v.en)}</p>`}<figcaption><a href="${v.u}" target="_blank" rel="noopener">${esc(v.ref)} ${IC('arrow-up-right',13)}</a></figcaption></figure>`};
 function sqGiven(mk){return M().tx.filter(t=>t.k==='out'&&t.cat==='give'&&mkey(t.dt)===mk)}
 function sadaqahCard(){const r=sqRec(),mk=today().slice(0,7),g=sqGiven(mk),sum=g.reduce((a,t)=>a+t.amt,0),day=Math.floor(dOf(today())/864e5);
  const top=`<div class="sec"><h2>${X('Sadaqah','الصدقة','Sadaqaa','Sadaqo')}</h2><button class="lk" data-sq="vir">${IC('book-open-text')}<span>${X('Virtues','الفضائل','Faayidaa','Fadliga')}</span></button></div>`;

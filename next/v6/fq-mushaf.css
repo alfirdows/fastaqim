@@ -123,16 +123,8 @@
 .mq-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .mq-acts button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,Plex,sans-serif}
 .mq-acts i{font-size:17px;color:var(--acc)}
-.mq-tabs{display:flex;gap:4px;background:var(--card2);border-radius:14px;padding:3px;margin-bottom:12px}
-.mq-tabs button{flex:1;height:40px;border:0;border-radius:11px;background:none;color:var(--sub);font:600 13.5px Inter,Plex,sans-serif}
-.mq-tabs button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .mq-mean{font-size:16.5px;line-height:1.7;margin:4px 0 10px}
-.mq-tf{font-size:15.5px;line-height:1.75;max-height:none}
-.mq-tf.ar{font-family:Plex,sans-serif;font-size:17px;line-height:2}
-.mq-tf h2,.mq-tf h3{font-size:15.5px;margin:14px 0 6px}
-.mq-grp{display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:var(--goldT);color:var(--gold);font-size:12.5px;font-weight:650}
 .mq-src{color:var(--sub);font-size:12.5px;margin:10px 0 0;line-height:1.5}
-.mq-off{display:flex;align-items:center;gap:8px;margin-top:14px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,Plex,sans-serif}
 
 @media (max-width:380px){.mq-seg button{padding:0 11px;font-size:13px}.mq-tj{padding-inline-start:10px}.mq-pg{padding:10px 8px 8px}.mq-ls{padding:0}}
 @media (prefers-reduced-motion:reduce){.mq-spread{transition:none}.mq-in-n,.mq-in-p{animation:none}}
@@ -140,3 +132,8 @@
 .mq-flip .mq-pg{max-width:min(620px,calc((100dvh - 250px)*.66))}
 .mq-flip.mq-two .mq-pg{flex:0 1 calc((100dvh - 250px)*.66);max-width:calc((100dvh - 250px)*.66)}
 @media (max-width:700px){.mq-flip .mq-pg{max-width:620px}}
+
+/* links to the tafsir on Quran.com */
+.mq-th{margin:18px 0 8px;font:650 13.5px Inter,Plex,sans-serif;color:var(--sub)}
+.mq-tl{display:grid;gap:8px}.mq-tl a{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:6px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 15px Inter,Plex,sans-serif}
+.mq-tl small{display:block;font-weight:500;font-size:12.5px;color:var(--sub)}.mq-tl i{font-size:18px;color:var(--acc)}

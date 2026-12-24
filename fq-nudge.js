@@ -95,7 +95,7 @@ function ayat(ref){if(QC[ref])return Promise.resolve(QC[ref]);const[s,v]=ref.spl
 function qLabel(ref){const s=ref.split(':')[0],n=SU[s];return X("Qur'an, Surah "+n[0]+' '+ref,'القرآن، سورة '+n[1]+' '+AR(ref).replace('-','–'))}
 function kind(o){return o.k==='q'?X("Qur'an",'القرآن الكريم','Qur\'aana','Qur\'aanka'):o.k==='h'?X('Hadith','حديث','Hadiisa','Xadiis'):o.k==='s'?X('From the righteous before us','من كلام السلف','Jechoota warra dur','Erayada wanaagsanaha hore'):X('A thought to keep','خاطرة','Yaada qabachuu','Fikir lagu xusuusto')}
 function lines(t){return t.split(' | ').map(l=>'<span class="fqk-l">'+l+'</span>').join('')}
-function body(o){const meaning=(t)=>L==='ar'?'':'<p class="fqk-m">'+esc(t)+'</p>';
+function body(o){const meaning=(t)=>L==='ar'?'':'<p class="fqk-m">'+qEn(t)+'</p>';
  if(o.k==='q'){const v=QC[o.x.r];if(!v)return '<div class="fqk-ar">…</div>';const p=o.x.r.split(':');
   return '<div class="fqk-ar notranslate" dir="rtl" lang="ar">'+v.ar.map((a,i)=>'<span class="fqk-l">'+a+' <span class="fqk-n">'+AR(+p[1].split('-')[0]+i)+'</span></span>').join('')+'</div>'
    +meaning(LI===1?o.x.so:v.en)+'<a class="fqk-s" href="https://quran.com/'+p[0]+'/'+p[1]+'" target="_blank" rel="noopener">'+qLabel(o.x.r)+' ↗</a>'}

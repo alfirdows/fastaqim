@@ -25,5 +25,5 @@ const OUT=process.argv[2]||'qa-quick';fs.mkdirSync(OUT,{recursive:true});let fai
  const wb=await p4.evaluate(()=>{const r=document.querySelectorAll('#zCard .fzw')[1].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
  await p4.mouse.click(wb[0],wb[1]);await p4.waitForTimeout(600);
  const card=await p4.evaluate(()=>{const e=document.querySelector('.fz-pop.on');return e?[(e.querySelector('.fz-wt')||{}).textContent||'',(e.querySelector('.fz-wm')||{}).textContent||'']:null});
- ok('Hisn al-Muslim word shows sound + meaning '+JSON.stringify(card),!!card&&card[0].trim().length>0&&(/lang=ar/.test(LQ)||card[1].trim().length>0));await p4.screenshot({path:path.join(OUT,'3_hisn_word.png')});
+ ok('Hisn al-Muslim word shows how to say it + meaning '+JSON.stringify(card),!!card&&card[0].trim().length>0&&(/lang=ar/.test(LQ)||card[1].trim().length>0));await p4.screenshot({path:path.join(OUT,'3_hisn_word.png')});
  ok('no page errors '+JSON.stringify(errs),!errs.length);await b.close();process.exit(fails?1:0)})();

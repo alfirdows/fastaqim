@@ -6,8 +6,8 @@
       reach the account are counted ("3 waiting to sync"), sent when the internet is back, and merged item by item with
       changes from other devices (nothing is overwritten; if the same item changed on both, this phone's change is kept and
       the other is saved for 30 days in "fq5.syEarlier").
-   3. Downloads: Essentials (Qur'an text, daily adhkar audio) are saved by themselves; full Hisn al-Muslim audio and
-      Qur'an audio by surah are one tap each, with sizes, progress and Remove.
+   3. Downloads: Essentials (Qur'an text, daily adhkar recitation) are saved by themselves; Qur'an audio
+      by surah is one tap each, with sizes, progress and Remove.
    Uses the page's globals: S, SY, SYK, syPack, store, FQA, $, $$, esc, T, L, LI, toast, vib, openSheet, closeSheet, XB, go,
    AU, SU, suName. No images, no music. */
 (function(){'use strict';
@@ -144,7 +144,7 @@ function verLine(){const m=$('s-more');if(!m||$('fqoVer'))return;const p=documen
 /* ================= 3. downloads ================= */
 const AC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const DL=()=>LSG('fq5.dl')||{q:{}};const setDL=v=>LSS('fq5.dl',v);
-let PK=null;const packs=()=>PK||(PK=fetch(ROOT+'data/offline-packs.json').then(r=>r.json()).then(p=>{['ess','hisn'].forEach(k=>{p[k].audio=p[k].audio.map(u=>ROOT+u);p[k].data=p[k].data.map(u=>ROOT+u)});return p}).catch(()=>{PK=null;return null}));
+let PK=null;const packs=()=>PK||(PK=fetch(ROOT+'data/offline-packs.json').then(r=>r.json()).then(p=>{['ess'].forEach(k=>{p[k].audio=p[k].audio.map(u=>/^https:/.test(u)?u:ROOT+u);p[k].data=p[k].data.map(u=>ROOT+u)});return p}).catch(()=>{PK=null;return null}));
 const abs=u=>new URL(u,location.href).href;
 const qUrl=(s,a)=>'https://everyayah.com/data/Ghamadi_40kbps/'+String(s).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
 let RUN=null;/* one download at a time */
@@ -166,21 +166,20 @@ async function dlSheet(){const p=await packs();const dl=DL();let est=null;try{es
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Offline & downloads','بلا إنترنت والتنزيلات')}</h1>${XB}</div>
  <p class="note">${X('Fastaqim opens and saves without internet. Saved audio plays in airplane mode.','يفتح Fastaqim ويحفظ بلا إنترنت. الصوت المحفوظ يعمل في وضع الطيران.')}</p>
  ${est?`<p class="fqo-space">${X('Used by Fastaqim','مساحة Fastaqim')}: <b>${mb(est.usage||0)}</b></p>`:''}
- <div class="fqo-gl">${p?row('ess','ph-sun-horizon',X('Essentials','الأساسيات'),X(`Qur'an text and daily adhkar audio · ${mb(p.ess.bytes)} · saved by itself`,`نص القرآن وصوت الأذكار اليومية · ${mb(p.ess.bytes)} · يُحفظ تلقائيًا`),dl.ess===p.ess.h)
-  +row('hisn','ph-books',X('Hisn al-Muslim audio','صوت حصن المسلم'),X(`All ${p.hisn.audio.length} adhkar · ${mb(p.hisn.bytes)}`,`كل الأذكار (${p.hisn.audio.length}) · ${mb(p.hisn.bytes)}`),dl.hisn===p.hisn.h):`<p class="note">${X('Connect to the internet once to see downloads.','اتصل بالإنترنت مرة واحدة لعرض التنزيلات.')}</p>`}</div>
+ <div class="fqo-gl">${p?row('ess','ph-sun-horizon',X('Essentials','الأساسيات'),X(`Qur'an text and daily adhkar recitation · ${mb(p.ess.bytes)} · saved by itself`,`نص القرآن وصوت الأذكار اليومية · ${mb(p.ess.bytes)} · يُحفظ تلقائيًا`),dl.ess===p.ess.h):`<p class="note">${X('Connect to the internet once to see downloads.','اتصل بالإنترنت مرة واحدة لعرض التنزيلات.')}</p>`}</div>
  <p class="glh">${X("Qur'an audio · Saad al-Ghamdi","صوت القرآن · سعد الغامدي")}</p>
  <div class="fqo-gl">${qOn.map(n=>row('q'+n,'ph-book-open-text',(AR?AR(n):n)+'. '+esc(name(n)),X(AC[n-1]+' ayat','آيات: '+AC[n-1]),true)).join('')}
   <div class="fqo-row fqo-pick"><span class="ic"><i class="ph ph-plus"></i></span><span class="tx"><b>${X('Add a surah','أضف سورة')}</b><select id="fqoSu" aria-label="${X('Surah','السورة')}"><option value="">${X('Choose…','اختر…')}</option>${AC.map((c,i)=>(dl.q||{})[i+1]?'':`<option value="${i+1}">${i+1}. ${esc(name(i+1))}</option>`).join('')}</select></span></div></div>`);
  const sh=$('sh');
  sh.querySelectorAll('.fqo-row[data-pk] .act').forEach(b=>b.onclick=()=>pkTap(b.closest('.fqo-row'),p));
  const sel=$('fqoSu');if(sel)sel.onchange=()=>{const n=+sel.value;if(!n)return;const g=sh.querySelector('.fqo-pick');g.insertAdjacentHTML('beforebegin',row('q'+n,'ph-book-open-text',(AR?AR(n):n)+'. '+esc(name(n)),X(AC[n-1]+' ayat','آيات: '+AC[n-1]),false));sel.querySelector(`option[value="${n}"]`).remove();sel.value='';const r=g.previousElementSibling;r.querySelector('.act').onclick=()=>pkTap(r,p);pkTap(r,p)}}
-function pkList(id,p){if(id==='ess')return[[p.ess.audio,'fq-audio2'],[p.ess.data,'fq-data']];if(id==='hisn')return[[p.hisn.audio,'fq-audio2'],[p.hisn.data,'fq-data']];
+function pkList(id,p){if(id==='ess')return[[p.ess.audio,'fq-audio2'],[p.ess.data,'fq-data']];
  const n=+id.slice(1);return[[Array.from({length:AC[n-1]},(_,i)=>qUrl(n,i+1)),'fq-audio2'],[[ROOT+'data/wbw/ghamdi/'+String(n).padStart(3,'0')+'.json',ROOT+'q/'+n+'.json'],'fq-data']]}
 async function pkTap(row,p){if(typeof caches==='undefined'){toast(X('Downloads need the secure (https) site','التنزيل يحتاج الموقع الآمن (https)'));return}const id=row.dataset.pk,b=row.querySelector('.act'),bar=row.querySelector('.bar i');const dl=DL();
- const saved=id==='ess'?dl.ess===p.ess.h:id==='hisn'?dl.hisn===p.hisn.h:!!(dl.q||{})[id.slice(1)];
+ const saved=id==='ess'?dl.ess===p.ess.h:!!(dl.q||{})[id.slice(1)];
  if(RUN&&RUN.id!==id){toast(X('One download at a time','تنزيل واحد في كل مرة'));return}
  if(RUN&&RUN.id===id){RUN.stop.v=true;return}
- if(saved){if(id==='ess')return toast(X('Essentials stay saved','الأساسيات تبقى محفوظة'));for(const[l,s]of pkList(id,p))await removeList(l,s);const d=DL();if(id==='hisn')delete d.hisn;else delete d.q[id.slice(1)];setDL(d);
+ if(saved){if(id==='ess')return toast(X('Essentials stay saved','الأساسيات تبقى محفوظة'));for(const[l,s]of pkList(id,p))await removeList(l,s);const d=DL();delete d.q[id.slice(1)];setDL(d);
   b.classList.remove('on');b.innerHTML=`<i class="ph ph-download-simple"></i>${X('Download','تنزيل')}`;toast(X('Removed from this phone','حُذف من هذا الهاتف'));return}
  if(navigator.onLine===false){toast(X('Connect to the internet to download','اتصل بالإنترنت للتنزيل'));return}
  RUN={id,stop:{v:false}};row.classList.add('run');b.innerHTML=`<i class="ph ph-pause"></i>0%`;
@@ -190,7 +189,7 @@ async function pkTap(row,p){if(typeof caches==='undefined'){toast(X('Downloads n
  const stopped=RUN.stop.v;RUN=null;row.classList.remove('run');
  if(res.blocked){bar.style.width='0';b.innerHTML=`<i class="ph ph-download-simple"></i>${X('Download','تنزيل')}`;toast(X("This audio can't be saved from its source yet. It still plays online.",'لا يمكن حفظ هذا الصوت من مصدره بعد. يعمل مع الإنترنت.'));return}
  if(stopped||res.fail){b.innerHTML=`<i class="ph ph-download-simple"></i>${X('Continue','متابعة')}`;if(res.fail&&!stopped)toast(X('Some files did not download. Tap Continue.','لم تُنزَّل بعض الملفات. اضغط متابعة.'));return}
- const d=DL();if(id==='ess')d.ess=p.ess.h;else if(id==='hisn')d.hisn=p.hisn.h;else{d.q=d.q||{};d.q[id.slice(1)]=Date.now()}setDL(d);
+ const d=DL();if(id==='ess')d.ess=p.ess.h;else{d.q=d.q||{};d.q[id.slice(1)]=Date.now()}setDL(d);
  bar.style.width='100%';b.classList.add('on');b.innerHTML=`<i class="ph ph-check"></i>${X('Saved','محفوظ')}`;vib&&vib([10,40,10]);toast(X('Saved for offline','حُفظ للاستخدام بلا إنترنت'))}
 
 /* More: "Offline & downloads" row in Settings */
@@ -202,4 +201,6 @@ function moreRow(){const m=$('s-more');if(!m)return;const set=$('fqpGoSet'),old=
 function boot(){moreRow();verLine();chip();if(navigator.serviceWorker)setTimeout(checkUpd,4000);setTimeout(()=>essentials(),9000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.FQOFF={syncNow,pendingN,m3,diffN,essentials,dlSheet,chip,get updReady(){return updReady},set updReady(v){updReady=v;updCard()}};
+/* recordings that are no longer part of the site are cleared from this phone once (24 Dec 2026) */
+if(typeof caches!=='undefined'&&!localStorage.getItem('fq5.audClean'))caches.open('fq-audio2').then(async c=>{for(const r of await c.keys())if(/\/(hisn|audio\/g)\//.test(new URL(r.url).pathname)&&new URL(r.url).origin===location.origin)await c.delete(r);const d=await caches.open('fq-data');for(const r of await d.keys())if(/\/data\/tafsir\//.test(r.url))await d.delete(r);localStorage.setItem('fq5.audClean','1')}).catch(()=>{});
 })();

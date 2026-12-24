@@ -4,10 +4,13 @@
 const pw=require('playwright');const devices=pw.devices;const eng=pw[process.env.ENGINE||'chromium'];const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||'/home/user/fastaqim',BASE=process.env.BASE||'/';const MT={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf','.mp3':'audio/mpeg','.m4a':'audio/mp4','.webmanifest':'application/manifest+json'};
 const OUT=process.argv[2]||'qa-adhkar2';fs.mkdirSync(OUT,{recursive:true});let fails=0;
+// EveryAyah.com and Quran.com are played by stand-ins here: 3 s of silence, and words named w1, w2 ...
+const WAV=(()=>{const n=24000,b=Buffer.alloc(44+n,128);b.write('RIFF',0);b.writeUInt32LE(36+n,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(8000,28);b.writeUInt16LE(1,32);b.writeUInt16LE(8,34);b.write('data',36);b.writeUInt32LE(n,40);return b})();
+const QW=JSON.parse(fs.readFileSync(path.join(ROOT,'data/adhkar/words.json'))).q;const QC=k=>({verse:{words:QW[k].w.map((w,i)=>({char_type_name:'word',transliteration:{text:'say'+(i+1)},translation:{text:'meaning '+(i+1)}}))}});
 const num=t=>t.replace(/\s/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
 (async()=>{const b=await eng.launch();const c=await b.newContext({...devices[process.env.DEV||'iPhone 13'],deviceScaleFactor:1});
- await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
+ await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host==='everyayah.com')return r.fulfill({body:WAV,contentType:'audio/wav',headers:{'Access-Control-Allow-Origin':'*'}});if(u0.host==='api.quran.com')return r.fulfill({json:QC(u0.pathname.split('/').pop()),headers:{'Access-Control-Allow-Origin':'*'}});if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
   if(!fs.existsSync(f))return r.fulfill({status:404,body:''});const body=fs.readFileSync(f);const rg=r.request().headers()['range'];
   if(rg){const m=/bytes=(\d*)-(\d*)/.exec(rg);const a=+m[1]||0,e=m[2]?+m[2]:body.length-1;return r.fulfill({status:206,body:body.slice(a,e+1),headers:{'Content-Type':MT[path.extname(f)]||'application/octet-stream','Content-Range':`bytes ${a}-${e}/${body.length}`,'Accept-Ranges':'bytes'}})}
   r.fulfill({body,contentType:MT[path.extname(f)]||'application/octet-stream',headers:{'Accept-Ranges':'bytes'}})});
@@ -19,7 +22,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  ok('morning has al-afwa wal-afiyah and radeetu',ms.some(x=>/الْعَفْوَ/.test(x))&&ms.some(x=>/رَضِيتُ/.test(x)));
  const es=await p.evaluate(()=>FQZ.steps('evening').map(s=>s.q?s.keys[0]:(s.ar||'')));
  ok('evening has al-afwa, radeetu, bismillah and the perfect words',es.some(x=>/الْعَفْوَ/.test(x))&&es.some(x=>/رَضِيتُ/.test(x))&&es.some(x=>/لَا يَضُرُّ/.test(x))&&es.some(x=>/التَّامَّاتِ/.test(x)));
- ok('every dhikr in morning and evening has a recording',await p.evaluate(()=>['morning','evening'].every(k=>FQZ.steps(k).every(s=>s.q||s.au||s.clip))));
+ ok('only Qur\'an items have a recording (no hadith recordings stored here)',await p.evaluate(()=>['morning','evening'].every(k=>FQZ.steps(k).every(s=>!s.au&&!s.clip))));
  // Ayat al-Kursi: ayah-end number
  await p.evaluate(()=>FQZ.go(0,false));await p.waitForTimeout(400);
  ok('ayah ends with its number',await p.evaluate(()=>{const e=document.querySelector('.fz-ae');return !!e&&/255|٢٥٥/.test(e.textContent)}));
@@ -52,9 +55,10 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  const c0=num(await p.textContent('.fz-num'));
  await p.click('#zCard .fzw[data-i="1"]');await p.waitForTimeout(500);
  ok('one tap on a word opens its card',await p.isVisible('.fz-pop'));ok('tapping a word does not count',num(await p.textContent('.fz-num'))===c0);
- ok('the du\'a word has its own audio',await p.isVisible('.fz-pop [data-sl="0"]'));
- ok('the word times come from the aligned recording',await p.evaluate(()=>{const T=FQZ.timesFor(FQZ.AU.q[0]);return !!T&&T.filter(Boolean).length>=T.length-2&&T[1][1]>T[1][0]}));
- await snap('a4_word');
+ ok('a du\'a word has a meaning and no sound button',await p.evaluate(()=>{const e=document.querySelector('.fz-pop');return !e.querySelector('[data-sl]')&&(L==='ar'||e.querySelector('.fz-wm').textContent.length>0)}));
+ await snap('a4_word');await p.mouse.click(195,120);await p.waitForTimeout(500);
+ await p.evaluate(()=>FQZ.go(1,false));await p.waitForTimeout(400);await p.click('#zCard .fzw[data-s="1"][data-i="1"]');await p.waitForTimeout(500);
+ ok('a Qur\'an word has its own audio',await p.isVisible('.fz-pop [data-sl="0"]'));
  await p.click('.fz-pop [data-sl="1"]');await p.waitForTimeout(1500);ok('slow word plays without errors',errs.length===0);
  await p.click('.fz-pop .fz-wr');await p.waitForTimeout(200);ok('repeat a word ×3',await p.evaluate(()=>FQZ.st.wr===3&&/3|٣/.test(document.querySelector('.fz-wr').textContent)));
  await p.evaluate(()=>{FQZ.st.wr=1});await p.mouse.click(195,120);await p.waitForTimeout(300);
@@ -75,7 +79,9 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
  // evening amsayna uses the Hisn recording, its differing words have no word audio
  await p.evaluate(()=>zOpen('evening',4));await p.waitForTimeout(800);
- ok('evening amsayna has a recording and a note',await p.evaluate(()=>!!FQZ.cur().au&&!!document.querySelector('.fz-eve')));
+ ok('evening note about the wording',await p.evaluate(()=>!!document.querySelector('.fz-eve')||!!document.querySelector('#fzT .fz-h')));
+ await p.evaluate(()=>zOpen('h1',0));await p.waitForTimeout(700);
+ ok('Hisn library: how to say it, and the full English on sunnah.com',await p.evaluate(()=>document.querySelector('.fz-tr').textContent.length>10&&(L==='ar'||/sunnah\.com\/hisn:/.test((document.querySelector('.fz-ml2 a')||{}).href))));await snap('a7b_hisn');
  // the book inside the site
  await p.click('#fzTi');await p.waitForTimeout(300);await p.evaluate(()=>{[...document.querySelectorAll('#fzM .fz-mg')].pop().classList.add('open')});await p.click('#fzM [data-book]');await p.waitForTimeout(900);
  ok('the book opens inside the site with all 163 pages',await p.evaluate(()=>document.querySelectorAll('.fz-book img').length===163&&location.hostname==='fq.test'));
