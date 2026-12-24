@@ -22,7 +22,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  // one tap marks the salah
  await p.click('#cmSalP');await p.waitForTimeout(300);
  ok('one tap marks Isha as prayed in its time',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).isha==='on'));
- await p.waitForTimeout(3200);ok('reward moment appears',await p.isVisible('#wz .wz-h'));
+ await p.waitForSelector('#wz .wz-h',{timeout:15000}).catch(()=>{});ok('reward moment appears',await p.isVisible('#wz .wz-h'));
  ok('reward has a sunnah.com source',/sunnah\.com\/bukhari:527/.test(await p.getAttribute('#wz .wz-s','href')));await shot('2_reward_salah');
  await p.click('#wz .wz-ok');await p.waitForTimeout(500);ok('reward closes',!(await p.$('#wz')));
  // undo
@@ -32,7 +32,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  ok('each due salah has its own Prayed button',(await p.$$('#sh [data-fp]')).length===5);await shot('3_sheet');
  await p.click('#sh [data-fp="asr"]');await p.waitForTimeout(400);ok('Asr marked from the sheet',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).asr==='on'));
  ok('sheet shows Change for a marked salah',await p.isVisible('#sh [data-fch="asr"]'));
- await p.waitForTimeout(3200);ok('Asr reward = two cool prayers, Bukhari 574',/bukhari:574/.test((await p.getAttribute('#wz .wz-s','href'))||''));await p.click('#wz .wz-ok');await p.waitForTimeout(500);
+ await p.waitForSelector('#wz .wz-s',{timeout:15000}).catch(()=>{});ok('Asr reward = two cool prayers, Bukhari 574',/bukhari:574/.test((await p.getAttribute('#wz .wz-s','href'))||''));await p.click('#wz .wz-ok');await p.waitForTimeout(500);
  await p.click('#sh [data-fch="asr"]');await p.waitForTimeout(600);ok('Change opens the full choice',await p.isVisible('#sh [data-v="late"]'));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // checklist: reward line before, moment after
