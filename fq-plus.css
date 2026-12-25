@@ -193,3 +193,6 @@ html.fqp-haswp body:has(#s-home.on){background:transparent!important}
 .fqp-mkh .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;color:var(--ink);display:grid;place-items:center}
 .fqp-mkc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:8px 0}
 .fqp-mkc canvas{border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);background:#fff}
+/* 25 Dec: the report sheet sits above every reader, game and sheet so shake works everywhere */
+body.fqp-rp-on #scrim{z-index:99990!important}
+#sh.fqp-top{z-index:99991!important}

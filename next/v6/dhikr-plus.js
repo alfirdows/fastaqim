@@ -13,7 +13,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- settings ---------- */
-const DEF={mode:'beads',mat:'olive',goal:33,mute:false,vib:true,snd:true,vol:30};
+const DEF={mode:'beads',mat:'olive',goal:33,mute:false,vib:true,snd:true,vol:30,cc:'#1f6f8b',zm:1};
 const st=Object.assign({},DEF,store('tbx')||{});
 if(st.mute){st.snd=false;st.vib=false}st.mute=false;   // old single mute button -> two separate switches
 const saveSt=()=>store('tbx',st);
@@ -95,13 +95,13 @@ function clack(strong){
 const MAT={
  // crystal (faceted glass rondelles; gl = glass family, tint = glass colour)
  crystal:    {g:'k',gl:'crystal',n:['Clear crystal','كريستال شفاف','Kiristaala ifaa','Kiristaal cad'],sp:'gold',sq:.84},
- cr_aqua:    {g:'k',gl:'crystal',tint:[.22,.66,.84],n:['Aqua crystal','كريستال مائي','Kiristaala bishaanii','Kiristaal biyo'],sp:'gold',sq:.84,snd:'crystal'},
- cr_emerald: {g:'k',gl:'crystal',tint:[.05,.55,.30],n:['Emerald crystal','كريستال زمردي','Kiristaala magariisa','Kiristaal cagaar'],sp:'gold',sq:.84,snd:'crystal'},
- cr_sapphire:{g:'k',gl:'crystal',tint:[.10,.26,.80],n:['Sapphire crystal','كريستال ياقوتي','Kiristaala cuquliisa','Kiristaal buluug'],sp:'gold',sq:.84,snd:'crystal'},
- cr_amethyst:{g:'k',gl:'crystal',tint:[.46,.22,.74],n:['Amethyst crystal','كريستال جمشت','Kiristaala burtukaanaa','Kiristaal guduud'],sp:'gold',sq:.84,snd:'crystal'},
- cr_gold:    {g:'k',gl:'crystal',tint:[.90,.62,.24],n:['Champagne crystal','كريستال شمباني','Kiristaala warqee','Kiristaal dahabi'],sp:'gold',sq:.84,snd:'crystal'},
- cr_jet:     {g:'k',gl:'crystal',tint:[.10,.11,.13],n:['Black crystal','كريستال أسود','Kiristaala gurraacha','Kiristaal madow'],sp:'gold',sq:.84,snd:'crystal'},
- cr_own:     {g:'k',gl:'crystal',tint:[.12,.55,.52],n:['My colour','لوني','Halluu koo','Midabkayga'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_aqua:    {g:'k',gl:'crystal',tint:[.60,.86,.95],n:['Aqua crystal','كريستال مائي','Kiristaala bishaanii','Kiristaal biyo'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_emerald: {g:'k',gl:'crystal',tint:[.36,.80,.55],n:['Emerald crystal','كريستال زمردي','Kiristaala magariisa','Kiristaal cagaar'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_sapphire:{g:'k',gl:'crystal',tint:[.40,.55,.95],n:['Sapphire crystal','كريستال ياقوتي','Kiristaala cuquliisa','Kiristaal buluug'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_amethyst:{g:'k',gl:'crystal',tint:[.68,.52,.90],n:['Amethyst crystal','كريستال جمشت','Kiristaala burtukaanaa','Kiristaal guduud'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_gold:    {g:'k',gl:'crystal',tint:[1,.84,.55],n:['Champagne crystal','كريستال شمباني','Kiristaala warqee','Kiristaal dahabi'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_jet:     {g:'k',gl:'crystal',tint:[.30,.31,.34],n:['Black crystal','كريستال أسود','Kiristaala gurraacha','Kiristaal madow'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_custom:  {g:'k',gl:'crystal',tint:[.12,.44,.55],n:['My colour','لوني','Halluu koo','Midabkayga'],sp:'gold',sq:.84,snd:'crystal'},
  smoky:      {g:'k',gl:'smoky',n:['Smoky quartz','كوارتز مدخّن','Kuwaartsii aaraa','Kuwaarts qiiq']},
  frost:      {g:'k',gl:'frost',n:['Frosted glass','زجاج مُثلَّج','Burcuqqoo cabbii','Muraayad baraf']},
  // stones and amber
@@ -128,11 +128,10 @@ const MAT={
  silver:  {g:'m',n:['Silver','فضّي','Meetii','Lacag'],snd:'steel'},
  goldm:   {g:'m',n:['Gold','ذهبي','Warqee','Dahab'],snd:'steel'}
 };
-const MGROUPS=[['k',['Crystal','كريستال','Kiristaala','Kiristaal']],['s',['Stone','أحجار','Dhagaa','Dhagax']],['w',['Wood','خشب','Muka','Alwaax']]]; // 25 Dec: 'Modern' beads are no longer offered 
-/* 25 Dec 2026: own bead colour (colour picker) and bead size (zoom) */
-const hexT=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;const n=parseInt(m[1],16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
-if(!hexT(st.own))st.own='#1f8c85';MAT.cr_own.tint=hexT(st.own);
-const ZMIN=.7,ZMAX=1.6;if(!(st.zm>=ZMIN&&st.zm<=ZMAX))st.zm=1;
+const hex2t=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');const n=parseInt((m?m[1]:'1f6f8b'),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+const setCC=()=>{MAT.cr_custom.tint=hex2t(st.cc)};setCC();
+const Zm=()=>Math.max(.6,Math.min(1.6,+st.zm||1));
+const MGROUPS=[['k',['Crystal','كريستال','Kiristaala','Kiristaal']],['s',['Stone','أحجار','Dhagaa','Dhagax']],['w',['Wood','خشب','Muka','Alwaax']]]; // 25 Dec: 'Modern' beads are no longer offered
 if(st.mat==='hematite')st.mat='steel';if(!MAT[st.mat])st.mat='olive';
 const matName=k=>{const n=(MAT[k]||MAT.olive).n;return TX(n[0],n[1],n[2],n[3])};
 
@@ -196,7 +195,7 @@ function glass(k,nx,ny,nz,HZ,seed,tint){
     const vx=HZ?fy:fx,vy=HZ?fx:fy,vz=fz,h=fr(Math.sin(pi*12.99+qi*78.23+seed*37.7)*43758.5);
     const ry=-vy*.8+vx*.3;let env=.93+.07*sst(-.5,.6,ry)+.04*nz;
     if(h<.13)env=.66+h*1.2;else if(h<.25)env=.86;                                          // darker facets = depth
-    let c=tint?tint.map(t=>env*(t*.82+.08)+(1-env)*.02):[env*.97,env*.982,env];   // coloured crystal: the colour deepens in the darker facets
+    let c=tint?tint.map(t=>env*(Math.pow(t,1.5)*.9+.02)+(1-env)*.02):[env*.97,env*.982,env];   // coloured crystal: the colour deepens in the darker facets
     if(h>.76){const hu=fr(h*5.3+seed*.37),t=(h-.76)/.24*.5,rb=[.5+.5*Math.cos(6.283*hu),.5+.5*Math.cos(6.283*(hu+.33)),.5+.5*Math.cos(6.283*(hu+.67))].map(v=>.66+.34*v);c=mix(c,rb,t)}
     const edge=1-sst(0,.05,de);c=c.map(v=>v*(1-.11*edge));
     const fdh=Math.max(0,vx*H3[0]+vy*H3[1]+vz*H3[2]),sp=Math.pow(fdh,60)*1.1+Math.pow(ndh,300)*.8;
@@ -247,7 +246,7 @@ function drawBead(k,seed,px,ax){
   g.putImageData(img,0,0);return c.toDataURL('image/png')
 }
 const BCACHE={};
-function beadImg(k,v,px,ax){ax=ax==='h'?'h':'v';const key=k+(k==='cr_own'?st.own:'')+v+ax+'_'+px;return BCACHE[key]||(BCACHE[key]=drawBead(k,v+(Math.max(0,Object.keys(MAT).indexOf(k))*.37),px,ax))}
+function beadImg(k,v,px,ax){ax=ax==='h'?'h':'v';const key=k+(k==='cr_custom'?st.cc:'')+v+ax+'_'+px;return BCACHE[key]||(BCACHE[key]=drawBead(k,v+(Math.max(0,Object.keys(MAT).indexOf(k))*.37),px,ax))}
 
 /* ---------- counting ---------- */
 let ctx=null; // {key, title, phrase, goal}
@@ -311,7 +310,7 @@ function tasbihPlus(o){
   <div class="tb-wp" id="tbWp" role="group" hidden><small>${esc(TX('Each tap','كل لمسة','Tuqaan tokko','Taabasho kasta'))}</small>${[[0,TX('All','كاملًا','Hunda','Dhammaan')],[1,TX('1 word','كلمة','Jecha 1','1 eray')],[2,TX('2 words','كلمتان','Jecha 2','2 eray')],[3,TX('3 words','٣ كلمات','Jecha 3','3 eray')]].map(([v,l])=>`<button type="button" data-wp="${v}">${esc(l)}</button>`).join('')}</div>
   <div class="tb-cn" id="tbCn" aria-live="polite"><b id="tbN"></b><small id="tbOf"></small><span class="tb-pr"><i id="tbPr"></i></span><span class="tb-rg" id="tbRg"></span></div>
   <div class="tb-stage" id="tbStage"></div>
-  <div class="tb-zm" id="tbZm"><button type="button" data-zm="-1" aria-label="${esc(TX('Smaller beads','تصغير الحبّات','Callee xiqqeessi','Kuusha yaree'))}"><i class="ph ph-magnifying-glass-minus"></i></button><button type="button" data-zm="1" aria-label="${esc(TX('Bigger beads','تكبير الحبّات','Callee guddisi','Kuusha weynee'))}"><i class="ph ph-magnifying-glass-plus"></i></button></div>
+  <div class="tb-zm" id="tbZb"><button type="button" data-zm="-1" aria-label="${esc(TX('Smaller beads','تصغير الحبّات','Callee xiqqeessi','Kuusha yaree'))}"><i class="ph ph-magnifying-glass-minus"></i></button><button type="button" data-zm="1" aria-label="${esc(TX('Bigger beads','تكبير الحبّات','Callee guddisi','Kuusha weynee'))}"><i class="ph ph-magnifying-glass-plus"></i></button></div>
   <p class="tb-hint" id="tbHint"></p>
   <div class="tb-goal" role="group" aria-label="${esc(TX('Goal','الهدف','Galma','Hadaf'))}">${[33,99,100,0].map(g=>`<button data-g="${g}">${g?AR(g):'∞'}</button>`).join('')}<button data-gc="1" id="tbGc"><i class="ph ph-pencil-simple"></i><span></span></button></div>
   <div class="tb-au" id="tbAu" hidden><button type="button" id="tbPlay"><i class="ph-fill ph-play"></i><span></span></button></div>
@@ -330,7 +329,7 @@ function tasbihPlus(o){
   p.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{st.wpt=+b.dataset.wp;WPOS=0;saveSt();haptic(false);paintPh();paintCount(getN())});
   document.getElementById('tbPlay').onclick=()=>{auToggle()};
   document.getElementById('tbMat').onclick=styleSheet;
-  p.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{st.zm=Math.round(Math.max(ZMIN,Math.min(ZMAX,st.zm+(+b.dataset.zm)*.15))*100)/100;saveSt();haptic(false);paintZm();if(beads)beads.refresh()});
+  p.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{st.zm=Math.round(Math.max(.6,Math.min(1.6,Zm()+(+b.dataset.zm)*.15))*100)/100;saveSt();haptic(false);paintZm();if(beads)beads.refresh()});
   document.getElementById('tbUndo').onclick=()=>{if(!getN()&&!WPOS)return;if(beads&&beads.undo)beads.undo();else uncount();if(beads&&beads.paint)beads.paint()};
   document.getElementById('tbReset').onclick=()=>{const was=getN();if(!was)return;setN(0);paintCount(0);try{renderTab(curTab())}catch(e){}
     undoToast(T('Counter reset to 0','تم التصفير'),()=>{setN(was);paintCount(was)})};
@@ -385,7 +384,7 @@ function auToggle(){if(!ctx||!ctx.au)return;if(AUon){auStop();return}
   if(!AU)AU=new Audio();AU.src=AB+ctx.au;AUon=true;paintAu();
   AU.onended=()=>{if(!AUon)return;count(true);const g=goal(),n=getN();if(g>0&&n%g===0){auStop();return}AU.currentTime=0;AU.play().catch(()=>auStop())};
   AU.play().catch(()=>{auStop();toast(TX('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin'))})}
-function paintZm(){const z=document.getElementById('tbZm');if(!z)return;z.hidden=st.mode==='tap'||st.mode==='clicker';z.querySelector('[data-zm="-1"]').disabled=st.zm<=ZMIN;z.querySelector('[data-zm="1"]').disabled=st.zm>=ZMAX}
+function paintZm(){const z=document.getElementById('tbZb');if(!z)return;z.hidden=st.mode==='tap'||st.mode==='clicker';z.querySelector('[data-zm="-1"]').disabled=Zm()<=.6;z.querySelector('[data-zm="1"]').disabled=Zm()>=1.6}
 function paintMat(){document.getElementById('tbMatI').src=beadImg(st.mat,0,72);document.getElementById('tbMatN').textContent=matName(st.mat)}
 function paintCount(n,bump){const ub=document.getElementById('tbUndo');if(ub)ub.disabled=!n&&!WPOS;
   const g=goal(),b=document.getElementById('tbN');if(!b)return;b.textContent=AR(n);
@@ -488,12 +487,11 @@ function Beads(stage,kind){
   function sep(i,d){const o=nb(i,d);if(!o)return Infinity;let g=(o.x-BS[i].x)*d;if(periodic){g=((g%C)+C)%C}return g-S}
   function layout(){
     W=el.clientWidth||340;H=el.clientHeight||360;cx=W/2;cy=H/2;periodic=false;let d='';
-    const Z=st.zm;
-    if(kind==='v'){D=clampN(46,74,H/6.6,W*.22)*Z;P=u=>[cx,cy+u,0,1];LV=H/2;d=`M${cx} -20V${H+20}`}
-    else if(kind==='h'){D=clampN(42,66,W/6.2,H*.3)*Z;P=u=>[cx+u,cy,1,0];LV=W/2;d=`M-20 ${cy}H${W+20}`}
-    else if(kind==='ring'){D=clampN(30,46,Math.min(W,H)*.13)*Z;R=Math.min(W,H)/2-D*.66;C=2*Math.PI*R;
+    if(kind==='v'){D=Zm()*clampN(46,74,H/6.6,W*.22);P=u=>[cx,cy+u,0,1];LV=H/2;d=`M${cx} -20V${H+20}`}
+    else if(kind==='h'){D=Zm()*clampN(42,66,W/6.2,H*.3);P=u=>[cx+u,cy,1,0];LV=W/2;d=`M-20 ${cy}H${W+20}`}
+    else if(kind==='ring'){D=Zm()*clampN(30,46,Math.min(W,H)*.13);R=Math.min(W,H)/2-D*.66;C=2*Math.PI*R;
       P=u=>{const t=-Math.PI/2+u/R,c=Math.cos(t),s=Math.sin(t);return[cx+R*c,cy+R*s,-s,c]};d=`M${cx} ${cy-R}a${R} ${R} 0 1 1 -.01 0Z`}
-    else{D=clampN(34,54,Math.min(W*.13,H*.16))*Z;const a=Math.min(W*.34,H*.4),b=Math.min(H*.52,a*1.3),cyE=H-D*.72-b;
+    else{D=Zm()*clampN(34,54,Math.min(W*.13,H*.16));const a=Math.min(W*.34,H*.4),b=Math.min(H*.52,a*1.3),cyE=H-D*.72-b;
       const M=240,pts=[];let acc=0,pv=null;for(let i=0;i<=M;i++){const f=-Math.PI/2+Math.PI*i/M,x=cx+a*Math.sin(f),y=cyE+b*Math.cos(f);if(pv)acc+=Math.hypot(x-pv[0],y-pv[1]);pts.push([acc,x,y,f]);pv=[x,y]}
       const half=acc/2;LV=half+cyE+D;
       P=u=>{if(u>=half)return[cx+a,cyE-(u-half),0,-1];if(u<=-half)return[cx-a,cyE-(-u-half),0,1];
@@ -521,7 +519,7 @@ function Beads(stage,kind){
   function draw(){recycle();
     for(let i=0;i<BS.length;i++){const b=BS[i],u=periodic?((b.x%C)+C)%C-C/2*0:b.x;
       if(!periodic&&Math.abs(u)>LV+E){b.el.style.visibility='hidden';if(b.sp)b.sp.style.visibility='hidden';continue}
-      const p=P(u),ax=Math.abs(p[2])>Math.abs(p[3])?'h':'v',key=st.mat+(st.mat==='cr_own'?st.own:'')+b.vi+ax+px;
+      const p=P(u),ax=Math.abs(p[2])>Math.abs(p[3])?'h':'v',key=st.mat+(st.mat==='cr_custom'?st.cc:'')+b.vi+ax+px;
       if(b.el._k!==key){b.el.style.backgroundImage=`url(${beadImg(st.mat,b.vi,px,ax)})`;b.el._k=key}
       b.el.style.visibility='';b.el.style.transform=`translate3d(${(p[0]-E/2).toFixed(2)}px,${(p[1]-E/2).toFixed(2)}px,0)`;b.el.style.zIndex=String(1000+Math.round(p[1]));
       if(b.sp){const g=sep(i,1),op=1-sst(0,S*.3,g);if(op<.03){b.sp.style.visibility='hidden'}else{const q=P(u+S/2),e=b.sp._e;b.sp.style.visibility='';b.sp.style.opacity=op.toFixed(2);
@@ -632,13 +630,13 @@ function styleSheet(){
   let tab=(MAT[st.mat]||{}).g||'k';if(!MGROUPS.some(m=>m[0]===tab))tab='k';
   openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(TX('Bead style','شكل الحبّات','Akkaataa callee','Qaabka kuusha'))}</h1>${XB}</div>
   <div class="tb-tabs nosw" role="tablist">${MGROUPS.map(([g,n])=>`<button role="tab" data-tg="${g}">${esc(TX(...n))}</button>`).join('')}</div>
-  <div class="tb-mg nosw" id="tbMG"></div>
-  <label class="tb-own nosw" id="tbOwn"><span class="tb-ows"><input type="color" id="tbOwnI" value="${st.own}"></span><span><b>${esc(TX('Pick any colour','اختر أي لون','Halluu barbaadde filadhu','Dooro midab kasta'))}</b><small>${esc(TX('Opens the colour wheel for your crystal beads','تفتح لوحة الألوان لحبّات الكريستال','Halluu callee kiristaalaa bana','Waxay furtaa midabada kuusha kiristaalka'))}</small></span></label>`);
-  const OI=document.getElementById('tbOwnI');let ot=0;
-  OI.oninput=()=>{if(!hexT(OI.value))return;st.own=OI.value;MAT.cr_own.tint=hexT(st.own);st.mat='cr_own';saveSt();clearTimeout(ot);ot=setTimeout(()=>{Object.keys(BCACHE).forEach(k=>{if(k.startsWith('cr_own')&&!k.startsWith('cr_own'+st.own))delete BCACHE[k]});tab='k';paint();if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()},120)};
+  <div class="tb-mg nosw" id="tbMG"></div>`);
   const sh=document.getElementById('sh');sh.classList.add('nosw');
   const paint=()=>{sh.querySelectorAll('[data-tg]').forEach(b=>{const on=b.dataset.tg===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
-    document.getElementById('tbOwn').hidden=tab!=='k';const mg=document.getElementById('tbMG');mg.innerHTML=Object.keys(MAT).filter(k=>MAT[k].g===tab).map(k=>`<button data-mat="${k}" class="${k===st.mat?'on':''}" aria-pressed="${k===st.mat}"><img alt="" src="${beadImg(k,1,96)}"><span>${esc(matName(k))}</span></button>`).join('');
+    const mg=document.getElementById('tbMG');mg.innerHTML=Object.keys(MAT).filter(k=>MAT[k].g===tab).map(k=>`<button data-mat="${k}" class="${k===st.mat?'on':''}" aria-pressed="${k===st.mat}"><img alt="" src="${beadImg(k,1,96)}"><span>${esc(matName(k))}</span></button>`).join('');
+        if(tab==='k'){mg.insertAdjacentHTML('beforeend',`<label class="tb-cc"><input type="color" id="tbCC" value="${st.cc}" aria-label="${esc(TX('Pick any colour','اختر أي لون','Halluu filadhu','Dooro midab kasta'))}"><span>${esc(TX('Pick any colour','اختر أي لون','Halluu filadhu','Dooro midab kasta'))}</span></label>`);
+      document.getElementById('tbCC').oninput=e=>{st.cc=e.target.value;st.mat='cr_custom';saveSt();setCC();Object.keys(BCACHE).forEach(k=>{if(k.indexOf('cr_custom')===0)delete BCACHE[k]});
+        const im=mg.querySelector('[data-mat="cr_custom"] img');if(im)im.src=beadImg('cr_custom',1,96);mg.querySelectorAll('[data-mat]').forEach(x=>{const on=x.dataset.mat==='cr_custom';x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()}}
     mg.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{st.mat=b.dataset.mat;saveSt();haptic(false);clack(false);
       mg.querySelectorAll('[data-mat]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()})};
   sh.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{tab=b.dataset.tg;paint()});paint();
@@ -650,6 +648,8 @@ function beadSettings(mats){
   setTimeout(()=>{const sh=document.getElementById('sh');sh.classList.add('nosw');const off=new MutationObserver(()=>{if(!sh.classList.contains('on')){sh.classList.remove('nosw');off.disconnect()}});off.observe(sh,{attributes:true,attributeFilter:['class']})});
   openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(mats?TX('Bead style','شكل الحبّات','Akkaataa callee','Qaabka kuusha'):TX('Tasbih beads','حبّات التسبيح','Callee tasbiihaa','Kuusha tasbiixda'))}</h1>${XB}</div>
   ${mats?[['m',TX('Modern','عصري','Ammayyaa','Casri')],['c',TX('Classic','كلاسيكي','Durii','Caadi')]].map(([gk,gt])=>`<p class="tb-sh">${esc(gt)}</p><div class="tb-mg">${keys.filter(k=>MAT[k].g===gk).map(k=>`<button data-mat="${k}" class="${k===st.mat?'on':''}" aria-pressed="${k===st.mat}"><img alt="" src="${beadImg(k,1,96)}"><span>${esc(matName(k))}</span></button>`).join('')}</div>`).join(''):''}
+  <p class="tb-sh">${esc(TX('Bead size','حجم الحبّات','Guddina callee','Cabbirka kuusha'))}</p>
+  <div class="tb-sw"><div class="tb-vol"><i class="ph ph-magnifying-glass-minus"></i><input type="range" id="tbZm" min="60" max="160" step="5" value="${Math.round(Zm()*100)}" aria-label="${esc(TX('Bead size','حجم الحبّات','Guddina callee','Cabbirka kuusha'))}"><i class="ph ph-magnifying-glass-plus"></i></div></div>
   <p class="tb-sh">${esc(TX('Vibration','الاهتزاز','Raafama','Gariir'))}</p>
   <div class="tb-sw">
    <label><span><b>${esc(TX('Bead vibration','اهتزاز الحبّات','Raafama callee','Gariirka kuusha'))}</b><small>${esc(TX('On every bead, stronger at 33 and 100','مع كل حبّة، وأقوى عند ٣٣ و١٠٠','Callee hundaaf, 33 fi 100 irratti cimaa','Kuul kasta, 33 iyo 100 way ka xoog badan tahay'))}</small></span><input type="checkbox" switch id="tbVib" ${st.vib?'checked':''}></label>
@@ -663,6 +663,7 @@ function beadSettings(mats){
   <p class="tb-note">${esc(TX('iPhone: you feel a tick each time you tap a bead or the button. Since iOS 26.5, Safari allows vibration only for taps, not swipes, so swipes give the click sound. iPad has no vibration motor. The click follows your silent switch.','آيفون: تشعر بنقرة مع كل لمسة على حبّة أو على الزرّ. منذ iOS 26.5 يسمح سفاري بالاهتزاز للّمس فقط وليس للسحب، فالسحب يعطي صوت الطقطقة. آيباد لا يحتوي على محرّك اهتزاز. الطقطقة تتبع زرّ الصامت.',"iPhone: yeroo callee ykn qabduu tuqxu raafama ni dhageessa. iOS 26.5 irraa kaasee Safari raafama tuqaaf qofa hayyama, harkisuuf miti. iPad motora raafamaa hin qabu.",'iPhone: waxaad dareemaysaa gariir mar kasta oo aad taabato kuul ama badhanka. Laga bilaabo iOS 26.5, Safari wuxuu gariir u oggol yahay taabashada oo keliya, ma aha jiidista. iPad ma laha matoor gariir.'))}</p>`);
   document.querySelectorAll('#sh [data-mat]').forEach(b=>b.onclick=()=>{st.mat=b.dataset.mat;saveSt();haptic(false);clack(false);
     document.querySelectorAll('#sh [data-mat]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()});
+  {const zr=document.getElementById('tbZm'),zp=()=>zr.style.setProperty('--p',((zr.value-60)/100*100)+'%');zp();zr.oninput=()=>{st.zm=zr.value/100;saveSt();zp();if(beads)beads.refresh()}}
   document.getElementById('tbVib').onchange=e=>{st.vib=e.target.checked;saveSt();hsw();paintAV()};
   const tv=document.getElementById('tbTryV');tv.querySelector('.tb-hs').disabled=false;tv.querySelector('.tb-hs').addEventListener('click',e=>e.stopPropagation());
   tv.addEventListener('click',()=>{if(!IS_IOS){const v=st.vib;st.vib=true;haptic(false);st.vib=v}});

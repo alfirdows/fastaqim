@@ -236,7 +236,7 @@ async function snap(){await h2cLoad();const W=innerWidth,H=innerHeight;
   ignoreElements:el=>el.id==='toast'||el.id==='utoast'||el.id==='scrim'||el.id==='sh'||el.classList&&el.classList.contains('fqp-flash')});
  let cv=c;if(c.width>900){cv=document.createElement('canvas');cv.width=900;cv.height=Math.round(c.height*900/c.width);cv.getContext('2d').drawImage(c,0,0,cv.width,cv.height)}
  let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}return d.length<=600000?d:null}
-const SCR_NAMES=()=>({home:X('Home','الرئيسية'),quran:X("Qur'an",'القرآن'),index:X('All surahs','كل السور'),read:X("Qur'an reader",'قارئ القرآن'),dhikr:X('Dhikr','الذكر'),todo:X('To-do','المهام'),more:X('More','المزيد'),notif:X('Notifications','الإشعارات'),cal:X('Calendar','التقويم'),tools:X('Tools','الأدوات'),tool:X('Tool','أداة'),stars:X('Stars','النجوم'),qibla:X('Qibla','القبلة'),settings:X('Settings','الإعدادات'),guide:X('Daily checklist guide','دليل قائمة اليوم'),news:X("What's new",'ما الجديد'),team:X('Team','الفريق'),apv:X('Approvals','الموافقات'),log:X('Change log','سجل التغييرات')});
+const SCR_NAMES=()=>({adhkar:X('Adhkar reader','قارئ الأذكار'),home:X('Home','الرئيسية'),quran:X("Qur'an",'القرآن'),index:X('All surahs','كل السور'),read:X("Qur'an reader",'قارئ القرآن'),dhikr:X('Dhikr','الذكر'),todo:X('To-do','المهام'),more:X('More','المزيد'),notif:X('Notifications','الإشعارات'),cal:X('Calendar','التقويم'),tools:X('Tools','الأدوات'),tool:X('Tool','أداة'),stars:X('Stars','النجوم'),qibla:X('Qibla','القبلة'),settings:X('Settings','الإعدادات'),guide:X('Daily checklist guide','دليل قائمة اليوم'),news:X("What's new",'ما الجديد'),team:X('Team','الفريق'),apv:X('Approvals','الموافقات'),log:X('Change log','سجل التغييرات')});
 const curScr=()=>{if($('zr')&&$('zr').classList.contains('on'))return 'adhkar';const c=$$('.scr.on')[0];return c?c.id.slice(2):'home'};
 let lastScr='home';{const g=window.go;window.go=go=function(s){const c=curScr();if(!['settings','more'].includes(c))lastScr=c;return g.apply(this,arguments)}}
 function flash(){const f=document.createElement('div');f.className='fqp-flash';document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
@@ -253,6 +253,7 @@ async function sendRow(row){const sb=await within(FQA.sb(),15000);let {error}=aw
 async function obFlush(){const a=obGet();if(!a.length||!navigator.onLine)return;const left=[];for(const r of a){try{await sendRow(r)}catch(e){left.push(r)}}obSet(left);if(a.length&&!left.length)toast(X('Your saved report was sent. Thank you!','أُرسل بلاغك المحفوظ. شكرًا لك!'))}
 addEventListener('online',()=>setTimeout(obFlush,1500));setTimeout(obFlush,6000);
 async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr(),busy:false};const nm=SCR_NAMES();
+ const sh0=$('sh');if(sh0){sh0.classList.remove('fq-full');sh0.classList.add('fqp-top')}document.body.classList.add('fqp-rp-on');
  const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Circle the problem','حدّد مكان المشكلة','Bakka rakkoo mari','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
   :`<button class="fqp-addshot" id="fqpShA"><i class="ph ph-camera"></i><span><b>${X('Add a picture of a screen','أضف صورة شاشة')}</b><small>${esc(X('Takes you to ','ينقلك إلى ')+(nm[lastScr]||X('Home','الرئيسية'))+X(' for a second','لثانية'))}</small></span></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato')}</h1>${XB}</div>
@@ -286,7 +287,7 @@ function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.c
   $('mkU').onclick=()=>{marks.pop();paint();vib(6)};
   $('mkOk').onclick=()=>{let q=.8,d=C.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=C.toDataURL('image/jpeg',q)}o.remove();if(marks.length)done(d)}};
  img.src=src;$('mkX').onclick=()=>o.remove()}
-async function shakeReport(){if($('sh')&&$('sh').classList.contains('on'))return;const where=curScr();vib([12,40,12]);
+async function shakeReport(){if($('fqpMk')||$('sh')&&$('sh').classList.contains('on')&&$('fbS'))return;const where=curScr();vib([12,40,12]);
  const sp=snapSafe();reportSheet(null,where);const box=$('fqpShB');if(box)box.innerHTML=`<div class="fqp-shot fqp-wait"><span><b>${X('Adding a picture of this screen…','جارٍ إضافة صورة الشاشة…')}</b></span></div>`;
  const shot=await sp;if(!$('fqpShB')||!$('sh').classList.contains('on'))return;flash();RP.shot=shot;const t=$('fbT')?$('fbT').value:'';reportSheet(shot,where);if($('fbT'))$('fbT').value=t}
 window.fqReport=shakeReport;window.FQREPORT=reportSheet; /* 8 Dec: the game page sends its picture here */
@@ -310,8 +311,8 @@ setTimeout(()=>{if(shakeOn())h2cLoad().catch(()=>{})},4000);
    Now: keep trying on each real tap until iPhone answers; only ask silently once it was allowed before (fq5.shakeOk);
    the first time, a short friendly sheet explains it and the ask comes from its own button, so it is never a surprise. */
 function shakeGrant(r){if(r==='granted'){ls.set('fq5.shakeOk',1);shakeArm();return true}return false}
-if(needAsk&&shakeOn()&&ls.get('fq5.shakeOk',0)){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true);removeEventListener('pointerup',once,true)};
- let busy=false;const once=e=>{if(e&&e.isTrusted===false||busy)return;if(shk.got||!shakeOn()){off();return}let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}busy=true;
+if(needAsk&&shakeOn()){const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true);removeEventListener('pointerup',once,true)};
+ let busy=false;const once=e=>{if(e&&e.isTrusted===false||busy)return;if(shk.got||!shakeOn()){off();return}if(!ls.get('fq5.shakeOk',0)&&!ls.get('fq5.shakeIntro',0))return;if(e&&e.target&&e.target.closest&&e.target.closest('#fqpShOn'))return;let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}busy=true;
   Promise.resolve(p).then(r=>{off();shakeGrant(r)}).catch(()=>{/* not counted as a tap: try again on the next one */}).then(()=>{busy=false})};
  addEventListener('touchend',once,true);addEventListener('click',once,true);addEventListener('pointerup',once,true)}
 function shakeIntro(){if(!needAsk||!shakeOn()||ls.get('fq5.shakeOk',0)||ls.get('fq5.shakeIntro',0)||shk.got)return;
@@ -323,6 +324,7 @@ function shakeIntro(){if(!needAsk||!shakeOn()||ls.get('fq5.shakeOk',0)||ls.get('
  $('fqpShOn').onclick=()=>{let p;try{p=DeviceMotionEvent.requestPermission()}catch(e){p=Promise.reject(e)}
   Promise.resolve(p).then(r=>{closeSheet();if(shakeGrant(r)){vib([10,30,10]);toast(X('Shake to report is on.','تم تشغيل الهزّ للإبلاغ.'))}else toast(X('Motion was not allowed. Close the app fully, open it again, then turn it on in Settings.','لم يُسمح بالحركة. أغلق التطبيق تمامًا وافتحه مجددًا، ثم شغّله من الإعدادات.'))}).catch(()=>{closeSheet()})}}
 setTimeout(shakeIntro,5000);
+new MutationObserver(()=>{const h=$('sh');if(!h||!h.classList.contains('on')||!$('fbS')){if(document.body.classList.contains('fqp-rp-on'))document.body.classList.remove('fqp-rp-on');if(h&&h.classList.contains('fqp-top'))h.classList.remove('fqp-top')}}).observe($('sh'),{attributes:true,childList:true});
 window.FQSHAKE={onMotion,shk,shakeReport};
 /* Report a problem on every screen: a small flag in the title row; one tap takes a picture of the screen and opens the report */
 function rpBtn(){const b=document.createElement('button');b.type='button';b.className='ib fqp-rp';b.setAttribute('aria-label',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'));b.innerHTML='<i class="ph ph-flag"></i>';

@@ -26,6 +26,16 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  await p.evaluate(()=>go('quran'));await p.waitForTimeout(400);await p.click('#s-quran .fqp-rp');await p.waitForTimeout(2500);
  ok('one tap on the flag opens the report with a picture of the screen',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')&&!!document.querySelector('#fqpShB')));
  await p.screenshot({path:path.join(OUT,'3_flag_report.png')});
+ // 25 Dec: shake must work over the adhkar reader, over another open sheet, and sit on top of them
+ await p.evaluate(()=>{closeSheet();window.zOpen('morning')});await p.waitForTimeout(700);
+ await shake(p);await p.waitForTimeout(300);
+ ok('shake opens the report over the adhkar reader, on top',await p.evaluate(()=>{const sh=document.getElementById('sh');const r=sh.getBoundingClientRect();const e=document.elementFromPoint(innerWidth/2,Math.min(innerHeight-8,r.bottom-8));return sh.classList.contains('on')&&!!document.getElementById('fbT')&&!!e&&!!e.closest('#sh')}));
+ await p.screenshot({path:path.join(OUT,'5_over_adhkar.png')});
+ await p.evaluate(()=>{closeSheet();document.getElementById('zr').classList.remove('on');go('home');openSheet('<h1 id="other">Other sheet</h1>')});await p.waitForTimeout(300);
+ await p.waitForTimeout(4300);await shake(p);await p.waitForTimeout(300);
+ ok('shake opens the report even when another sheet is open',await p.evaluate(()=>!!document.getElementById('fbT')&&!document.getElementById('other')));
+ await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
+ ok('top layer class is removed after closing',await p.evaluate(()=>!document.body.classList.contains('fqp-rp-on')));
  ok('no page errors',errs.length===0);if(errs.length)console.log(errs.join('\n'));await c.close();
  // 2) iPhone: permission asked from the first tap of a visit, only once per visit, and not when motion already arrives
  c=await ctx(b,()=>{localStorage.setItem('fq5.shakeOk','1');window.__ask=0;window.DeviceMotionEvent=window.DeviceMotionEvent||function(){};DeviceMotionEvent.requestPermission=()=>{window.__ask++;return Promise.resolve('granted')}});
