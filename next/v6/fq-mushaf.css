@@ -140,3 +140,4 @@
 .mq-flip .mq-pg{max-width:min(620px,calc((100dvh - 250px)*.66))}
 .mq-flip.mq-two .mq-pg{flex:0 1 calc((100dvh - 250px)*.66);max-width:calc((100dvh - 250px)*.66)}
 @media (max-width:700px){.mq-flip .mq-pg{max-width:620px}}
+.mq-src a{color:inherit;text-decoration:underline}

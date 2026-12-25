@@ -72,3 +72,25 @@ SOFTWARE.
 ## html2canvas-pro (save a picture of a card)
 
 - `vendor/h2c.min.js`, html2canvas-pro 2.5.0, **MIT**.
+
+---
+
+## Other free parts (added 24 Dec 2026 legal audit). Full licence texts are in `licenses/`
+
+| Part | Maker | Licence | Where |
+|---|---|---|---|
+| Phosphor Icons (icons) | Phosphor Icons | MIT | `ph/`, `licenses/MIT-Phosphor-Icons.txt` |
+| Inter (Latin font) | The Inter Project Authors | SIL OFL 1.1 | `ph/fonts/`, `licenses/OFL-Inter.txt` |
+| IBM Plex Sans Arabic (font) | IBM | SIL OFL 1.1 | `ph/fonts/`, `licenses/OFL-IBM-Plex-Sans-Arabic.txt` |
+| Readex Pro (font) | Thomas Jockin and Nadine Chahine | SIL OFL 1.1 | `ph/fonts/`, `licenses/OFL-Readex-Pro.txt` |
+| Framework7 (preview pages only) | Vladimir Kharlampidi | MIT | `next/v/`, `licenses/MIT-Framework7.txt` |
+| three.js (game) | three.js authors | MIT | `game/three-lib.js`, `licenses/MIT-three.js.txt` |
+| 3D cars, buildings, nature (game) | Kenney, Quaternius | CC0 (public domain) | `game/models/CREDITS.txt` |
+| Bead click sounds | juliansmart, Freesound #345511 | CC0 (public domain) | `sfx/README.md` |
+| NSFW image check | Infinite Red (nsfwjs), TensorFlow.js | MIT, Apache 2.0 | `vendor/nsfw/` |
+| Qur'an font (UthmanicHafs) and Hafs text | King Fahd Glorious Qur'an Printing Complex (KFGQPC), via Quran.com | Free to use and share for the Qur'an with the text unchanged | `fonts/`, `ph/fonts/` |
+| Qur'an word data, page layout, English meaning (Saheeh International) | Quran.com API, Tanzil, Saheeh International | Free for non-commercial sharing with credit; text never altered | `q/`, `data/mushaf/` |
+| Tafsir Ibn Kathir (Arabic), Tafsir as-Sa'di (Arabic) | Quran.com | Classical texts; see LEGAL-AUDIT.md | `data/tafsir/` |
+| Recitation clips (al-Ghamdi, al-Akhdar) | EveryAyah.com | Free for non-commercial listening, credit kept | `audio/g/` |
+
+Removed on 24 Dec 2026: the English abridged Tafsir Ibn Kathir (a published book by a commercial publisher). Fastaqim now links to it on Quran.com instead of copying it.

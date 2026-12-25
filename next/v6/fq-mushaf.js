@@ -133,13 +133,13 @@ function wireV(V){let sx=0,sy=0,st=0,mv=false;
 addEventListener('keydown',e=>{if(o().vw!=='p'||o().tn!=='f'||!$('s-read')||!$('s-read').classList.contains('on')||$('sh').classList.contains('on')||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowLeft')turn(1);else if(e.key==='ArrowRight')turn(-1)});
 
 /* ---------- ayah sheet: actions, meaning, tafsir ---------- */
-const TF={sadi:{id:91,ar:1,n:['as-Sa\'di','السعدي'],full:['Tafsir as-Sa\'di (Arabic), Quran.com','تفسير السعدي، Quran.com']},ik:{id:169,n:['Ibn Kathir','ابن كثير'],full:['Tafsir Ibn Kathir (abridged, English), Quran.com','']},ika:{id:14,ar:1,n:['Ibn Kathir','ابن كثير'],full:['Tafsir Ibn Kathir (Arabic), Quran.com','تفسير ابن كثير، Quran.com']}};
+const TF={sadi:{id:91,ar:1,n:['as-Sa\'di','السعدي'],full:['Tafsir as-Sa\'di (Arabic), Quran.com','تفسير السعدي، Quran.com']},ika:{id:14,ar:1,n:['Ibn Kathir','ابن كثير'],full:['Tafsir Ibn Kathir (Arabic), Quran.com','تفسير ابن كثير، Quran.com']}};
 const TC={};async function tfLoad(id,su){const k=id+'/'+su;if(TC[k])return TC[k];const r=await fetch(ROOT+'data/tafsir/'+k+'.json');if(!r.ok)throw new Error('t');return TC[k]=await r.json()}
 function clean(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('script,style,iframe,img,a,button,input,form,link,meta').forEach(x=>x.replaceWith(...x.childNodes));
  d.querySelectorAll('*').forEach(x=>{for(const a of [...x.attributes])x.removeAttribute(a.name);if(!/^(P|H[1-6]|B|STRONG|I|EM|BR|SPAN|DIV|SUP|SUB|UL|OL|LI|BLOCKQUOTE)$/.test(x.tagName))x.replaceWith(...x.childNodes)});return d.innerHTML}
 function tfFind(map,ay,su){let a=ay;while(a>0&&!map[a])a--;if(!a)return null;let b=a+1;const n=SU[su-1][2];while(b<=n&&!map[b])b++;return{from:a,to:b-1,h:map[a]}}
 async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-sel').forEach(x=>x.classList.remove('mq-sel'));$$(`#mqV [data-mk="${k}"]`).forEach(x=>x.classList.add('mq-sel'));vib(6);
- const tabs=[['me',X('Meaning','المعنى','Hiika','Macnaha')],...(L==='ar'?[['sadi','السعدي'],['ika','ابن كثير']]:[['ik','Ibn Kathir'],['sadi',X("as-Sa'di (Arabic)",'السعدي')]])];if(L==='ar')tabs.shift();
+ const tabs=[['me',X('Meaning','المعنى','Hiika','Macnaha')],...(L==='ar'?[['sadi','السعدي'],['ika','ابن كثير']]:[['sadi',X("as-Sa'di (Arabic)",'السعدي')]])];if(L==='ar')tabs.shift();
  let cur=S.rd.tf&&tabs.some(t=>t[0]===S.rd.tf)?S.rd.tf:tabs[0][0];
  const ttl=(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay);
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(ttl)}</h1>${XB}</div>
@@ -151,7 +151,7 @@ async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-s
   else if(a==='mark'){try{await qJ(su)}catch(e){}qSave(su,ay);vib(12);toast(X('Place saved','تم حفظ الموضع'));closeSheet()}
   else{closeSheet();o().vw='a';save();RD={su,ay,scroll:true};RQ.key='';bar();rdDraw()}});
  const draw=async()=>{const B=$('mqTb');if(!B)return;$('sh').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===cur));
-  if(cur==='me'){let d=null;try{d=await qJ(su)}catch(e){}const en=d&&d.v[ay-1]?d.v[ay-1][1]:'';B.innerHTML=`<p class="mq-mean">${esc(en)}</p><p class="mq-src">${X('Saheeh International','')}</p>`;return}
+  if(cur==='me'){let d=null;try{d=await qJ(su)}catch(e){}const en=d&&d.v[ay-1]?d.v[ay-1][1]:'';B.innerHTML=`<p class="mq-mean">${esc(en)}</p><p class="mq-src">${X('Saheeh International','')}</p>${L==='ar'?'':`<p class="mq-src"><a href="https://quran.com/${su}:${ay}/tafsirs/en-tafisr-ibn-kathir" target="_blank" rel="noopener">${X('Read Ibn Kathir (English) on Quran.com','')}</a></p>`}`;return}
   const t=TF[cur];B.innerHTML=`<p class="rload">${X('Loading…','جارٍ التحميل…')}</p>`;
   try{const m=await tfLoad(t.id,su),f=tfFind(m,ay,su);if(cur!==B.dataset.c&&B.dataset.c)return;
    B.innerHTML=f?`${f.to>f.from?`<p class="mq-grp">${X('This explains ayat '+f.from+'–'+f.to,'تفسير الآيات '+AD(f.from)+'–'+AD(f.to))}</p>`:''}<div class="mq-tf${t.ar?' ar':''}" ${t.ar?'lang="ar" dir="rtl"':''}>${clean(f.h)}</div><p class="mq-src">${X(t.full[0],t.full[1]||t.full[0])}</p>
