@@ -177,3 +177,7 @@ html.fqp-haswp body:has(#s-home.on){background:transparent!important}
 .fqp-rp{color:var(--sub);font-size:19px}.fqp-rp:active{transform:scale(.94)}
 .scr > .hd:not(.sub) > h1{flex:1}
 .fh .fqp-rp{width:38px;height:38px;font-size:17px}
+
+/* 25 Dec: the report sheet sits above every reader, game and sheet so shake works everywhere */
+body.fqp-rp-on #scrim{z-index:99990!important}
+#sh.fqp-top{z-index:99991!important}
