@@ -100,15 +100,15 @@ function catchGame(){const dk=M.mode==='dhikr',z=DZ[ST.dz||0],tg=ST.tgt||33;
   if(!dk)M.coins=Math.round(M.score/4);M.raf=requestAnimationFrame(frame)}
  M.raf=requestAnimationFrame(frame)}
 /* ---------- Memory Match ---------- */
-function matchGame(lv){lv=lv||1;const ICONS=(window.MINI&&MINI.icons&&MINI.icons())||['🌙','⭐','🕌','📖','🧭','💎','🌴','🏮','🍉','🎁','🌿','☀️'];const pairs=lv===1?6:lv===2?8:10,cols=lv===1?3:4;
+function matchGame(lv){lv=lv||1;const ICONS=(window.MINI&&MINI.icons&&MINI.icons())||['🔑','🍎','🧺','📖','🧭','💎','🌴','🏮','🍉','🎁','🌿','☀️'];const pairs=lv===1?6:lv===2?8:10,cols=lv===1?3:4;
  const d=shell(`<div style="text-align:center;font:800 14px Inter,system-ui;opacity:.85;margin-top:2px">${tt('mi_lvl')} ${lv} · ${tt('mi_moves')}: <b id="mMv">0</b></div>`);d.insertAdjacentHTML('beforeend','<div class="board"><div class="mm" id="mG"></div></div>');hintBox(d,'mi_hint_m');
  const deck=ICONS.slice(0,pairs).flatMap(i=>[i,i]).sort(()=>Math.random()-.5),G0=$('mG');G0.style.gridTemplateColumns=`repeat(${cols},1fr)`;G0.style.width=`min(100%,${cols*104}px)`;
  G0.innerHTML=deck.map((ic,i)=>`<div class="mc" data-i="${i}"><div><b></b><u>${ic}</u></div></div>`).join('');let open=[],moves=0,found=0,lock=false,last0=performance.now();
  M.iv=setInterval(()=>{const n=performance.now(),dt=Math.min(1,(n-last0)/1000);last0=n;if(M&&!M.paused){tick(dt);setTime()}},250);
  G0.querySelectorAll('.mc').forEach(c=>c.onclick=()=>{if(lock||c.classList.contains('f')||c.classList.contains('ok'))return;c.classList.add('f');vib(5);open.push(c);
   if(open.length===2){moves++;$('mMv').textContent=moves;const [a,b]=open;if(deck[a.dataset.i]===deck[b.dataset.i]){a.classList.add('ok');b.classList.add('ok');found++;M.score+=10;setScore(M.score);vib([10,20,10]);try{SFX.plip()}catch(e){}open=[];
-    if(found===pairs){M.won=1;M.score+=Math.max(0,pairs*6-moves)*2;M.coins=Math.round(M.score/3);setScore(M.score);MCONF(70);
-     setTimeout(()=>{if(!M)return;if(lv<3){const keep={score:M.score,coins:M.coins};clearInterval(M.iv);$('mini').remove();M.won=0;matchGame(lv+1);M.score=keep.score;M.coins=keep.coins;setScore(M.score)}else end(false)},1100)}}
+    if(found===pairs){M.won=1;M.score+=Math.max(0,pairs*6-moves)*2;M._ls=M.score;M.coins=Math.round(M.score/3);setScore(M.score);MCONF(70);
+     setTimeout(()=>{if(!M)return;if(lv<3){const keep={score:M.score,coins:M.coins};clearInterval(M.iv);$('mini').remove();M.won=0;matchGame(lv+1);if(MINI.onLevel)MINI.onLevel();M.score=keep.score;M.coins=keep.coins;setScore(M.score)}else end(false)},1100)}}
    else{lock=true;setTimeout(()=>{a.classList.remove('f');b.classList.remove('f');open=[];lock=false},700)}}})}
 /* ---------- Gem Merge ---------- */
 function mergeGame(){const d=shell(`<div style="text-align:center;font:800 14px Inter,system-ui;opacity:.85">🏆 ${tl('best')}: <b>${+(localStorage.getItem('fastaqim.gmbest')||0)}</b></div>`);d.insertAdjacentHTML('beforeend','<div class="board"><div class="g2" id="mB"></div></div>');hintBox(d,'mi_hint_g');

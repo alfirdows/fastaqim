@@ -26,6 +26,7 @@ const css=document.createElement('style');css.textContent=`#mini.lt{color:var(--
 .dzb{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;pointer-events:auto}.dzb .dzn{font:800 13px Inter,system-ui;margin-inline-end:4px}
 .dzb button{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(15,23,42,.1);background:rgba(255,255,255,.9);color:#0f172a;font:700 12px Inter,system-ui;cursor:pointer}
 .dzb button.on{background:#0f172a;color:#fff}.dzb [data-dz="x"].on{background:#e0f2fe;color:#0c4a6e;border-color:#bae6fd}
+.dza .tw-n{color:#b45309}.dza .of{opacity:.5}
 .goal .dztl{color:#334155}.goal .dzm{color:#475569}.goal>div{pointer-events:auto}
 #mini .mb #mI{width:40px;padding:0;justify-content:center}.fqd2{margin-top:8px;font:600 .85rem Inter,system-ui;color:#475569}.fqd2 summary{cursor:pointer;padding:6px 0;text-align:center}
 .fq span{font:600 .85rem/1.35 Inter,system-ui}
@@ -39,7 +40,7 @@ MINI.col=c=>{const d=$('mini');if(!d||!d.classList.contains('lt'))return c;retur
 /* ---------- own icon set for Memory Match (original SVG, no emoji) ---------- */
 const SV=(b)=>`<svg viewBox="0 0 48 48" style="width:62%;height:62%">${b}</svg>`;
 const ICO=[
- SV('<path d="M30 8a17 17 0 1 0 10 28A14 14 0 0 1 30 8z" fill="#f5b301"/>'),
+ SV('<circle cx="16" cy="24" r="9" fill="none" stroke="#f5b301" stroke-width="5"/><path d="M25 24h18M36 24v8M42 24v6" stroke="#f5b301" stroke-width="5" stroke-linecap="round"/>'),
  SV('<path d="M10 40V28a14 12 0 0 1 28 0v12z" fill="#38bdf8"/><path d="M24 8v8" stroke="#0369a1" stroke-width="3" stroke-linecap="round"/><rect x="6" y="38" width="36" height="5" rx="2" fill="#0369a1"/><path d="M20 40v-7a4 4 0 0 1 8 0v7z" fill="#e0f2fe"/>'),
  SV('<path d="M24 14c-5-4-12-5-18-4v26c6-1 13 0 18 4 5-4 12-5 18-4V10c-6-1-13 0-18 4z" fill="#fff" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 14v26" stroke="#16a34a" stroke-width="2.5"/>'),
  SV('<circle cx="24" cy="24" r="17" fill="#fff" stroke="#64748b" stroke-width="3"/><path d="M24 11l5 13-5 13-5-13z" fill="#ef4444"/><path d="M24 24l5 0-5 13-5-13z" fill="#94a3b8"/>'),
@@ -69,6 +70,7 @@ function fitBoards(){const d=$('mini');if(!d)return;const H=d.clientHeight;const
  const b=d.querySelector('.g2');if(b){const top=b.parentElement.getBoundingClientRect().top-d.getBoundingClientRect().top;b.style.width='min(100%,400px,'+Math.max(200,H-top-24)+'px)'}}
 addEventListener('resize',fitBoards);setInterval(fitBoards,600);
 function applyTheme(){const d=$('mini');if(!d)return;const pz=d.querySelector('#mPz');if(pz)pz.innerHTML=PZ;const bk=d.querySelector('#mX');if(bk)bk.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';const t=TH();d.classList.add('lt');d.style.background=t.bg;scenery(d);d.style.setProperty('--ink',t.ink);d.style.setProperty('--acc',t.acc)}
+MINI.onLevel=()=>{applyTheme();dzPanel();miniInfo()}; /* 25 Dec: levels 2 and up draw a fresh screen, so the dhikr and its count go back on it */
 MINI.onStart=()=>{setTimeout(()=>{applyTheme();dzPanel();miniInfo();howCard(cur()&&cur().kind,true)},0)};
 let _lastS=0;MINI.onScore=n=>{const m=cur();if(!m){return}if(m.mode==='dhikr'&&(m.kind==='match'||m.kind==='merge')&&n>(m._ls||0)){m._ls=n;dhikrStep(m,1)}else m._ls=n};
 /* ---------- how to play: what to do / what scores / what loses ---------- */
@@ -113,7 +115,12 @@ function sparks(P,x0,y0,col,n){for(let i=0;i<n;i++){const a=Math.random()*7,s=60
 function drawParts(x,P,dt){for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.l-=dt;x.globalAlpha=Math.max(0,p.l/.6);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}x.globalAlpha=1;return P.filter(p=>p.l>0)}
 function floatTxt(x,F,dt,ink){for(const f of F){f.y-=46*dt;f.l-=dt*1.1;x.globalAlpha=Math.max(0,f.l);x.textAlign='center';x.font=f.ar?'26px FQ,"Scheherazade New",serif':'900 22px Inter,system-ui';const hw=x.measureText(f.t).width/2+6,W0=x.canvas.width/(devicePixelRatio>2?2:(devicePixelRatio||1));f.x=Math.max(hw,Math.min(W0-hw,f.x));x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.9)';x.strokeText(f.t,f.x,f.y);x.fillStyle=f.c||ink;x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;return F.filter(f=>f.l>0)}
 const dzTop=()=>{const z=DZ[ST.dz||0];return `<div class="bar"><i id="mP"></i></div><div style="text-align:center;margin-top:6px;font-size:22px" class="ar">${z.ar}</div>`};
-function dhikrStep(m,n){m.count=(m.count||0)+n;const tg=ST.tgt||33,p=$('mP');if(p)p.style.width=Math.min(100,m.count/tg*100)+'%';if(m.count>=tg&&!m.won){m.won=1;m.coins=Math.round(m.count/3)+20;A.MCONF(80);vib([20,40,20,40,20]);setTimeout(()=>MINI.end(false),900);return true}return false}
+/* a few words per tap (ST.wpt, 0 = the whole dhikr): only the step that finishes the phrase counts as one */
+const dzW=()=>DZ[ST.dz||0].ar.split(' '),dzPart=()=>ST.wpt>0&&dzW().length>ST.wpt;
+let WAT=0;window.dzStep=()=>{if(!dzPart())return true;WAT+=ST.wpt;const full=WAT>=dzW().length;if(full)WAT=0;document.querySelectorAll('.dza').forEach(dzWords);return full};
+window.dzNow=()=>dzPart()?dzW().slice(WAT,WAT+ST.wpt).join(' '):DZ[ST.dz||0].ar;
+function dzWords(el){const w=dzW();if(!dzPart()){el.textContent=w.join(' ');return}el.innerHTML=w.map((x,i)=>`<span class="${i>=WAT&&i<WAT+ST.wpt?'tw-n':'of'}">${x}</span>`).join(' ')}
+function dhikrStep(m,n){if(!dzStep())return false;m.count=(m.count||0)+n;const tg=ST.tgt||33,p=$('mP');if(p)p.style.width=Math.min(100,m.count/tg*100)+'%';if(m.count>=tg&&!m.won){m.won=1;m.coins=Math.round(m.count/3)+20;A.MCONF(80);vib([20,40,20,40,20]);setTimeout(()=>MINI.end(false),900);return true}return false}
 /* ---------- 1) Stack Tower ---------- */
 MINI.games.stack=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(dk?dzTop():''),c=canvasIn(d),x=c.x;let P=[],F=[],fall=[];
  const BH=26,base={x:0,w:0};let tower=[],mv=null,camY=0,dir=1,speed=170,perfect=0,over=false;
@@ -123,7 +130,7 @@ MINI.games.stack=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(d
   if(ov<=0){vib([30,40,30]);fall.push({x:mv.x,w:mv.w,y:yTop,vy:0,c:mv.c});if(dk){F.push({t:'✕',x:c.W/2,y:yTop-20,l:1,c:'#ef4444'});perfect=0;next();return}over=true;m.coins=Math.round(m.score/2);setTimeout(()=>MINI.end(false),900);return}
   let nb;if(dk){nb={x:top.x,w:top.w,c:mv.c};m.score+=1;sparks(P,c.W/2,yTop,t.acc,8);vib(8)}else if(Math.abs(mv.x-top.x)<5){nb={x:Math.max(4,top.x-3),w:Math.min(top.w+6,c.W*.7),c:mv.c};perfect++;m.score+=3;F.push({t:tl('nice2')+' +3',x:c.W/2,y:yTop-24,l:1.2,c:t.acc});sparks(P,c.W/2,yTop,t.acc,18);vib([10,20,10])}
   else{nb={x:l,w:ov,c:mv.c};const cut=mv.w-ov;fall.push({x:mv.x<top.x?mv.x:r,w:cut,y:yTop,vy:0,c:mv.c});perfect=0;m.score+=1;vib(8)}
-  tower.push(nb);A.setScore(m.score);try{SFX.plip()}catch(e){}if(dk){F.push({t:DZ[ST.dz||0].ar,x:c.W/2,y:yTop-40,l:1,ar:1});if(dhikrStep(m,1))return}next()}
+  tower.push(nb);A.setScore(m.score);try{SFX.plip()}catch(e){}if(dk){F.push({t:dzNow(),x:c.W/2,y:yTop-40,l:1,ar:1});if(dhikrStep(m,1))return}next()}
  c.cv.addEventListener('pointerdown',e=>{e.preventDefault();drop()});init();onKey(k=>{if(k===' '||k==='Enter'||k==='ArrowDown')drop();else return false});m._t={get gap(){return mv?mv.x-tower[tower.length-1].x:99},drop};A.hintBox(d,'mi_hint_s');
  run(dt=>{const W=c.W,H=c.H;if(mv&&!over){mv.x+=dir*speed*dt;if(mv.x+mv.w>W+10){mv.x=W+10-mv.w;dir=-1}if(mv.x<-10){mv.x=-10;dir=1}}
   const want=Math.max(0,tower.length*BH-(H*.45));camY+=(want-camY)*Math.min(1,dt*5);
@@ -150,7 +157,7 @@ MINI.games.brick=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(d
    if(ball.vy>0&&ball.y+ball.r>=py&&ball.y<py+14&&Math.abs(ball.x-pad.x)<pad.w/2+ball.r){const off=(ball.x-pad.x)/(pad.w/2),sp=Math.hypot(ball.vx,ball.vy);ball.vx=sp*Math.sin(off*1.05);ball.vy=-Math.abs(sp*Math.cos(off*1.05));vib(4)}
    for(const b of bricks){if(b.hp<=0)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
      const ox=Math.min(ball.x+ball.r-b.x,b.x+b.w-(ball.x-ball.r)),oy=Math.min(ball.y+ball.r-b.y,b.y+b.h-(ball.y-ball.r));if(ox<oy)ball.vx*=-1;else ball.vy*=-1;
-     b.hp--;if(b.hp<=0){m.score++;A.setScore(m.score);sparks(P,b.x+b.w/2,b.y+b.h/2,b.c,10);vib(6);try{SFX.plip()}catch(e){}if(dk){F.push({t:DZ[ST.dz||0].ar,x:b.x+b.w/2,y:b.y+30,l:1,ar:1});if(dhikrStep(m,1))return}}break}}}
+     b.hp--;if(b.hp<=0){m.score++;A.setScore(m.score);sparks(P,b.x+b.w/2,b.y+b.h/2,b.c,10);vib(6);try{SFX.plip()}catch(e){}if(dk){F.push({t:dzNow(),x:b.x+b.w/2,y:b.y+30,l:1,ar:1});if(dhikrStep(m,1))return}}break}}}
    if(ball.y>H+20){shake=.35;vib([30,40,30]);if(!dk){lives--;if(lives<=0){m.coins=Math.round(m.score/2);MINI.end(false);return}}reset()}
    if(bricks.every(b=>b.hp<=0)){lvl++;m.score+=10;A.setScore(m.score);F.push({t:tl('lv')+' '+lvl,x:W/2,y:H/2,l:1.4,c:t.acc});A.MCONF(50);layout();reset()}}
   const sx=shake>0?(Math.random()-.5)*10*shake:0;shake=Math.max(0,shake-dt);x.setTransform(c.DPR,0,0,c.DPR,sx*c.DPR,0);x.clearRect(-20,0,W+40,H);
@@ -171,7 +178,7 @@ MINI.games.sort=function(lv){lv=lv||1;const m=cur(),t=TH(),d=A.shell(`<div style
   const a=tubes[sel],b=tubes[i],ball=a[a.length-1];if(b.length<cap&&(!b.length||b[b.length-1]===ball)){hist.push(JSON.stringify(tubes));b.push(a.pop());vib(6);try{SFX.plip()}catch(e){}if(m.mode==='dhikr'&&dhikrStep(m,1))return;
    if(b.length===cap&&b.every(v=>v===b[0])){const g=G2[i];sparks(P,g.x+g.w/2,g.y,t.pal[b[0]%t.pal.length],16);vib([10,20,10])}
    if(tubes.every(tb=>!tb.length||(tb.length===cap&&tb.every(v=>v===tb[0])))){won=true;m.score+=20+lv*5;m.coins=Math.round(m.score/2);A.setScore(m.score);A.MCONF(70);
-    setTimeout(()=>{const mm=cur();if(!mm)return;const keep={score:mm.score,coins:mm.coins};cancelAnimationFrame(mm.raf);if(mm.off)mm.off();$('mini').remove();MINI.games.sort(lv+1);applyTheme();cur().score=keep.score;cur().coins=keep.coins;A.setScore(keep.score)},1100)}}
+    setTimeout(()=>{const mm=cur();if(!mm)return;const keep={score:mm.score,coins:mm.coins};cancelAnimationFrame(mm.raf);if(mm.off)mm.off();$('mini').remove();MINI.games.sort(lv+1);MINI.onLevel();cur().score=keep.score;cur().coins=keep.coins;A.setScore(keep.score)},1100)}}
   else vib([20,30]);sel=-1}
  onKey(k=>{const n=+k;if(n>=1&&n<=tubes.length){const g=geo()[n-1],r=c.cv.getBoundingClientRect();tap({clientX:r.left+g.x+g.w/2,clientY:r.top+g.y+g.h/2})}else if((k==='z'||k==='u')&&hist.length){tubes=JSON.parse(hist.pop());sel=-1}else return false});m._t={get tubes(){return tubes},set tubes(v){tubes=v},geo,tap};c.cv.addEventListener('pointerdown',tap);$('sU').onclick=()=>{if(hist.length){tubes=JSON.parse(hist.pop());sel=-1}};$('sR').onclick=()=>{tubes=JSON.parse(start0);hist=[];sel=-1};
  const PAL=['#f87171','#60a5fa','#facc15','#4ade80','#c084fc','#fb923c','#f472b6'];
@@ -215,21 +222,22 @@ const DZM=[['Glory be to Allah','Rabbiin hir\'ina hunda irraa qulqulluu dha','Il
  ['Glory be to Allah, and praise is His','Rabbiin qulqulluu dha, galanni isaaf haa ta\'u','Ilaahay waa nasahan yahay, mahadna isagaa leh'],
  ['I ask Allah for forgiveness','Rabbii dhiifama nan kadhadha','Ilaahay dambi dhaaf ayaan weydiisanayaa'],
  ['There is no power or strength except with Allah','Humnii fi jijjiiramni Allaahiin malee hin jiru','Awood iyo xoog midna ma jiro Ilaahay mooyee'],
- ['O Allah, send blessings upon Muhammad','Yaa Rabbii, Muhammad irratti rahmata buusi','Ilaahayow, naxariis ku naxariiso Muxammad']];
+ ['O Allah, send blessings upon Muhammad','Yaa Rabbii, Muhammad irratti rahmata buusi','Ilaahayow, naxariis ku naxariiso Muxammad'],
+ ['None has the right to be worshipped but Allah alone, with no partner. His is the dominion and His is the praise, and He is over all things capable','Rabbii tokkicha malee dhugaan gabbaramu hin jiru, hiriyaa hin qabu. Mootummaanis kan Isaa, galannis kan Isaa, Inni waan hundumaa irratti danda\'aadha','Ma jiro cid xaq loogu caabudo Ilaahay mooyee, keligiis, shariig ma leh. Isagaa leh mulkiga, isagaana leh mahadda, wax walbana wuu karaa']];
 const DZCLIP={0:'subhanallah.m4a',1:'alhamdulillah.m4a',2:'allahu-akbar.m4a',4:'subhan-wabihamdih.m4a'};
-Object.assign(T,{dz_l:['Listen','استمع','Dhaggeeffadhu','Dhageyso'],dz_c:['Change','تغيير','Jijjiiri','Beddel'],dz_m:['Meaning','المعنى','Hiika','Macnaha'],dz_pick:['Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri']});
+Object.assign(T,{dz_l:['Listen','استمع','Dhaggeeffadhu','Dhageyso'],dz_c:['Change','تغيير','Jijjiiri','Beddel'],dz_w0:['Whole dhikr each time','الذكر كاملًا كل مرة','Zikrii guutuu','Dhikri dhan'],dz_w1:['1 word each time','كلمة كل مرة','Jecha 1','1 eray'],dz_w2:['2 words each time','كلمتان كل مرة','Jecha 2','2 eray'],dz_w3:['3 words each time','٣ كلمات كل مرة','Jecha 3','3 eray'],dz_m:['Meaning','المعنى','Hiika','Macnaha'],dz_pick:['Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri']});
 const dzMean=i=>LG==='ar'?'':DZM[i][{en:0,om:1,so:2}[LG]||0];
 const dzShow=()=>ST.dzx!==false;
 let dzA=null;function dzListen(b){const f=DZCLIP[ST.dz||0];if(!f)return;try{if(dzA&&!dzA.paused){dzA.pause();dzA=null;if(b)b.classList.remove('on');return}dzA=new Audio('hisn/clips/'+f);dzA.play();if(b){b.classList.add('on');dzA.onended=()=>b.classList.remove('on')}}catch(e){}}
 const ICL='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const ICC='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 8h13l-3-3M20 16H7l3 3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function dzFill(root){const i=ST.dz||0,z=DZ[i];const q=s=>root.querySelector(s);if(q('.dza'))q('.dza').textContent=z.ar;
+function dzFill(root){const i=ST.dz||0,z=DZ[i];const q=s=>root.querySelector(s);if(q('.dza'))dzWords(q('.dza'));
  const tr=q('.dztl'),mn=q('.dzm');if(tr){tr.textContent=z.tr;tr.hidden=!dzShow()||LG==='ar'}if(mn){mn.textContent=dzMean(i);mn.hidden=!dzShow()||!dzMean(i)}
- const L=q('[data-dz="l"]');if(L)L.hidden=!DZCLIP[i];const X=q('[data-dz="x"]');if(X){X.hidden=LG==='ar';X.classList.toggle('on',dzShow())}}
-function dzBtns(){return `<button data-dz="l">${ICL}<span>${tl('dz_l')}</span></button><button data-dz="c">${ICC}<span>${tl('dz_c')}</span></button><button data-dz="x"><span>${tl('dz_m')}</span></button>`}
-function dzList(onPick){return [`<div class="dk">${DZ.map((d,i)=>`<button data-z="${i}" class="${(ST.dz||0)===i?'on':''}"><span class="ar">${d.ar}</span>${LG==='ar'?'':`<small>${esc(d.tr)} · ${esc(dzMean(i))}</small>`}</button>`).join('')}</div>`,(c,cl)=>c.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ST.dz=+b.dataset.z;stSave();cl();onPick()})]}
+ const L=q('[data-dz="l"]');if(L)L.hidden=!DZCLIP[i];const W=q('[data-dz="w"]');if(W){W.hidden=dzW().length<3;W.classList.toggle('on',dzPart());W.querySelector('span').textContent=tl(dzPart()?'dz_w'+ST.wpt:'dz_w0')}const X=q('[data-dz="x"]');if(X){X.hidden=LG==='ar';X.classList.toggle('on',dzShow())}}
+function dzBtns(){return `<button data-dz="l">${ICL}<span>${tl('dz_l')}</span></button><button data-dz="c">${ICC}<span>${tl('dz_c')}</span></button><button data-dz="w"><span></span></button><button data-dz="x"><span>${tl('dz_m')}</span></button>`}
+function dzList(onPick){return [`<div class="dk">${DZ.map((d,i)=>`<button data-z="${i}" class="${(ST.dz||0)===i?'on':''}"><span class="ar">${d.ar}</span>${LG==='ar'?'':`<small>${esc(d.tr)} · ${esc(dzMean(i))}</small>`}</button>`).join('')}</div>`,(c,cl)=>c.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ST.dz=+b.dataset.z;WAT=0;stSave();cl();onPick()})]}
 function dzBind(root,pause,resume){root.querySelectorAll('[data-dz]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.dz;
-  if(k==='l')dzListen(b);else if(k==='x'){ST.dzx=!dzShow();stSave();dzFill(root)}
+  if(k==='l')dzListen(b);else if(k==='w'){ST.wpt=((ST.wpt||0)+1)%4;if(ST.wpt>=dzW().length)ST.wpt=0;WAT=0;stSave();dzFill(root)}else if(k==='x'){ST.dzx=!dzShow();stSave();dzFill(root)}
   else{pause();const [h,bd]=dzList(()=>{dzFill(root);resume()});pickSheet(tl('dz_pick'),h,bd);const pk=$('pk');if(pk){pk.style.zIndex=60;pk.querySelectorAll('.pkx,.pkb').forEach(x=>x.addEventListener('click',resume))}}})}
 /* panel inside the small games */
 function dzPanel(){const d=$('mini'),m=cur();if(!d||!m||m.mode!=='dhikr'||d.querySelector('.dzp'))return;

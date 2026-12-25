@@ -47,7 +47,7 @@ R.log=async()=>{const B=$('fqpLog');B.innerHTML=`<p class="rload">${T('Loading�
  if(!(await isOwner())){B.innerHTML=`<div class="qbe"><i class="ph ph-lock-simple"></i><p>${T('Only the owner can open this.','هذه الصفحة للمالك فقط.')}</p></div>`;return}
  try{const sb=await FQA.sb();const {data,error}=await sb.from('fastaqim_changelog').select('day,kind,what').order('day',{ascending:false}).order('id',{ascending:true}).limit(400);if(error)throw error;
   const by={};(data||[]).forEach(r=>{(by[r.day]=by[r.day]||[]).push(r)});const KL={added:X('Added','أُضيف'),changed:X('Changed','تغيّر'),fixed:X('Fixed','أُصلح'),removed:X('Removed','أُزيل')};
-  B.innerHTML=`<p class="note">${X('Everything added, changed, fixed or removed, newest first. Only you can see this page.','كل ما أُضيف أو تغيّر أو أُصلح أو أُزيل، الأحدث أولًا. هذه الصفحة تراها أنت فقط.')}</p>`+
+  B.innerHTML=`<p class="note">${X('Everything added, changed, fixed or removed, newest first. Only the owner and admins can see this page.','كل ما أُضيف أو تغيّر أو أُصلح أو أُزيل، الأحدث أولًا. هذه الصفحة يراها المالك والمشرفون فقط.')}</p>`+
    (Object.keys(by).map(d=>`<p class="glh">${esc(fmtDay(d))}</p><div class="kh fqp-list">${by[d].map(r=>`<div class="fqp-li"><span class="fqp-tag ${r.kind}">${KL[r.kind]||r.kind}</span><p dir="auto">${esc(r.what)}</p></div>`).join('')}</div>`).join('')||`<p class="note fqp-c">${X('Nothing yet.','لا شيء بعد.')}</p>`)}
  catch(e){B.innerHTML=`<div class="rerr"><p>${T("Couldn't load. Check your internet and try again.",'تعذّر التحميل. تحقق من الإنترنت وحاول مجددًا.')}</p></div>`}};
 
@@ -253,24 +253,39 @@ async function sendRow(row){const sb=await within(FQA.sb(),15000);let {error}=aw
 async function obFlush(){const a=obGet();if(!a.length||!navigator.onLine)return;const left=[];for(const r of a){try{await sendRow(r)}catch(e){left.push(r)}}obSet(left);if(a.length&&!left.length)toast(X('Your saved report was sent. Thank you!','أُرسل بلاغك المحفوظ. شكرًا لك!'))}
 addEventListener('online',()=>setTimeout(obFlush,1500));setTimeout(obFlush,6000);
 async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr(),busy:false};const nm=SCR_NAMES();
- const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><button id="fqpShX">${X('Remove','إزالة')}</button></span></div>`
+ const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Circle the problem','حدّد مكان المشكلة','Bakka rakkoo mari','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
   :`<button class="fqp-addshot" id="fqpShA"><i class="ph ph-camera"></i><span><b>${X('Add a picture of a screen','أضف صورة شاشة')}</b><small>${esc(X('Takes you to ','ينقلك إلى ')+(nm[lastScr]||X('Home','الرئيسية'))+X(' for a second','لثانية'))}</small></span></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato')}</h1>${XB}</div>
  <p class="note">${X('Tell us what happened. We read every message.','أخبرنا بما حدث. نقرأ كل رسالة.')}</p>
  <div id="fqpShB">${shotBox()}</div>
  <textarea id="fbT" class="inp fbt" rows="4" maxlength="1800" placeholder="${esc(X('What went wrong?','ما الذي حدث؟'))}"></textarea>
- <label class="fbi"><input type="checkbox" id="fbI" checked><span>${X('Include device details (phone type, screen size)','أرفق معلومات الجهاز (نوع الهاتف، حجم الشاشة)')}</span></label>
+ <p class="note">${X('Your phone type and screen size are sent with it, so we can find the problem faster.','يُرسَل معه نوع هاتفك وحجم الشاشة لنجد المشكلة أسرع.','Gosti bilbilaa fi hammi fuulaa waliin ergama, rakkoo dafnee akka argannuuf.','Nooca taleefankaaga iyo cabbirka shaashadda ayaa la socda, si aan dhibaatada dhakhso ugu helno.')}</p>
  <button class="big" id="fbS">${X('Send','إرسال')}</button><p class="fqa-m" id="fbM"></p>`);
  const wire=()=>{const x=$('fqpShX');if(x)x.onclick=()=>{RP.shot=null;$('fqpShB').innerHTML=shotBox();wire()};
+  const m=$('fqpShM');if(m)m.onclick=()=>markup(RP.shot,d=>{RP.shot=d;$('fqpShB').innerHTML=shotBox();wire()});
   const a=$('fqpShA');if(a)a.onclick=async()=>{const txt=$('fbT').value,back=curScr();closeSheet();const tgt=lastScr&&$('s-'+lastScr)?lastScr:'home';go(tgt,false);await new Promise(r=>setTimeout(r,450));const s=await snapSafe();flash();go(back,false);reportSheet(s,tgt);$('fbT').value=txt}};wire();
  $('fbS').onclick=async()=>{const body=$('fbT').value.trim(),M=$('fbM'),btn=$('fbS');if(body.length<3&&!RP.shot){M.textContent=X('Please write a few words first.','اكتب بضع كلمات أولًا.');return}
   btn.disabled=true;M.textContent=X('Sending…','جارٍ الإرسال…');let txt=(body||X('(picture only)','(صورة فقط)'))+'\n\n['+'#'+RP.where;
-  if($('fbI').checked)txt+=' · '+navigator.userAgent+' · '+innerWidth+'x'+innerHeight+((navigator.standalone||matchMedia('(display-mode: standalone)').matches)?' · Home Screen':'');txt+=' · v6 · '+LX+']';
+  txt+=' · '+navigator.userAgent+' · '+innerWidth+'x'+innerHeight+((navigator.standalone||matchMedia('(display-mode: standalone)').matches)?' · Home Screen':'');txt+=' · v6 · '+LX+']';
   const u=FQA.user(),row=u?{user_id:u.id,email:u.email||'',name:S.name||'',kind:'problem',body:txt.slice(0,2000),lang:LX,area:String(RP.where).slice(0,20)}:{name:'visitor',kind:'problem',body:txt.slice(0,2000),lang:LX,area:String(RP.where).slice(0,20)};
   if(RP.shot)row.shot=RP.shot;
   try{await sendRow(row);closeSheet();vib([10,30,10]);toast(X('Sent. Thank you!','أُرسلت. شكرًا لك!'))}
   catch(e){console.warn('report',e);obSet(obGet().concat([row]));closeSheet();vib([10,30,10]);toast(X('Saved on your phone. It will send by itself when the internet is back.','حُفظ على هاتفك، وسيُرسل تلقائيًا عند عودة الإنترنت.'))}}}
 window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(null,lastScr);return OLD_FB.apply(this,arguments)};
+/* 25 Dec: circle or tap the part you mean on the picture (draw with a finger; a tap leaves a ring) */
+function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.className='fqp-mk';
+ o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Circle or tap the problem','ارسم دائرة أو اضغط على المشكلة','Rakkoo marsi ykn tuqi','Wareeji ama taabo dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
+ <div class="fqp-mkc"><canvas id="mkC"></canvas></div><button class="big" id="mkOk">${X('Done','تم','Xumure','Dhammaad')}</button>`;
+ document.body.appendChild(o);const img=new Image();img.onload=()=>{const C=$('mkC'),box=o.querySelector('.fqp-mkc'),bw=box.clientWidth,bh=box.clientHeight,r=Math.min(bw/img.width,bh/img.height);
+  C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null;
+  const lw=Math.max(4,img.width/110),col='#d9472b';
+  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(m=>{g.beginPath();if(m.length<4){const[x,y]=m[0];g.arc(x,y,img.width/14,0,Math.PI*2)}else{g.moveTo(m[0][0],m[0][1]);m.forEach(p=>g.lineTo(p[0],p[1]))}g.stroke()})};paint();
+  const pt=e=>{const b=C.getBoundingClientRect();return[(e.clientX-b.left)/b.width*C.width,(e.clientY-b.top)/b.height*C.height]};
+  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();cur=[pt(e)];marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
+  C.onpointermove=e=>{if(!cur)return;cur.push(pt(e));paint()};C.onpointerup=C.onpointercancel=()=>{cur=null;paint()};
+  $('mkU').onclick=()=>{marks.pop();paint();vib(6)};
+  $('mkOk').onclick=()=>{let q=.8,d=C.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=C.toDataURL('image/jpeg',q)}o.remove();if(marks.length)done(d)}};
+ img.src=src;$('mkX').onclick=()=>o.remove()}
 async function shakeReport(){if($('sh')&&$('sh').classList.contains('on'))return;const where=curScr();vib([12,40,12]);
  const sp=snapSafe();reportSheet(null,where);const box=$('fqpShB');if(box)box.innerHTML=`<div class="fqp-shot fqp-wait"><span><b>${X('Adding a picture of this screen…','جارٍ إضافة صورة الشاشة…')}</b></span></div>`;
  const shot=await sp;if(!$('fqpShB')||!$('sh').classList.contains('on'))return;flash();RP.shot=shot;const t=$('fbT')?$('fbT').value:'';reportSheet(shot,where);if($('fbT'))$('fbT').value=t}
@@ -387,11 +402,31 @@ $('rdB').addEventListener('click',async e=>{const w=e.target.closest('.rar .w');
  const p2=box.querySelector('[data-wpl]');if(p2)p2.onclick=ev=>{ev.stopPropagation();const ks=[];for(let k=n;k<=SU[su-1][2];k++)ks.push(su+':'+k);playAyat(ks,suName(su)+' '+AR(su)+':'+AR(n))}},true);
 const rdOpt=()=>{const o=S.rd=S.rd||{sz:1,me:1};if(o.wm===undefined)o.wm=L==='ar'?0:1;return o};
 /* a clear Meaning switch at the top of the reader, for people who need the translation */
-function rdBar(){if(L==='ar'){const o=$('fqpRb');if(o)o.remove();return}const B=$('rdB');let bar=$('fqpRb');const o=rdOpt();
+function rdBar(){const B=$('rdB');let bar=$('fqpRb');const o=rdOpt(),ar=L==='ar',n=SU[RD.su-1][2];
  if(!bar){B.insertAdjacentHTML('beforebegin','<div class="fqp-rb" id="fqpRb"></div>');bar=$('fqpRb')}
- bar.innerHTML=`<button class="${o.me?'on':''}" id="fqpRbM" aria-pressed="${!!o.me}"><i class="ph ph-translate"></i>${X('Meaning','المعنى','Hiika','Macnaha')}</button><button class="${o.wm?'on':''}" id="fqpRbW" aria-pressed="${!!o.wm}"><i class="ph ph-hand-tap"></i>${X('Tap a word','اضغط كلمة','Jecha tuqi','Taabo eray')}</button>`;
- $('fqpRbM').onclick=()=>{o.me=o.me?0:1;save();vib(8);RQ.key='';rdDraw()};
- $('fqpRbW').onclick=()=>{o.wm=o.wm?0:1;save();vib(8);rdBar();if(o.wm)toast(X('Tap any word to see its meaning.','اضغط أي كلمة لترى معناها.'));else $$('#rdB .fqp-wm').forEach(b=>b.remove())}}
+ bar.innerHTML=(ar?'':`<button class="${o.me?'on':''}" id="fqpRbM" aria-pressed="${!!o.me}"><i class="ph ph-translate"></i>${X('Meaning','المعنى','Hiika','Macnaha')}</button><button class="${o.wm?'on':''}" id="fqpRbW" aria-pressed="${!!o.wm}"><i class="ph ph-hand-tap"></i>${X('Tap a word','اضغط كلمة','Jecha tuqi','Taabo eray')}</button>
+  <button class="${o.tl?'on':''}" id="fqpRbT" aria-pressed="${!!o.tl}"><i class="ph ph-text-aa"></i>${X('Transliteration','النطق بالحروف اللاتينية','Akkaataa dubbisaa','Qoraalka dhawaaqa')}</button>`)+
+  `<label class="fqp-go"><i class="ph ph-list-numbers"></i><span>${X('Ayah','آية','Aayaa','Aayad')}</span><select id="fqpRbA" aria-label="${esc(X('Go to an ayah','اذهب إلى آية','Gara aayaa deemi','Tag aayad'))}"><option value="">…</option>${Array.from({length:n},(_,i)=>`<option value="${i+1}">${AR(i+1)}</option>`).join('')}</select></label>
+  <button id="fqpRbS"><i class="ph ph-arrow-line-down"></i>${X('Auto-scroll','تمرير تلقائي','Ofiin gadi buʼi','Si toos ah u rog')}</button>`;
+ if(!ar){$('fqpRbM').onclick=()=>{o.me=o.me?0:1;save();vib(8);RQ.key='';rdDraw()};
+ $('fqpRbW').onclick=()=>{o.wm=o.wm?0:1;save();vib(8);rdBar();if(o.wm)toast(X('Tap any word to see its meaning.','اضغط أي كلمة لترى معناها.'));else $$('#rdB .fqp-wm').forEach(b=>b.remove())};
+ $('fqpRbT').onclick=()=>{o.tl=o.tl?0:1;save();vib(8);rdBar();tlDraw()}}
+ $('fqpRbA').onchange=e=>{const el=$('a'+e.target.value);if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-90});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)};
+ $('fqpRbS').onclick=()=>asGo();if(!ar)tlDraw()}
+/* 25 Dec 2026: the whole ayah in Latin letters under the Arabic (Quran.com word-by-word), off until asked for */
+async function tlDraw(){const on=rdOpt().tl,su=RD.su;$$('#rdB .fqp-tl').forEach(x=>x.remove());if(!on)return;
+ try{const m=await wMeans(su);if(RD.su!==su||!rdOpt().tl)return;$$('#rdB .fqp-tl').forEach(x=>x.remove());$$('#rdB .ra').forEach(r=>{const t=(m[+r.dataset.n]||[]).map(w=>w[2]).filter(Boolean).join(' ');if(t)r.querySelector('.rar').insertAdjacentHTML('afterend',`<p class="fqp-tl notranslate" translate="no" dir="ltr">${esc(t)}</p>`)})}
+ catch(e){toast(X("Couldn't load the transliteration. Check your internet.",'تعذّر تحميل النطق. تحقق من الإنترنت.','Fe’uu hin dandeenye. Interneetii kee ilaali.','Lama soo dejin karin. Hubi internetka.'))}}
+/* hands-free reading: the page moves slowly by itself; three speeds, stops at the end, on Stop, or when leaving */
+let AS=null;const ASV=[14,26,44];
+function asStop(){if(!AS)return;cancelAnimationFrame(AS.f);AS=null;const p=$('fqpAs');if(p)p.remove()}
+function asGo(){if(AS)return asStop();vib(8);if(ASV[rdOpt().as]===undefined)rdOpt().as=1;AS={y:scrollY,t:performance.now(),hold:false,f:0};
+ document.body.insertAdjacentHTML('beforeend',`<div class="fqp-as" id="fqpAs"><button id="asV"></button><button id="asX"><i class="ph-fill ph-stop"></i>${X('Stop','إيقاف','Dhaabi','Jooji')}</button></div>`);
+ const pv=()=>{$('asV').textContent=[X('Slow','بطيء','Suuta','Tartiib'),X('Medium','متوسط','Giddugaleessa','Dhexdhexaad'),X('Fast','سريع','Saffisaa','Degdeg')][rdOpt().as]};pv();
+ $('asV').onclick=()=>{rdOpt().as=(rdOpt().as+1)%3;save();vib(6);pv()};$('asX').onclick=asStop;
+ const f=now=>{if(!AS)return;if(!$('s-read').classList.contains('on')||$('rdB').hidden)return asStop();const dt=Math.min(.1,(now-AS.t)/1000);AS.t=now;
+  if(AS.hold||Math.abs(scrollY-AS.y)>4)AS.y=scrollY;else{AS.y+=ASV[rdOpt().as]*dt;scrollTo(0,AS.y);if(AS.y+innerHeight>=document.documentElement.scrollHeight-2)return asStop()}AS.f=requestAnimationFrame(f)};AS.f=requestAnimationFrame(f)}
+addEventListener('touchstart',()=>{if(AS)AS.hold=true},{passive:true});['touchend','touchcancel'].forEach(k=>addEventListener(k,()=>{if(AS)setTimeout(()=>{if(AS)AS.hold=false},900)},{passive:true}));
 
 /* ================= bell dot + notification wording ================= */
 dotSync();
