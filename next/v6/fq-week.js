@@ -68,42 +68,55 @@ function suggest(t){const pp=(window.FQPOP||[]).find(p=>p&&p.t&&String(p.t).trim
 /* ---------------- the owner's own week (seeded once, owner account only) ---------------- */
 const WD=[1,2,3,4,5],WE=[0,6],ALL=[0,1,2,3,4,5,6],NOTHU=[0,1,2,3,5,6],NOTHUFRI=[0,1,2,3,6];
 function seedList(){const b=(t,s,e,d,k,o)=>Object.assign({id:'my-'+uid(),t,s,e,d,who:['me'],k},o||{});const L1=[];
- const fajr=b(X('Fajr + morning adhkar','الفجر وأذكار الصباح'),'05:30','06:00',ALL,'fix',{sec:'am'});
- const q1=b(X("Qur'an",'القرآن'),'06:00','06:30',ALL,'fix',{sec:'am'});
+ /* v2 (Dec 2026): small blocks, Fajr-anchored hifz while fresh, one rest block, buffers, muraja'a split in two, evening wind-down */
+ const fajr=b(X('Fajr + morning adhkar','الفجر وأذكار الصباح'),'05:50','06:00',ALL,'fix',{sec:'am',an:'fajr',off:0});
+ const hz=b(X('Hifz: today’s new portion','الحفظ: مقدار اليوم الجديد'),'06:00','06:30',ALL,'fix',{sec:'am',key:'hifz',an:'fajr',off:10});
  const wo=b(X('Gentle workout (10 min)','تمرين خفيف (١٠ دقائق)'),'06:30','06:40',WD,'flex',{sec:'am',wk:'work'});
- const prep=b(X('Prep for work','التجهّز للعمل'),'06:40','07:00',WD,'flex',{sec:'am',wk:'work'});
+ const prep=b(X('Get ready for work','التجهّز للعمل'),'06:40','07:00',WD,'flex',{sec:'am',wk:'work'});
  const wo2=b(X('Gentle workout (20 min)','تمرين خفيف (٢٠ دقيقة)'),'06:30','06:50',WE,'flex',{sec:'am',wk:'off'});
  const work=b(X('Work','العمل'),'07:00','16:00',WD,'fix',{sec:'work',wk:'work'});
+ const lunch=b(X('Dhuhr + lunch: step away from the screen','الظهر والغداء: ابتعد عن الشاشة'),'12:30','12:50',WD,'lay',{sec:'work',wk:'work',par:work.id,an:'dhuhr',off:0});
  const way=b(X('Way home','طريق العودة'),'16:00','17:00',WD,'flex',{sec:'work',wk:'work'});
- const adm=b(X("Admin + editing (only if you're not driving)",'إدارة وتعديل (إن لم تكن تقود)'),'16:10','16:50',WD,'lay',{sec:'work',wk:'work',par:way.id});
- const rest=b(X('Home, rest','البيت وراحة'),'17:00','17:30',WD,'flex',{sec:'eve',wk:'work'});
+ const lis=b(X('Muraja’a: listen to half a hizb (audio, on the drive)','المراجعة: استماع لنصف حزب (صوتًا، أثناء القيادة)'),'16:00','16:30',WD,'lay',{sec:'work',wk:'work',par:way.id});
+ const adm=b(X("Admin + editing (only if you're not driving)",'إدارة وتعديل (إن لم تكن تقود)'),'16:30','16:55',WD,'lay',{sec:'work',wk:'work',par:way.id});
+ const rest=b(X('Home: rest and a snack','البيت: راحة ووجبة خفيفة'),'17:00','17:30',WD,'flex',{sec:'eve',wk:'work'});
  const news=b(X('News + Gaza (10 min)','الأخبار وغزة (١٠ دقائق)'),'17:00','17:10',WD,'lay',{sec:'eve',wk:'work',par:rest.id});
  const zik=b(X("Zikra Qur'an class",'درس ذكرى للقرآن'),'17:30','18:30',WD,'fix',{sec:'cls',wk:'work'});
- const tp=b(X("Prep: tasmee' halaqa",'تحضير حلقة التسميع'),'18:30','19:00',NOTHU,'flex',{sec:'cls'});
- const tas=b('حلقة تسميع أسماء الله',  '19:00','21:00',NOTHU,'fix',{sec:'cls'});
+ const din=b(X('Dinner (eat properly)','العشاء (كُل جيدًا)'),'18:30','18:50',WD,'flex',{sec:'cls',wk:'work'});
+ const tp=b(X("Prep: tasmee' halaqa",'تحضير حلقة التسميع'),'18:50','19:00',NOTHU,'flex',{sec:'cls'});
+ const tas=b('حلقة تسميع أسماء الله','19:00','21:00',NOTHU,'fix',{sec:'cls'});
  const bad=b(X('Shaykh Abdurrazzaq al-Badr: listen while waiting','الشيخ عبد الرزاق البدر: استماع أثناء الانتظار'),'19:00','19:45',NOTHU,'lay',{sec:'cls',par:tas.id});
  const wait=b(X('Waiting for students: prep hifz or a lecture','انتظار الطالبات: تحضير الحفظ أو درس'),'20:00','20:30',NOTHU,'lay',{sec:'cls',par:tas.id});
  const em=b(X('Emails + group messages','البريد ورسائل المجموعات'),'20:30','21:00',ALL,'lay',{sec:'eve',par:tas.id});
  const hh=b('حلقة الحفظ: أقرأ ثم أغادر','20:30','23:30',NOTHUFRI,'flex',{sec:'hz'});
- const hz=b(X('Hifz','الحفظ'),'21:00','21:30',ALL,'fix',{sec:'hz',key:'hifz'});
- const mr=b(X("Muraja'a (1 hizb)",'المراجعة (حزب)'),'21:30','22:00',ALL,'fix',{sec:'hz'});
+ const rec=b(X('Say today’s hifz from memory (10 min)','سرد مقدار اليوم من الحفظ (١٠ دقائق)'),'21:00','21:10',ALL,'fix',{sec:'hz',key:'hifz'});
+ const mr=b(X("Muraja'a: the other half of the hizb",'المراجعة: النصف الآخر من الحزب'),'21:10','21:40',ALL,'fix',{sec:'hz'});
+ const wd=b(X('Wind down: wudu, phone away, sleep adhkar','الاستعداد للنوم: وضوء، إبعاد الهاتف، أذكار النوم'),'22:30','23:00',ALL,'fix',{sec:'eve'});
+ wd.st=[X('Wudu','الوضوء'),X('Phone away','إبعاد الهاتف'),X('Sleep adhkar','أذكار النوم')].map(t=>({id:uid(),t}));
  const sl=b(X('Sleep','النوم'),'23:00','23:30',ALL,'fix',{sec:'eve'});
- const cook=b(X('Cook','الطبخ'),'07:00','09:00',WE,'flex',{sec:'we',wk:'off'});
- const rs=b(X('Rest','راحة'),'09:00','10:00',WE,'flex',{sec:'we',wk:'off'});
- const q2=b(X("Qur'an",'القرآن'),'10:00','11:00',WE,'fix',{sec:'we',wk:'off'});
- const fr=b(X('Free','وقت حر'),'11:00','13:00',WE,'flex',{sec:'we',wk:'off'});
- const nw2=b(X('News + Gaza (10 min)','الأخبار وغزة (١٠ دقائق)'),'11:00','11:10',WE,'lay',{sec:'we',wk:'off',par:fr.id});
+ const cook=b(X('Breakfast + cook','الفطور والطبخ'),'07:00','08:30',WE,'flex',{sec:'we',wk:'off'});
+ const rs=b(X('Rest','راحة'),'08:30','09:30',WE,'flex',{sec:'we',wk:'off'});
+ const q2=b(X("Muraja'a: a full hizb",'المراجعة: حزب كامل'),'09:30','10:30',WE,'fix',{sec:'we',wk:'off'});
+ const fr=b(X('Free','وقت حر'),'10:30','11:30',WE,'flex',{sec:'we',wk:'off'});
+ const nw2=b(X('News + Gaza (10 min)','الأخبار وغزة (١٠ دقائق)'),'10:30','10:40',WE,'lay',{sec:'we',wk:'off',par:fr.id});
+ const one=b(X('One thing that matters (45 min focus)','شيء واحد مهم (٤٥ دقيقة تركيز)'),'11:30','12:15',WE,'flex',{sec:'we',wk:'off'});
+ const lu2=b(X('Dhuhr + lunch','الظهر والغداء'),'12:15','13:00',WE,'flex',{sec:'we',wk:'off',an:'dhuhr',off:0});
  const ad=b(X('Admin work for the halaqa','أعمال إدارة الحلقة'),'13:00','16:00',[6],'fix',{sec:'x'});
  const ed=b(X('Editing pictures + website','تعديل الصور والموقع'),'13:00','16:00',[0],'flex',{sec:'x'});
+ const fam=b(X('Family + a free evening','العائلة وأمسية حرة'),'17:00','19:00',WE,'flex',{sec:'we',wk:'off'});
  const sup=b('إشراف حلقة تصحيح','23:00','23:59',[3],'fix',{sec:'x'});
  const tuh=b('حلقة تحفة الأطفال','00:00','01:00',[0],'fix',{sec:'x'});
- L1.push(fajr,q1,wo,prep,wo2,work,way,adm,rest,news,zik,tp,tas,bad,wait,em,hh,hz,mr,sl,cook,rs,q2,fr,nw2,ad,ed,sup,tuh);
- L1.forEach(x=>{x.st=suggest(x.key==='hifz'?'hifz':x.t);x.seed=1});return L1}
-async function seedOwner(){const w=WK();if(w.seeded)return;const u=window.FQA&&FQA.user&&FQA.user();if(!u)return;
+ L1.push(fajr,hz,wo,prep,wo2,work,lunch,way,lis,adm,rest,news,zik,din,tp,tas,bad,wait,em,hh,rec,mr,wd,sl,cook,rs,q2,fr,nw2,one,lu2,ad,ed,fam,sup,tuh);
+ L1.forEach(x=>{if(!x.st)x.st=suggest(x.key==='hifz'?'hifz':x.t);x.seed=1;x.sv=2});return L1}
+async function seedOwner(){const w=WK();const u=window.FQA&&FQA.user&&FQA.user();if(!u)return;
+ if(w.seeded&&(w.seedV||0)>=2)return;if(w.seeded&&w.uid&&w.uid!==u.id)return;
  try{const sb=await FQA.sb();const r=await sb.rpc('is_admin');if(r.error||r.data!==true)return}catch(e){return}
- if(WK().seeded)return;const l=seedList();LFs().push(...l);WK().seeded=Date.now();WK().uid=u.id;save();rer();
- toast(X('Your week is in the Calendar','أسبوعك الآن في التقويم'))}
-
+ if(WK().seeded&&(WK().seedV||0)>=2)return;
+ const first=!WK().seeded,before=JSON.stringify(LFs()),old=LFs().filter(x=>x.seed&&x.sv!==2).map(x=>x.id);
+ S.life.sch=LFs().filter(x=>!(x.seed&&x.sv!==2));old.forEach(id=>{Object.keys(WK().ov).forEach(k=>{if(WK().ov[k])delete WK().ov[k][id]})});
+ LFs().push(...seedList());WK().seeded=WK().seeded||Date.now();WK().seedV=2;WK().uid=u.id;save();rer();
+ if(first)toast(X('Your week is in the Calendar','أسبوعك الآن في التقويم'));
+ else undoToast(X('Your new daily schedule is ready','جدولك اليومي الجديد جاهز'),()=>{S.life.sch=JSON.parse(before);WK().seedV=2;save();rer()})}
 /* ---------------- block sheet: edit, steps, kind, days, link ---------------- */
 const KN=()=>[['fix',X('Fixed','ثابت'),'lock-simple'],['flex',X('Can move','قابل للتحريك'),'arrows-out-line-vertical'],['lay',X('On top','فوق غيره'),'stack']];
 const SECS=()=>[['am',X('Morning','الصباح')],['work',X('Work / school','العمل / الدراسة')],['cls',X('Classes & halaqat','الدروس والحلقات')],['eve',X('Evening','المساء')],['hz',X("Qur'an & hifz",'القرآن والحفظ',"Qur'aana fi hifzii","Qur'aanka iyo xifdiga")],['free',X('When I’m free','عندما أتفرغ','Yeroon bilisa ta’u','Markaan firaaqo helo')],['we',X('Weekend','نهاية الأسبوع')],['x',X('Weekly extras','إضافات أسبوعية')]];
