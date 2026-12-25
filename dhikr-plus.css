@@ -147,3 +147,6 @@ html.tbx-open,html.tbx-open body{overflow:hidden}
 label.tb-tap{display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 label.tb-try{cursor:pointer;position:relative}
 label.tb-ckb{cursor:pointer;position:relative}
+
+.tb-cc{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 4px;font-weight:600;color:var(--ink)}
+.tb-cc input{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;padding:2px;background:var(--card)}

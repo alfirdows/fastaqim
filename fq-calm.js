@@ -188,7 +188,7 @@ setInterval(()=>{if(stampDone()){try{save()}catch(e){}if($('s-todo')&&$('s-todo'
 /* =============== 8. refresh: pull down at the top (Home Screen app) + Menu row =============== */
 function doRefresh(){vib(10);const p=$('cmPull');if(p){p.classList.add('go')}try{sessionStorage.setItem('fq5.refresh','1')}catch(e){}setTimeout(()=>location.reload(),280)}
 if(SA){let y0=null,dy=0,pl=null;const PULL=78;
- const ok=e=>!document.documentElement.classList.contains('cm-lock')&&(scrollY||document.documentElement.scrollTop)<=0&&!e.target.closest('input,textarea,select,.sh,#zr,.mq,[data-noswipe]');
+ const ok=e=>!document.documentElement.classList.contains('cm-lock')&&(scrollY||document.documentElement.scrollTop)<=0&&!e.target.closest('input,textarea,select,.sh,#zr,.tbw,.gmo,.mq,[data-noswipe]');
  addEventListener('touchstart',e=>{y0=null;if(e.touches.length!==1||!ok(e))return;y0=e.touches[0].clientY;dy=0},{passive:true});
  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||(scrollY||0)>0){if(pl)pl.style.opacity=0;return}
   if(!pl){pl=document.createElement('div');pl.id='cmPull';pl.className='cmpl';pl.innerHTML=IC('arrow-clockwise',20);document.body.appendChild(pl)}
