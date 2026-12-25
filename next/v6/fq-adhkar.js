@@ -199,11 +199,11 @@ function finish(){stop();try{const set=ZS.set;if(['morning','evening','sleep','k
 /* ---------- drawing ---------- */
 const cur=()=>ZS&&steps(ZS.set)[ZS.i];
 function build(){const zr=$('zr');zr.classList.add('fz');
- zr.innerHTML=`<div class="fz-hd"><button class="fz-ib" id="fzX" aria-label="${esc(FT('Close','إغلاق','Cufi','Xir'))}"><i class="ph ph-x"></i></button><button class="fz-tt" id="fzTi" aria-haspopup="true" aria-expanded="false"><span id="fzTitle"></span><i class="ph ph-caret-down"></i></button><button class="fz-ib" id="fzO" aria-label="${esc(FT('Reading and audio options','خيارات القراءة والصوت','Filannoo','Doorashooyin'))}"><i class="ph ph-sliders-horizontal"></i></button></div>
+ zr.innerHTML=`<div class="fz-hd"><button class="fz-ib" id="fzX" aria-label="${esc(FT('Close','إغلاق','Cufi','Xir'))}"><i class="ph ph-x"></i></button><button class="fz-tt" id="fzTi" aria-haspopup="true" aria-expanded="false"><span id="fzTitle"></span><i class="ph ph-caret-down"></i></button><button class="fz-ib" id="fzO" aria-label="${esc(FT('Reading and audio options','خيارات القراءة والصوت','Filannoo','Doorashooyin'))}"><i class="ph ph-sliders-horizontal"></i></button><button class="fz-ib" id="fzFlag" aria-label="${esc(FT('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'))}"><i class="ph ph-flag"></i></button></div>
  <div class="fz-nav"><button class="fz-ar" id="fzPv" aria-label="${esc(FT('Previous','السابق','Kan duraa','Kii hore'))}"><i class="ph ph-caret-left flip"></i></button><div class="fz-steps" id="fzS"></div><button class="fz-ar" id="fzNx" aria-label="${esc(FT('Next','التالي','Itti aanu','Xiga'))}"><i class="ph ph-caret-right flip"></i></button></div>
  <div class="fz-body" id="fzB"><article class="fz-card" id="zCard"></article><p class="fz-hint" id="fzHint"></p></div>
  <div class="fz-dock" id="fzD"></div>`;
- $('fzX').onclick=()=>zClose();$('fzPv').onclick=()=>go(ZS.i-1,false);$('fzNx').onclick=()=>go(ZS.i+1,false);$('fzO').onclick=options;$('fzTi').onclick=e=>{e.stopPropagation();setMenu()};
+ $('fzX').onclick=()=>zClose();$('fzPv').onclick=()=>go(ZS.i-1,false);$('fzNx').onclick=()=>go(ZS.i+1,false);$('fzO').onclick=options;$('fzFlag').onclick=e=>{e.stopPropagation();window.fqReport&&window.fqReport()};$('fzTi').onclick=e=>{e.stopPropagation();setMenu()};
  const B=$('fzB');
  // tap anywhere to count (not on buttons, links, words in Word by word, or the player)
  B.addEventListener('click',e=>{if(LP.fired){LP.fired=false;return}if(e.target.closest('a,button,input,label,.fz-dock'))return;if(PZ.moved){PZ.moved=false;return}
@@ -252,7 +252,7 @@ function card(){const s=cur(),ss=steps(ZS.set),p=zProg(ZS.set),c=cnt(s,p);
  paintCount()}
 // said today in this set, next to the good deeds it brings: at least ten for each one (Qur'an 6:160); the info sheet explains
 function paintAjr(){const a=$('fzAj');if(!a)return;const p=zProg(ZS.set);const tot=steps(ZS.set).reduce((t,x)=>t+Math.min(cnt(x,p),x.n),0);
- a.innerHTML=`<span><small>${esc(FT('Said today','قلتَ اليوم','Har\'a jette','Maanta waad tiri'))}</small><b>${N(tot)}</b></span><i class="fz-ajd"></i><span><small>${esc(FT('Good deeds','حسنات','Hojii gaarii','Xasanaad'))}</small><b>${N(tot*10)}<em>+</em></b></span><button type="button" class="fz-ai" id="fzAi" aria-label="${esc(FT('How this is counted','كيف تُحسب','Akkamitti akka lakkaa\'amu','Sida loo xisaabiyo'))}"><i class="ph ph-info"></i></button>`;
+ a.innerHTML=`<span><small>${esc(FT('Times said today','عدد مرات الذكر اليوم','Altokko har\'a jette','Mar ee aad maanta tiri'))}</small><b>${N(tot)}</b></span><i class="fz-ajd"></i><span><small>${esc(FT('Good deeds, at least','حسنات، على الأقل','Hojii gaarii, xiqqaate','Xasanaad, ugu yaraan'))}</small><b>${N(tot*10)}</b></span><button type="button" class="fz-ai" id="fzAi" aria-label="${esc(FT('How this is counted: each time you say it is at least 10 good deeds','كيف تُحسب: كل مرة تقولها عشر حسنات على الأقل','Akkamitti akka lakkaa\'amu','Sida loo xisaabiyo'))}"><i class="ph ph-info"></i></button>`;
  $('fzAi').onclick=e=>{e.stopPropagation();ajrInfo()}}
 function ajrInfo(){const q=(t,ref,url)=>`<blockquote class="fz-q"><p lang="ar" dir="rtl">${t}</p><a href="${url}" target="_blank" rel="noopener">${esc(ref)} ↗</a></blockquote>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(FT('How good deeds are counted','كيف تُحسب الحسنات','Akkaataa lakkoofsaa','Sida loo xisaabiyo'))}</h1>${XB}</div><div class="fz-opt fz-ajx">
