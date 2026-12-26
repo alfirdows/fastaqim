@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-26.2ee09225e5">
+<meta name="fq-build" content="2026-12-26.3e10cafa69">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -1821,6 +1821,8 @@ if(window.FQA&&window.top===window&&!P.has('v')&&!P.has('x')&&!P.has('nosync')){
 if(QTR_ID)qtrLoad(Object.keys(QD));
 /* the wordmark hides (logo stays) when the header has no room, so it is never cut */
 function fhFit(){$$('.fh').forEach(h=>{const w=h.querySelector('.wm');if(!w)return;w.classList.toggle('tight',false);if(h.scrollWidth>h.clientWidth+1||h.getBoundingClientRect().right>document.documentElement.clientWidth)w.classList.toggle('tight',true)})}
+/* the later scripts change the header's width after these checks: check once more, so the name is not left hidden */
+addEventListener('load',()=>{setTimeout(fhFit,300);setTimeout(fhFit,2500)});
 fhFit();addEventListener('resize',fhFit);setTimeout(fhFit,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fhFit);
 /* moving from the old main page: bring over this phone's own tasks, place and name once (signed out too) */
 try{if(!localStorage.getItem('fq5.liveImp')){localStorage.setItem('fq5.liveImp','1');const o=JSON.parse(localStorage.getItem('launchpad.v1')||'null');if(o){if(S.loc)delete o.loc;if(S.tasks&&S.tasks.some(x=>x.id>10))delete o.tasks;syImport(o)}}}catch(e){}
