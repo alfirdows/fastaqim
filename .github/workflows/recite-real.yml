@@ -48,22 +48,6 @@ jobs:
         if: always()
         env: {REAL: '1', ROOT: '${{ github.workspace }}', BASE: /, OWN: '1', RSU: '1', RA2: '7', EXPECT: mistake}
         run: WAV=$PWD/rec/skip.wav LISTEN_MS=$SKIP_MS node .github/qa/recite.js qa-real-skip
-      - name: Al-Insan 15, once as written and once with the similar word of ayah 19 at its start
-        if: always()
-        run: |
-          cd rec && G=https://everyayah.com/data/Ghamadi_40kbps
-          curl -fsSL -o g15.mp3 $G/076015.mp3; curl -fsSL -o g19.mp3 $G/076019.mp3
-          ffmpeg -loglevel error -f lavfi -t 3 -i anullsrc=r=48000:cl=mono s3.wav
-          ffmpeg -loglevel error -i g15.mp3 -ar 48000 -ac 1 w15.wav
-          ffmpeg -loglevel error -ss 1.16 -i w15.wav rest.wav
-          ffmpeg -loglevel error -i g19.mp3 -t 0.878 -ar 48000 -ac 1 w19.wav
-          printf "file 's3.wav'\nfile 'w15.wav'\nfile 's3.wav'\nfile 's3.wav'\n" > r.txt
-          printf "file 's3.wav'\nfile 'w19.wav'\nfile 'rest.wav'\nfile 's3.wav'\nfile 's3.wav'\n" > w.txt
-          ffmpeg -loglevel error -f concat -i r.txt -c pcm_s16le right15.wav
-          ffmpeg -loglevel error -f concat -i w.txt -c pcm_s16le changed15.wav
-          cd ..; export REAL=1 ROOT=$PWD BASE=/ OWN=1 RSU=76 RA1=15 RA2=15 LISTEN_MS=16000
-          for pol in '' '{"minConfidence":0.3}' '{"minConfidence":0.05}'; do for k in right changed; do
-            echo "##### $k policy=$pol"; POL="$pol" WAV=$PWD/rec/${k}15.wav node .github/qa/recite.js qa-real-15 | grep -E "RC |heard|result|FAIL" || true; done; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
