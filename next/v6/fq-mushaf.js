@@ -130,10 +130,19 @@ let mo=null;function moreObs(){if(mo)mo.disconnect();const V=$('mqV');mo=new Int
 addEventListener('resize',()=>{if(o().vw==='p'&&$('s-read')&&$('s-read').classList.contains('on')){clearTimeout(window._mqR);window._mqR=setTimeout(()=>renderPages(curPage),200)}});
 
 /* swipe, edge tap, ayah tap */
-function wireV(V){let sx=0,sy=0,st=0,mv=false;
- V.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();mv=false},{passive:true});
- V.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10)mv=true},{passive:true});
- V.addEventListener('touchend',e=>{if(o().tn!=='f')return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<800){V._sw=Date.now();turn(dx>0?1:-1)}},{passive:true});
+function wireV(V){let sx=0,sy=0,st=0,mv=false,drag=false,sp=null;
+ V.addEventListener('touchstart',e=>{if(e.touches.length>1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();mv=false;drag=false;sp=$('mqSp');if(sp)sp.style.transition='none'},{passive:true});
+ V.addEventListener('touchmove',e=>{const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>10)mv=true;
+  if(o().tn!=='f'||!sp)return;if(!drag&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.3)drag=true;
+  if(drag){const np=pageSet(curPage),can=dx>0?np[np.length-1]<604:np[0]>1;const k=can?1:.25;sp.style.transform=`translateX(${(dx*k).toFixed(0)}px)`;sp.style.opacity=String(Math.max(.35,1-Math.abs(dx)/420))}},{passive:true});
+ V.addEventListener('touchend',e=>{if(o().tn!=='f'){return}const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;const s2=sp;sp=null;if(s2)s2.style.transition='';
+  const fast=Date.now()-st<350&&Math.abs(dx)>40;
+  if(drag&&s2&&(Math.abs(dx)>90||fast)&&Math.abs(dx)>Math.abs(dy)*1.2){V._sw=Date.now();const d=dx>0?1:-1,set=pageSet(curPage),np=d>0?set[set.length-1]+1:set[0]-1;
+   if(np<1||np>604){s2.style.transform='';s2.style.opacity='';return}
+   s2.style.transition='transform .14s ease,opacity .14s ease';s2.style.transform=`translateX(${d>0?'':'-'}60%)`;s2.style.opacity='0';vib(6);RD.scroll=true;
+   setTimeout(()=>{renderPages(d>0?np:pageSet(np)[0]);const s3=$('mqSp');if(s3){s3.classList.add(d>0?'mq-in-n':'mq-in-p');setTimeout(()=>s3.classList.remove('mq-in-n','mq-in-p'),260)}},140);return}
+  if(drag&&s2){V._sw=Date.now();s2.style.transition='transform .2s ease,opacity .2s ease';s2.style.transform='';s2.style.opacity='';return}
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<800){V._sw=Date.now();turn(dx>0?1:-1)}},{passive:true});
  V.addEventListener('click',e=>{if(V._sw&&Date.now()-V._sw<400)return;const w=e.target.closest('.mq-x,.mq-e');if(w){ayahSheet(w.dataset.mk);return}
   if(o().tn!=='f'||e.target.closest('button'))return;const pg=e.target.closest('.mq-spread');if(!pg)return;const r=pg.getBoundingClientRect(),x=e.clientX-r.left;
   if(x<r.width*.16)turn(1);else if(x>r.width*.84)turn(-1)})}
@@ -178,15 +187,17 @@ AU.addEventListener('playing',()=>setTimeout(hl,30));AU.addEventListener('ended'
 function curKey(){if(o().vw==='p'){return MD?firstKey(curPage):null}const y=topOff()+30;for(const el of $$('#rdB .ra')){if(el.getBoundingClientRect().bottom>y)return RD.su+':'+el.dataset.n}return RD.su+':'+(RD.ay||1)}
 
 /* ---------- reading dock: within thumb reach, in both views ---------- */
-function dock(){const s=$('s-read');if(!s)return;let d=$('mqDock');const r=o(),pm=r.vw==='p';
+function focusSync(){const s=$('s-read'),r=o();document.documentElement.classList.toggle('mq-focus',!!(s&&s.classList.contains('on')&&r.vw==='p'&&r.fs))}
+function dock(){const s=$('s-read');if(!s)return;let d=$('mqDock');const r=o(),pm=r.vw==='p';focusSync();
  if(!d){s.insertAdjacentHTML('beforeend','<div class="mq-dock" id="mqDock"></div>');d=$('mqDock');
   d.addEventListener('click',async e=>{const b=e.target.closest('[data-dk]');if(!b)return;const r=o(),a=b.dataset.dk;vib(8);
+   if(a==='fs'){r.fs=r.fs?0:1;save();dock();const V=$('mqV');if(r.vw==='p')setTimeout(()=>renderPages(curPage),60);return}
    if(a==='tn'){r.tn=r.tn==='s'?'f':'s';save();dock();if(r.vw==='p')renderPages(curPage);toast(r.tn==='s'?X('Scroll to read','مرّر للقراءة'):X('Swipe to turn pages','اسحب لتقليب الصفحات'));return}
    if(a==='mic'){if(!window.FQRC)return;let su=RD.su,ay=1;
     if(r.vw==='p'){if(!MD)return;const k=firstKey(curPage).split(':').map(Number);su=k[0];ay=k[1];RD.su=su;RQ.su=su;try{await qJ(su)}catch(e){toast(X("Couldn't load this surah. Check your internet.",'تعذّر تحميل السورة.'));return}}
     else{const top=$$('#rdB .ra').find(el=>el.getBoundingClientRect().bottom>120);ay=top&&scrollY>200?+top.dataset.n:1}
     FQRC.startSheet(ay)}})}
- d.innerHTML=`<button data-dk="mic" class="mq-dm"><i class="ph ph-microphone"></i><span>${X('Recite','سمّع')}</span></button>${pm?`<button data-dk="tn" class="mq-dt"><i class="ph ${r.tn==='s'?'ph-arrows-left-right':'ph-arrows-down-up'}"></i><span>${r.tn==='s'?X('Flip pages','تقليب الصفحات'):X('Scroll','تمرير')}</span></button>`:''}`}
+ d.innerHTML=`<button data-dk="mic" class="mq-dm"><i class="ph ph-microphone"></i><span>${X('Recite','سمّع')}</span></button>${pm?`<button data-dk="fs" class="mq-df" aria-label="${r.fs?X('Show bars','إظهار الأشرطة'):X('Full page','صفحة كاملة')}"><i class="ph ${r.fs?'ph-arrows-in':'ph-arrows-out'}"></i><span>${r.fs?X('Bars','الأشرطة'):X('Full page','ملء الشاشة')}</span></button><button data-dk="tn" class="mq-dt" aria-label="${r.tn==='s'?X('Flip pages','تقليب الصفحات'):X('Scroll','تمرير')}"><i class="ph ${r.tn==='s'?'ph-arrows-left-right':'ph-arrows-down-up'}"></i><span>${r.tn==='s'?X('Flip pages','تقليب الصفحات'):X('Scroll','تمرير')}</span></button>`:''}`}
 /* ---------- recite follows the page: highlight the ayah being recited, turn the page, mark ayat to check ---------- */
 const FOL={su:0,cur:null,bad:new Set(),run:0,a1:0,a2:0};
 function applyFol(){$$('#mqV .mq-now,#mqV .mq-bad,#mqV .mq-rdone').forEach(x=>x.classList.remove('mq-now','mq-bad','mq-rdone'));if(!FOL.su)return;
@@ -201,6 +212,7 @@ window.FQ_FOLLOW={on:()=>o().vw==='p'&&!!MD,
  mark(su,a,on){if(su!==FOL.su)return;on?FOL.bad.add(a):FOL.bad.delete(a);applyFol()},
  end(){FOL.run=0;applyFol();document.documentElement.classList.remove('mq-follow')},
  jump(su,a){const p=AYP[su+':'+a];if(p){RD.scroll=true;renderPages(p).then(()=>{flashK=su+':'+a;flashKey()})}}};
+new MutationObserver(focusSync).observe($('s-read'),{attributes:true,attributeFilter:['class']});
 /* ---------- hook into the reader ---------- */
 const od=window.rdDraw;
 window.rdDraw=rdDraw=async function(){const r=o();bar();dock();applyTheme();const ob=$('rdO');if(ob&&!ob._mq){ob._mq=1;ob.onclick=()=>panel();ob.setAttribute('aria-label',X('Reading options','خيارات القراءة'));ob.setAttribute('aria-expanded','false')}
