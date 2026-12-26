@@ -260,3 +260,6 @@ button.fz-arc:active{background:none;transform:scale(.94)}
 .fz-card.done .fz-ring .pg{stroke:var(--acc)}
 .fz-card.done button.fz-arc{background:var(--accT)}
 .fz-cnt{gap:8px}.fz-un{width:36px;height:36px;font-size:16px;margin-top:16px}
+
+/* ayah-end sign = the mushaf font's own ornament with Arabic-Indic numerals (same as the Qur'an reader) */
+.fz-ae{display:inline;min-width:0;height:auto;padding:0;margin:0 .1em;border:0;border-radius:0;font-family:"FQ Quran";font-size:1em;font-weight:400;color:#2e6b32;vertical-align:baseline;white-space:nowrap}
