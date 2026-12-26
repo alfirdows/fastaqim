@@ -16,11 +16,16 @@ function add(){const bar=document.querySelector('.bar'),back=document.getElement
  const fl=mk('grp',AR?'الإبلاغ عن مشكلة':'Report a problem',SVG.fl,report);
  if(sp){sp.after(rf);rf.after(fl)}else{bar.append(rf,fl)}return true}
 let busy=false;
-async function snap(){/* the menus and cards are normal page parts; the 3D road is drawn by the graphics card and may come out blank */
+/* the 3D road is drawn by the graphics card and reads back black later, so draw one frame, copy it at once and photograph the copy */
+function still(){try{const g=window.__r3,v=g&&g.R.domElement;if(!v||getComputedStyle(v).display==='none')return null;
+ const b=v.getBoundingClientRect(),c=document.createElement('canvas');c.width=v.width;c.height=v.height;g.R.render(g.scene,g.cam);c.getContext('2d').drawImage(v,0,0);
+ c.style.cssText='position:fixed;pointer-events:none;left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px;height:'+b.height+'px;z-index:'+getComputedStyle(v).zIndex;
+ v.after(c);return {v,c}}catch(e){return null}}
+async function snap(){const s3=still();
  try{if(!window.html2canvas){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/h2c.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-  const W=innerWidth,H=innerHeight;const c=await Promise.race([html2canvas(document.body,{x:scrollX,y:scrollY,width:W,height:H,windowWidth:W,windowHeight:H,scale:Math.min(2,devicePixelRatio||1),useCORS:true,logging:false,backgroundColor:'#dfe6ee'}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),7000))]);
+  const W=innerWidth,H=innerHeight;const c=await Promise.race([html2canvas(document.body,{x:scrollX,y:scrollY,width:W,height:H,windowWidth:W,windowHeight:H,scale:Math.min(2,devicePixelRatio||1),useCORS:true,logging:false,backgroundColor:'#dfe6ee',ignoreElements:e=>!!s3&&e===s3.v}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),7000))]);
   let cv=c;if(c.width>900){cv=document.createElement('canvas');cv.width=900;cv.height=Math.round(c.height*900/c.width);cv.getContext('2d').drawImage(c,0,0,cv.width,cv.height)}
-  let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}return d.length<=600000?d:null}catch(e){return null}}
+  let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}return d.length<=600000?d:null}catch(e){return null}finally{if(s3)s3.c.remove()}}
 async function report(){if(busy)return;busy=true;try{navigator.vibrate&&navigator.vibrate([12,40,12])}catch(e){}
  const shot=await snap();try{if(shot)sessionStorage.setItem('fq5.gameShot',shot)}catch(e){}
  location.href='./?report=game#home'}

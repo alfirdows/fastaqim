@@ -26,6 +26,11 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  await p.evaluate(()=>go('quran'));await p.waitForTimeout(400);await p.click('#s-quran .fqp-rp');await p.waitForTimeout(2500);
  ok('one tap on the flag opens the report with a picture of the screen',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fbT')&&!!document.querySelector('#fqpShB')));
  await p.screenshot({path:path.join(OUT,'3_flag_report.png')});
+ // 26 Dec: the picture must be as dark as the real screen, not caught half faded-in
+ await p.waitForFunction(()=>document.querySelector('.fqp-shot img'),null,{timeout:12000}).catch(()=>{});
+ const ink=await p.evaluate(async()=>{const i=document.querySelector('.fqp-shot img');if(!i)return null;await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);
+  const y=Math.round(c.height*.78),d=g.getImageData(0,0,c.width,y).data;let m=255;for(let k=0;k<d.length;k+=4)m=Math.min(m,(d[k]+d[k+1]+d[k+2])/3);return m});
+ ok('the picture is not faded (darkest ink '+ink+')',ink!==null&&ink<60);
  // 25 Dec: shake must work over the adhkar reader, over another open sheet, and sit on top of them
  await p.evaluate(()=>{closeSheet();window.zOpen('morning')});await p.waitForTimeout(700);
  await shake(p);await p.waitForTimeout(300);
