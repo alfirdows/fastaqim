@@ -148,5 +148,35 @@ label.tb-tap{display:grid;place-items:center;cursor:pointer;-webkit-tap-highligh
 label.tb-try{cursor:pointer;position:relative}
 label.tb-ckb{cursor:pointer;position:relative}
 
+/* 8 Dec 2026: choose a dhikr, any number, listen and count */
+.tb-dz{display:flex;align-items:center;gap:6px;margin:2px auto 0;border:0;background:none;font:600 14px Inter,Plex,sans-serif;color:var(--acc);padding:8px 12px;min-height:40px}
+.tb-dz[hidden]{display:none}.tb-dz i{font-size:13px}
+.tb-goal button[data-gc]{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}
+.tb-goal button[data-gc] i{font-size:14px}
+.tb-au{display:flex;justify-content:center;margin:-4px 0 10px}.tb-au[hidden]{display:none}
+.tb-au button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font:600 14px Inter,Plex,sans-serif;color:var(--ink)}
+.tb-au button i{font-size:16px;color:var(--acc)}.tb-au button.on{border-color:var(--acc);background:var(--accT);color:var(--acc)}
+.tb-dzl{display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.tb-dzl button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 44px 12px 14px;font:inherit;color:var(--ink);min-height:52px;justify-content:center}
+.tb-dzl button .ar{font:500 19px/1.7 "FQ Quran",Plex,serif;width:100%;text-align:right}
+.tb-dzl button small{font-size:13px;color:var(--sub)}.tb-dzl button small i{color:var(--acc)}
+.tb-dzl button.on{border-color:var(--acc);background:var(--accT)}.tb-dzl .ck{position:absolute;inset-inline-end:14px;top:50%;margin-top:-9px;font-size:18px;color:var(--acc)}
+.tb-cg .inp{width:100%;font-size:28px;text-align:center;font-weight:700;padding:14px;border-radius:16px}
+.tb-cgq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 14px}
+.tb-cgq button{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:650 15px Inter,Plex,sans-serif;color:var(--ink)}
+
+/* 25 Dec 2026: bead zoom, own colour, words per tap */
+.tbw{position:relative}
+.tb-zm{display:flex;justify-content:flex-end;gap:8px;height:0;position:relative;z-index:3000;transform:translateY(-52px)}
+.tb-zm[hidden]{display:none}
+.tb-zm button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:20px;display:grid;place-items:center}
+.tb-zm button:disabled{opacity:.4}
+.tb-ph span{opacity:.45;transition:opacity .15s,color .15s}.tb-ph .tw-n{opacity:1;color:var(--acc)}.tb-ph .tw-d{opacity:.75}
+.tb-wp{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 2px;flex-wrap:wrap}.tb-wp[hidden]{display:none}
+.tb-wp small{font-size:12.5px;color:var(--sub);margin-inline-end:2px}
+.tb-wp button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:600 13px Inter,Plex,sans-serif}
+.tb-wp button[hidden]{display:none}.tb-wp button.on{background:var(--accT);border-color:transparent;color:var(--acc)}
+.tbx h1,#tbx h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#tbx .hd h1#tbT{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .tb-cc{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 4px;font-weight:600;color:var(--ink)}
 .tb-cc input{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;padding:2px;background:var(--card)}
