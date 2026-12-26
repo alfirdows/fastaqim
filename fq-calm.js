@@ -47,7 +47,9 @@ function strip(){const h=$('s-home'),g=$('greet');if(!h||!g)return;let b=$('cmSa
   ${due?`<button type="button" class="cms-p" id="cmSalP">${IC('check',16)}${X('Prayed','صلّيت','Salaateera','Waan tukaday')}</button>`:''}
   <div class="cms-line" aria-hidden="true"><span class="cms-rail"><i style="width:${pos}%"></i></span><span class="cms-sun" style="inset-inline-start:${pos}%"></span>
    ${L5.map(x=>`<span class="cms-k ${x.v?(x.v==='exc'?'ex':'ok'):x.due?'due':''}${x===nx&&!due?' nx':''}" style="inset-inline-start:${px(x)}%"></span>`).join('')}</div>
-  <div class="cms-names" aria-hidden="true">${L5.map(x=>`<span class="${x===nx&&!due?'nx':''}${x===due?' du':''}"><b>${sName(x.s)}</b>${f12(x.s[3]).replace(/ ?[AP]M$/i,'')}</span>`).join('')}</div>`;
+  <div class="cms-names" aria-hidden="true">${L5.map(x=>`<span class="${x===nx&&!due?'nx':''}${x===due?' du':''}"><b>${sName(x.s)}</b>${f12(x.s[3]).replace(/ ?[AP]M$/i,'')}</span>`).join('')}</div>
+  <button type="button" class="cms-q" id="cmQ"><span class="cms-qi">${IC('compass',20)}</span><span class="cms-qt"><b>${X('Qibla','القبلة','Qiblaa','Qiblada')}</b><small>${X('Find the direction to the Kaaba','اعرف اتجاه الكعبة','Gara Qiblaa argadhu','Hel jihada Qiblada')}</small></span>${IC(L==='ar'?'caret-left':'caret-right',16)}</button>`;
+ $('cmQ').onclick=()=>{vib(6);go('qibla')};
  $('cmSalO').onclick=()=>{vib(6);if(window.FQHUB&&FQHUB.sheet)FQHUB.sheet();else if(typeof salSheet==='function')salSheet()};
  const p=$('cmSalP');if(p)p.onclick=()=>markSal(due)}
 
