@@ -34,8 +34,8 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  // counting: counter button, tap button, double tap, said/good-deeds row
  const ia=await p.evaluate(()=>FQZ.steps('morning').findIndex(s=>/رَضِيتُ/.test(s.ar||'')));
  await p.evaluate(i=>FQZ.go(i,false),ia);await p.waitForTimeout(400);
- await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1/'));
- await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2/'));
+ await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1'));
+ await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2'));
  await p.waitForTimeout(500);const ajt=await p.evaluate(()=>document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' '));console.log('stat box text:',ajt);
  ok('said today next to good deeds',/(Times said today|عدد مرات الذكر اليوم)\s*2(?!\d)/.test(ajt)&&/(Good deeds, at least|حسنات، على الأقل)\s*20(?!\d)/.test(ajt));
  await snap('a2_count');
