@@ -55,5 +55,8 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  ok('page does not scroll sideways',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await p.evaluate(()=>{FQM.renderPages(50)});await p.waitForTimeout(500);await p.click('#mqBar [data-vw="a"]');await p.waitForTimeout(1500);ok('ayah view opens at the same place',await p.evaluate(()=>RD.su===3&&!!document.querySelector('#rdB .ra')));
  await snap('10_back_to_ayat');
+ // 26 Dec: reading options must show where you are reading, not far up at the top of the surah
+ await p.evaluate(()=>{const n=document.getElementById('mqPan');if(!n.hidden)document.getElementById('rdO').click();scrollTo(0,1500)});await p.waitForTimeout(500);await p.click('#rdO');await p.waitForTimeout(400);
+ ok('options stay on screen in the middle of a surah',await p.evaluate(()=>{const n=document.getElementById('mqPan').getBoundingClientRect(),h=document.querySelector('#s-read .rdh').getBoundingClientRect();return scrollY>500&&n.top>=h.bottom-2&&n.bottom<innerHeight&&n.left>=0&&n.right<=innerWidth}));await snap('11_options_mid_surah');
  ok('no script errors',errs.length===0);if(errs.length)console.log(errs.slice(0,5));
  await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();
