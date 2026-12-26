@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-26.500b91bf57">
+<meta name="fq-build" content="2026-12-26.10cc04662b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -1360,7 +1360,7 @@ function salSheet(k){const s=SAL.find(x=>x[0]===k),dk=dkey(NOW()),cur=(S.salah[d
  ${aftHtml(k,dk)}
  ${cur?`<button class="ghost" style="border-color:var(--line);color:var(--sub)" data-v="">${T('Clear','مسح')}</button>`:''}`);aftBind(k,dk);
  $$('#sh [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;S.salah[dk]=S.salah[dk]||{};if(v)S.salah[dk][k]=v;else delete S.salah[dk][k];
-  if(v==='on'||v==='mid')star('sal-'+dk+'-'+k,T(s[1]+' on time',s[2]+' في وقتها'));else if(S.starLog['sal-'+dk+'-'+k]){delete S.starLog['sal-'+dk+'-'+k];S.stars--}S.salT=S.salT||{};S.salT[dk]=S.salT[dk]||{};if(v)S.salT[dk][k]=new Date().toISOString();else delete S.salT[dk][k];save();vib(15);closeSheet();renderSalah();if(v!==(cur||'')&&window.fqSalMark&&typeof undoToast==='function'){const pv=cur||'';setTimeout(()=>undoToast(v==='mid'?T('In its time. Earliest is the most beloved.','في وقتها. وأوّل الوقت أحبّ.'):T(s[1],s[2])+' · '+(v==='on'?T('On time','في وقتها'):v==='late'?T('Made up','قضاء'):v==='exc'?T('Excused','بعذر'):T('Cleared','تم المسح')),()=>fqSalMark(dk,k,pv)),350)}})}
+  if(v==='on'||v==='mid')star('sal-'+dk+'-'+k,T(s[1]+' on time',s[2]+' في وقتها'));else if(S.starLog['sal-'+dk+'-'+k]){delete S.starLog['sal-'+dk+'-'+k];S.stars--}S.salT=S.salT||{};S.salT[dk]=S.salT[dk]||{};if(v)S.salT[dk][k]=new Date().toISOString();else delete S.salT[dk][k];if(window.fqExcNote)fqExcNote(dk,k,v,cur||'');save();vib(15);closeSheet();renderSalah();if(v!==(cur||'')&&window.fqSalMark&&typeof undoToast==='function'){const pv=cur||'';setTimeout(()=>undoToast(v==='mid'?T('In its time. Earliest is the most beloved.','في وقتها. وأوّل الوقت أحبّ.'):T(s[1],s[2])+' · '+(v==='on'?T('On time','في وقتها'):v==='late'?T('Made up','قضاء'):v==='exc'?T('Excused','بعذر'):T('Cleared','تم المسح')),()=>fqSalMark(dk,k,pv)),350)}})}
 const VA=[["13:28"],["94:5","94:6"],["2:286"],["2:152"],["2:153"],["2:186"],["3:139"],["3:200"],["9:51"],["12:87"],["14:7"],["16:97"],["16:128"],["17:24"],["20:25","20:26","20:27","20:28"],["21:87"],["23:1","23:2"],["25:74"],["29:69"],["33:41","33:42"],["39:53"],["40:60"],["47:7"],["50:16"],["51:56"],["53:39","53:40"],["55:60"],["59:18"],["64:16"],["65:3"],["67:2"],["93:3","93:4","93:5"],["94:7","94:8"],["103:1","103:2","103:3"],["112:1","112:2","112:3","112:4"],["2:255"],["2:201"],["3:8"],["3:133"],["14:40","14:41"],["18:10"],["25:63"],["28:24"],["2:45"],["2:156"],["6:162"],["11:115"],["15:99"],["20:46"],["31:17"],["40:44"],["16:53"],["57:21"],["11:112"],["87:14","87:15"],["89:27","89:28","89:29","89:30"],["99:7","99:8"],["12:86"],["10:62"],["20:132"],["25:15"],["2:285"],["3:173"],["13:11"],["20:114"],["8:46"],["11:88"],["29:45"],["41:30"],["49:10"],["4:28"],["39:10"],["42:19"],["7:56"],["3:159"]];
 /* Ayah of the day: a new one every day (local date), same for everyone; "Another" only changes today's */
 const VA_DAY=()=>{const d=NOW();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
@@ -2467,6 +2467,8 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-salinfo.js?v=aa14f54b58" defer></script>
 <link rel="stylesheet" href="fq-salhist.css?v=b05215dbba">
 <script src="fq-salhist.js?v=dfa05e3d3e" defer></script>
+<link rel="stylesheet" href="fq-excuse.css?v=ad3c4a82f0">
+<script src="fq-excuse.js?v=03628f290e" defer></script>
 <link rel="stylesheet" href="fq-adhkar.css?v=aec6dcfed4">
 <script src="fq-adhkar.js?v=752e3a9945" defer></script>
 <link rel="stylesheet" href="fq-recite.css?v=dc2cc6ceb6">
