@@ -5,6 +5,7 @@ const OUT=process.argv[2]||'qa-qibla';fs.mkdirSync(OUT,{recursive:true});let fai
 (async()=>{const b=await eng.launch();const c=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
  await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:MT[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await c.addInitScript(()=>{try{window.DeviceOrientationEvent=window.DeviceOrientationEvent||function(){};window.DeviceOrientationEvent.requestPermission=()=>Promise.resolve('granted')}catch(e){}});
  await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2500);
  ok('declination file loaded',await p.evaluate(()=>typeof fqDecl==='function'));
  const d=await p.evaluate(()=>[fqDecl(37.34,-121.89,new Date('2026-12-26')),fqDecl(40.71,-74.0,new Date('2026-12-26')),fqDecl(21.42,39.83,new Date('2026-12-26'))]);console.log('declinations',d);
