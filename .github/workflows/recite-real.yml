@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [next/v6/fq-recite.*, next/v6/vendor/tilawa/**, .github/qa/recite.js, .github/workflows/recite-real.yml]
+    paths: [assets/tilawa/**, fq-recite.js, next/v6/fq-recite.*, next/v6/vendor/tilawa/**, .github/qa/recite.js, .github/workflows/recite-real.yml]
 permissions:
   contents: read
 concurrency:
@@ -42,11 +42,11 @@ jobs:
           echo "FULL_MS=$(ffprobe -v error -show_entries format=duration -of csv=p=0 full.wav | awk '{printf "%d", $1*1000-2500}')" >> $GITHUB_ENV
           echo "SKIP_MS=$(ffprobe -v error -show_entries format=duration -of csv=p=0 skip.wav | awk '{printf "%d", $1*1000-2500}')" >> $GITHUB_ENV
       - name: Complete Al-Fatiha
-        env: {REAL: '1', ROOT: '${{ github.workspace }}', BASE: /next/v6/, RSU: '1', RA2: '7', EXPECT: clean}
+        env: {REAL: '1', ROOT: '${{ github.workspace }}', BASE: /, OWN: '1', RSU: '1', RA2: '7', EXPECT: clean}
         run: WAV=$PWD/rec/full.wav LISTEN_MS=$FULL_MS node .github/qa/recite.js qa-real-full
       - name: Al-Fatiha with ayah 3 left out
         if: always()
-        env: {REAL: '1', ROOT: '${{ github.workspace }}', BASE: /next/v6/, RSU: '1', RA2: '7', EXPECT: mistake}
+        env: {REAL: '1', ROOT: '${{ github.workspace }}', BASE: /, OWN: '1', RSU: '1', RA2: '7', EXPECT: mistake}
         run: WAV=$PWD/rec/skip.wav LISTEN_MS=$SKIP_MS node .github/qa/recite.js qa-real-skip
       - uses: actions/upload-artifact@v4
         if: always()
