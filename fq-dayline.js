@@ -27,4 +27,5 @@ let q;const go=()=>{clearTimeout(q);q=setTimeout(draw,60)};
 const host=document.getElementById('s-home');
 if(host)new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes,...x.removedNodes].some(n=>n.id==='dayP'||(n.querySelector&&n.querySelector('#dayP')))))go()}).observe(host,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',go);setInterval(draw,60000);go();
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mWatch'))location.href=location.pathname.replace(/[^/]*$/,'')+'live/'});
 })();
