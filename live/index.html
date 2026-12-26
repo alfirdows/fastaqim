@@ -22,7 +22,7 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 .ok{color:var(--acc)}
 .bar{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:14px;margin-top:6px}
 button{font:inherit;font-weight:600;color:var(--acc);background:var(--accT);border:0;border-radius:12px;padding:10px 16px;min-height:44px}
-.empty{color:var(--sub);padding:6px 2px}
+.nowbox{background:#fff;border:1px solid var(--acc);border-radius:16px;padding:12px 16px;margin:0 0 14px}.nowbox b{display:block}.nowbox small{color:var(--sub);font-size:14px}.fl{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.fl span{color:var(--sub);flex:none;font-size:13px;min-width:62px;padding-top:2px}.fl b{font-weight:500;display:block;margin:0}.fl.top b{font-weight:700;animation:pp .6s}@keyframes pp{from{opacity:0;transform:translateY(-6px)}}.empty{color:var(--sub);padding:6px 2px}
 
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f1eee6;border-radius:12px;padding:4px;margin:0 0 16px;position:sticky;top:0;z-index:5}
 .tabs button{background:transparent;color:var(--sub);border-radius:9px;padding:8px 4px;min-height:44px}
@@ -52,10 +52,11 @@ input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-rad
 @media(prefers-reduced-motion:reduce){.lay,.pre .go{transition:none}}
 </style></head><body><main>
 <h1>Watch it being built</h1>
-<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="now" type="button">Right now</button><button role="tab" aria-selected="false" data-t="lay" type="button">Layers</button><button role="tab" aria-selected="false" data-t="try" type="button">Try it</button></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="now" type="button">Live</button><button role="tab" aria-selected="false" data-t="lay" type="button">Layers</button><button role="tab" aria-selected="false" data-t="try" type="button">Try it</button></div>
 <section id="t-now">
 <p class="sub">Every change appears here a minute after it is saved. This page refreshes by itself.</p>
 <div class="bar"><span id="when">Loading…</span><button id="r" type="button">Refresh</button></div>
+<div class="nowbox" id="feed" hidden><b><span class="dot"></span>Claude, as it happens</b><div id="fl"></div><small id="fwhen"></small></div>
 <h2>Working on now</h2><div id="now"><p class="empty">Loading…</p></div>
 <h2>Just went live</h2><div id="done"><p class="empty">Loading…</p></div>
 </section>
@@ -100,6 +101,22 @@ $('r').onclick=load;load();
 setInterval(()=>{if(!document.hidden)load()},90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)load()});
 
+
+const FEED='https://api.github.com/repos/alfirdows/fastaqim/contents/live/now.json?ref=claude/project-thread-sgjnld';
+const EVT='https://api.github.com/repos/alfirdows/fastaqim/events?per_page=40';
+const H={headers:{Accept:'application/vnd.github+json'}};
+let SAYS=[],EVS=[],lastLine=0;
+function plain(m){return clean(String(m).split('\n')[0]).replace(/\s*\(#\d+\)$/,'')}
+function paint(){const all=SAYS.concat(EVS).filter(x=>Date.now()-new Date(x.t)<24*3600e3).sort((a,b)=>new Date(b.t)-new Date(a.t));
+ const seen=new Set(),L=[];for(const x of all){if(seen.has(x.say))continue;seen.add(x.say);L.push(x);if(L.length>=14)break}
+ $('fl').innerHTML=L.length?L.map((x,i)=>`<div class="fl${i?'':' top'}"><span>${clock(new Date(x.t))}</span><b>${esc(x.say)}</b></div>`).join(''):'<p class="empty">Nothing in the last day.</p>';
+ const quiet=L.length&&Date.now()-new Date(L[0].t)>20*60e3;
+ $('fwhen').textContent=L.length?(quiet?'Quiet right now. Last line was '+ago(L[0].t)+'.':'Latest line '+ago(L[0].t)):'';$('feed').hidden=false}
+async function feed(){
+ try{const r=await fetch(FEED,H);if(r.ok){const j=await r.json();const d=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));SAYS=(d.lines||[]).map(x=>({t:x.t,say:x.say}))}}catch(e){}
+ try{const r=await fetch(EVT,H);if(r.ok){const ev=await r.json();EVS=[];ev.filter(e=>e.type==='PushEvent').forEach(e=>(e.payload.commits||[]).forEach(c=>{const m=plain(c.message);if(!m||/^Merge |^live feed line|^golive|build \d/i.test(m))return;EVS.push({t:e.created_at,say:m})}))}}catch(e){}
+ paint()}
+feed();setInterval(()=>{if(!document.hidden)feed()},20000);
 const TABS=['now','lay','try'];
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='lay')pull()});
 const L=[
