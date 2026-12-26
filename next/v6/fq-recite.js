@@ -22,8 +22,14 @@ async function mod(){if(window.FQ_RC_ENGINE)return window.FQ_RC_ENGINE;if(!MOD)M
 const isPhone=()=>/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function tierGuess(){const n=navigator;if(typeof n.deviceMemory==='number'&&n.deviceMemory<4)return'lite';return isPhone()&&!('gpu' in n)?'lite':'full'}
 const dlSize=()=>tierGuess()==='lite'?60:100; /* model + Qur'an reference + engine runtime, rounded up */
+/* Our own copy of the model (assets/tilawa/v1/, CC BY 4.0, mirrored once by the 'Mirror Tilawa' workflow) is used first, so Recite keeps working
+   even if tilawa.dev is slow or gone. Until that copy is in the repository the engine uses tilawa.dev as before. */
+let OWN;async function ownBase(){if(OWN!==undefined)return OWN;OWN=null;if(window.FQ_RC_ENGINE)return OWN;try{const u=new URL('assets/tilawa/v1/',location.href).href;const r=await fetch(u+'reference/ref-v2.json',{method:'HEAD',cache:'no-store'});if(r.ok)OWN=u}catch(e){}return OWN}
 async function load(onP,signal){if(TW)return TW;if(LOADING)return LOADING;
- LOADING=(async()=>{const m=await mod();const t=await m.createTilawa({onProgress:p=>onP&&onP(p),signal});TW=t;try{localStorage.setItem('fq5.rcReady','1')}catch(e){}return t})();
+ LOADING=(async()=>{const m=await mod();let t;const base=await ownBase();
+  try{t=await m.createTilawa({onProgress:p=>onP&&onP(p),signal,...(base?{assetBase:base}:{})})}
+  catch(e){if(base&&!(signal&&signal.aborted)){console.warn('own model copy failed, trying tilawa.dev',e);t=await m.createTilawa({onProgress:p=>onP&&onP(p),signal})}else throw e}
+  TW=t;try{localStorage.setItem('fq5.rcReady','1')}catch(e){}return t})();
  try{return await LOADING}finally{LOADING=null}}
 
 /* ---------- recordings kept on this phone ---------- */
