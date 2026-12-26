@@ -43,4 +43,8 @@ let bad=0;const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(v||x===undefined
  const box=await p.locator('#mkC').boundingBox(),drag=async(x1,y1,x2,y2)=>{await p.mouse.move(box.x+box.width*x1,box.y+box.height*y1);await p.mouse.down();await p.mouse.move(box.x+box.width*(x1+x2)/2,box.y+box.height*(y1+.12));await p.mouse.move(box.x+box.width*x2,box.y+box.height*y2);await p.mouse.up()};
  await drag(.1,.1,.35,.22);await p.click('[data-mk=o]');await drag(.4,.4,.9,.5);await p.click('[data-mk=u]');await drag(.1,.7,.8,.76);await p.waitForTimeout(200);await shot('9_marks');
  ok('three marks to choose from',(await p.$$('.fqp-mkt [data-mk]')).length===3&&await fits());await p.click('#mkOk');await p.waitForTimeout(400);ok('marked picture is attached',await p.evaluate(()=>!!document.querySelector('.fqp-shot img')));
+ // Road Run: the realistic car loads and can be painted
+ {let got=0;p.on('response',r=>{if(r.url().includes('rc_sport.glb')&&r.ok())got=1});await p.goto('http://fq.test/game-next.html?from=v6');await p.waitForSelector('#plC',{timeout:20000});for(let i=0;i<20&&!got;i++)await p.waitForTimeout(500);
+  const gl=await p.evaluate(()=>!!document.getElementById('gl'));ok('realistic car model loads',got||!gl);await p.click('#plC');await p.waitForSelector('.ck.rc img');await p.click('[data-cc="2"]');await p.waitForTimeout(800);
+  ok('paint is kept',await p.evaluate(()=>(ST.car||WD.car)==='k:rc_sport'&&ST.carC[0]==='#2f7bf6'&&document.querySelector('#plC img').naturalWidth>0));await shot('10_car')}
  ok('no script errors',!errs.length,errs);await b.close();console.log(bad?bad+' FAILED':'ALL PASSED');process.exit(bad?1:0)})();
