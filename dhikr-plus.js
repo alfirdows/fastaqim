@@ -276,16 +276,22 @@ function dzCtx(id){const d=DZ.find(x=>x.id===id);if(!d||id==='free')return null;
 function setGoal(g){if(ctx){ctx.goal=g;if(ctx.key==='salF')st.salGoal=g;else if(ctx.dz)st.dg[ctx.dz]=g}else st.goal=g;saveSt();paintGoal();paintCount(getN())}
 function strongAt(n){const g=goal();if(n<=0)return false;if(g===100){const w=((n-1)%100)+1;return w===33||w===66||w===100}if(g===0)return n%33===0||n%100===0;return n%33===0}
 function curTab(){const a=document.querySelector('#tab a.on');return a?a.dataset.tab:'home'}
-/* 25 Dec 2026: long dhikr, a few words per tap . st.wpt = words per tap, 0 = the whole dhikr.
-   One full dhikr still counts as one: only the tap that finishes the last words adds to the count. */
-let WPOS=0;const phr=()=>ctx&&ctx.phrase?ctx.phrase.split(' '):[];
-const pieces=()=>st.wpt>0&&phr().length>st.wpt;
+/* 26 Dec 2026 (replaces the fixed 1/2/3 words per tap): the whole dhikr is the default. She can choose where to pause:
+   st.cuts[id] = word positions of the pauses. Each part is one tap; only the tap that finishes the last part adds to the count. */
+let WPOS=0,WEDIT=false;const phr=()=>ctx&&ctx.phrase?ctx.phrase.split(' '):[];
+const cutId=()=>ctx?(ctx.key==='salF'?'salF':String(ctx.dz||ctx.key||'')):'';
+const cutsOf=()=>{const n=phr().length,a=(st.cuts||{})[cutId()]||[];return [...new Set(a.filter(k=>k>0&&k<n))].sort((x,y)=>x-y)};
+const segsOf=()=>{const n=phr().length,o=[];let a=0;for(const k of [...cutsOf(),n]){if(k>a){o.push([a,k]);a=k}}return o};
+const pieces=()=>cutsOf().length>0;
 function paintPh(){const ph=document.getElementById('tbPh');if(!ph)return;const w=phr();ph.hidden=!w.length;
-  if(pieces()){const a=WPOS,b=Math.min(w.length,a+st.wpt);ph.innerHTML=w.map((x,i)=>`<span class="${i<a?'tw-d':i<b?'tw-n':''}">${esc(x)}</span>`).join(' ')}else ph.textContent=w.join(' ');
-  const r=document.getElementById('tbWp');if(!r)return;const m=w.length;r.hidden=m<3;
-  r.querySelectorAll('[data-wp]').forEach(b=>{const v=+b.dataset.wp;b.hidden=v>=m;const on=v===(pieces()?st.wpt:0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+  if(WEDIT&&w.length>1){const c=new Set(cutsOf());ph.innerHTML=w.map((x,i)=>`<span>${esc(x)}</span>`+(i<w.length-1?`<button type="button" class="tb-gap${c.has(i+1)?' on':''}" data-gap="${i+1}" aria-pressed="${c.has(i+1)}" aria-label="${esc(TX('Pause here','توقف هنا','As dhaabi','Halkan jooji'))}"><i></i></button>`:'')).join('');
+    ph.querySelectorAll('[data-gap]').forEach(g=>g.onclick=()=>{const k=+g.dataset.gap,a=new Set(cutsOf());a.has(k)?a.delete(k):a.add(k);st.cuts=st.cuts||{};st.cuts[cutId()]=[...a].sort((x,y)=>x-y);WPOS=0;saveSt();paintPh()})}
+  else if(pieces()){const sg=segsOf(),g=sg[Math.min(WPOS,sg.length-1)];ph.innerHTML=w.map((x,i)=>`<span class="${i<g[0]?'tw-d':i<g[1]?'tw-n':''}">${esc(x)}</span>`).join(' ')}else ph.textContent=w.join(' ');
+  const r=document.getElementById('tbWp');if(!r)return;r.hidden=w.length<2;
+  r.querySelectorAll('[data-wp]').forEach(b=>{const e=b.dataset.wp==='edit',on=e?WEDIT:(!WEDIT&&!pieces());b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const h=r.querySelector('.tb-wh');if(h){h.hidden=!WEDIT;h.textContent=TX('Tap between words where you want to pause. Each part is one tap.','اضغط بين الكلمات حيث تريد التوقف. كل جزء ضغطة.','Jechoota gidduu tuqi bakka dhaabbachuu barbaaddu. Kutaan tokko tuqaa tokko.','Taabo inta u dhexaysa erayada meesha aad joojin rabto. Qayb walba hal taabasho.')}}
 function count(whole){
-  if(whole!==true&&pieces()){WPOS+=st.wpt;if(WPOS<phr().length){if(!(IS_IOS&&TAPH))haptic(false);clack(false);paintPh();return}WPOS=0;paintPh()}
+  if(whole!==true&&pieces()&&!WEDIT){WPOS++;if(WPOS<segsOf().length){if(!(IS_IOS&&TAPH))haptic(false);clack(false);paintPh();return}WPOS=0;paintPh()}
   const n=getN()+1;setN(n);dzAdd(1);try{renderTab(curTab())}catch(e){}
   const g=goal(),strong=strongAt(n),done=g>0&&n%g===0;
   if(!(IS_IOS&&TAPH))haptic(strong||done);clack(strong||done);
@@ -307,7 +313,7 @@ function tasbihPlus(o){
   ${styRow()}
   <button type="button" class="tb-dz" id="tbDz"><span id="tbDzN"></span><i class="ph ph-caret-down"></i></button>
   <p class="tb-ph" id="tbPh" lang="ar" dir="rtl" hidden></p>
-  <div class="tb-wp" id="tbWp" role="group" hidden><small>${esc(TX('Each tap','كل لمسة','Tuqaan tokko','Taabasho kasta'))}</small>${[[0,TX('All','كاملًا','Hunda','Dhammaan')],[1,TX('1 word','كلمة','Jecha 1','1 eray')],[2,TX('2 words','كلمتان','Jecha 2','2 eray')],[3,TX('3 words','٣ كلمات','Jecha 3','3 eray')]].map(([v,l])=>`<button type="button" data-wp="${v}">${esc(l)}</button>`).join('')}</div>
+  <div class="tb-wp" id="tbWp" role="group" hidden><small>${esc(TX('Each tap','كل لمسة','Tuqaan tokko','Taabasho kasta'))}</small><button type="button" data-wp="0">${esc(TX('Whole dhikr','الذكر كاملًا','Zikrii guutuu','Dhikri dhan'))}</button><button type="button" data-wp="edit">${esc(TX('Choose parts','اختر الأجزاء','Kutaa filadhu','Dooro qaybo'))}</button><p class="tb-wh" hidden></p></div>
   <div class="tb-cn" id="tbCn" aria-live="polite"><b id="tbN"></b><small id="tbOf"></small><span class="tb-pr"><i id="tbPr"></i></span><span class="tb-rg" id="tbRg"></span></div>
   <div class="tb-stage" id="tbStage"></div>
   <div class="tb-zm" id="tbZb"><button type="button" data-zm="-1" aria-label="${esc(TX('Smaller beads','تصغير الحبّات','Callee xiqqeessi','Kuusha yaree'))}"><i class="ph ph-magnifying-glass-minus"></i></button><button type="button" data-zm="1" aria-label="${esc(TX('Bigger beads','تكبير الحبّات','Callee guddisi','Kuusha weynee'))}"><i class="ph ph-magnifying-glass-plus"></i></button></div>
@@ -326,7 +332,7 @@ function tasbihPlus(o){
   p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{haptic(false);setGoal(+b.dataset.g)});
   document.getElementById('tbGc').onclick=()=>{haptic(false);customGoal()};
   document.getElementById('tbDz').onclick=dzSheet;
-  p.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{st.wpt=+b.dataset.wp;WPOS=0;saveSt();haptic(false);paintPh();paintCount(getN())});
+  p.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{if(b.dataset.wp==='edit')WEDIT=!WEDIT;else{WEDIT=false;st.cuts=st.cuts||{};st.cuts[cutId()]=[]}WPOS=0;saveSt();haptic(false);paintPh();paintCount(getN())});
   document.getElementById('tbPlay').onclick=()=>{auToggle()};
   document.getElementById('tbMat').onclick=styleSheet;
   p.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{st.zm=Math.round(Math.max(.6,Math.min(1.6,Zm()+(+b.dataset.zm)*.15))*100)/100;saveSt();haptic(false);paintZm();if(beads)beads.refresh()});
@@ -466,7 +472,7 @@ function Clicker(stage){
    gesture takes that count back. */
 let beads=null;
 const clampN=(a,b,...v)=>Math.round(Math.max(a,Math.min(b,...v)));
-function uncount(){if(pieces()&&WPOS>0){WPOS=Math.max(0,WPOS-st.wpt);paintPh();return}const n=getN();if(n<=0)return;setN(n-1);dzAdd(-1);try{renderTab(curTab())}catch(e){}paintCount(n-1)}
+function uncount(){if(pieces()&&WPOS>0){WPOS=Math.max(0,WPOS-1);paintPh();return}const n=getN();if(n<=0)return;setN(n-1);dzAdd(-1);try{renderTab(curTab())}catch(e){}paintCount(n-1)}
 function Beads(stage,kind){
   stage.innerHTML=`<div class="tb-str k-${kind}" id="tbStr" tabindex="0" role="button"><svg class="tb-th" aria-hidden="true"><path/></svg><label class="tb-hl" aria-hidden="true">${HSW}</label></div>`;
   const el=stage.firstChild,svg=el.firstChild,thp=svg.firstChild,lab=el.querySelector('.tb-hl');hsw(el);
