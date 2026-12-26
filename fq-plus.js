@@ -231,8 +231,16 @@ const OLD_FB=window.fbSheet;
 let H2C=null;
 const H2C_SRC=(document.currentScript&&document.currentScript.src||'fq-plus.js').replace(/fq-plus\.js.*$/,'')+'vendor/h2c.min.js';
 function h2cLoad(){if(window.html2canvas)return Promise.resolve();if(H2C)return H2C;H2C=new Promise((ok,no)=>{const s=document.createElement('script');s.src=H2C_SRC;s.onload=ok;s.onerror=()=>{H2C=null;no()};document.head.appendChild(s)});return H2C}
+/* 26 Dec: the picture is drawn from a fresh copy of the page. In that copy every entrance animation started again, so pictures came out
+   faded, and on a slow phone the styles were not in yet. Now: wait for the copy's styles and fonts, and show every animation finished. */
+async function snapReady(d){const st=d.createElement('style');
+ st.textContent='*,*::before,*::after{animation-delay:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}';d.head.appendChild(st);
+ const wait=Promise.all([...d.querySelectorAll('link[rel="stylesheet"]')].filter(l=>!l.sheet).map(l=>new Promise(r=>{l.onload=l.onerror=r})));
+ await Promise.race([wait,new Promise(r=>setTimeout(r,3000))]);
+ if(d.fonts&&d.fonts.ready)await Promise.race([d.fonts.ready,new Promise(r=>setTimeout(r,2000))]);
+ await new Promise(r=>setTimeout(r,60))}
 async function snap(){await h2cLoad();const W=innerWidth,H=innerHeight;
- const c=await html2canvas(document.body,{x:scrollX,y:scrollY,width:W,height:H,windowWidth:W,windowHeight:H,scale:Math.min(2,devicePixelRatio||1),useCORS:true,logging:false,backgroundColor:getComputedStyle(document.body).backgroundColor||'#fbf9f4',
+ const c=await html2canvas(document.body,{onclone:snapReady,x:scrollX,y:scrollY,width:W,height:H,windowWidth:W,windowHeight:H,scale:Math.min(2,devicePixelRatio||1),useCORS:true,logging:false,backgroundColor:getComputedStyle(document.body).backgroundColor||'#fbf9f4',
   ignoreElements:el=>el.id==='toast'||el.id==='utoast'||el.id==='scrim'||el.id==='sh'||el.classList&&el.classList.contains('fqp-flash')});
  let cv=c;if(c.width>900){cv=document.createElement('canvas');cv.width=900;cv.height=Math.round(c.height*900/c.width);cv.getContext('2d').drawImage(c,0,0,cv.width,cv.height)}
  let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}return d.length<=600000?d:null}
