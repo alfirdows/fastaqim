@@ -69,33 +69,34 @@ function goTap(a1,a2){const b=$('rcGo');if(!b||b.disabled)return;
  let prep=null;const cached=!!TW||localStorage.getItem('fq5.rcReady')==='1';
  if(cached){try{prep=(MOD||window.FQ_RC_ENGINE)?(MOD||window.FQ_RC_ENGINE).prepareMicrophone():null}catch(e){return micErr(e)}}
  b.disabled=true;msg('');const gt=$('rcGoT'),bar=$('rcBar');
- const ac=new AbortController();const sh=$('sh');const obs=new MutationObserver(()=>{if(!sh.classList.contains('on')){ac.abort();obs.disconnect()}});obs.observe(sh,{attributes:true,attributeFilter:['class']});
+ const ac=new AbortController();const sh=$('sh');const obs=new MutationObserver(()=>{if(!sh.classList.contains('on')&&!window._rcBg&&!TW&&LOADING){window._rcBg=1;toast(T('Downloading in the background (about '+dlSize()+' MB). Keep reading. I will tell you when it is ready.','التنزيل في الخلفية (نحو '+AR(dlSize())+' ميغابايت). تابع القراءة وسأخبرك عند الجاهزية.'))}});obs.observe(sh,{attributes:true,attributeFilter:['class']});
  gt.innerHTML=T('Getting ready…','جارٍ التجهيز…');
  load(p=>{if(p.stage==='model'&&p.total){bar.style.width=Math.round(p.fraction*100)+'%';if(!p.fromCache&&p.total>2e6)gt.textContent=T('Downloading… '+MB(p.loaded)+' of '+MB(p.total)+' MB','جارٍ التنزيل… '+AR(MB(p.loaded))+' من '+AR(MB(p.total))+' ميغابايت')}
   else if(p.stage==='warmup')gt.textContent=T('Getting ready…','جارٍ التجهيز…')},ac.signal).then(async tw=>{obs.disconnect();
+  if(!sh.classList.contains('on')){window._rcBg=0;if(prep)try{prep.release()}catch(e){}vib([15,40,15]);toast(T('Recitation is ready. Tap Recite to start.','التسميع جاهز. اضغط تسميع للبدء.'));return}
   if(!prep){/* first download finished: one more tap opens the microphone (iPhone rule) */
    b.disabled=false;bar.style.width='0';gt.innerHTML=`<i class="ph-fill ph-microphone"></i> ${T('Start reciting','ابدأ التسميع')}`;msg(T('Ready. It now works without internet.','جاهز. يعمل الآن دون إنترنت.'));
    const i=document.querySelector('.rcs .inf:not(#rcMsg .inf)');if(i)i.remove();return}
   closeSheet();await begin(tw,prep,a1,a2)}).catch(e=>{obs.disconnect();if(prep)try{prep.release()}catch(x){}
-  if(ac.signal.aborted)return;b.disabled=false;bar.style.width='0';gt.innerHTML=`<i class="ph ph-arrow-clockwise"></i> ${T('Try again','حاول مرة أخرى')}`;
+  window._rcBg=0;if(!sh.classList.contains('on')){toast(T('The download did not finish. Tap Recite to try again.','لم يكتمل التنزيل. اضغط تسميع للمحاولة مجددًا.'));return}if(ac.signal.aborted)return;b.disabled=false;bar.style.width='0';gt.innerHTML=`<i class="ph ph-arrow-clockwise"></i> ${T('Try again','حاول مرة أخرى')}`;
   console.warn('recite load',e);msg(navigator.onLine===false?T('No internet. The first download needs a connection.','لا يوجد إنترنت. التنزيل الأول يحتاج اتصالًا.'):T("Couldn't get the listening engine ready on this browser. Try again, or try on Wi-Fi.",'تعذّر تجهيز محرك الاستماع على هذا المتصفح. حاول مرة أخرى أو على الواي فاي.'),1)})}
 function micErr(e){const r=e&&e.reason;msg(r==='denied'?T('The microphone is blocked. On iPhone: Settings app › Safari › Microphone › Allow, then try again.','الميكروفون محظور. في الآيفون: الإعدادات › سفاري › الميكروفون › السماح، ثم حاول مجددًا.'):T('No microphone was found on this device.','لم يُعثر على ميكروفون في هذا الجهاز.'),1);const b=$('rcGo');if(b){b.disabled=false;$('rcGoT').innerHTML=`<i class="ph-fill ph-microphone"></i> ${T('Start reciting','ابدأ التسميع')}`}}
 
 /* ---------- one recitation ---------- */
-async function begin(tw,prep,a1,a2){const su=RD.su,o=ui();try{AU.pause()}catch(e){}
+async function begin(tw,prep,a1,a2){const su=RD.su,o=ui();try{AU.pause()}catch(e){}if(window.FQ_FOLLOW&&FQ_FOLLOW.on())FQ_FOLLOW.start(su,a1,a2);
  wrapAyat(a1,a2);const B=$('rdB');B.classList.add('rc-on');B.classList.toggle('rc-hide',!!o.hide);document.documentElement.classList.add('rc-busy');
  const ses=tw.startMemorization({surah:su,fromAyah:a1,toAyah:a2});
  const run=RUN={ses,su,a1,a2,t0:Date.now(),marks:new Map(),cur:null,rec:null,chunks:[],wl:null,mic:null,stopping:false};
  const tot=$$('#rdB .ra.rc-in .rw').length||1;
  ses.subscribe(e=>{if(RUN!==run)return;
-  if(e.type==='position'&&(e.state==='locked')&&e.observed&&e.observed[0]){const w=e.observed[0].word;if(w.surah!==su)return;const el=wEl(w.ayah,w.word);if(!el)return;
+  if(e.type==='position'&&(e.state==='locked')&&e.observed&&e.observed[0]){const w=e.observed[0].word;if(w.surah!==su)return;const F=window.FQ_FOLLOW;if(F&&F.on())F.pos(su,w.ayah,w.word);const el=wEl(w.ayah,w.word);if(!el){if(F&&F.on()){run.heard=1;barSet(w.ayah,Math.max(0,w.ayah-a1)/Math.max(1,a2-a1+1))}return}
    if(run.cur)run.cur.classList.remove('now');el.classList.add('now');run.cur=el;
    /* every word up to here has been recited */
    let done=0;for(const r of $$('#rdB .ra.rc-in')){const n=+r.dataset.n,ws=$$('.rw',r);if(n<w.ayah){ws.forEach(x=>x.classList.add('dn'));r.classList.add('dn');done+=ws.length}else if(n===w.ayah){const k=dIdx(n,w.word);ws.forEach((x,i)=>{if(i<k)x.classList.add('dn')});done+=k;if(k>=ws.length)r.classList.add('dn')}}
    run.heard=1;barSet(w.ayah,done/tot);const rr=el.getBoundingClientRect();/* 25 Dec: keep the line being read in the upper half, never low behind the bar */if(rr.top<90||rr.bottom>innerHeight*.5)scrollTo({top:rr.top+scrollY-innerHeight*.25,behavior:'smooth'})}
   if(e.type==='checker'){const el=wEl(e.location.ayah,e.location.word);
-   if(e.state==='confirmed'){run.marks.set(e.id,e);if(el){el.classList.add(KCLS[e.errorClass]||'x');el.classList.add('dn')}vib(30)}
-   else if((e.state==='resolved'||e.state==='uncertain')&&run.marks.has(e.id)){run.marks.delete(e.id);if(el)el.classList.remove('x','om','ad')}
+   if(e.state==='confirmed'){run.marks.set(e.id,e);if(window.FQ_FOLLOW&&FQ_FOLLOW.on())FQ_FOLLOW.mark(su,e.location.ayah,1);if(el){el.classList.add(KCLS[e.errorClass]||'x');el.classList.add('dn')}vib(30)}
+   else if((e.state==='resolved'||e.state==='uncertain')&&run.marks.has(e.id)){run.marks.delete(e.id);if(window.FQ_FOLLOW&&FQ_FOLLOW.on()&&![...run.marks.values()].some(m=>m.location.ayah===e.location.ayah))FQ_FOLLOW.mark(su,e.location.ayah,0);if(el)el.classList.remove('x','om','ad')}
    barSet()}});
  /* recording (optional, phone only) */
  if(o.rec){try{const st=await prep.stream;const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
@@ -122,9 +123,9 @@ async function stop(quiet){const run=RUN;if(!run||run.stopping)return;run.stoppi
  try{if(run.mic)await run.mic.stop();else await run.ses.end()}catch(e){}
  if(!blob&&run.pcm&&run.pcm.length)blob=wav(run.pcm,16000);
  let mk=[];try{mk=run.ses.mistakes().filter(e=>e.state==='confirmed')}catch(e){mk=[...run.marks.values()]}
- RUN=null;if(run.cur)run.cur.classList.remove('now');$('rdB').classList.remove('rc-on','rc-hide');$$('#rdB .rc-out').forEach(x=>x.classList.remove('rc-out'));
+ RUN=null;if(window.FQ_FOLLOW)FQ_FOLLOW.end();if(run.cur)run.cur.classList.remove('now');$('rdB').classList.remove('rc-on','rc-hide');$$('#rdB .rc-out').forEach(x=>x.classList.remove('rc-out'));
  const ms=Date.now()-run.t0,id=Date.now().toString(36);
- const reached=$$('#rdB .ra.rc-in.dn').length+($$('#rdB .ra.rc-in .rw.dn').length?1:0);
+ const reached=(run.heard?1:0)+$$('#rdB .ra.rc-in.dn').length+($$('#rdB .ra.rc-in .rw.dn').length?1:0);
  const h={id,t:Date.now(),su:run.su,a1:run.a1,a2:run.a2,ms,mk:mk.map(e=>[e.location.ayah,e.location.word,e.errorClass]),rec:0};
  if(blob&&blob.size>2000){try{await recPut({id,blob,mime:blob.type,t:h.t});h.rec=1;navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
  if(ms>4000||mk.length){S.rc=[h,...(S.rc||[])].slice(0,30);save()}
@@ -147,7 +148,7 @@ function result(h,reached){const n=h.mk.length,ok=!n&&reached>0;
  <div class="rcbt">${h.rec?`<button class="w2" id="rcPl"><i class="ph-fill ph-play"></i>${T('Listen to my recitation','استمع إلى تسميعي')}</button>`:''}<button id="rcAg"><i class="ph ph-arrow-counter-clockwise"></i>${T('Recite again','أعد التسميع')}</button><button class="p" data-x>${T('Done','تم')}</button></div>
  <p class="nt">${T('These are prompts, not a verdict. A teacher has the final word.','هذه تنبيهات وليست حكمًا. الكلمة الأخيرة للمعلّم.')}</p></div></div>`);
  if(ok){vib([20,60,20]);}
- $$('#sh [data-rj]').forEach(b=>b.onclick=()=>{const[a,k]=b.dataset.rj.split(':').map(Number);closeSheet();const el=wEl(a,k)||$('a'+a);if(el){const r=el.getBoundingClientRect();scrollTo({top:r.top+scrollY-innerHeight*.35,behavior:'smooth'});const ra=$('a'+a);ra.classList.add('flash');setTimeout(()=>ra.classList.remove('flash'),1600)}});
+ $$('#sh [data-rj]').forEach(b=>b.onclick=()=>{const[a,k]=b.dataset.rj.split(':').map(Number);closeSheet();if(window.FQ_FOLLOW&&FQ_FOLLOW.on()){FQ_FOLLOW.jump(h.su,a);return}const el=wEl(a,k)||$('a'+a);if(el){const r=el.getBoundingClientRect();scrollTo({top:r.top+scrollY-innerHeight*.35,behavior:'smooth'});const ra=$('a'+a);ra.classList.add('flash');setTimeout(()=>ra.classList.remove('flash'),1600)}});
  const p=$('rcPl');if(p)p.onclick=()=>playRec(h.id,$('rcAu'),p);
  $('rcAg').onclick=()=>{closeSheet();clearMarks();setTimeout(()=>startSheet(h.a1),300)};
  /* leaving the marks on the page until the reader starts again or leaves */}

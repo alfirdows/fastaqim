@@ -1362,11 +1362,12 @@ const VA=[["13:28"],["94:5","94:6"],["2:286"],["2:152"],["2:153"],["2:186"],["3:
 const VA_DAY=()=>{const d=NOW();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const VAG=()=>{const dk=dkey(NOW()),o=(S.vaO&&S.vaO.d===dk)?S.vaO.n:0;return VA[(VA_DAY()+o)%VA.length]};
 const VAC={};const vaLoad=g=>Promise.all([...new Set(g.map(k=>+k.split(':')[0]))].map(n=>VAC[n]||(VAC[n]=fetch('q/'+n+'.json').then(r=>r.json()).then(j=>{j.v.forEach((x,i)=>{const k=n+':'+(i+1);if(!QD[k])QD[k]={a:x[0].replace(/\u06DE\s*/g,''),en:x[1]}})}).catch(()=>{delete VAC[n]}))));
+const QH=k=>window.FQM&&FQM.tjAyah?FQM.tjAyah(k,QD[k].a):QD[k].a;
 const vaReady=g=>g.every(k=>QD[k]);
 const ARD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const vaRef=g=>{const[su,a]=g[0].split(':').map(Number),b=+g[g.length-1].split(':')[1],S0=SU[su-1],r=su+':'+a+(g.length>1?'–'+b:'');return{su,a,b,r,u:'https://quran.com/'+su+'/'+a+(g.length>1?'-'+b:''),t:T("Qur'an, Surah "+S0[0]+' '+r,'القرآن، سورة '+S0[1]+' '+ARD(r))}};
 const DAILY=()=>{let g=VAG();if(!vaReady(g)){const want=g;vaLoad(want).then(()=>{if(vaReady(want)){renderCar();if($('qVq'))vaQ()}});g=VA[0]}const rf=vaRef(g);return[
- {t:T('Ayah of the day','آية اليوم'),ic:'ph-book-open',ar:g.map(k=>QD[k].a+'\u00a0<span class="am">'+ARD(k.split(':')[1])+'</span>').join(' '),q:1,m:g.map(k=>QD[k].en).join(' '),s:`<a href="${rf.u}" target="_blank" rel="noopener">${rf.t} ↗</a>`,done:'vod',va:g},
+ {t:T('Ayah of the day','آية اليوم'),ic:'ph-book-open',ar:g.map(k=>QH(k)+'\u00a0<span class="am">'+ARD(k.split(':')[1])+'</span>').join(' '),q:1,m:g.map(k=>QD[k].en).join(' '),s:`<a href="${rf.u}" target="_blank" rel="noopener">${rf.t} ↗</a>`,done:'vod',va:g},
  {t:T('Dhikr of the day','ذكر اليوم'),ic:'ph-heart',ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',m:T('There is no might nor power except with Allah. A treasure from the treasures of Paradise.','كنز من كنوز الجنة.'),s:`<a href="https://sunnah.com/bukhari:6384" target="_blank" rel="noopener">${T('Bukhari 6384, Muslim 2704','البخاري ٦٣٨٤، مسلم ٢٧٠٤')} ↗</a>`},
  {t:T('Sunnah of the day','سنة اليوم'),ic:'ph-sun-horizon',ar:'رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا',m:T('The two rak\'ahs before Fajr are better than this world and everything in it.','ركعتا سنة الفجر خير من الدنيا وما فيها.'),s:`<a href="https://sunnah.com/muslim:725a" target="_blank" rel="noopener">${T('Muslim 725','مسلم ٧٢٥')} ↗</a>`}]};
 function renderCar(){const D=DAILY(),dk=dkey(NOW());
@@ -1413,7 +1414,7 @@ let _vaLast=VA_DAY();setInterval(()=>{if($('s-home').classList.contains('on'))re
 /* ---------- quran ---------- */
 const TK30=(p,td)=>`<div class="tk30">${Array.from({length:30},(_,i)=>`<i class="${i<Math.floor(p*30)?'on':i===Math.floor(p*30)&&td?'td':''}"></i>`).join('')}</div>`;
 function vaQ(){let g=VAG();if(!vaReady(g)){const w=g;vaLoad(w).then(()=>{if(vaReady(w))vaQ()});g=VA[0]}const rf=vaRef(g);
- $('qVq').innerHTML=`<div class="t"><span>${T('Ayah of the day','آية اليوم')}</span><button data-pa aria-label="${T('Listen','استماع')}"><i class="ph-fill ph-play"></i></button></div><div class="ar">${g.map(k=>QD[k].a+'\u00a0<span class="am">'+ARD(k.split(':')[1])+'</span>').join(' ')}</div>${L==='ar'?'':`<p class="en2">${esc(g.map(k=>QD[k].en).join(' '))}</p>`}<a href="${rf.u}" target="_blank" rel="noopener">${rf.t} ↗</a>`;
+ $('qVq').innerHTML=`<div class="t"><span>${T('Ayah of the day','آية اليوم')}</span><button data-pa aria-label="${T('Listen','استماع')}"><i class="ph-fill ph-play"></i></button></div><div class="ar">${g.map(k=>QH(k)+'\u00a0<span class="am">'+ARD(k.split(':')[1])+'</span>').join(' ')}</div>${L==='ar'?'':`<p class="en2">${esc(g.map(k=>QD[k].en).join(' '))}</p>`}<a href="${rf.u}" target="_blank" rel="noopener">${rf.t} ↗</a>`;
  $('qVq').querySelector('[data-pa]').onclick=()=>playAyat(g,rf.t);$('qVod').textContent=rf.r}
 R.quran=()=>{$('qResume').textContent=T('Ayah 255 · Page 42 · Juz 3','الآية ٢٥٥ · الصفحة ٤٢ · الجزء ٣');$('qSu').textContent=T('Al-Baqarah','سورة البقرة');
  $('qJs').innerHTML=JUZ.map((k,i)=>`<button data-juz="${i+1}" class="${i===2?'on':''}">${AR(i+1)}<small>${T('juz','جزء')}</small></button>`).join('');
@@ -1447,7 +1448,7 @@ function drawIx(){const q=$('ixQ').value.trim().toLowerCase(),qa=q.replace(/[^a-
 $('ixQ').oninput=drawIx;
 
 /* ---------- dhikr reader ---------- */
-const QA=k=>QD[k].a+' <span class="an">'+String(k.split(':')[1]).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+'</span>';
+const QA=k=>QH(k)+' <span class="an">'+String(k.split(':')[1]).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+'</span>';
 const ZK={sleep:{t:T('Before sleep','أذكار النوم'),items:[
  {q:1,ar:'<p style="margin:0 0 6px;font-size:.82em">أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ</p>'+QA('2:255'),me:QD['2:255'].en,n:1,src:['Bukhari 2311','https://sunnah.com/bukhari:2311'],why:T('A guardian from Allah stays with you, and no devil comes near you until morning.','لا يزال عليك من الله حافظ ولا يقربك شيطان حتى تصبح.')},
  {q:1,ar:QA('2:285')+' '+QA('2:286'),me:QD['2:285'].en+' '+QD['2:286'].en,n:1,src:['Bukhari 5009, Muslim 807','https://sunnah.com/bukhari:5009'],why:T('Whoever recites the last two ayat of Al-Baqarah at night, they will suffice him.','من قرأ الآيتين من آخر سورة البقرة في ليلة كفتاه.')},
