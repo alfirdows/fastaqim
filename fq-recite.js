@@ -91,10 +91,11 @@ function micErr(e){const r=e&&e.reason;msg(r==='denied'?T('The microphone is blo
 /* ---------- one recitation ---------- */
 async function begin(tw,prep,a1,a2){const su=RD.su,o=ui();try{AU.pause()}catch(e){}if(window.FQ_FOLLOW&&FQ_FOLLOW.on())FQ_FOLLOW.start(su,a1,a2);
  wrapAyat(a1,a2);const B=$('rdB');B.classList.add('rc-on');B.classList.toggle('rc-hide',!!o.hide);document.documentElement.classList.add('rc-busy');
- const ses=tw.startMemorization({surah:su,fromAyah:a1,toAyah:a2});
+ const ses=tw.startMemorization({surah:su,fromAyah:a1,toAyah:a2},window.FQ_RC_POL||undefined);
  const run=RUN={ses,su,a1,a2,t0:Date.now(),marks:new Map(),cur:null,rec:null,chunks:[],wl:null,mic:null,stopping:false};
  const tot=$$('#rdB .ra.rc-in .rw').length||1;
  ses.subscribe(e=>{if(RUN!==run)return;
+  if(window.FQ_RC_LOG&&e.type==='checker')console.log('RC '+JSON.stringify([e.state,e.errorClass,e.location,e.confidence,e.observed,e.heard]));
   if(e.type==='position'&&(e.state==='locked')&&e.observed&&e.observed[0]){const w=e.observed[0].word;if(w.surah!==su)return;const F=window.FQ_FOLLOW;if(F&&F.on())F.pos(su,w.ayah,w.word);const el=wEl(w.ayah,w.word);if(!el){if(F&&F.on()){run.heard=1;barSet(w.ayah,Math.max(0,w.ayah-a1)/Math.max(1,a2-a1+1))}return}
    if(run.cur)run.cur.classList.remove('now');el.classList.add('now');run.cur=el;
    /* every word up to here has been recited */
