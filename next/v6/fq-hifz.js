@@ -242,10 +242,10 @@ const GAMES=[['carry','microphone-stage',X('Carry on','أكمل','Itti fufi','Si
  ['next','arrow-bend-down-left',X('What comes next?','ما الآية التالية؟','Itti aanee maal dhufa?','Maxaa xiga?'),X('Pick the ayah that follows.','اختر الآية التي تليها.','Aayaa itti aanu filadhu.','Dooro aayadda xigta.')],
  ['surah','map-trifold',X('Which surah?','من أي سورة؟','Suuraa kami?','Suuradee?'),X('Know where each ayah lives.','اعرف موضع كل آية.','Aayaan eessa akka jirtu beeki.','Ogow meesha aayad kasta ku jirto.')],
  ['gap','text-aa',X('Missing word','الكلمة الناقصة','Jecha dhabame','Erayga maqan'),X('Fill the gap in the ayah.','أكمل الفراغ في الآية.','Iddoo duwwaa guuti.','Buuxi meesha bannaan.')]];
-function games(){return `<div class="hz-gm">${GAMES.map(([k,ic,t,s])=>`<button data-game="${k}"><span class="hz-gi">${IC(ic)}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}
+function games(){return `<button class="hz-qz" data-game="quiz"><span class="hz-gi">${IC('trophy')}</span><span><b>${esc(X("Qur'an quiz",'مسابقة القرآن','Qormaata Qur\'aanaa','Tartanka Qur\'aanka'))}</b><small>${esc(X('Choose the surah, juz, hizb or your own ayat. Easy, medium or hard, with or without tafsir.','اختر السورة أو الجزء أو الحزب أو آيات تحددها. سهل أو متوسط أو صعب، مع التفسير أو بدونه.','Suuraa, juz, hizb ykn aayaa filadhu. Salphaa, giddu galeessa ykn cimaa.','Dooro suurad, juz, xisbi ama aayado. Fudud, dhexe ama adag.'))}</small></span>${IC('caret-right flip')}</button><div class="hz-gm">${GAMES.map(([k,ic,t,s])=>`<button data-game="${k}"><span class="hz-gi">${IC(ic)}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}
  <button class="hz-mock" data-game="mock"><span class="hz-gi">${IC('student')}</span><span><b>${esc(X('Teacher test practice','تدريب على اختبار المعلّم','Shaakala qormaata barsiisaa','Tababarka imtixaanka macallinka'))}</b><small>${esc(X('10 questions like the real test, then what to strengthen.','١٠ أسئلة مثل الاختبار، ثم ما تحتاج تقويته.','Gaaffii 10 akka qormaata dhugaa, achii waan jabeessuu qabdu.','10 su\'aalood sida imtixaanka dhabta ah, kadib waxa aad xoojinayso.'))}</small></span>${IC('caret-right flip')}</button>
  ${P()&&Object.keys(P().wk||{}).length?`<button class="hz-mock lt" data-game="weak" data-scope="wk"><span class="hz-gi">${IC('target')}</span><span><b>${esc(X('Strengthen','قوِّ حفظك','Jabeessi','Xooji'))} · ${N(Object.keys(P().wk).length)}</b><small>${esc(X('Ayat you marked "not yet" or missed.','آيات احتجت فيها مساعدة.','Aayaalee gargaarsa barbaachise.','Aayadaha aad caawimaad u baahatay.'))}</small></span>${IC('caret-right flip')}</button>`:''}</div>`}
-function wireGames(){$$('#hzB [data-game]').forEach(b=>b.onclick=()=>startSheet(b.dataset.game,b.dataset.scope))}
+function wireGames(){$$('#hzB [data-game]').forEach(b=>b.onclick=()=>b.dataset.game==='quiz'?quizSheet():startSheet(b.dataset.game,b.dataset.scope))}
 function wire(){const B=$('hzB');
  $$('[data-tick]',B).forEach(b=>b.onclick=()=>tick(b.dataset.tick));
  $$('[data-open]',B).forEach(b=>b.onclick=()=>qOpen(b.dataset.open));
@@ -352,13 +352,13 @@ function listenSheet(gs,title){if(!gs.length)return;const pr=PREF();let st={rate
 const nar=s=>s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ـ/g,'').trim();
 function scopeGs(sc){const memAll=[];if(P()){memLoad();for(let g=0;g<TOT;g++)if(MEM[g])memAll.push(g)}
  const inJ=js=>{const all=[],mem=[];js.forEach(j=>{for(let g=JS[j-1];g<=juzEnd(j);g++){all.push(g);if(MEM&&MEM[g])mem.push(g)}});return mem.length>=8?mem:all};
- if(sc==='mem')return memAll;if(sc==='t3'||sc==='t5'){const b=block(sc==='t3'?3:5);return b?inJ(b.js):memAll}
+ if(sc==='mem')return memAll;if(sc[0]==='r'){const[,a,b]=sc.split(':').map(Number);return[...Array(b-a+1)].map((_,i)=>a+i)}if(sc==='t3'||sc==='t5'){const b=block(sc==='t3'?3:5);return b?inJ(b.js):memAll}
  if(sc==='wj')return inJ(P().wj||[]);
  if(sc==='wk')return Object.keys(P().wk||{}).map(k=>{const[s,a]=k.split(':').map(Number);return gOf(s,a)});
  if(/^j\d+$/.test(sc))return inJ([+sc.slice(1)]);
  if(/^s\d+$/.test(sc)){const su=+sc.slice(1),all=[],mem=[];for(let g=CUM[su];g<CUM[su+1];g++){all.push(g);if(MEM&&MEM[g])mem.push(g)}return mem.length>=4?mem:all}
  return memAll}
-function scopeTxt(sc){if(sc==='wj'){const w=P().wj||[];return X('To strengthen','للتقوية','Jabeessuuf','Xoojin')+' · '+jsTxt(w)}if(sc==='mem')return X('Everything I memorized','كل ما حفظته','Waan qabadhe hunda','Wax kasta oo aan xafiday');if(sc==='wk')return X('Ayat to strengthen','آيات للتقوية','Aayaalee jabeessuu','Aayado la xoojinayo');
+function scopeTxt(sc){if(sc[0]==='r'&&S.qz)return S.qz.tx||'';if(sc==='wj'){const w=P().wj||[];return X('To strengthen','للتقوية','Jabeessuuf','Xoojin')+' · '+jsTxt(w)}if(sc==='mem')return X('Everything I memorized','كل ما حفظته','Waan qabadhe hunda','Wax kasta oo aan xafiday');if(sc==='wk')return X('Ayat to strengthen','آيات للتقوية','Aayaalee jabeessuu','Aayado la xoojinayo');
  if(sc==='t3'||sc==='t5'){const b=block(sc==='t3'?3:5);return(sc==='t3'?X('Next test','الاختبار القادم','Qormaata itti aanu','Imtixaanka xiga'):X('Next exam','الامتحان القادم','Qormaata guddaa itti aanu','Imtixaanka weyn ee xiga'))+(b?' · '+jsTxt(b.js):'')}
  if(sc[0]==='j')return X('Juz ','الجزء ','Juz ','Juz ')+N(sc.slice(1));return X('Surah ','سورة ','Suuraa ','Suuradda ')+sN(+sc.slice(1))}
 function startSheet(game,sc){const has=P()&&memCount();if(P())memLoad();
@@ -382,6 +382,33 @@ function startSheet(game,sc){const has=P()&&memCount();if(P())memLoad();
   $('hzGo').onclick=()=>{closeSheet();play(game==='weak'?'mock':game,pick,cnt,game)}};
  paint()}
 
+/* Qur'an quiz: any surah, juz, hizb or ayah range, three levels, with or without tafsir, scored like a competition */
+const HZB='1:1 2:75 2:142 2:203 2:253 3:15 3:93 3:171 4:24 4:88 4:148 5:27 5:82 6:36 6:111 7:1 7:88 7:171 8:41 9:34 9:93 10:26 11:6 11:84 12:53 13:19 15:1 16:51 17:1 17:99 18:75 20:1 21:1 22:1 23:1 24:21 25:21 26:111 27:56 28:51 29:46 31:22 33:31 34:24 36:28 37:145 39:32 40:41 41:47 43:24 46:1 48:18 51:31 55:1 58:1 62:1 67:1 72:1 78:1 87:1'.split(' ').map(k=>{const[s,a]=k.split(':').map(Number);return CUM[s]+a-1});
+let LV='';const LVK={e:['surah','gap','next','gap'],m:['next','prev','gap','surah','carry'],h:['next','prev','gap','carry','carry']},LVX={e:1,m:1.5,h:2};
+const ptOf=p=>Math.round(p*(Q&&Q.opt?LVX[Q.opt.lv]:1));
+const TFJ={};async function tafJ(su){if(TFJ[su])return TFJ[su];const r=await fetch(ROOT+'data/tafsir/91/'+su+'.json');if(!r.ok)throw 0;return TFJ[su]=await r.json()}
+const tafTxt=(su,a)=>{const t=TFJ[su]&&TFJ[su][a];if(!t)return'';const d=document.createElement('div');d.innerHTML=String(t).replace(/<\/?(p|br|h\d)[^>]*>/g,' ');return d.textContent.replace(/\s+/g,' ').trim()};
+const tafBox=g=>{if(!Q||!Q.opt||!Q.opt.taf)return'';const[su,a]=ayOf(g),t=tafTxt(su,a);return t?`<details class="hz-tf"><summary>${esc(X("Tafsir as-Sa'di",'تفسير السعدي'))}</summary><p lang="ar" dir="rtl">${esc(t)}</p></details>`:''};
+async function quizSheet(){if(!(await meta()))return toast(X('Could not load. Check your internet.','تعذّر التحميل. تحقق من الإنترنت.'));if(P())memLoad();const has=P()&&memCount()>7;
+ const o=Object.assign({by:has?'mem':'all',su:1,j:30,h:60,s1:1,a1:1,s2:2,a2:5,lv:'e',taf:0,cnt:10},S.qz||{});if(o.by==='mem'&&!has)o.by='all';
+ const BY=[['all',X('Random, whole Qur\'an','عشوائي من القرآن كله','Qur\'aana hunda','Qur\'aanka oo dhan')],['su',X('Surah','سورة','Suuraa','Suurad')],['j',X('Juz','جزء','Juz','Juz')],['h',X('Hizb','حزب','Hizbii','Xisbi')],['r',X('My own ayat','آيات أحددها','Aayaalee koo','Aayado aan doorto')]].concat(has?[['mem',X('What I memorized','ما حفظته','Waan qabadhe','Waxaan xafiday')]]:[]);
+ const LVT={e:[X('Easy','سهل','Salphaa','Fudud'),X('Choose from 3 answers.','اختر من ٣ إجابات.','Deebii 3 keessaa filadhu.','Ka dooro 3 jawaabood.')],m:[X('Medium','متوسط','Giddu galeessa','Dhexe'),X('Next and previous ayat, and you recite some yourself.','الآية التالية والسابقة، وبعضها تكمله بصوتك.','Aayaa itti aanuu fi duraa, muraasa ofii qara\'i.','Aayadda xigta iyo tan ka horreysa, qaar adigaa akhrinaya.')],h:[X('Hard','صعب','Cimaa','Adag'),X('Similar ayat, only two words to start you, and no surah name.','آيات متشابهة، وبداية من كلمتين فقط، ودون اسم السورة.','Aayaalee wal fakkaatan, jechoota lama qofa.','Aayado isu eg, laba erey oo keliya.')]};
+ const num=(id,n,v,f)=>`<select id="${id}">${[...Array(n)].map((_,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${f?f(i+1):N(i+1)}</option>`).join('')}</select>`;
+ const lab=(t,h)=>`<label><span>${esc(t)}</span>${h}</label>`,suf=i=>N(i)+'. '+esc(L==='ar'?SU[i-1][1]:SU[i-1][0]);
+ const paint=()=>{const y=$('sh')?$('sh').scrollTop:0;o.a1=Math.min(o.a1,SU[o.s1-1][2]);o.a2=Math.min(o.a2,SU[o.s2-1][2]);
+  openSheet(`<div class="hz-sh"><div class="sht">${XB}<h3>${esc(X("Qur'an quiz",'مسابقة القرآن','Qormaata Qur\'aanaa','Tartanka Qur\'aanka'))}</h3></div>
+  <p class="hz-q">${esc(X('From where?','من أين؟','Eessaa?','Xagee?'))}</p><div class="hz-cs">${BY.map(([k,t])=>chip(o.by===k,`data-by="${k}"`,esc(t))).join('')}</div>
+  ${o.by==='su'?`<div class="hz-two">${lab(BY[1][1],num('qzS',114,o.su,suf))}</div>`:o.by==='j'?`<div class="hz-two">${lab(BY[2][1],num('qzJ',30,o.j))}</div>`:o.by==='h'?`<div class="hz-two">${lab(BY[3][1],num('qzH',60,o.h,i=>{const[s,a]=ayOf(HZB[i-1]);return N(i)+' · '+esc(sN(s))+' '+N(a)}))}</div>`:o.by==='r'?`<div class="hz-two">${lab(X('From surah','من سورة','Suuraa irraa','Laga bilaabo suurad'),num('qzS1',114,o.s1,suf))}${lab(X('Ayah','الآية','Aayaa','Aayad'),num('qzA1',SU[o.s1-1][2],o.a1))}${lab(X('To surah','إلى سورة','Hanga suuraa','Ilaa suurad'),num('qzS2',114,o.s2,suf))}${lab(X('Ayah','الآية','Aayaa','Aayad'),num('qzA2',SU[o.s2-1][2],o.a2))}</div>`:''}
+  <p class="hz-q">${esc(X('Level','المستوى','Sadarkaa','Heerka'))}</p><div class="hz-cs">${['e','m','h'].map(k=>chip(o.lv===k,`data-lv="${k}"`,esc(LVT[k][0]))).join('')}</div><p class="hz-hint">${esc(LVT[o.lv][1])}</p>
+  <p class="hz-q">${esc(X('Tafsir','التفسير','Tafsiira','Tafsiir'))}</p><div class="hz-cs">${chip(!o.taf,'data-tf="0"',esc(X('Without','بدون','Malee','La\'aan')))}${chip(!!o.taf,'data-tf="1"',esc(X('With tafsir','مع التفسير','Tafsiira waliin','Tafsiir leh')))}</div>${o.taf?`<p class="hz-hint">${esc(X("Adds questions from Tafsir as-Sa'di, and shows the tafsir after each answer. The tafsir is in Arabic.",'يضيف أسئلة من تفسير السعدي، ويعرض التفسير بعد كل جواب.'))}</p>`:''}
+  <p class="hz-q">${esc(X('How many questions?','كم سؤالًا؟','Gaaffii meeqa?','Imisa su\'aalood?'))}</p><div class="hz-cs">${[5,10,20].map(n=>chip(o.cnt===n,`data-cn="${n}"`,N(n))).join('')}</div>
+  <button class="hz-pr hz-save" id="qzGo">${IC('play','fill')}${esc(X('Start','ابدأ','Jalqabi','Bilow'))}</button></div>`);
+  const sh=$('sh');sh.scrollTop=y;const on=(q,f)=>$$(q,sh).forEach(b=>b.onclick=()=>{f(b.dataset);paint()});on('[data-by]',d=>o.by=d.by);on('[data-lv]',d=>o.lv=d.lv);on('[data-tf]',d=>o.taf=+d.tf);on('[data-cn]',d=>o.cnt=+d.cn);
+  [['qzS','su'],['qzJ','j'],['qzH','h'],['qzS1','s1'],['qzA1','a1'],['qzS2','s2'],['qzA2','a2']].forEach(([id,k])=>{const e=$(id);if(e)e.onchange=()=>{o[k]=+e.value;if(k==='s1'&&o.s2<o.s1){o.s2=o.s1;o.a2=SU[o.s1-1][2]}if(id[2]!=='S'||id.length>3)paint()}});
+  $('qzGo').onclick=()=>{let a=0,b=TOT-1,tx=BY.find(x=>x[0]===o.by)[1];if(o.by==='su'){a=CUM[o.su];b=CUM[o.su+1]-1;tx=sN(o.su)}else if(o.by==='j'){a=JS[o.j-1];b=juzEnd(o.j);tx+=' '+N(o.j)}else if(o.by==='h'){a=HZB[o.h-1];b=o.h<60?HZB[o.h]-1:TOT-1;tx+=' '+N(o.h)}else if(o.by==='r'){a=gOf(o.s1,o.a1);b=gOf(o.s2,o.a2);if(b<a)[a,b]=[b,a];tx=sN(suOf(a))+' '+N(ayOf(a)[1])+' - '+sN(suOf(b))+' '+N(ayOf(b)[1])}
+   o.tx=tx;S.qz=o;save();closeSheet();play('quiz',o.by==='mem'?'mem':'r:'+a+':'+b,o.cnt,'quiz',{lv:o.lv,taf:o.taf})}};
+ paint()}
+
 /* a round */
 let Q=null;
 const rnd=n=>Math.floor(Math.random()*n);
@@ -389,62 +416,65 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],
 const txt=g=>{const[su,a]=ayOf(g),d=RQ.c[su];return d?d.v[a-1][0].replace(/\u06DE\s*/g,'').trim():''};
 const words=g=>txt(g).split(' ');
 const cut=(ws,n)=>ws.length>n?ws.slice(0,n).join(' ')+' …':ws.join(' ');
-async function play(game,sc,cnt,label){if(!(await meta()))return toast(X('Could not load. Check your internet.','تعذّر التحميل. تحقق من الإنترنت.'));
- let pool=scopeGs(sc);if(!pool.length)pool=scopeGs('j30');
+async function play(game,sc,cnt,label,opt){if(!(await meta()))return toast(X('Could not load. Check your internet.','تعذّر التحميل. تحقق من الإنترنت.'));
+ let pool=scopeGs(sc);LV=opt?opt.lv:'';if(!pool.length)pool=scopeGs('j30');
  /* the ayat questions are about, and their surahs' text */
- const pickN=Math.min(pool.length,cnt*3);const cand=shuf(pool.slice()).slice(0,Math.max(pickN,cnt));
+ const pickN=Math.min(pool.length,opt?cnt*2:cnt*3);let cand=shuf(pool.slice()).slice(0,Math.max(pickN,cnt));
  const sus=[...new Set([...cand,...cand.map(g=>g+1)].filter(g=>g<TOT).map(suOf))];
- $('hzQT').textContent=label==='weak'?X('Strengthen','قوِّ حفظك','Jabeessi','Xooji'):game==='mock'?X('Teacher test practice','تدريب على اختبار المعلّم','Shaakala qormaata barsiisaa','Tababarka imtixaanka macallinka'):GAMES.find(x=>x[0]===game)[2];
+ $('hzQT').textContent=opt?X("Qur'an quiz",'مسابقة القرآن','Qormaata Qur\'aanaa','Tartanka Qur\'aanka'):label==='weak'?X('Strengthen','قوِّ حفظك','Jabeessi','Xooji'):game==='mock'?X('Teacher test practice','تدريب على اختبار المعلّم','Shaakala qormaata barsiisaa','Tababarka imtixaanka macallinka'):GAMES.find(x=>x[0]===game)[2];
  $('hzQ').innerHTML=`<div class="hz-ld"><span class="hz-eq"><i></i><i></i><i></i></span></div>`;go('hzq');
- try{await Promise.all(sus.map(s=>qJ(s)))}catch(e){$('hzQ').innerHTML=`<p class="hz-empty">${esc(X('Could not load the ayat. Check your internet and try again.','تعذّر تحميل الآيات. تحقق من الإنترنت ثم أعد المحاولة.'))}</p>`;return}
+ try{await Promise.all(sus.map(s=>qJ(s)));if(opt&&opt.taf)await Promise.all([...new Set(cand.map(suOf))].map(tafJ))}catch(e){$('hzQ').innerHTML=`<p class="hz-empty">${esc(X('Could not load the ayat. Check your internet and try again.','تعذّر تحميل الآيات. تحقق من الإنترنت ثم أعد المحاولة.'))}</p>`;return}
  const poolSet=new Set(pool),qs=[];const used=new Set();
- const kinds=game==='mock'?['carry']:[game];
- for(const g of cand){if(qs.length>=cnt)break;if(used.has(g))continue;const k=kinds[rnd(kinds.length)];const q=makeQ(k,g,pool,poolSet);if(q){qs.push(q);used.add(g)}}
+ const kinds=opt?LVK[opt.lv].concat(opt.taf?['taf','taf']:[]):game==='mock'?['carry']:[game];if(opt&&cand.length<cnt){/* a short part: ask about the same ayah in different ways */const c0=cand.slice();while(cand.length<cnt*3&&c0.length)cand=cand.concat(c0)}
+ for(const g of cand){if(qs.length>=cnt)break;if(!opt){if(used.has(g))continue;const k=kinds[rnd(kinds.length)];const q=makeQ(k,g,pool,poolSet);if(q){qs.push(q);used.add(g)}continue}for(const k of shuf([...new Set(kinds)]).sort((a,b)=>(qs.filter(x=>x.k===a).length/kinds.filter(x=>x===a).length)-(qs.filter(x=>x.k===b).length/kinds.filter(x=>x===b).length))){if(used.has(g+k)||(qs.length&&qs[qs.length-1].g===g&&pool.length>1))continue;const q=makeQ(k,g,pool,poolSet);if(q){qs.push(q);used.add(g+k);break}}}
  if(!qs.length){$('hzQ').innerHTML=`<p class="hz-empty">${esc(X('Not enough ayat here for this game. Try a bigger part.','لا توجد آيات كافية هنا لهذه اللعبة. جرّب مقطعًا أكبر.'))}</p>`;return}
- Q={game,sc,qs,i:0,pts:0,right:0,label,wk:[]};show()}
+ Q={game,sc,qs,i:0,pts:0,right:0,label,wk:[],opt,st:0};show()}
 function makeQ(k,g,pool,poolSet){const[su,a]=ayOf(g),ws=words(g);if(!ws[0])return null;
- if(k==='carry'){const n=Math.max(2,Math.min(5,Math.ceil(ws.length/3)));if(ws.length<3&&!(a<SU[su-1][2]))return null;return{k,g,show:Math.min(n,ws.length-(ws.length>2?1:0))}}
- if(k==='next'){if(a>=SU[su-1][2])return null;const nx=g+1,ok=nar(words(nx).slice(0,6).join(' '));
+ if(k==='carry'){const n=LV==='h'?2:Math.max(2,Math.min(5,Math.ceil(ws.length/3)));if(ws.length<3&&!(a<SU[su-1][2]))return null;return{k,g,show:Math.min(n,ws.length-(ws.length>2?1:0))}}
+ if(k==='next'||k==='prev'){if(k==='next'?a>=SU[su-1][2]:a<2)return null;const nx=k==='next'?g+1:g-1,ok=nar(words(nx).slice(0,6).join(' '));
   const others=pool.filter(x=>x!==nx&&x!==g&&RQ.c[suOf(x)]&&nar(words(x).slice(0,6).join(' '))!==ok);if(others.length<2)return null;
   const fw=nar(words(nx)[0]);const sim=shuf(others.filter(x=>nar(words(x)[0])===fw)),rest=shuf(others.filter(x=>nar(words(x)[0])!==fw));
-  const ds=[];[...sim,...rest].forEach(x=>{if(ds.length<2&&!ds.some(y=>nar(words(y).slice(0,6).join(' '))===nar(words(x).slice(0,6).join(' '))))ds.push(x)});if(ds.length<2)return null;
+  const near=shuf(others.filter(x=>suOf(x)===su&&Math.abs(x-g)<12));const ds=[];(LV==='e'?rest:LV==='h'?[...sim,...near,...rest]:[...sim,...rest]).forEach(x=>{if(ds.length<(LV==='h'?3:2)&&!ds.some(y=>nar(words(y).slice(0,6).join(' '))===nar(words(x).slice(0,6).join(' '))))ds.push(x)});if(ds.length<2)return null;
   return{k,g,ans:nx,opts:shuf([nx,...ds])}}
  if(k==='surah'){if(ws.length<3)return null;const t=nar(txt(g));for(const s in RQ.c){const d=RQ.c[s];if(+s!==su&&d.v.some(v=>nar(v[0])===t))return null}
-  const inPool=[...new Set(pool.map(suOf))].filter(s=>s!==su);let ds=shuf(inPool).slice(0,3);
-  for(let d=1;ds.length<3&&d<114;d++){[su-d,su+d].forEach(s=>{if(s>=1&&s<=114&&s!==su&&!ds.includes(s)&&ds.length<3)ds.push(s)})}
+  const inPool=[...new Set(pool.map(suOf))].filter(s=>s!==su);let ds=shuf(inPool).slice(0,LV==='e'?2:3);
+  for(let d=1;ds.length<(LV==='e'?2:3)&&d<114;d++){[su-d,su+d].forEach(s=>{if(s>=1&&s<=114&&s!==su&&!ds.includes(s)&&ds.length<(LV==='e'?2:3))ds.push(s)})}
   return{k,g,ans:su,opts:shuf([su,...ds])}}
+ if(k==='taf'){const t=tafTxt(su,a);if(!t)return null;const body=t.replace(/\{[^}]*\}/g,' … ').replace(/\[[^\]]*\]/g,' ').replace(/(\s*…\s*[،.:]*)+/g,' … ').replace(/\s+/g,' ').trim();if(body.replace(/…/g,'').length<70)return null;
+  const o1=pool.filter(x=>x!==g&&RQ.c[suOf(x)]&&nar(txt(x))!==nar(txt(g))),nr=shuf(o1.filter(x=>suOf(x)===su&&(LV==='h'?Math.abs(x-g)<15:Math.abs(x-g)>3))),ds=nr.concat(shuf(o1.filter(x=>suOf(x)!==su))).slice(0,LV==='e'?2:3);if(ds.length<2)return null;
+  return{k,g,ans:g,tf:body.length>260?body.slice(0,body.lastIndexOf(' ',260))+' …':body,opts:shuf([g,...ds])}}
  if(k==='gap'){if(ws.length<4)return null;const idx=[...ws.keys()].filter(i=>i>0&&nar(ws[i]).length>=3);if(!idx.length)return null;const i=idx[rnd(idx.length)],w=ws[i],nw=nar(w);
-  const bag=[];const add=x=>{words(x).forEach(v=>{const nv=nar(v);if(nv!==nw&&nv.length>=3&&!bag.some(b=>nar(b)===nv))bag.push(v)})};add(g);for(const x of shuf(pool.filter(x=>suOf(x)===su)).slice(0,12))add(x);
+  const bag=[];const add=x=>{words(x).forEach(v=>{const nv=nar(v);if(nv!==nw&&nv.length>=3&&!bag.some(b=>nar(b)===nv))bag.push(v)})};if(LV!=='e')add(g);for(const x of shuf(pool.filter(x=>suOf(x)===su)).slice(0,12))add(x);
   if(bag.length<3)for(const x of shuf(pool.slice()).slice(0,20))add(x);if(bag.length<3)return null;
-  bag.sort((p,q)=>Math.abs(nar(p).length-nw.length)-Math.abs(nar(q).length-nw.length));const ds=shuf(bag.slice(0,6)).slice(0,3);
+  if(LV==='e')shuf(bag);else bag.sort((p,q)=>Math.abs(nar(p).length-nw.length)-Math.abs(nar(q).length-nw.length));const ds=shuf(bag.slice(0,LV==='h'?3:6)).slice(0,LV==='e'?2:3);
   return{k,g,i,ans:w,opts:shuf([w,...ds])}}
  return null}
 const refTxt=g=>{const[su,a]=ayOf(g);return sN(su)+' · '+X('Ayah ','الآية ','Aayaa ','Aayadda ')+N(a)};
 const wordsHtml=(g,from,to)=>{const ws=words(g),[su,a]=ayOf(g);return ws.map((w,i)=>i>=from&&i<(to==null?ws.length:to)?`<span class="hz-w" data-w="${su}:${a}:${i+1}">${w}</span>`:'').filter(Boolean).join(' ')};
-function show(){const q=Q.qs[Q.i],B=$('hzQ');$('hzQB').style.width=(Q.i/Q.qs.length*100)+'%';$('hzQP').innerHTML=`${STAR(12,'#b8955a')} ${N(Q.pts)}`;
+function show(){const q=Q.qs[Q.i],B=$('hzQ');scrollTo(0,0);$('hzQB').style.width=(Q.i/Q.qs.length*100)+'%';$('hzQP').innerHTML=`${STAR(12,'#b8955a')} ${N(Q.pts)}`;
  const cnt=`<span class="hz-qn">${N(Q.i+1)}<i> / </i>${N(Q.qs.length)}</span>`;
  if(q.k==='carry'){const[su,a]=ayOf(q.g),nx=a<SU[su-1][2]?q.g+1:null;q.h=0;
   const paint=(rev)=>{B.innerHTML=`<div class="hz-qc">${cnt}<span class="ey">${esc(X('Carry on from here','أكمل من هنا','Asii itti fufi','Halkan ka sii wad'))}</span>
    <p class="hz-ar" lang="ar" dir="rtl">${wordsHtml(q.g,0,q.show+q.h)}${rev?' '+wordsHtml(q.g,q.show+q.h):'<span class="hz-dots"> …</span>'}</p>
    ${rev&&nx?`<p class="hz-ar nx" lang="ar" dir="rtl">${wordsHtml(nx,0)}</p>`:''}
-   <small class="hz-ref">${esc(rev?refTxt(q.g)+(nx?' → '+N(a+1):''):sN(su))}</small>${rev?ayCtl([q.g].concat(nx?[nx]:[])):''}</div>
+   <small class="hz-ref">${esc(rev?refTxt(q.g)+(nx?' → '+N(a+1):''):sN(su))}</small>${rev?ayCtl([q.g].concat(nx?[nx]:[]))+tafBox(q.g):''}</div>
    ${rev?`<p class="hz-ask">${esc(X('How did it go?','كيف كان؟','Akkam ture?','Sidee ahayd?'))}</p><div class="hz-grade"><button data-gr="2" class="ok">${IC('check-circle','fill')}${esc(X('I had it','حفظتها','Qabadheera','Waan hayay'))}</button><button data-gr="1">${IC('lightbulb')}${esc(X('With a hint','مع تلميح','Gargaarsaan','Caawimaad la')) }</button><button data-gr="0" class="lt">${IC('arrow-counter-clockwise')}${esc(X('Not yet','ليس بعد','Ammallee miti','Weli maya'))}</button></div>`
    :`<div class="hz-qa"><button class="hz-hb" id="hzHint">${IC('eye')}${esc(X('Hint','تلميح','Gargaarsa','Tilmaan'))}</button><button class="hz-pr" id="hzRev">${esc(X('Show the answer','اعرض الجواب','Deebii agarsiisi','Tus jawaabta'))}</button></div>`}`;
    if(!rev){$('hzHint').onclick=()=>{if(q.show+q.h<words(q.g).length){q.h++;paint(false);vib(5)}else paint(true)};$('hzRev').onclick=()=>paint(true)}
    else $$('[data-gr]',B).forEach(b=>b.onclick=()=>{let gr=+b.dataset.gr;if(gr===2&&q.h)gr=1;answer(gr===2?10:gr===1?5:0,gr===2,q.g)});wireAy(B)};
   paint(false);return}
- const prompt=q.k==='next'?(()=>{const ws=words(q.g);return ws.length>22?`<span class="hz-dots">… </span>`+wordsHtml(q.g,ws.length-16):wordsHtml(q.g,0)})():q.k==='surah'?wordsHtml(q.g,0):words(q.g).map((w,i)=>i===q.i?`<span class="hz-gap">${'&nbsp;'.repeat(6)}</span>`:`<span class="hz-w" data-w="${ayOf(q.g).join(':')}:${i+1}">${w}</span>`).join(' ');
- const ey={next:X('Which ayah comes next?','ما الآية التالية؟','Aayaan itti aanu kam?','Aayaddee xigta?'),surah:X('Which surah is this ayah from?','من أي سورة هذه الآية؟','Aayaan kun suuraa kam irraa?','Aayaddan suuraddee ka timid?'),gap:X('Which word is missing?','ما الكلمة الناقصة؟','Jechi dhabame kami?','Erayga maqan waa kee?')}[q.k];
- const oTxt=o=>q.k==='next'?`<span lang="ar" dir="rtl" class="o-ar">${esc(cut(words(o),7))}</span>`:q.k==='surah'?`<span class="o-su"><b>${esc(SU[o-1][0])}</b><i lang="ar">${SU[o-1][1]}</i></span>`:`<span lang="ar" dir="rtl" class="o-ar w1">${esc(o)}</span>`;
- B.innerHTML=`<div class="hz-qc">${cnt}<span class="ey">${esc(ey)}</span><p class="hz-ar ${q.k==='gap'?'gp':''}" lang="ar" dir="rtl">${prompt}</p>${q.k==='surah'?'':`<small class="hz-ref">${esc(q.k==='next'?refTxt(q.g):sN(ayOf(q.g)[0]))}</small>`}</div>
-  <div class="hz-opts ${q.k}">${q.opts.map((o,i)=>`<button data-o="${i}">${oTxt(o)}</button>`).join('')}</div><div id="hzAft"></div>`;
+ const prompt=q.k==='next'?(()=>{const ws=words(q.g);return ws.length>22?`<span class="hz-dots">… </span>`+wordsHtml(q.g,ws.length-16):wordsHtml(q.g,0)})():q.k==='prev'?wordsHtml(q.g,0):q.k==='taf'?'':q.k==='surah'?wordsHtml(q.g,0):words(q.g).map((w,i)=>i===q.i?`<span class="hz-gap">${'&nbsp;'.repeat(6)}</span>`:`<span class="hz-w" data-w="${ayOf(q.g).join(':')}:${i+1}">${w}</span>`).join(' ');
+ const ey={prev:X('Which ayah comes just before?','ما الآية التي قبلها؟','Aayaan isa dura jiru kam?','Aayaddee ka horreysa?'),taf:X('Which ayah is this the tafsir of?','أي آية هذا تفسيرها؟','Kun tafsiira aayaa kamii ti?','Tafsiirkani waa aayaddee?'),next:X('Which ayah comes next?','ما الآية التالية؟','Aayaan itti aanu kam?','Aayaddee xigta?'),surah:X('Which surah is this ayah from?','من أي سورة هذه الآية؟','Aayaan kun suuraa kam irraa?','Aayaddan suuraddee ka timid?'),gap:X('Which word is missing?','ما الكلمة الناقصة؟','Jechi dhabame kami?','Erayga maqan waa kee?')}[q.k];
+ const oTxt=o=>['next','prev','taf'].includes(q.k)?`<span lang="ar" dir="rtl" class="o-ar">${esc(cut(words(o),q.k==='taf'?9:7))}</span>`:q.k==='surah'?`<span class="o-su"><b>${esc(SU[o-1][0])}</b><i lang="ar">${SU[o-1][1]}</i></span>`:`<span lang="ar" dir="rtl" class="o-ar w1">${esc(o)}</span>`;
+ B.innerHTML=`<div class="hz-qc">${cnt}<span class="ey">${esc(ey)}</span>${q.k==='taf'?`<p class="hz-tq" lang="ar" dir="rtl">${esc(q.tf)}</p><small class="hz-ref">${esc(X("Tafsir as-Sa'di",'تفسير السعدي'))}</small>`:`<p class="hz-ar ${q.k==='gap'?'gp':''}" lang="ar" dir="rtl">${prompt}</p>${q.k==='surah'||(Q.opt&&LV==='h')?'':`<small class="hz-ref">${esc(q.k==='next'||q.k==='prev'?refTxt(q.g):sN(ayOf(q.g)[0]))}</small>`}`}</div>
+  <div class="hz-opts ${q.k==='prev'||q.k==='taf'?'next':q.k}">${q.opts.map((o,i)=>`<button data-o="${i}">${oTxt(o)}</button>`).join('')}</div><div id="hzAft"></div>`;
  wireAy(B);
  $$('[data-o]',B).forEach(b=>b.onclick=()=>{if(q.done)return;q.done=1;const o=q.opts[+b.dataset.o],ok=o===q.ans;
   $$('[data-o]',B).forEach(x=>{const v=q.opts[+x.dataset.o];x.disabled=true;if(v===q.ans)x.classList.add('ri');else if(x===b)x.classList.add('no')});
   if(q.k==='gap'){const gp=B.querySelector('.hz-gap');if(gp){gp.outerHTML=`<span class="hz-w fill" data-w="${ayOf(q.g).join(':')}:${q.i+1}">${q.ans}</span>`;wireAy(B)}}
-  const show2=q.k==='next'?[q.g,q.ans]:[q.g];
-  $('hzAft').innerHTML=`<div class="hz-fb ${ok?'ok':''}">${ok?`${IC('check-circle','fill')}<b>${esc(pick(OKW))}</b><em>+10</em>`:`${IC('info')}<b>${esc(X('Here is the right one. Read it once more.','هذه هي الصحيحة. اقرأها مرة أخرى.','Kan sirrii kana. Irra deebi\'ii dubbisi.','Tan saxda ah waa tan. Mar kale akhri.'))}</b>`}</div>
-   ${q.k==='next'?`<p class="hz-ar nx sm" lang="ar" dir="rtl">${wordsHtml(q.ans,0)}</p>`:''}${q.k==='surah'?`<small class="hz-ref c">${esc(refTxt(q.g))}</small>`:''}${ayCtl(show2)}<button class="hz-pr hz-nxt" id="hzNx">${esc(Q.i+1<Q.qs.length?X('Next','التالي','Itti aanu','Xiga'):X('See my result','اعرض نتيجتي','Bu\'aa koo ilaali','Arag natiijadayda'))}${IC('arrow-right flip')}</button>`;
+  const show2=q.k==='next'?[q.g,q.ans]:q.k==='prev'?[q.ans,q.g]:[q.g];const bon=ok&&Q.opt&&(Q.st+1)%3===0?5:0;
+  $('hzAft').innerHTML=`<div class="hz-fb ${ok?'ok':''}">${ok?`${IC('check-circle','fill')}<b>${esc(pick(OKW))}</b><em>+${N(ptOf(10)+bon)}${bon?` · ${esc(X((Q.st+1)+' in a row',N(Q.st+1)+' متتالية',(Q.st+1)+' walitti aansee',(Q.st+1)+' isku xigta'))}`:''}</em>`:`${IC('info')}<b>${esc(X('Here is the right one. Read it once more.','هذه هي الصحيحة. اقرأها مرة أخرى.','Kan sirrii kana. Irra deebi\'ii dubbisi.','Tan saxda ah waa tan. Mar kale akhri.'))}</b>`}</div>
+   ${q.k!=='surah'&&q.k!=='gap'?`<p class="hz-ar nx sm" lang="ar" dir="rtl">${wordsHtml(q.ans,0)}</p>`:''}${q.k==='surah'||q.k==='taf'||(Q.opt&&LV==='h')?`<small class="hz-ref c">${esc(refTxt(q.g))}</small>`:''}${ayCtl(show2)}${tafBox(q.g)}<button class="hz-pr hz-nxt" id="hzNx">${esc(Q.i+1<Q.qs.length?X('Next','التالي','Itti aanu','Xiga'):X('See my result','اعرض نتيجتي','Bu\'aa koo ilaali','Arag natiijadayda'))}${IC('arrow-right flip')}</button>`;
   wireAy($('hzAft'));vib(ok?[10,30,14]:8);
   $('hzNx').onclick=()=>answer(ok?10:0,ok,q.g,true)})}
 const OKW=[X('Yes, that is it','نعم، أحسنت','Eeyyee, sirrii','Haa, waa sax'),X('Well done','أحسنت','Baay\'ee gaarii','Si fiican'),X('Barak Allahu feek','بارك الله فيك','Barakallaahu fiik','Baarakallaahu fiik'),X('Right','صحيح','Sirrii','Sax')];
@@ -469,7 +499,7 @@ function wbPaint(open){const box=document.querySelector('#hzQ .hz-wb:not(:empty)
  $$('[data-wr]',el).forEach(b=>b.onclick=()=>{setPref({rate:+b.dataset.wr});FQW.word(WB.su,WB.a,WB.i)});
  $$('[data-wn]',el).forEach(b=>b.onclick=()=>{setPref({wrep:+b.dataset.wn});FQW.word(WB.su,WB.a,WB.i)});
  el.querySelector('[data-wx]').onclick=()=>{FQW.stop();el.hidden=true;$$('.hz-w.pk').forEach(x=>x.classList.remove('pk'))}}
-function answer(pts,ok,g,quiet){FQW.stop();WB=null;Q.pts+=pts;if(ok)Q.right++;const k=keyOf(g),wk=P()?(P().wk=P().wk||{}):null;
+function answer(pts,ok,g,quiet){FQW.stop();WB=null;Q.pts+=ptOf(pts);if(ok){Q.right++;Q.st++;if(Q.opt&&Q.st%3===0)Q.pts+=5}else Q.st=0;const k=keyOf(g),wk=P()?(P().wk=P().wk||{}):null;
  if(wk){if(!ok&&!pts){wk[k]={n:((wk[k]||{}).n||0)+1,d:DK()};Q.wk.push(g)}else if(ok&&wk[k]){wk[k].ok=(wk[k].ok||0)+1;if(wk[k].ok>=2)delete wk[k]}}
  if(!ok&&pts)Q.wk.push(g);
  if(!quiet)vib(ok?[10,30,14]:8);Q.i++;if(Q.i<Q.qs.length)show();else finish()}
@@ -477,15 +507,16 @@ function finish(){const n=Q.qs.length,pc=Math.round(Q.right/n*100),dk=DK();if(P(
  let got=false;if(n>=5)got=star('hzq-'+(Q.label||Q.game)+'-'+dk,X('Practice round','جولة تدريب','Marsaa shaakalaa','Wareeg tababar'));
  let min=false;if(n>=5)try{const o=JSON.parse(localStorage.getItem('fastaqim.play')||'{}');o.xd=o.xd||{};if((o.xd[dk]||0)<900){o.bank=(o.bank||0)+60;o.xd[dk]=(o.xd[dk]||0)+60;localStorage.setItem('fastaqim.play',JSON.stringify(o));min=true}}catch(e){}
  save();$('hzQB').style.width='100%';$('hzQP').innerHTML=`${STAR(12,'#b8955a')} ${N(Q.pts)}`;
+ let best=0;if(Q.opt){const b=S.qzb=S.qzb||{},k=Q.sc+Q.opt.lv+(Q.opt.taf?'t':'');best=pc>(b[k]||0)&&b[k]!=null?1:0;if(pc>=(b[k]||0))b[k]=pc;const ks=Object.keys(b);if(ks.length>60)delete b[ks[0]];save()}
  const wk=segs(Q.wk);const head=pc>=90?X('Excellent. Allahumma barik.','ممتاز، اللهم بارك.','Baay\'ee gaarii. Allaahumma baarik.','Aad u fiican. Allaahumma baarik.'):pc>=60?X('Good work. Keep going.','عمل طيّب، واصل.','Hojii gaarii. Itti fufi.','Shaqo wanaagsan. Sii wad.'):X('Every round makes it firmer.','كل جولة تثبّت حفظك.','Marsaan hundi ni jabeessa.','Wareeg kasta wuu adkeeyaa.');
  const C=2*Math.PI*52;
  $('hzQ').innerHTML=`<div class="hz-end"><div class="hz-burst" aria-hidden="true">${RM?'':[...Array(18)].map((_,i)=>{const a=i/18*Math.PI*2,r=100+(i%3)*22;return `<i style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--d:${(i%6)*.05+.15}s;--c:${i%3?'#b8955a':'#2e6b32'}"></i>`}).join('')}</div>
   <div class="hz-big"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="b"/><circle cx="60" cy="60" r="52" class="f" style="stroke-dasharray:${C};stroke-dashoffset:${C};--to:${C*(1-pc/100)}"/></svg><b id="hzPc">${N(0)}%</b><small>${N(Q.right)}<i> / </i>${N(n)}</small></div>
-  <h2>${esc(head)}</h2><div class="hz-gets"><span>${STAR(14,'#b8955a')} +${N(Q.pts)} ${esc(X('points','نقطة','qabxii','dhibcood'))}</span>${got?`<span>+1 ★</span>`:''}${min?`<span>${IC('game-controller')} +1 ${esc(X('min game time','دقيقة لعب','daqiiqaa taphaa','daqiiqad ciyaar'))}</span>`:''}</div>
+  <h2>${esc(head)}</h2><div class="hz-gets"><span>${STAR(14,'#b8955a')} +${N(Q.pts)} ${esc(X('points','نقطة','qabxii','dhibcood'))}</span>${Q.opt?`<span>${IC('trophy')} ${esc(pc>=90?X('Excellent','ممتاز','Baay\'ee gaarii','Aad u fiican'):pc>=80?X('Very good','جيد جدًا','Gaarii dha','Si fiican'):pc>=65?X('Good','جيد','Gaarii','Fiican'):X('Keep practising','واصل التدريب','Shaakala itti fufi','Sii wad tababarka'))}</span>`:''}${best?`<span>${esc(X('Your new best','أفضل نتيجة لك','Bu\'aa kee isa olaanaa','Natiijadaada ugu fiican'))}</span>`:''}${got?`<span>+1 ★</span>`:''}${min?`<span>${IC('game-controller')} +1 ${esc(X('min game time','دقيقة لعب','daqiiqaa taphaa','daqiiqad ciyaar'))}</span>`:''}</div>
   ${wk.length?`<div class="hz-wk"><b>${esc(X('Read these again','اقرأ هذه مرة أخرى','Kana irra deebi\'ii dubbisi','Kuwan mar kale akhri'))}</b>${wk.slice(0,8).map(x=>`<button data-open="${x.su}:${x.a}">${esc(segTxt(x))}${IC('caret-right flip')}</button>`).join('')}</div>`:''}
   <div class="hz-qa"><button class="hz-hb" id="hzAg">${IC('arrow-clockwise')}${esc(X('Again','مرة أخرى','Irra deebi\'i','Mar kale'))}</button><button class="hz-pr" id="hzDn">${esc(X('Done','تم','Xumurame','Waa dhammaatay'))}</button></div></div>`;
  $$('#hzQ [data-open]').forEach(b=>b.onclick=()=>qOpen(b.dataset.open));
- $('hzAg').onclick=()=>play(Q.game,Q.sc,n,Q.label);$('hzDn').onclick=()=>{hist=[];go('hifz',false)};
+ $('hzAg').onclick=()=>play(Q.game,Q.sc,n,Q.label,Q.opt);$('hzDn').onclick=()=>{hist=[];go('hifz',false)};
  vib([14,40,14,40,22]);
  const el=$('hzPc'),t0=performance.now(),dur=RM?0:900;const f=t=>{const k=dur?Math.min(1,(t-t0)/dur):1;el.textContent=N(Math.round(pc*(1-Math.pow(1-k,3))))+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
  requestAnimationFrame(()=>{const c=document.querySelector('.hz-big .f');if(c)c.style.strokeDashoffset=c.style.getPropertyValue('--to')})}
