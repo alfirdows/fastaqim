@@ -90,7 +90,7 @@ html.dark .rcp,html.dark .qh .act .rc{color:#8cc39a}
 html.dark .rcb{box-shadow:0 10px 30px rgba(0,0,0,.4)}
 html.dark .rw.x,html.dark .rcl .w,html.dark .rc-hide .ra.rc-in .rw.x:not(.dn),html.dark .rc-hide .ra.rc-in .rw.om:not(.dn){background:#3a3222;color:var(--ink)}
 html.dark .rw.om{background:repeating-linear-gradient(90deg,#3a3222 0 6px,transparent 6px 10px)}
-html.dark .rw.ad::before{background:#3a3222;color:#e2c48d}
+html.dark .rw.ad::before{background:#e2c48d;box-shadow:0 0 0 2px #1b1a17}
 html.dark .rcb .tx small em{color:#e2c48d}
 html.dark .rcs .inf{color:var(--ink)}
 html.dark .rcs .err{background:#3a2a22}
