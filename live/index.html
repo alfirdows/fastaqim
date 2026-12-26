@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>Fastaqim · Being built</title>
+<link rel="stylesheet" href="board.css">
 <style>
 :root{--bg:#fbf9f4;--card:#fff;--ink:#24231f;--sub:#6e6b63;--line:#ece6da;--acc:#2e6b32;--accT:#e8f1e9;--gold:#86672e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -105,6 +106,7 @@ h1{font-size:20px!important;margin:2px 0 8px!important}.tabs{margin-bottom:10px!
 <h1>Watch it being built</h1>
 <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="now" type="button">Live</button><button role="tab" aria-selected="false" data-t="lay" type="button">Layers</button><button role="tab" aria-selected="false" data-t="try" type="button">Try it</button></div>
 <section id="t-now">
+<div id="board"></div>
 <div class="easel" id="easel"><div class="eh"><b id="et">Making: Day line</b><span id="es"></span></div><div id="eprev"></div><pre id="ecode"></pre><small class="fine">Replays the real saved file after the fact, so it runs a little behind the real work. It is not live.</small></div>
 <div class="wall" id="wall"><div class="wt" id="wt"></div></div>
 <div class="sheet" id="sheet" hidden><div><header><b id="sh-t"></b><button id="sh-x" type="button" aria-label="Close">✕</button></header><img id="sh-i" alt=""></div></div>
@@ -182,7 +184,7 @@ const TD=['Fajr prayed','Morning adhkar','Read one page','Drink water'];
 const mini={tasbih:()=>`<div class="in"><h4>Tasbih</h4><small>Tap to count</small><div class="cord" id="cord"></div><div class="cnt"><span id="tc">0</span> / 33<small>SubhanAllah</small></div></div><i>Tasbih (working)</i>`,todoM:()=>`<div class="in"><h4>My day</h4><small id="tdn">0 of 4 done</small><div class="tbar"><i id="tdb"></i></div>${TD.map((t,i)=>`<div class="td" data-i="${i}"><u></u><span>${t}</span></div>`).join('')}</div><i>To-do (working)</i>`};
 $('wt').innerHTML=PC.map(c=>c[3]?`<button class="pc mini" type="button" data-k="${c[0]}">${mini[c[0]]()}</button>`:`<button class="pc" type="button" data-k="${c[0]}"><img src="wall/${c[0]}.jpg" alt="${c[1]} screen" loading="lazy"><i>${c[1]}</i></button>`).join('')+'<div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#fff" stroke="#24231f" stroke-width="1.6" stroke-linejoin="round"/></svg></div>';
 const cards=[...document.querySelectorAll('.pc')];
-function light(txt){cards.forEach(c=>c.classList.remove('lit'));if(!txt)return;const m=PC.find(c=>c[2].test(txt));if(m){const el=document.querySelector('.pc[data-k="'+m[0]+'"]');el&&el.classList.add('lit')}}
+let light=function(txt){cards.forEach(c=>c.classList.remove('lit'));if(!txt)return;const m=PC.find(c=>c[2].test(txt));if(m){const el=document.querySelector('.pc[data-k="'+m[0]+'"]');el&&el.classList.add('lit')}};
 const _paint=paint;paint=function(){_paint();const t=document.querySelector('#fl .fl.top b');const q=$('fwhen').textContent.startsWith('Quiet');light(t&&!q?t.textContent:'')};
 function openCard(k){const c=PC.find(x=>x[0]===k);$('sh-t').textContent=c[1];$('sh-i').src='wall/'+k+'.jpg';$('sheet').hidden=false}
 const BD=[];let tc=0,sh=0;const SP=52;
@@ -221,6 +223,7 @@ if(!RM){const w=$('wall');let touch=0,dir=1,acc=0;
  play();
 })();
 $('tg').onclick=()=>{const m=$('more');m.hidden=!m.hidden;$('tg').textContent=m.hidden?'Show the written lines':'Hide the written lines'};
+const _l2=light;light=function(t){_l2(t);window.fqBoardLight&&fqBoardLight(t)};
 const TABS=['now','lay','try'];
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='lay')pull()});
 const L=[
@@ -241,4 +244,4 @@ function tr(){const p=$('pre').style;p.setProperty('--ac',ac);p.setProperty('--f
  $('sws').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===ac))}
 $('sws').onclick=e=>{const b=e.target.closest('button');if(b){ac=b.dataset.c;tr();if(navigator.vibrate)navigator.vibrate(8)}};
 ['fs','rd','tx'].forEach(i=>$(i).oninput=tr);tr();
-</script></body></html>
+</script><script src="board.js"></script></body></html>
