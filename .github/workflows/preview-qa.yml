@@ -48,7 +48,7 @@ jobs:
           echo "== Family profiles and reminder card"; node .github/qa/fam.js qa-fam
           echo "== Adhkar reader"; node .github/qa/adhkar.js qa-adhkar; LANGQ="?lang=ar" node .github/qa/adhkar.js qa-adhkar-ar
           echo "== Shake to report"; node .github/qa/shake.js qa-shake
-          echo "== Qibla (declination fix) and circle/underline marking"; node .github/qa/qibla.js qa-qibla; node .github/qa/mark.js qa-mark
+          echo "== Qibla (declination fix) and circle/underline marking"; node .github/qa/qibla.js qa-qibla; node .github/qa/mark.js qa-mark; node .github/qa/pushfix.js qa-pushfix
           echo "== Adhkar reader, 1 Dec additions"; node .github/qa/adhkar2.js qa-adhkar2; LANGQ="?lang=ar" node .github/qa/adhkar2.js qa-adhkar2-ar; STANDALONE=1 node .github/qa/adhkar2.js qa-adhkar2-home
           echo "== Ramadan countdown + Blessed months (preview)"; node .github/qa/months.js qa-months
           echo "== Ramadan countdown + Blessed months (main page)"; MBASE=/ node .github/qa/months.js qa-months-main
