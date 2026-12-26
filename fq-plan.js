@@ -121,12 +121,19 @@ function card(){const st=state(),m=M(),k=today();let msg='';
  return `<section class="pl-c" id="plC"><div class="pl-h"><span class="pl-ic">${IC('signpost',18)}</span><b>${X('Your coach','مدرّبك')}</b><button class="pl-lk" data-plo="hub">${X('Make my schedule','اصنع جدولي')}${IC('caret-right',13)}</button></div>
  ${workHTML()}${msg||`<p class="pl-q"><span dir="${L==='ar'?'rtl':'auto'}">${E(lineTx(ln))}</span><a href="${ln.u}">${E(refTx(ln))}</a></p>`}
  <div class="pl-bt"><button class="pl-go" data-plo="stuck">${IC('lifebuoy',17)}${X('I’m stuck','أنا عالق')}</button>${m.c.length?`<button class="pl-sec" data-plo="lift">${IC(idea(0).ic,17)}${X('Lift me up','ارفع همّتي','Na kakaasi','I dhiirrigeli')}</button>`:`<button class="pl-sec" data-plo="mot">${IC('heart',17)}${X('Lift me up','ارفع همّتي','Na kakaasi','I dhiirrigeli')}</button>`}</div></section>`}
-function mount(){const home=$('s-home');if(!home)return;let c=$('plC');const html=card();
- if(c)c.outerHTML=html;else{const a=$('fhSal')||$('greet');if(!a)return;a.insertAdjacentHTML('afterend',html)}
- c=$('plC');const dp=$('dayP');if(dp){if(dp.previousElementSibling!==c)dp.insertAdjacentElement('beforebegin',c)}else{const a=$('fhSal')||$('greet');if(a&&a.nextElementSibling!==c)a.insertAdjacentElement('afterend',c)}bindCard(c)}
+function mount(){const home=$('s-home');if(!home)return;try{wlMount()}catch(e){}let c=$('plC');const html=card();
+ if(c)c.outerHTML=html;else{const a=$('fhSal')||$('plW')||$('greet');if(!a)return;a.insertAdjacentHTML('afterend',html)}
+ c=$('plC');const dp=$('dayP');if(dp){if(dp.previousElementSibling!==c)dp.insertAdjacentElement('beforebegin',c)}else{const a=$('fhSal')||$('plW')||$('greet');if(a&&a.nextElementSibling!==c)a.insertAdjacentElement('afterend',c)}bindCard(c)}
 function bindCard(c){if(!c)return;
  $$('[data-plw]',c).forEach(b=>b.onclick=()=>setWork(b.dataset.plw==='yes'));
  $$('[data-plo]',c).forEach(b=>b.onclick=()=>{const v=b.dataset.plo;vib(6);v==='hub'?hub():v==='stuck'?stuck():v==='mot'?motOpen():lift()})}
+/* one quiet line under the greeting: a new one only when you come back after 3 hours or more. No pop-up. */
+let WLT=null;const WKEY='fq5.wline';
+function welcomeLine(back){const c=(()=>{try{return JSON.parse(localStorage.getItem(WKEY)||'{}')}catch(e){return{}}})(),now=Date.now(),SH=LN.filter(x=>x.en.length<72);
+ if((back||WLT==null)&&(c.i==null||now-(c.t||0)>=3*36e5))c.i=((c.i==null?dayN():c.i)+1)%SH.length;c.t=now;try{localStorage.setItem(WKEY,JSON.stringify(c))}catch(e){}WLT=c.i;return SH[c.i%SH.length]}
+function wlMount(back){const g=$('greet');if(!g)return;const x=welcomeLine(back);let e=$('plW');if(!e){e=document.createElement('a');e.id='plW';e.className='pl-wl';e.target='_blank';e.rel='noopener'}
+ e.href=x.u;e.innerHTML=`<span dir="${L==='ar'?'rtl':'auto'}">${E(lineTx(x))}</span> <small>${E(refTx(x))}</small>`;if(g.nextElementSibling!==e)g.after(e)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{wlMount(true)}catch(e){}});
 function rer(){try{FQWK.rer()}catch(e){}try{mount()}catch(e){}}
 
 /* ---------------- coach hub: three ways + what lifts you up + reminders ---------------- */

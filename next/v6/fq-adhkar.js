@@ -77,7 +77,7 @@ function steps(set){if(CACHE[set])return CACHE[set];const z=ZK[set],out=[];
   if(set==='ruqyah'&&/\(×\s*3\)/.test(it.ar)){const a='بِسْمِ اللَّهِ',b=strip(it.ar).replace(/^بِسْمِ اللَّهِ\s*/,'');
    out.push({j,k:0,parts:2,n:3,q:false,ar:a,tr:'Bismillāh',me:FT('In the name of Allah. Put your hand on the place that hurts and say it three times.','بسم الله، ضع يدك على الذي تألّم من جسدك وقلها ثلاثًا.'),it,src:it.src,name:'r-bism3'});
    out.push({j,k:1,parts:2,n:7,q:false,ar:b,tr:'Aʿūdhu billāhi wa qudratihi min sharri mā ajidu wa uḥādhir',me:FT('I seek refuge in Allah and His power from the evil of what I feel and what I fear. Say it seven times.','أعوذ بالله وقدرته من شر ما أجد وأحاذر، سبع مرات.'),it,src:it.src,name:'r-qudrah'});return}
-  if(it.au){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
+  if(it.au||it.hn){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
   const clip=(CLIP[set]||{})[j];const la=clip?null:libAu(it.ar);
   out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,clip,name:clip||HNAME[set+':'+j],au:la&&la.f,mw:la&&la.mw})});
  return CACHE[set]=out}
@@ -404,7 +404,7 @@ function pinch(el){const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clien
 // data/hisn/lib.json: chapters of Hisn al-Muslim with only sahih/hasan adhkar (each with its sunnah.com/hisn page) and a male recording per dhikr
 let LIB=null;const XS={morning:'mx',evening:'ex',sleep:'sx'};
 const nar=t=>String(t||'').replace(/<[^>]+>/g,' ').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/[^ء-ي ]/g,' ').replace(/\s+/g,' ').trim();
-const hAu=x=>x.clip?'hisn/clips/'+x.clip+'.m4a':'hisn/a/'+(x.a||x.n)+'.m4a';
+const hAu=x=>x.na?'':x.clip?'hisn/clips/'+x.clip+'.m4a':'hisn/a/'+(x.a||x.n)+'.m4a';
 function hItem(x){const src=['Hisn al-Muslim '+x.n,'https://sunnah.com/hisn:'+x.n];
  if(x.qk&&x.qk.length){const o={ar:x.ar,n:x.c||1,mt:'q',_qk:x.qk,hn:x.n,src,ti:x.ti||null,pre:/^\(?\s*أعوذ/.test(x.ar)?'isti':''};Object.defineProperty(o,'me',{get(){return x.en},enumerable:true});return o}
  return {ar:x.ar,tr:x.tr||'',n:x.c||1,mt:'h',au:hAu(x),hn:x.n,_en:x.en,ti:x.ti||null,src,why:x.ref?x.ref.replace(/\s*\|\s*/g,' '):''}}
@@ -424,7 +424,7 @@ window.HISN_SETS=function(){const out=[];Object.entries(XS).forEach(([set,k])=>{
 // a recording from Hisn al-Muslim for a dhikr that has none (same words); evening "amsaynā" uses the morning recording
 function libAu(ar){if(!LIB||!ar)return null;const h=nar(ar).split(' ').slice(0,4).join(' ');if(!h)return null;
  if(/^امسينا وامسى الملك لله/.test(h))return {f:'hisn/a/77.m4a',mw:1};
- for(const c of LIB.cats)for(const x of c.items){if(x.qk)continue;if(nar(x.ar).split(' ').slice(0,4).join(' ')===h)return {f:hAu(x)}}return null}
+ for(const c of LIB.cats)for(const x of c.items){if(x.qk||x.na)continue;if(nar(x.ar).split(' ').slice(0,4).join(' ')===h)return {f:hAu(x)}}return null}
 function tahlilAM(){try{const z=ZK.mx;if(!z)return false;const j=z.items.findIndex(it=>it.hn===93);if(j<0)return false;return (zProg('mx')[j]||0)>=z.items[j].n}catch(e){return false}}
 const isExtra=set=>!!(ZK[set]&&(ZK[set].extra||ZK[set].hisn));
 // extra credit: +1 star per extra dhikr finished (once a day each) and +1 minute of game free play;

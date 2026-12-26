@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-26.7dd201a418">
+<meta name="fq-build" content="2026-12-26.bd4630af80">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -827,7 +827,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 #qbB.ok .qr{stroke:var(--acc);stroke-width:5}#qbB.ok .qbm{color:var(--acc);font-weight:700}
 .qbm{text-align:center;font-size:15px;margin:4px 12px 14px;min-height:2.6em}
 .qbe{text-align:center;padding:30px 10px}.qbe>i{font-size:40px;color:var(--acc)}.qbe p{margin:8px 0 6px}
-.qbn{text-align:center;margin-top:10px}#qbAc:empty{display:none}.qbw2{margin:14px 0 24px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 16px}.qbw2 summary{min-height:48px;display:flex;align-items:center;font-weight:650;cursor:pointer;list-style:none}.qbw2 summary::-webkit-details-marker{display:none}.qbw2 summary::after{content:'';margin-inline-start:auto;width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.qbw2[open] summary::after{transform:rotate(225deg)}.qbw2 ul{margin:0;padding-inline-start:18px;font-size:15px;line-height:1.5}.qbw2 li{margin:0 0 10px}.qbw2 a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:650;margin-bottom:8px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
+.tdc{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-inline-start:auto;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);font:650 15px/1 inherit;font-family:inherit}.tdc i{font-size:19px}.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
 /* Game overlay */
 .gmo{position:fixed;inset:0;z-index:90;background:#fff;display:none;flex-direction:column}.gmo.on{display:flex}
 .gmh{display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;z-index:2}html[dir=rtl] .gmh{right:auto;left:10px}
@@ -973,7 +973,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 
 <!-- TODO -->
 <section class="scr" id="s-todo">
- <div class="hd"><h1 data-t="To-do|المهام"></h1></div>
+ <div class="hd"><h1 data-t="To-do|المهام"></h1><button class="tdc" id="tdCal" type="button"><i class="ph ph-calendar-dots"></i><span data-t="Calendar|التقويم|Kaalaandara|Jadwalka"></span></button></div>
  <div class="en" id="en"></div>
  <form class="qa" id="qa"><input id="qaIn" autocomplete="off"><button aria-label="Add"><i class="ph ph-plus"></i></button><div class="qaw" id="qaW"><label class="qaw-f"><i class="ph ph-calendar-blank"></i><span id="qaDl"></span><input type="date" id="qaD" aria-label="Day"></label><label class="qaw-f"><i class="ph ph-alarm"></i><span id="qaTl"></span><input type="time" id="qaT" aria-label="Time"></label><button type="button" class="qaw-x" id="qaX" hidden><i class="ph ph-x"></i></button></div><p class="qaw-n" id="qaN" hidden></p></form>
  <div class="tk" id="tList"></div>
@@ -1522,6 +1522,7 @@ const SZ={s:T('5 min','٥ د'),m:T('15 min','١٥ د'),l:T('1 hr+','ساعة+')}
 function renderEn(){const e=S.energy||'';$('en').innerHTML=`<b>${T('Energy right now','طاقتك الآن')}</b>${[['low',T('Low','منخفضة')],['ok',T('Okay','متوسطة')],['high',T('High','عالية')]].map(([v,l])=>`<button data-en="${v}" class="${e===v?'on':''}">${l}</button>`).join('')}`;
  $$('#en [data-en]').forEach(b=>b.onclick=()=>{S.energy=S.energy===b.dataset.en?'':b.dataset.en;save();vib(8);R.todo()})}
 const enSort=L0=>{const e=S.energy,o={s:0,m:1,l:2};if(!e)return L0;return L0.slice().sort((a,b)=>e==='low'?o[a.sz||'m']-o[b.sz||'m']:e==='high'?o[b.sz||'m']-o[a.sz||'m']:0)};
+$('tdCal').onclick=()=>go('cal');
 R.todo=()=>{renderEn();$('qaIn').placeholder=T('Add a task…','أضف مهمة…');try{qaLab()}catch(e){}
  $('tList').innerHTML=S.tasks.length?(S.energy==='low'?`<p class="note" style="margin:0 0 8px">${T('Quick ones first.','السريعة أولًا.')}</p>`:S.energy==='high'?`<p class="note" style="margin:0 0 8px">${T('Big ones first, while you have the energy.','الكبيرة أولًا ما دامت طاقتك عالية.')}</p>`:'')+enSort(S.tasks).map(t=>taskRow(t)).join(''):`<p class="empty">${S.done.length?T('Nothing left. Well done!','لا شيء متبقٍ. أحسنت!'):T('No tasks yet. Type one above or tap the mic.','لا مهام بعد. اكتب مهمة أعلاه أو اضغط على الميكروفون.')}</p>`;
  $('tDone').innerHTML=S.done.length?S.done.map(t=>taskRow(t,1)).join(''):`<p class="empty">${T('Finished tasks show here','تظهر هنا المهام المنجزة')}</p>`;bindTasks($('tList'));bindTasks($('tDone'))};
@@ -1859,7 +1860,7 @@ Object.assign(DICT,{
 'Turn slowly until the gold arrow points up.':['Hanga xiyyaan warqee ol agarsiisutti suuta garagali.','Si tartiib ah u wareeg ilaa fallaadha dahabka ahi ay kor u tilmaanto.'],
 'Hold your phone flat, away from metal and magnets.':['Bilbila kee lafaan qabadhu, sibiila fi maagneetii irraa fageessi.','Taleefankaaga si siman u hay, kana fogee birta iyo birlabta.'],
 'Set your location to find the Qibla':['Qiblaa argachuuf iddoo kee saagi','Deji goobtaada si aad u hesho Qiblada'],'Use my location':['Iddoo koo fayyadami','Isticmaal goobtayda'],
-'No compass on this device. Use the angle from true north below.':['Meeshaan kun kompaasii hin qabu. Kofa Kaabaa irraa jiru armaan gadii fayyadami.','Qalabkan kombaas ma laha. Isticmaal xagalka Waqooyiga ee hoose.'],
+'No compass on this device. Use the angle from North below.':['Meeshaan kun kompaasii hin qabu. Kofa Kaabaa irraa jiru armaan gadii fayyadami.','Qalabkan kombaas ma laha. Isticmaal xagalka Waqooyiga ee hoose.'],
 'from North':['Kaabaa irraa','Waqooyiga ka'],'to Makkah':['hanga Makkaa','ilaa Makka'],'Compass was not allowed.':['Kompaasiin hin eeyyamamne.','Kombaaska lama oggolaan.'],
 'Game':['Tapha','Ciyaar'],'Close':['Cufi','Xir'],'Feedback':['Yaada','Faallo'],'Report a problem':['Rakkoo gabaasi','Soo sheeg dhibaato'],
 'Share an idea or something you like. We read every message.':['Yaada ykn waan jaallattu qoodi. Ergaa hunda ni dubbisna.','La wadaag fikrad ama wax aad jeceshahay. Fariin kasta waan akhrinnaa.'],
@@ -2016,7 +2017,6 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   const draw=q=>{q=q.trim().toLowerCase();const l=QB_CITIES.filter(c=>!q||c[0].toLowerCase().includes(q));$('qbC').innerHTML=l.length?l.map(c=>`<button data-c="${QB_CITIES.indexOf(c)}">${c[0]}</button>`).join(''):`<p class="note">${T('Not in the list? Use my location above.','ليست في القائمة؟ استخدم موقعي بالأعلى.')}</p>`;
    $$('#qbC [data-c]').forEach(b=>b.onclick=()=>{const c=QB_CITIES[+b.dataset.c];S.loc=Object.assign({},S.loc||{},{lat:c[1],lng:c[2],name:c[0],cc:'',meth:methGuess(c[1],c[2])});save();SALDAY='';salApply();vib(10);R.home&&R.home();R.qibla()})};
   $('qbQ').oninput=e=>draw(e.target.value);draw('');return}
- let dec=0;try{dec=FQ_DECL(S.loc.lat,S.loc.lng)||0}catch(e){}
  const b=qbBear(S.loc.lat,S.loc.lng),km=qbDist(S.loc.lat,S.loc.lng),tk=[];for(let i=0;i<72;i++)tk.push(`<line x1="130" y1="${i%18===0?14:i%6===0?18:20}" x2="130" y2="26" transform="rotate(${i*5} 130 130)" class="${i%6===0?'tm':''}"/>`);
  B.innerHTML=`<div class="qbw"><div class="qbd" id="qbD"><svg viewBox="0 0 260 260" class="qbs"><circle cx="130" cy="130" r="124" class="qr"/>${tk.join('')}
   <text x="130" y="48" class="qn">N</text><text x="216" y="135" class="qx">E</text><text x="130" y="222" class="qx">S</text><text x="44" y="135" class="qx">W</text>
@@ -2041,7 +2041,7 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
  const start=()=>{let got=false;QB.fn=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;
    h=(h+dec+((screen.orientation&&screen.orientation.angle)||0)+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
   addEventListener('deviceorientationabsolute',QB.fn,true);addEventListener('deviceorientation',QB.fn,true);QB.on=true;$('qbGo').style.display='none';
-  setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from true north below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
+  setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from North below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
  $('qbGo').onclick=()=>{const DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(r=>{if(r==='granted')start();else toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.'))}).catch(()=>toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.')))}else start()}};
 {const _go=go;go=function(s,p){if(s!=='qibla')qbStop();return _go.apply(this,arguments)}}
 SCALL.qibla[2]=()=>go('qibla');
@@ -2408,7 +2408,7 @@ function blkWords(t,L,AR){for(const w of L){const n=blkNorm(w).trim();if(!n)cont
     if(/[؀-ۿ]/.test(n)){if(t.includes(n))return w;continue}
     if(new RegExp('(^|[^\\p{L}\\p{M}])'+blkEsc(n)+'([^\\p{L}\\p{M}]|$)','u').test(t))return w}
   for(const w of AR){const n=blkNorm(w);if(new RegExp('(^|[^\\u0600-\\u06FF])(و|ف|ب|ل|ال|وال|بال|لل)?'+n+'([^\\u0600-\\u06FF]|$)').test(t))return w}return null}
-const blockedBad=text=>text?blkBad(blkNorm(text)):null;
+const blockedBad=text=>text?blkWords(blkNorm(text),BLOCK_BAD,BLOCK_BAD_AR):null;
 const BAD_EMO=/🏳\uFE0F?\u200D(?:🌈|⚧)|🇮🇱|[🎵🎶🎸🎹🎷🎺🥁🎻🎤🎧📯🪕🪗🪘🍷🍺🍻🥂🍸🍹🥃🍾🍶🐷🐖🐽🥓🎲🃏🎰♠♣♦💀☠😈👿👹👺🎄🎅🤶🎃👻✝☦✡🕉☸☯🔯🕎⛪🛕🕍⛩🍆🍑🖕💋💏💑😘😚😙👙🩲🔞💩🚬🤘💃🕺🪩]/u;
 function blocked(text){if(!text)return null;const t=blkNorm(text);if(quitIntent(text))return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR);return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,[...BLOCK_EN,...BLOCK_OM,...BLOCK_INT,...BLK.extra],[...BLOCK_AR,...BLOCK_INT_AR])||BLOCK_HAN.find(w=>t.includes(w))||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR)}
 const QUIT_RE=/\b(quit|quitting|stop|stopping|avoid|avoiding|leave|leaving|give up|giving up|cut (down|back|out)|reduce|less|no more|without|overcome|resist|break free|recover|recovery|sober|tawbah|tawba|repent|repentance|clean from|days? (free|clean|without))\b|ترك|اترك|أترك|الإقلاع|اقلع|أقلع|التوقف|توقف|أتوقف|تجنب|اجتنب|بدون|بلا|التوبة|أتوب|توبة|الابتعاد|ابتعد|dhiisuu|dhiisi|dhiisa|irraa fagaadhu|irraa fagaachuu|joojin|jooji|joojiyo|ka fogow|ka tag|ka dheeraw|toobad/i;
@@ -2508,7 +2508,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-excuse.css?v=ad3c4a82f0">
 <script src="fq-excuse.js?v=03628f290e" defer></script>
 <link rel="stylesheet" href="fq-adhkar.css?v=b1ed4d68d1">
-<script src="fq-adhkar.js?v=4288d97e6b" defer></script>
+<script src="fq-adhkar.js?v=06d716e357" defer></script>
 <link rel="stylesheet" href="fq-recite.css?v=d455dcc841">
 <script src="fq-recite.js?v=57b2d61f86" defer></script>
 <link rel="stylesheet" href="fq-cal.css?v=f5a914a4f1">
@@ -2526,8 +2526,8 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-cup.js?v=52a9cde12a" defer></script>
 <link rel="stylesheet" href="fq-mushaf.css?v=a73cf30ea0">
 <script src="fq-mushaf.js?v=e40bbea9bd" defer></script>
-<link rel="stylesheet" href="fq-hifz.css?v=38805b1eae">
-<script src="fq-hifz.js?v=336218d71a" defer></script>
+<link rel="stylesheet" href="fq-hifz.css?v=6430f0ffaa">
+<script src="fq-hifz.js?v=52ba6ed9ce" defer></script>
 <link rel="stylesheet" href="fq-depth.css?v=87e917299d">
 <script src="fq-depth.js?v=9bcf907e57" defer></script>
 <link rel="stylesheet" href="fq-offline.css?v=4b455f3f9a">
@@ -2539,10 +2539,10 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-coach.css?v=30b34b8df9">
 <script src="fq-coach.js?v=f57859c2f6" defer></script>
 <link rel="stylesheet" href="fq-deeds.css?v=6b29b5b345">
-<link rel="stylesheet" href="fq-plan.css?v=3677f0874c">
+<link rel="stylesheet" href="fq-plan.css?v=40dda11935">
 <script src="fq-north.js?v=01e18e2ed7" defer></script>
 <script src="fq-deeds.js?v=45122b1ff8" defer></script>
-<script src="fq-plan.js?v=5b88b6b147" defer></script>
+<script src="fq-plan.js?v=2901c775a6" defer></script>
 <link rel="stylesheet" href="fq-quick.css?v=c5dd3e6905">
 <script src="fq-quick.js?v=ee838f0450" defer></script>
 <link rel="stylesheet" href="fq-hub.css?v=681199f4ae">
@@ -2550,7 +2550,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-worth.css?v=898a5d50b5">
 <script src="fq-worth.js?v=53b17d4db1" defer></script>
 <link rel="stylesheet" href="fq-calm.css?v=21cf992620">
-<script src="fq-calm.js?v=d725b05097" defer></script>
+<script src="fq-calm.js?v=10daea1084" defer></script>
 <link rel="stylesheet" href="fq-focus.css?v=a4951c1f0f">
 <script src="fq-focus.js?v=5a1ffe17b9" defer></script>
 <link rel="stylesheet" href="fq-english.css?v=1057c5ae2c">
