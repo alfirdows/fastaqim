@@ -1,0 +1,74 @@
+/* Fastaqim Muslim guide (8 Dec 2026) (c) Fastaqim */
+.gd-hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px 12px;margin:10px 0 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gd-hero p{font-family:Plex,'IBM Plex Sans Arabic',system-ui;font-size:21px;line-height:1.9;color:var(--ink);margin:0}
+.gd-hero small{font-size:14px;color:var(--ink);line-height:1.55}
+.gd-src{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--sub);text-decoration:none;padding:6px 0;min-height:32px}
+.gd-src i{font-size:14px;color:var(--gold,#86672e)}
+.gd-ij{cursor:default}
+/* progress: a hairline, not a bar of colour */
+.gd-pg{display:flex;align-items:center;gap:10px;margin:0 2px 6px}
+.gd-pg span{flex:1;height:3px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.gd-pg span::after{content:"";position:absolute;inset:0;width:calc(var(--p)*100%);background:var(--acc);border-radius:3px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.gd-pg small{font-size:12px;color:var(--sub);white-space:nowrap}
+.gd-gh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);font-weight:650;margin:18px 4px 8px}
+html[lang=ar] .gd-gh,[dir=rtl] .gd-gh{letter-spacing:0}
+.gd-g{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gd-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;min-height:68px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gd-r:last-child{border-bottom:0}.gd-r:active{background:var(--card2)}
+.gd-ri{width:40px;height:40px;border-radius:12px;background:var(--accT);color:var(--acc);display:grid;place-items:center;font-size:21px;flex:none}
+.gd-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gd-rt b{font-size:15.5px;font-weight:650;color:var(--ink);line-height:1.3}
+.gd-rt small{font-size:12.5px;color:var(--sub);line-height:1.4}
+.gd-cv{color:var(--sub);font-size:17px;flex:none}
+.gd-ok{color:var(--acc);font-size:22px;flex:none}
+/* chapter */
+.gd-bk{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;font-size:14.5px;font-weight:600;color:var(--acc);cursor:pointer}.gd-bk i{font-size:17px}
+.gd-ch{text-align:center;padding:6px 8px 14px}
+.gd-ci{width:52px;height:52px;border-radius:16px;background:var(--accT);color:var(--acc);display:inline-grid;place-items:center;font-size:26px}
+.gd-ch h2{font-size:20px;font-weight:700;color:var(--ink);margin:10px 0 4px;line-height:1.3}
+.gd-ch p{font-size:14px;color:var(--sub);margin:0;line-height:1.5}
+.gd-l{display:flex;flex-direction:column;gap:8px}
+.gd-i{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gd-i summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gd-i summary::-webkit-details-marker{display:none}
+.gd-i summary:active{background:var(--card2)}
+/* the number: quiet text with a thin rule, not a badge */
+.gd-n{font-size:12px;font-weight:700;color:var(--gold,#86672e);min-width:22px;padding-inline-end:10px;border-inline-end:1px solid var(--line);font-variant-numeric:tabular-nums;text-align:center;flex:none}
+.gd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gd-t b{font-size:15px;font-weight:650;color:var(--ink);line-height:1.35}
+.gd-t b[lang=ar]{font-family:Plex,'IBM Plex Sans Arabic',system-ui;font-size:17px}
+.gd-t small{font-family:Plex,'IBM Plex Sans Arabic',system-ui;font-size:14px;color:var(--sub);text-align:left}
+.gd-i .gd-cv{transition:transform .25s ease}
+.gd-i[open] .gd-cv{transform:rotate(180deg)}
+.gd-i[open] summary{border-bottom:1px solid var(--line)}
+.gd-b{padding:12px 16px 8px;animation:gdIn .28s ease}
+.gd-b p{font-size:15px;line-height:1.65;color:var(--ink);margin:0 0 8px}
+.gd-ss{display:flex;flex-wrap:wrap;gap:2px 14px;border-top:1px solid var(--line);margin-top:6px}
+.gd-dh{background:var(--card2);border-radius:14px;padding:14px;margin:4px 0 10px;display:flex;flex-direction:column;gap:6px}
+.gd-dh p{font-family:Plex,'IBM Plex Sans Arabic',system-ui;font-size:19px;line-height:2;color:var(--ink);text-align:center;margin:0}
+.gd-dh em{font-style:italic;font-size:13.5px;color:var(--sub);line-height:1.55}
+.gd-dh small{font-size:13.5px;color:var(--ink);line-height:1.55}
+@keyframes gdIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gd-sch{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--sub);line-height:1.5;margin:14px 4px 4px}
+.gd-sch i{font-size:16px;margin-top:1px;flex:none;color:var(--gold,#86672e)}
+.gd-done{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:visible}
+.gd-pop{animation:gdPop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gdPop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+.gd-sp{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--gold,#b8955a);pointer-events:none;animation:gdSp .8s ease-out forwards}
+@keyframes gdSp{0%{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(-70px) scale(.3);opacity:0}}
+.gd-nx{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}
+.gd-nx span{flex:1;display:flex;flex-direction:column}.gd-nx small{font-size:12px;color:var(--sub)}.gd-nx b{font-size:15px;color:var(--ink);font-weight:650}
+.gd-nx i{color:var(--acc);font-size:18px}
+/* rak'at table */
+.gd-tbl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:4px}
+.gd-tr{display:grid;grid-template-columns:1.1fr .6fr 1.5fr;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.gd-tr:last-child{border-bottom:0}
+.gd-tr span{display:flex;flex-direction:column}.gd-tr small{font-family:Plex,'IBM Plex Sans Arabic',system-ui;font-size:13px;color:var(--sub)}
+.gd-th{background:var(--card2);font-size:12px;font-weight:650;color:var(--sub);padding:9px 14px}
+.gd-num{font-size:20px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.gd-tbl+.gd-ss{border-top:0;margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.gd-b,.gd-pop,.gd-sp{animation:none}.gd-sp{display:none}}
+/* all sheets: the sticky title backdrop (.hd:before, 16px wider each side) made long sheets scroll 16px sideways once scrolled (Learn too) */
+#sh{overflow-x:hidden}
+.gd-b>.gd-ss:first-child{border-top:0;margin-top:0}
+#sh [class^="gd-"] .saw{font-size:1.45em;vertical-align:-.18em;line-height:0}

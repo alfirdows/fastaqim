@@ -82,13 +82,14 @@ const HUB=[
  ['money','ph-wallet',['Money','المال','Maallaqa','Lacagta'],()=>openTool('money')],
  ['water','ph-drop',['Water','الماء','Bishaan','Biyaha'],()=>openTool('water')],
  ['qibla','ph-compass',['Qibla','القبلة','Qiblaa','Qiblada'],()=>go('qibla')],
+ ['guide','ph-book-bookmark',['Guide','الدليل','Qajeelfama','Hagaha'],()=>{if(window.FQGD)FQGD.open()}],
  ['learn','ph-graduation-cap',['Learn','تعلّم','Baradhu','Baro'],()=>{if(window.FQLRN)FQLRN.open()}],
  ['all','ph-squares-four',['All tools','كل الأدوات','Meeshaalee hunda','Dhammaan qalabka'],()=>go('tools')]];
 /* the 12 tiles: 7 fixed, then the tools pinned on the Tools page (up to 3), filled up to 11, then All tools */
 function tiles(){const core=['coach','plan','cal','todo','quran','dhikr','tasbih','qibla'].map(id=>HUB.find(x=>x[0]===id));
  const extra=[];const add=id=>{if(extra.length>=3||extra.some(x=>x[0]===id))return;const fixed=HUB.find(x=>x[0]===id);
   if(fixed){extra.push(fixed);return}try{const t=toolOf(id);if(t)extra.push([id,null,[tName(t)],()=>openTool(id),t.ic])}catch(e){}};
- add('nasheeds');(S.pins||[]).forEach(add);['learn','nasheeds','habits','money','water'].forEach(add);
+ add('nasheeds');add('guide');(S.pins||[]).forEach(add);['guide','learn','nasheeds','habits','money','water'].forEach(add);
  return [...core,...extra,HUB.find(x=>x[0]==='all')]}
 function hub(){const home=$('s-home');if(!home)return;let h=$('fhHub');
  if(!h){h=document.createElement('section');h.id='fhHub';h.className='fhh'}

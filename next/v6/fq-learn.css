@@ -17,5 +17,5 @@
 .ln-chain span{font-size:15px;font-weight:600;color:var(--ink);padding:4px 12px;border-radius:10px}.ln-chain span.me{color:var(--acc);background:var(--accT)}
 .ln-chain i{color:#c9c3b6;font-size:14px}
 .ln-tags{display:flex;flex-wrap:wrap;gap:6px}.ln-tags span{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.saw{font-family:'IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui;font-weight:400;font-size:1.05em;line-height:1}
+.saw{font-family:Plex,'IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui;font-weight:400;font-size:1.05em;line-height:1}
 .ln-card{display:block;width:100%;text-align:start;font:inherit;cursor:pointer;margin:-6px 0 18px}
