@@ -120,7 +120,7 @@ const dzW=()=>DZ[ST.dz||0].ar.split(' '),dzPart=()=>ST.wpt>0&&dzW().length>ST.wp
 let WAT=0;window.dzStep=()=>{if(!dzPart())return true;WAT+=ST.wpt;const full=WAT>=dzW().length;if(full)WAT=0;document.querySelectorAll('.dza').forEach(dzWords);return full};
 window.dzNow=()=>dzPart()?dzW().slice(WAT,WAT+ST.wpt).join(' '):DZ[ST.dz||0].ar;
 function dzWords(el){const w=dzW();if(!dzPart()){el.textContent=w.join(' ');return}el.innerHTML=w.map((x,i)=>`<span class="${i>=WAT&&i<WAT+ST.wpt?'tw-n':'of'}">${x}</span>`).join(' ')}
-function dhikrStep(m,n){if(!dzStep())return false;m.count=(m.count||0)+n;const tg=ST.tgt||33,p=$('mP');if(p)p.style.width=Math.min(100,m.count/tg*100)+'%';if(m.count>=tg&&!m.won){m.won=1;m.coins=Math.round(m.count/3)+20;A.MCONF(80);vib([20,40,20,40,20]);setTimeout(()=>MINI.end(false),900);return true}return false}
+function dhikrStep(m,n){if(!dzStep())return false;m.count=(m.count||0)+n;MINI.counted(n);const tg=ST.tgt||33,p=$('mP');if(p)p.style.width=Math.min(100,m.count/tg*100)+'%';if(m.count>=tg&&!m.won){m.won=1;m.coins=Math.round(m.count/3)+20;A.MCONF(80);vib([20,40,20,40,20]);setTimeout(()=>MINI.end(false),900);return true}return false}
 /* ---------- 1) Stack Tower ---------- */
 MINI.games.stack=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(dk?dzTop():''),c=canvasIn(d),x=c.x;let P=[],F=[],fall=[];
  const BH=26,base={x:0,w:0};let tower=[],mv=null,camY=0,dir=1,speed=170,perfect=0,over=false;
@@ -144,8 +144,8 @@ MINI.games.stack=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(d
   x.fillStyle=t.ink;x.globalAlpha=.85;x.font='900 44px Inter,system-ui';x.textAlign='center';x.fillText(String(tower.length-1),W/2,dk?40:60);x.globalAlpha=1;if(!dk)m.coins=Math.round(m.score/2)})}
 /* ---------- 2) Block Breaker ---------- */
 MINI.games.brick=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(dk?dzTop():''),c=canvasIn(d),x=c.x;let P=[],F=[];
- let lvl=1,lives=3,bricks=[],ball,pad={x:0,w:96},tx=0,launched=false,shake=0;
- function layout(){const cols=7,rows=Math.min(3+lvl,8),gap=6,bw=(c.W-24-gap*(cols-1))/cols;bricks=[];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)bricks.push({x:12+k*(bw+gap),y:16+r*24,w:bw,h:18,hp:r<2&&lvl>1?2:1,c:t.pal[(r+lvl)%t.pal.length]})}
+ let lvl=(ST.lvl&&ST.lvl.brick)||1,lives=3,bricks=[],ball,pad={x:0,w:96},tx=0,launched=false,shake=0;
+ function layout(){m.lv=lvl;MINI.save();const cols=7,rows=Math.min(3+lvl,8),gap=6,bw=(c.W-24-gap*(cols-1))/cols;bricks=[];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)bricks.push({x:12+k*(bw+gap),y:16+r*24,w:bw,h:18,hp:r<2&&lvl>1?2:1,c:t.pal[(r+lvl)%t.pal.length]})}
  function reset(){pad.x=c.W/2;tx=pad.x;ball={x:pad.x,y:c.H-80,vx:0,vy:0,r:8};launched=false}
  function launch(){if(launched)return;launched=true;const s=(300+lvl*25)*({slow:.85,normal:1,fast:1.2}[ST.spd]||1);ball.vx=s*.45*(Math.random()<.5?-1:1);ball.vy=-s}
  const mvP=e=>{const r=c.cv.getBoundingClientRect();tx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;if(e.cancelable)e.preventDefault()};
@@ -167,8 +167,8 @@ MINI.games.brick=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(d
   P=drawParts(x,P,dt);F=floatTxt(x,F,dt,t.ink);if(!dk){x.font='18px system-ui';x.textAlign='left';x.fillStyle='#ef4444';x.fillText('❤'.repeat(Math.max(0,lives)),12,H-14)}
   if(!launched){x.font='800 15px Inter,system-ui';x.textAlign='center';x.fillStyle=t.ink;x.globalAlpha=.7;x.globalAlpha=1;const pr=(performance.now()/900)%1;x.strokeStyle=t.acc;x.lineWidth=2;x.globalAlpha=1-pr;x.beginPath();x.arc(ball.x,ball.y,ball.r+4+pr*18,0,7);x.stroke();x.globalAlpha=1}if(!dk)m.coins=Math.round(m.score/2)})}
 /* ---------- 3) Color Sort ---------- */
-MINI.games.sort=function(lv){lv=lv||1;const m=cur(),t=TH(),d=A.shell(`<div style="display:flex;justify-content:center;gap:8px;margin-top:2px"><span style="font:800 14px Inter,system-ui;opacity:.85;align-self:center">${tl('lv')} ${lv}</span><button class="chip" id="sU">↶ ${tl('undo')}</button><button class="chip" id="sR">↻</button></div>`),c=canvasIn(d),x=c.x;let P=[];
- const nc=Math.min(7,2+Math.ceil(lv/1.5)),cap=4,nt=nc+2;let tubes=[],sel=-1,hist=[],won=false,lift=0;
+MINI.games.sort=function(lv){lv=lv||(ST.lvl&&ST.lvl.sort)||1;const m=cur(),t=TH(),d=A.shell(`<div style="display:flex;justify-content:center;gap:8px;margin-top:2px"><span style="font:800 14px Inter,system-ui;opacity:.85;align-self:center">${tl('lv')} ${lv}</span><button class="chip" id="sU">↶ ${tl('undo')}</button><button class="chip" id="sR">↻</button></div>`),c=canvasIn(d),x=c.x;let P=[];
+ m.lv=lv;MINI.save();const nc=Math.min(7,2+Math.ceil(lv/1.5)),cap=4,nt=nc+2;let tubes=[],sel=-1,hist=[],won=false,lift=0;
  function gen(){const balls=[];for(let i=0;i<nc;i++)for(let k=0;k<cap;k++)balls.push(i);do{balls.sort(()=>Math.random()-.5);tubes=[];for(let i=0;i<nc;i++)tubes.push(balls.slice(i*cap,i*cap+cap));tubes.push([],[])}while(tubes.some(tb=>tb.length===cap&&tb.every(b=>b===tb[0])))}
  gen();const start0=JSON.stringify(tubes);
  const geo=()=>{const per=Math.min(nt,nt>6?Math.ceil(nt/2):nt),rows=Math.ceil(nt/per),tw=Math.min(64,(c.W-20)/per-10),bh=tw*.9,th=bh*cap+16,gapX=(c.W-per*tw)/(per+1),top=(c.H-rows*(th+40))/2+20;
@@ -189,8 +189,8 @@ MINI.games.sort=function(lv){lv=lv||1;const m=cur(),t=TH(),d=A.shell(`<div style
   P=drawParts(x,P,dt);m.coins=Math.round(m.score/2)})}
 /* ---------- 4) Bubble Pop ---------- */
 MINI.games.pop=function(){const m=cur(),t=TH(),d=A.shell(`<div class="bar"><i id="mP"></i></div><div style="text-align:center;margin-top:4px;font:800 13px Inter,system-ui;opacity:.85">${tl('lv')} <b id="pL">1</b> · ${tl('tgt2')}: <b id="pT"></b></div>`),c=canvasIn(d),x=c.x;let P=[],F=[];
- const C=8,R=10,PAL=['#f87171','#60a5fa','#facc15','#4ade80','#c084fc'];let lv=1,g=[],target=0,lvScore=0,pops=[],busy=false;
- function newBoard(){const nc=Math.min(5,3+Math.floor((lv+1)/2));g=[];for(let k=0;k<C;k++){g.push([]);for(let r=0;r<R;r++)g[k].push({v:Math.floor(Math.random()*nc),y:r,s:1})}target=500+lv*250;lvScore=0;$('pL').textContent=lv;$('pT').textContent=target;upd()}
+ const C=8,R=10,PAL=['#f87171','#60a5fa','#facc15','#4ade80','#c084fc'];let lv=(ST.lvl&&ST.lvl.pop)||1,g=[],target=0,lvScore=0,pops=[],busy=false;
+ function newBoard(){m.lv=lv;MINI.save();const nc=Math.min(5,3+Math.floor((lv+1)/2));g=[];for(let k=0;k<C;k++){g.push([]);for(let r=0;r<R;r++)g[k].push({v:Math.floor(Math.random()*nc),y:r,s:1})}target=500+lv*250;lvScore=0;$('pL').textContent=lv;$('pT').textContent=target;upd()}
  function upd(){if(m.mode==='dhikr')return;const p=$('mP');if(p)p.style.width=Math.min(100,lvScore/target*100)+'%'}
  const cell=()=>{const s=Math.min(64,(c.W-16)/C,(c.H-20)/R);return {s,ox:(c.W-s*C)/2,oy:c.H-s*R-10}};
  function group(k,r){const v=g[k][r].v,seen=new Set([k+','+r]),st=[[k,r]];while(st.length){const [a,b]=st.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const A2=a+dx,B2=b+dy;if(A2<0||A2>=g.length||!g[A2]||B2<0||B2>=g[A2].length)continue;const key=A2+','+B2;if(seen.has(key)||g[A2][B2].v!==v)continue;seen.add(key);st.push([A2,B2])}}return [...seen].map(s=>s.split(',').map(Number))}

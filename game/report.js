@@ -1,6 +1,6 @@
 /* Game page: Refresh + Report a problem, also in the Home Screen app (8 Dec 2026)  (c) Fastaqim, all rights reserved.
    - Two small buttons in the top bar: Refresh (reloads this page) and Report (flag).
-   - A gentle shake also opens Report, once motion is allowed (same setting as the main page: fq5.shakeOk / fq5.shake).
+   - No shake on this page (26 Dec 2026): it must never interrupt a game. Report stays in the top bar and on the pause screen.
    - Report takes a picture of this screen when it can, then opens the main page's Report a problem with it. */
 (function(){'use strict';
 if(window.__fqGameRep)return;window.__fqGameRep=1;
@@ -35,12 +35,7 @@ function onMotion(e){sh.got=true;const now=Date.now();let f=0;const l=e.accelera
  if(l&&(l.x!=null||l.y!=null))f=Math.hypot(l.x||0,l.y||0,l.z||0);else{const a=e.accelerationIncludingGravity;if(!a)return;f=Math.abs(Math.hypot(a.x||0,a.y||0,a.z||0)-9.81)}
  if(f>6&&now-sh.t>110){if(now-sh.t>1100)sh.n=0;sh.n++;sh.t=now;if(sh.n>=2&&now-sh.last>4000){sh.last=now;sh.n=0;report()}}}
 const on=()=>{const v=ls('fq5.shake');return v===null?true:!!v};
-if(on()){addEventListener('devicemotion',onMotion);sh.armed=true;
- const need=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
- if(need&&ls('fq5.shakeOk')){let asking=false;const off=()=>{removeEventListener('touchend',once,true);removeEventListener('click',once,true)};
-  const once=e=>{if(e&&e.isTrusted===false||asking)return;if(sh.got){off();return}let p;try{p=DeviceMotionEvent.requestPermission()}catch(err){return}asking=true;
-   Promise.resolve(p).then(()=>off()).catch(()=>{}).then(()=>{asking=false})};
-  addEventListener('touchend',once,true);addEventListener('click',once,true)}}
+/* 26 Dec 2026: a shake never opens Report on the game page (it left the game and lost her level). Report = flag button, or the pause screen. */
 if(!add()){let n=0;const t=setInterval(()=>{if(add()||++n>40)clearInterval(t)},250)}
 window.FQGREP={report,onMotion,sh};
 })();
