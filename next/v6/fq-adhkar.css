@@ -239,5 +239,27 @@ button.fz-arc:active{background:var(--card2);transform:scale(.96)}
 .fz-ar i{font-size:22px;-webkit-text-stroke:.6px currentColor}
 .fz-b{-webkit-text-stroke:.5px currentColor}
 
-/* line under a Hisn al-Muslim dhikr: word meanings by tapping, the full English on sunnah.com */
-.fz-ml2{margin:14px 0 0;text-align:center;font-size:14px;line-height:1.6;opacity:.8}.fz-ml2 a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}
+/* ---- 8 Dec 2026: calmer header. Thin step line, ring counter with the number inside, one quiet "said today" line ---- */
+.fz-path{gap:3px}.fz-path button{height:44px;padding:20px 0}
+.fz-path i{height:4px;border-radius:0}.fz-path button:first-child i{border-radius:2px 0 0 2px}.fz-path button:last-child i{border-radius:0 2px 2px 0}
+.fz-path .cur i{background:var(--acc);box-shadow:none;transform:scaleY(1.75)}
+.fz-path .dn i{background:#9cbf9e}
+.fz-top{align-items:flex-start;gap:14px;margin-bottom:4px}
+.fz-lbl{text-align:start;padding-top:4px}
+.fz-lbl small{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.fz-lbl b{font-size:17px;font-weight:700;line-height:1.3;margin-top:4px;letter-spacing:-.01em}
+button.fz-arc{width:68px;height:68px;min-width:68px;padding:0;border-radius:50%;display:grid;place-items:center;position:relative}
+button.fz-arc:active{background:none;transform:scale(.94)}
+.fz-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fz-ring circle{fill:none;stroke-width:3.5}.fz-ring .tr{stroke:var(--line)}
+.fz-ring .pg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.2,1)}
+.fz-num{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;margin:0;color:var(--ink)}
+.fz-num b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.fz-num small{font-size:10.5px;font-weight:600;color:var(--sub);margin-top:3px}
+.fz-num .ph-check{font-size:26px;color:var(--acc)}
+.fz-card.done .fz-ring .pg{stroke:var(--acc)}
+.fz-card.done button.fz-arc{background:var(--accT)}
+.fz-cnt{gap:8px}.fz-un{width:36px;height:36px;font-size:16px;margin-top:16px}
+
+/* ayah-end sign = the mushaf font's own ornament with Arabic-Indic numerals (same as the Qur'an reader) */
+.fz-ae{display:inline;min-width:0;height:auto;padding:0;margin:0 .1em;border:0;border-radius:0;font-family:"FQ Quran";font-size:1em;font-weight:400;color:#2e6b32;vertical-align:baseline;white-space:nowrap}

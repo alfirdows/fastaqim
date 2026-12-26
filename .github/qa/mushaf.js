@@ -42,7 +42,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.evaluate(()=>document.querySelector('#mqV .mq-x[data-mk="2:255"]').click());await p.waitForTimeout(900);
  ok('ayah sheet opens',await p.isVisible('#sh .mq-as'));ok('meaning shown',await p.evaluate(()=>L==='ar'||/All[aā]h/.test(document.querySelector('#mqTb').textContent)));
  await snap('5_ayah_sheet');
- ok('tafsir links open on Quran.com',await p.evaluate(()=>{const a=[...document.querySelectorAll('#sh .mq-tl a')];return a.length===(L==='ar'?1:2)&&a.every(x=>x.href.startsWith('https://quran.com/2:255/tafsirs/'))}));
+ ok('tafsir links open on Quran.com',await p.evaluate(()=>{const a=[...document.querySelectorAll('#sh .mq-tl a')];return a.length===(L==='ar'?2:3)&&a.every(x=>x.href.startsWith('https://quran.com/2:255/tafsirs/'))}));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
  await p.evaluate(()=>{FQM.opt().tn='s';save();FQM.renderPages(1)});await p.waitForTimeout(900);ok('scroll mode shows several pages',await p.evaluate(()=>document.querySelectorAll('#mqV .mq-pg').length>=4));await snap('7_scroll_p1');
  await p.evaluate(()=>{FQM.opt().tn='f';FQM.opt().psz=1.45;save();FQM.renderPages(3)});await p.waitForTimeout(700);ok('bigger text wraps, no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await snap('8_page_bigger');

@@ -241,3 +241,11 @@
 .hz-ring b i,.hz-qn i,.hz-big small i{font-style:normal;opacity:.7}
 .hz-wb{position:relative}
 .hz-wr button[data-wx]{position:absolute;top:8px;inset-inline-end:8px;border:0;background:none;font-size:18px}
+
+/* 8 Dec 2026: the three parts must look tappable (her report): icon + word, clear frame, darker inactive words */
+.hz-seg3{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(40,30,10,.05);padding:4px;gap:4px}
+.hz-seg3 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;font-size:14px;color:#55524b;border-radius:12px;min-height:52px}
+.hz-seg3 button i{font-size:20px;line-height:1}
+.hz-seg3 button.on{background:var(--accT,#e8f1e9);color:var(--acc);box-shadow:none;border-end-start-radius:12px}
+.hz-seg3 button.on:after{display:none}
+.hz-seg3 button:not(.on):active{background:#f4f1ea}

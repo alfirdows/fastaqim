@@ -47,7 +47,9 @@ function strip(){const h=$('s-home'),g=$('greet');if(!h||!g)return;let b=$('cmSa
   ${due?`<button type="button" class="cms-p" id="cmSalP">${IC('check',16)}${X('Prayed','صلّيت','Salaateera','Waan tukaday')}</button>`:''}
   <div class="cms-line" aria-hidden="true"><span class="cms-rail"><i style="width:${pos}%"></i></span><span class="cms-sun" style="inset-inline-start:${pos}%"></span>
    ${L5.map(x=>`<span class="cms-k ${x.v?(x.v==='exc'?'ex':'ok'):x.due?'due':''}${x===nx&&!due?' nx':''}" style="inset-inline-start:${px(x)}%"></span>`).join('')}</div>
-  <div class="cms-names" aria-hidden="true">${L5.map(x=>`<span class="${x===nx&&!due?'nx':''}${x===due?' du':''}"><b>${sName(x.s)}</b>${f12(x.s[3]).replace(/ ?[AP]M$/i,'')}</span>`).join('')}</div>`;
+  <div class="cms-names" aria-hidden="true">${L5.map(x=>`<span class="${x===nx&&!due?'nx':''}${x===due?' du':''}"><b>${sName(x.s)}</b>${f12(x.s[3]).replace(/ ?[AP]M$/i,'')}</span>`).join('')}</div>
+  <button type="button" class="cms-q" id="cmQ"><span class="cms-qi">${IC('compass',20)}</span><span class="cms-qt"><b>${X('Qibla','القبلة','Qiblaa','Qiblada')}</b><small>${X('Find the direction to the Kaaba','اعرف اتجاه الكعبة','Gara Qiblaa argadhu','Hel jihada Qiblada')}</small></span>${IC(L==='ar'?'caret-left':'caret-right',16)}</button>`;
+ $('cmQ').onclick=()=>{vib(6);go('qibla')};
  $('cmSalO').onclick=()=>{vib(6);if(window.FQHUB&&FQHUB.sheet)FQHUB.sheet();else if(typeof salSheet==='function')salSheet()};
  const p=$('cmSalP');if(p)p.onclick=()=>markSal(due)}
 
@@ -101,7 +103,7 @@ const ACC=()=>[
  ['ci','ci','list-checks',X('Daily checklist','قائمة اليوم','Tarree guyyaa','Liiska maalinta'),()=>{const t=$('ci')&&$('ci').querySelector('.cih small,.ci-h small,small');return t?t.textContent.trim().slice(0,26):''}],
  ['coach','plC','signpost',X('Your coach','مدرّبك','Gorsaa kee','Tababbarahaaga'),()=>''],
  ['hub','fhHub','squares-four',X('Everything in one place','كل شيء في مكان واحد','Wanti hundi bakka tokkotti','Wax walba hal meel'),()=>''],
- ['rm','fqmH','moon-stars',X('Blessed days','الأيام الفاضلة','Guyyoota eebbifamoo','Maalmaha barakaysan'),()=>{const t=$('fqmH')&&$('fqmH').querySelector('b,h3,strong');return t?t.textContent.trim().slice(0,24):''}],
+ ['rm','fqmH','moon-stars',X('Blessed days','الأيام الفاضلة','Guyyoota eebbifamoo','Maalmaha barakaysan'),()=>{const t=$('fqmH')&&$('fqmH').querySelector('b,h3,strong');return t?t.textContent.trim().slice(0,48):''}],
  ['why','fqWhy','heart',X('My reasons','أسبابي','Sababoota koo','Sababahayga'),()=>'']];
 let OPEN=ls.get('fq5.cmOpen',{});
 function openAcc(k,force){OPEN[k]=force===true?true:!OPEN[k];ls.set('fq5.cmOpen',OPEN);accs();todoFolds();if(OPEN[k]){const el=$('cmA-'+k);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60)}}
@@ -188,7 +190,7 @@ setInterval(()=>{if(stampDone()){try{save()}catch(e){}if($('s-todo')&&$('s-todo'
 /* =============== 8. refresh: pull down at the top (Home Screen app) + Menu row =============== */
 function doRefresh(){vib(10);const p=$('cmPull');if(p){p.classList.add('go')}try{sessionStorage.setItem('fq5.refresh','1')}catch(e){}setTimeout(()=>location.reload(),280)}
 if(SA){let y0=null,dy=0,pl=null;const PULL=78;
- const ok=e=>!document.documentElement.classList.contains('cm-lock')&&(scrollY||document.documentElement.scrollTop)<=0&&!e.target.closest('input,textarea,select,.sh,#zr,.mq,[data-noswipe]');
+ const ok=e=>!document.documentElement.classList.contains('cm-lock')&&(scrollY||document.documentElement.scrollTop)<=0&&!e.target.closest('input,textarea,select,.sh,#zr,.tbw,.gmo,.mq,[data-noswipe]');
  addEventListener('touchstart',e=>{y0=null;if(e.touches.length!==1||!ok(e))return;y0=e.touches[0].clientY;dy=0},{passive:true});
  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||(scrollY||0)>0){if(pl)pl.style.opacity=0;return}
   if(!pl){pl=document.createElement('div');pl.id='cmPull';pl.className='cmpl';pl.innerHTML=IC('arrow-clockwise',20);document.body.appendChild(pl)}

@@ -27,8 +27,8 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  const vw=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.getElementById('fzD').getBoundingClientRect().bottom,innerHeight]);
  ok('nothing wider than the screen',vw[0]<=vw[1]+1);ok('player fully on screen',vw[2]<=vw[3]+1);
  await p.mouse.click(195,330);await p.waitForTimeout(300);
- ok('tap on the text counts',num(await p.textContent('.fz-num')).startsWith('1/'));
- await p.click('#fzU');await p.waitForTimeout(200);ok('undo takes one off',num(await p.textContent('.fz-num')).startsWith('0/'));
+ ok('tap on the text counts',num(await p.textContent('.fz-num')).startsWith('1'));
+ await p.click('#fzU');await p.waitForTimeout(200);ok('undo takes one off',num(await p.textContent('.fz-num')).startsWith('0'));
  for(let i=0;i<3;i++){await p.mouse.click(195,300);await p.waitForTimeout(150)}
  await p.waitForTimeout(1200);ok('done after 3 taps and moved on by itself',await p.evaluate(()=>ZS.i===2));
  const tr=await p.evaluate(()=>!!document.querySelector('.fz-tr')&&document.querySelector('.fz-tr').textContent.length>5);ok('transliteration shown for the surah',tr);
@@ -41,7 +41,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  ok('slider makes the text bigger',await p.evaluate(()=>getComputedStyle(document.getElementById('zCard')).getPropertyValue('--fz').trim()==='1.5'));
  ok('no whole-page word mode switch',!(await p.$('#sh [data-k="wbw"]')));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
- await p.evaluate(()=>FQZ.go(1,false));await p.waitForTimeout(400);
+ await p.evaluate(()=>FQZ.go(6,false));await p.waitForTimeout(400);
  const wb=await p.evaluate(()=>{const r=document.querySelectorAll('#zCard .fzw')[2].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
  const c0=num(await p.textContent('.fz-num'));
  await p.mouse.move(wb[0],wb[1]);await p.mouse.down();await p.waitForTimeout(550);await p.mouse.up();await p.waitForTimeout(400);await snap('5_word');
@@ -59,10 +59,10 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.click('#fzM .fz-mg.open .fz-go[data-set="morning"]');await p.waitForTimeout(800);
  ok('menu switches to morning',await p.evaluate(()=>ZS.set==='morning'&&FQZ.steps('morning')[0].keys[0]==='2:255'));
  await p.click('#fzTi');await p.waitForTimeout(300);await p.click('#fzM .fz-mg:nth-child(2) .fz-mr');await p.waitForTimeout(200);await p.click('#fzM .fz-go[data-set="evening"]');await p.waitForTimeout(800);
- await p.evaluate(()=>{const z=FQZ.st;z.size=1;z.rate=2;FQZ.go(2,false)});
+ await p.evaluate(()=>{const z=FQZ.st;z.size=1;z.rate=2;FQZ.go(7,false)});
  await p.click('#fzP');let moved=false,played=false;
- for(let t=0;t<45;t++){await p.waitForTimeout(1000);const r=await p.evaluate(()=>[ZS.i,!FQZ.A.paused]);if(r[1])played=true;if(r[0]===3){moved=true;break}}
- console.log('INFO audio played: '+played);if(played)ok('audio repeated 3 times, then moved to the next surah',moved);
+ for(let t=0;t<45;t++){await p.waitForTimeout(1000);const r=await p.evaluate(()=>[ZS.i,!FQZ.A.paused]);if(r[1])played=true;if(r[0]===8){moved=true;break}}
+ console.log('INFO audio played: '+played);if(played)ok('audio repeated 3 times, then moved to the next dhikr',moved);
  await snap('6_audio');
  await p.evaluate(()=>document.querySelector('[data-go="1"]').click());await p.waitForTimeout(400);
  ok('moving away stops the audio',await p.evaluate(()=>FQZ.A.paused&&!FQZ.AU.on));

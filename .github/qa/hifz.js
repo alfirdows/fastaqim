@@ -6,6 +6,7 @@ const OUT=process.argv[2]||'qa-hifz';fs.mkdirSync(OUT,{recursive:true});let fail
  await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
   if(fs.existsSync(f))r.fulfill({body:fs.readFileSync(f),contentType:MT[path.extname(f)]||'application/octet-stream'});else r.fulfill({status:404,body:''})});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const snap=n=>p.screenshot({path:path.join(OUT,n+'.png')});const ev=f=>p.evaluate(f);
+ await p.clock.install({time:new Date('2026-12-01T10:00:00')});/* pin a weekday: the plan has a rest day, so the real date made this test fail on Fridays */
  await p.goto('https://fq.test'+BASE+'?nosync=1'+(process.env.LANGQ?'&'+process.env.LANGQ:'')+'#home');await p.waitForTimeout(1500);
  await ev(()=>go('quran'));await p.waitForTimeout(400);ok('Hifz switch on the Worship tab',await p.isVisible('#s-quran [data-ws="hifz"]'));
  await p.click('#s-quran [data-ws="hifz"]');await p.waitForTimeout(900);ok('welcome card',await p.isVisible('#hzStart'));await snap('1_welcome');

@@ -13,7 +13,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- settings ---------- */
-const DEF={mode:'beads',mat:'olive',goal:33,mute:false,vib:true,snd:true,vol:30};
+const DEF={mode:'beads',mat:'olive',goal:33,mute:false,vib:true,snd:true,vol:30,cc:'#1f6f8b',zm:1};
 const st=Object.assign({},DEF,store('tbx')||{});
 if(st.mute){st.snd=false;st.vib=false}st.mute=false;   // old single mute button -> two separate switches
 const saveSt=()=>store('tbx',st);
@@ -73,9 +73,8 @@ function knock(a,t,f,q,dec,vol){
 // [rate, lowpass Hz, gain] - gain evens out loudness between warm (filtered) and bright materials
 const SND={olive:[.95,3000,1.46],sandal:[1,3400,1.42],amber:[1.08,4800,1.26],onyx:[1.18,0,.6],jade:[1.15,0,.6],lapis:[1.12,0,.6],
   crystal:[1.42,0,.6],frost:[1.28,6500,1.28],smoky:[1.32,0,.6],pearl:[1.2,5800,1.28],steel:[1.55,0,.65],ceramic:[1.24,6200,1.26]};
-const SFX=/\/next\/v6\//.test(location.pathname)?'../../sfx/':'sfx/';
 let BEADS=null,BLOAD=false;
-function loadBeads(a){if(BLOAD||!a)return;BLOAD=true;const base=SFX;
+function loadBeads(a){if(BLOAD||!a)return;BLOAD=true;const base=HCB.replace('hisn/clips/','sfx/');
   Promise.all([1,2,3,4,5].map(i=>fetch(base+'bead-'+i+'.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>{const pr=a.decodeAudioData(b,ok,no);if(pr&&pr.then)pr.then(ok,no)}))))
    .then(L=>{BEADS=L}).catch(()=>{BLOAD=false})}
 function bead(a,t,gain,rate,lp){const src=a.createBufferSource();src.buffer=BEADS[Math.floor(Math.random()*BEADS.length)];
@@ -102,6 +101,7 @@ const MAT={
  cr_amethyst:{g:'k',gl:'crystal',tint:[.68,.52,.90],n:['Amethyst crystal','كريستال جمشت','Kiristaala burtukaanaa','Kiristaal guduud'],sp:'gold',sq:.84,snd:'crystal'},
  cr_gold:    {g:'k',gl:'crystal',tint:[1,.84,.55],n:['Champagne crystal','كريستال شمباني','Kiristaala warqee','Kiristaal dahabi'],sp:'gold',sq:.84,snd:'crystal'},
  cr_jet:     {g:'k',gl:'crystal',tint:[.30,.31,.34],n:['Black crystal','كريستال أسود','Kiristaala gurraacha','Kiristaal madow'],sp:'gold',sq:.84,snd:'crystal'},
+ cr_custom:  {g:'k',gl:'crystal',tint:[.12,.44,.55],n:['My colour','لوني','Halluu koo','Midabkayga'],sp:'gold',sq:.84,snd:'crystal'},
  smoky:      {g:'k',gl:'smoky',n:['Smoky quartz','كوارتز مدخّن','Kuwaartsii aaraa','Kuwaarts qiiq']},
  frost:      {g:'k',gl:'frost',n:['Frosted glass','زجاج مُثلَّج','Burcuqqoo cabbii','Muraayad baraf']},
  // stones and amber
@@ -128,7 +128,10 @@ const MAT={
  silver:  {g:'m',n:['Silver','فضّي','Meetii','Lacag'],snd:'steel'},
  goldm:   {g:'m',n:['Gold','ذهبي','Warqee','Dahab'],snd:'steel'}
 };
-const MGROUPS=[['k',['Crystal','كريستال','Kiristaala','Kiristaal']],['s',['Stone','أحجار','Dhagaa','Dhagax']],['w',['Wood','خشب','Muka','Alwaax']],['m',['Modern','عصري','Ammayyaa','Casri']]];
+const hex2t=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');const n=parseInt((m?m[1]:'1f6f8b'),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+const setCC=()=>{MAT.cr_custom.tint=hex2t(st.cc)};setCC();
+const Zm=()=>Math.max(.6,Math.min(1.6,+st.zm||1));
+const MGROUPS=[['k',['Crystal','كريستال','Kiristaala','Kiristaal']],['s',['Stone','أحجار','Dhagaa','Dhagax']],['w',['Wood','خشب','Muka','Alwaax']]]; // 25 Dec: 'Modern' beads are no longer offered
 if(st.mat==='hematite')st.mat='steel';if(!MAT[st.mat])st.mat='olive';
 const matName=k=>{const n=(MAT[k]||MAT.olive).n;return TX(n[0],n[1],n[2],n[3])};
 
@@ -192,12 +195,12 @@ function glass(k,nx,ny,nz,HZ,seed,tint){
     const vx=HZ?fy:fx,vy=HZ?fx:fy,vz=fz,h=fr(Math.sin(pi*12.99+qi*78.23+seed*37.7)*43758.5);
     const ry=-vy*.8+vx*.3;let env=.93+.07*sst(-.5,.6,ry)+.04*nz;
     if(h<.13)env=.66+h*1.2;else if(h<.25)env=.86;                                          // darker facets = depth
-    let c=tint?tint.map(t=>env*(t*.82+.08)+(1-env)*.02):[env*.97,env*.982,env];   // coloured crystal: the colour deepens in the darker facets
+    let c=tint?tint.map(t=>env*(Math.pow(t,1.5)*.9+.02)+(1-env)*.02):[env*.97,env*.982,env];   // coloured crystal: the colour deepens in the darker facets
     if(h>.76){const hu=fr(h*5.3+seed*.37),t=(h-.76)/.24*.5,rb=[.5+.5*Math.cos(6.283*hu),.5+.5*Math.cos(6.283*(hu+.33)),.5+.5*Math.cos(6.283*(hu+.67))].map(v=>.66+.34*v);c=mix(c,rb,t)}
     const edge=1-sst(0,.05,de);c=c.map(v=>v*(1-.11*edge));
     const fdh=Math.max(0,vx*H3[0]+vy*H3[1]+vz*H3[2]),sp=Math.pow(fdh,60)*1.1+Math.pow(ndh,300)*.8;
     c=c.map(v=>v*(1-.28*rim)+sp);
-    return[c[0],c[1],c[2],(tint?.93:.90)+(tint?.07:.10)*rim]}
+    return[c[0],c[1],c[2],(tint?.97:.90)+(tint?.03:.10)*rim]}
   if(k==='frost'){
     const gr=noise(nx*40+seed,ny*40,nz*40)*.02,b=.86+.08*sst(-.3,.9,ny)+.06*Math.max(0,ndl)+gr;
     let c=[b*.985,b*.99,b];c=c.map(v=>v*(1-.10*rim)+Math.pow(ndh,14)*.22);
@@ -243,7 +246,7 @@ function drawBead(k,seed,px,ax){
   g.putImageData(img,0,0);return c.toDataURL('image/png')
 }
 const BCACHE={};
-function beadImg(k,v,px,ax){ax=ax==='h'?'h':'v';const key=k+v+ax+'_'+px;return BCACHE[key]||(BCACHE[key]=drawBead(k,v+(Math.max(0,Object.keys(MAT).indexOf(k))*.37),px,ax))}
+function beadImg(k,v,px,ax){ax=ax==='h'?'h':'v';const key=k+(k==='cr_custom'?st.cc:'')+v+ax+'_'+px;return BCACHE[key]||(BCACHE[key]=drawBead(k,v+(Math.max(0,Object.keys(MAT).indexOf(k))*.37),px,ax))}
 
 /* ---------- counting ---------- */
 let ctx=null; // {key, title, phrase, goal}
@@ -251,9 +254,38 @@ const DK=()=>dkey(NOW());
 function getN(){if(ctx&&ctx.key)return (store(ctx.key)||{})[DK()]||0;return store('tsb')||0}
 function setN(n){if(ctx&&ctx.key){const o=store(ctx.key)||{},dk=DK();o[dk]=n;Object.keys(o).forEach(x=>{if(x<dkey(new Date(NOW()-40*864e5)))delete o[x]});store(ctx.key,o)}else store('tsb',n)}
 const goal=()=>ctx?ctx.goal:st.goal;
+/* 8 Dec 2026: pick any dhikr and set ANY count (e.g. the du'a of Yunus 1,000 times). Where the site has a clean recording
+   of exactly that dhikr, "Listen" repeats it and each repeat counts one, until the goal. No recording = no audio button. */
+const AB='../../hisn/';
+const DZ=[
+ {id:'free',ar:'',en:['Free count','عدّ حرّ','Lakkoofsa bilisaa','Tirin xor ah']},
+ {id:'subhan',ar:'سُبْحَانَ اللَّهِ',en:['SubhanAllah','سبحان الله'],au:'clips/subhanallah.m4a'},
+ {id:'hamd',ar:'الْحَمْدُ لِلَّهِ',en:['Alhamdulillah','الحمد لله'],au:'clips/alhamdulillah.m4a'},
+ {id:'akbar',ar:'اللَّهُ أَكْبَرُ',en:['Allahu akbar','الله أكبر'],au:'clips/allahu-akbar.m4a'},
+ {id:'tahlil',ar:'لَا إِلَٰهَ إِلَّا اللَّهُ',en:['La ilaha illallah','لا إله إلا الله']},
+ {id:'tahlil2',ar:'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',en:['La ilaha illallahu wahdahu la sharika lah…','لا إله إلا الله وحده لا شريك له…'],au:'a/93.m4a'},
+ {id:'wabihamdih',ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',en:['SubhanAllahi wa bihamdih','سبحان الله وبحمده'],au:'clips/subhan-wabihamdih.m4a'},
+ {id:'istighfar',ar:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',en:['Astaghfirullaha wa atubu ilayh','أستغفر الله وأتوب إليه'],au:'clips/astaghfir-atub.m4a'},
+ {id:'yunus',ar:'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',en:['The du\'a of Yunus','دعاء يونس'],au:'a/124.m4a'},
+ {id:'hawla',ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',en:['La hawla wa la quwwata illa billah','لا حول ولا قوة إلا بالله']},
+ {id:'salawat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',en:['Salawat on the Prophet ﷺ','الصلاة على النبي ﷺ']},
+ {id:'ibrahimiyya',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى أَزْوَاجِهِ وَذُرِّيَّتِهِ…',en:['Salawat, the full wording','الصلاة الإبراهيمية'],au:'a/54.m4a'}];
+const dzName=d=>L==='ar'?(d.en[1]||d.en[0]):(LI===0&&d.en[2])?d.en[2]:(LI===1&&d.en[3])?d.en[3]:d.en[0];
+st.dg=st.dg||{};
+function dzCtx(id){const d=DZ.find(x=>x.id===id);if(!d||id==='free')return null;return{key:'tbd.'+id,dz:id,title:dzName(d),phrase:d.ar,au:d.au,goal:st.dg[id]!=null?st.dg[id]:33}}
+function setGoal(g){if(ctx){ctx.goal=g;if(ctx.key==='salF')st.salGoal=g;else if(ctx.dz)st.dg[ctx.dz]=g}else st.goal=g;saveSt();paintGoal();paintCount(getN())}
 function strongAt(n){const g=goal();if(n<=0)return false;if(g===100){const w=((n-1)%100)+1;return w===33||w===66||w===100}if(g===0)return n%33===0||n%100===0;return n%33===0}
 function curTab(){const a=document.querySelector('#tab a.on');return a?a.dataset.tab:'home'}
-function count(){
+/* 25 Dec 2026: long dhikr, a few words per tap . st.wpt = words per tap, 0 = the whole dhikr.
+   One full dhikr still counts as one: only the tap that finishes the last words adds to the count. */
+let WPOS=0;const phr=()=>ctx&&ctx.phrase?ctx.phrase.split(' '):[];
+const pieces=()=>st.wpt>0&&phr().length>st.wpt;
+function paintPh(){const ph=document.getElementById('tbPh');if(!ph)return;const w=phr();ph.hidden=!w.length;
+  if(pieces()){const a=WPOS,b=Math.min(w.length,a+st.wpt);ph.innerHTML=w.map((x,i)=>`<span class="${i<a?'tw-d':i<b?'tw-n':''}">${esc(x)}</span>`).join(' ')}else ph.textContent=w.join(' ');
+  const r=document.getElementById('tbWp');if(!r)return;const m=w.length;r.hidden=m<3;
+  r.querySelectorAll('[data-wp]').forEach(b=>{const v=+b.dataset.wp;b.hidden=v>=m;const on=v===(pieces()?st.wpt:0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function count(whole){
+  if(whole!==true&&pieces()){WPOS+=st.wpt;if(WPOS<phr().length){if(!(IS_IOS&&TAPH))haptic(false);clack(false);paintPh();return}WPOS=0;paintPh()}
   const n=getN()+1;setN(n);dzAdd(1);try{renderTab(curTab())}catch(e){}
   const g=goal(),strong=strongAt(n),done=g>0&&n%g===0;
   if(!(IS_IOS&&TAPH))haptic(strong||done);clack(strong||done);
@@ -268,36 +300,44 @@ function ensurePage(){
 }
 let OPEN=false;
 function tasbihPlus(o){
-  ctx=o&&o.key?o:null;
+  ctx=o&&o.key?o:(st.dz&&st.dz!=='free'?dzCtx(st.dz):null);
   const p=ensurePage();OPEN=true;
   p.innerHTML=`<div class="tbw">
   <div class="hd sub"><button class="ib" id="tbBack" aria-label="${esc(TX('Back','رجوع','Duubatti','Dib u noqo'))}"><i class="ph ph-caret-left flip"></i></button><h1 id="tbT"></h1><span class="tb-av"><button class="ib tb-mu" id="tbSndB"></button><button class="ib tb-mu" id="tbVibB"></button></span></div>
   ${styRow()}
+  <button type="button" class="tb-dz" id="tbDz"><span id="tbDzN"></span><i class="ph ph-caret-down"></i></button>
   <p class="tb-ph" id="tbPh" lang="ar" dir="rtl" hidden></p>
+  <div class="tb-wp" id="tbWp" role="group" hidden><small>${esc(TX('Each tap','كل لمسة','Tuqaan tokko','Taabasho kasta'))}</small>${[[0,TX('All','كاملًا','Hunda','Dhammaan')],[1,TX('1 word','كلمة','Jecha 1','1 eray')],[2,TX('2 words','كلمتان','Jecha 2','2 eray')],[3,TX('3 words','٣ كلمات','Jecha 3','3 eray')]].map(([v,l])=>`<button type="button" data-wp="${v}">${esc(l)}</button>`).join('')}</div>
   <div class="tb-cn" id="tbCn" aria-live="polite"><b id="tbN"></b><small id="tbOf"></small><span class="tb-pr"><i id="tbPr"></i></span><span class="tb-rg" id="tbRg"></span></div>
   <div class="tb-stage" id="tbStage"></div>
+  <div class="tb-zm" id="tbZb"><button type="button" data-zm="-1" aria-label="${esc(TX('Smaller beads','تصغير الحبّات','Callee xiqqeessi','Kuusha yaree'))}"><i class="ph ph-magnifying-glass-minus"></i></button><button type="button" data-zm="1" aria-label="${esc(TX('Bigger beads','تكبير الحبّات','Callee guddisi','Kuusha weynee'))}"><i class="ph ph-magnifying-glass-plus"></i></button></div>
   <p class="tb-hint" id="tbHint"></p>
-  <div class="tb-goal" role="group" aria-label="${esc(TX('Goal','الهدف','Galma','Hadaf'))}">${[33,99,100,0].map(g=>`<button data-g="${g}">${g?AR(g):'∞'}</button>`).join('')}</div>
+  <div class="tb-goal" role="group" aria-label="${esc(TX('Goal','الهدف','Galma','Hadaf'))}">${[33,99,100,0].map(g=>`<button data-g="${g}">${g?AR(g):'∞'}</button>`).join('')}<button data-gc="1" id="tbGc"><i class="ph ph-pencil-simple"></i><span></span></button></div>
+  <div class="tb-au" id="tbAu" hidden><button type="button" id="tbPlay"><i class="ph-fill ph-play"></i><span></span></button></div>
   <div class="tb-bar"><button class="tb-mat" id="tbMat"><img alt="" id="tbMatI"><span id="tbMatN"></span><i class="ph ph-caret-down"></i></button><button class="tb-rs" id="tbUndo"><i class="ph ph-arrow-u-up-left flip"></i><span>${TX('Undo','تراجع','Deebisi','Ka noqo')}</span></button><button class="tb-rs" id="tbReset"><i class="ph ph-arrow-counter-clockwise"></i><span>${TX('Reset','تصفير','Haqi','Tirtir')}</span></button></div>
   </div>`;
-  document.getElementById('tbT').textContent=ctx?ctx.title:T('Tasbih','التسبيح');
-  if(ctx&&ctx.phrase){const ph=document.getElementById('tbPh');ph.textContent=ctx.phrase;ph.hidden=false}
+  paintDz();
   p.classList.add('on');document.documentElement.classList.add('tbx-open');
   document.getElementById('tbBack').onclick=closePage;
   // sound and vibration are two separate switches (no popup: the button itself shows on / off)
   document.getElementById('tbSndB').onclick=()=>{st.snd=!st.snd;saveSt();paintAV();if(st.snd)clack(false)};
   document.getElementById('tbVibB').onclick=()=>{st.vib=!st.vib;saveSt();paintAV();hsw();if(st.vib&&!IS_IOS)haptic(false)};
   p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.m)return;st.mode=b.dataset.m;saveSt();haptic(false);paintMode()});
-  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ctx){ctx.goal=g;st.salGoal=g}else st.goal=g;saveSt();haptic(false);paintGoal();paintCount(getN())});
+  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{haptic(false);setGoal(+b.dataset.g)});
+  document.getElementById('tbGc').onclick=()=>{haptic(false);customGoal()};
+  document.getElementById('tbDz').onclick=dzSheet;
+  p.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{st.wpt=+b.dataset.wp;WPOS=0;saveSt();haptic(false);paintPh();paintCount(getN())});
+  document.getElementById('tbPlay').onclick=()=>{auToggle()};
   document.getElementById('tbMat').onclick=styleSheet;
-  document.getElementById('tbUndo').onclick=()=>{if(!getN())return;if(beads&&beads.undo)beads.undo();else uncount();if(beads&&beads.paint)beads.paint()};
+  p.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{st.zm=Math.round(Math.max(.6,Math.min(1.6,Zm()+(+b.dataset.zm)*.15))*100)/100;saveSt();haptic(false);paintZm();if(beads)beads.refresh()});
+  document.getElementById('tbUndo').onclick=()=>{if(!getN()&&!WPOS)return;if(beads&&beads.undo)beads.undo();else uncount();if(beads&&beads.paint)beads.paint()};
   document.getElementById('tbReset').onclick=()=>{const was=getN();if(!was)return;setN(0);paintCount(0);try{renderTab(curTab())}catch(e){}
     undoToast(T('Counter reset to 0','تم التصفير'),()=>{setN(was);paintCount(was)})};
   paintAV();paintGoal();paintMode();paintMat();paintCount(getN());
   document.addEventListener('keydown',onKey);
   ac();// prepare audio inside the opening tap
 }
-function closePage(){const p=document.getElementById('tbx');if(!p)return;OPEN=false;p.classList.remove('on');document.documentElement.classList.remove('tbx-open');
+function closePage(){const p=document.getElementById('tbx');if(!p)return;OPEN=false;auStop();p.classList.remove('on');document.documentElement.classList.remove('tbx-open');
   document.removeEventListener('keydown',onKey);if(beads)beads.stop();beads=null;
   try{if(document.getElementById('s-dhikr').classList.contains('on'))R.dhikr();R.home&&R.home()}catch(e){}}
 function onKey(e){if(!OPEN)return;if(document.getElementById('sh').classList.contains('on'))return;
@@ -312,13 +352,45 @@ function paintAV(){
   sb.setAttribute('aria-label',TX('Bead sound','صوت الحبّات','Sagalee callee','Codka kuusha')+': '+(st.snd?TX('on','يعمل','banaa','shidan'):TX('off','مُطفأ','cufaa','dansan')));
   vb.innerHTML=`<i class="ph ph-vibrate"></i>`;vb.setAttribute('aria-pressed',String(st.vib));vb.classList.toggle('off',!st.vib);
   vb.setAttribute('aria-label',TX('Vibration','الاهتزاز','Raafama','Gariir')+': '+(st.vib?TX('on','يعمل','banaa','shidan'):TX('off','مُطفأ','cufaa','dansan')))}
-function paintGoal(){const g=goal();document.querySelectorAll('#tbx [data-g]').forEach(b=>{const on=+b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function paintGoal(){const g=goal();document.querySelectorAll('#tbx [data-g]').forEach(b=>{const on=+b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const c=document.getElementById('tbGc');if(c){const cu=![33,99,100,0].includes(g);c.classList.toggle('on',cu);c.querySelector('span').textContent=cu?AR(g.toLocaleString('en-US')):TX('Any','أي عدد','Kamiyyuu','Tiro kasta');c.setAttribute('aria-label',TX('Set your own number','اختر عددك','Lakkoofsa kee filadhu','Dooro tiradaada'))}
+  paintAu()}
+function paintDz(){const t=document.getElementById('tbT');if(!t)return;t.textContent=ctx?ctx.title:T('Tasbih','التسبيح');
+  WPOS=0;paintPh();
+  const dz=document.getElementById('tbDz');dz.hidden=!!(ctx&&ctx.key==='salF');document.getElementById('tbDzN').textContent=ctx&&ctx.dz?TX('Change dhikr','غيّر الذكر','Zikrii jijjiiri','Beddel dhikriga'):TX('Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri');paintAu()}
+function dzSheet(){haptic(false);const cur=ctx&&ctx.dz?ctx.dz:'free';
+  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(TX('Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri'))}</h1>${XB}</div>
+  <div class="tb-dzl">${DZ.map(d=>`<button type="button" data-dz="${d.id}" class="${d.id===cur?'on':''}">${d.ar?`<span class="ar" lang="ar" dir="rtl">${d.ar}</span>`:''}<small>${esc(dzName(d))}${d.au?` · <i class="ph ph-speaker-simple-high"></i>`:''}</small>${d.id===cur?'<i class="ph-bold ph-check ck"></i>':''}</button>`).join('')}</div>`);
+  document.querySelectorAll('#sh [data-dz]').forEach(b=>b.onclick=()=>{auStop();st.dz=b.dataset.dz;saveSt();ctx=dzCtx(st.dz);closeSheet();paintDz();paintGoal();paintCount(getN());haptic(false)})}
+function customGoal(){const g=goal(),cu=![33,99,100,0].includes(g);
+  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(TX('Your own number','عددك أنت','Lakkoofsa kee','Tiradaada'))}</h1>${XB}</div>
+  <p class="note">${esc(TX('Any number you like. The counter goes up to it, and Listen repeats the recording that many times.','أي عدد تريده. يعدّ العدّاد حتى يصل إليه، وزر الاستماع يكرّر التسجيل بعدده.','Lakkoofsa barbaadde kamiyyuu. Lakkaawwichi hamma isaatti ol baʼa.','Tiro kasta oo aad rabto. Tiriyuhu wuu gaarayaa.'))}</p>
+  <div class="tb-cg"><input id="tbCgI" class="inp" type="number" inputmode="numeric" min="1" max="100000" placeholder="1000" value="${cu?g:''}"></div>
+  <div class="tb-cgq">${[300,500,1000,3000].map(v=>`<button type="button" data-v="${v}">${AR(v.toLocaleString('en-US'))}</button>`).join('')}</div>
+  <button class="big" id="tbCgS">${esc(TX('Set','تم','Kaaʼi','Deji'))}</button><p class="fqa-m" id="tbCgM"></p>`);
+  const I=document.getElementById('tbCgI');document.querySelectorAll('#sh .tb-cgq [data-v]').forEach(b=>b.onclick=()=>{I.value=b.dataset.v;haptic(false)});
+  document.getElementById('tbCgS').onclick=()=>{const v=Math.round(+String(I.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+   if(!(v>=1&&v<=100000)){document.getElementById('tbCgM').textContent=TX('Type a number from 1 to 100,000.','اكتب عددًا من ١ إلى ١٠٠٬٠٠٠.','Lakkoofsa 1 hanga 100,000 barreessi.','Qor tiro 1 ilaa 100,000.');return}
+   closeSheet();setGoal(v);vib&&vib(10)}}
+/* Listen: plays the recording again and again; every full repeat counts one, until the goal */
+let AU=null,AUon=false;
+function auLeft(){const g=goal(),n=getN();if(!(g>0))return 0;const w=n>0?((n-1)%g)+1:0;return w>=g?g:g-w}
+function paintAu(){const w=document.getElementById('tbAu');if(!w)return;const has=!!(ctx&&ctx.au);w.hidden=!has;if(!has)return;
+  const b=document.getElementById('tbPlay'),g=goal(),left=auLeft();
+  b.classList.toggle('on',AUon);b.querySelector('i').className='ph-fill '+(AUon?'ph-pause':'ph-play');
+  b.querySelector('span').textContent=AUon?TX('Listening · counts each time','يستمع · يعدّ كل مرة','Dhaggeeffachaa · yeroo hunda lakkaaʼa','Dhageysi · mar walba wuu tirinayaa'):g>0?TX('Listen and count ×'+left.toLocaleString('en-US'),'استمع وعُدّ ×'+AR(left),'Dhaggeeffadhuu lakkaaʼi ×'+left,'Dhageyso oo tiri ×'+left):TX('Listen and count','استمع وعُدّ','Dhaggeeffadhuu lakkaaʼi','Dhageyso oo tiri')}
+function auStop(){AUon=false;if(AU){AU.onended=null;try{AU.pause()}catch(e){}}paintAu()}
+function auToggle(){if(!ctx||!ctx.au)return;if(AUon){auStop();return}
+  if(!AU)AU=new Audio();AU.src=AB+ctx.au;AUon=true;paintAu();
+  AU.onended=()=>{if(!AUon)return;count(true);const g=goal(),n=getN();if(g>0&&n%g===0){auStop();return}AU.currentTime=0;AU.play().catch(()=>auStop())};
+  AU.play().catch(()=>{auStop();toast(TX('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin'))})}
+function paintZm(){const z=document.getElementById('tbZb');if(!z)return;z.hidden=st.mode==='tap'||st.mode==='clicker';z.querySelector('[data-zm="-1"]').disabled=Zm()<=.6;z.querySelector('[data-zm="1"]').disabled=Zm()>=1.6}
 function paintMat(){document.getElementById('tbMatI').src=beadImg(st.mat,0,72);document.getElementById('tbMatN').textContent=matName(st.mat)}
-function paintCount(n,bump){const ub=document.getElementById('tbUndo');if(ub)ub.disabled=!n;
+function paintCount(n,bump){const ub=document.getElementById('tbUndo');if(ub)ub.disabled=!n&&!WPOS;
   const g=goal(),b=document.getElementById('tbN');if(!b)return;b.textContent=AR(n);
   const within=g>0?(n>0?((n-1)%g)+1:0):n,round=g>0?Math.max(1,Math.ceil(n/g)):0;
   document.getElementById('tbOf').textContent=g>0?TX(`${within} of ${g} · Round ${round}`,`${AR(within)} من ${AR(g)} · الجولة ${AR(round)}`,`${within} keessaa ${g} · Marsaa ${round}`,`${within} ka mid ah ${g} · Wareeg ${round}`):TX('No goal','بلا هدف','Galma malee','Hadaf la\'aan');
-  document.getElementById('tbPr').style.width=(g>0?within/g*100:0)+'%';
+  document.getElementById('tbPr').style.width=(g>0?within/g*100:0)+'%';paintAu();
   document.getElementById('tbCn').classList.toggle('nog',!(g>0));
   if(bump){b.classList.remove('bp');void b.offsetWidth;b.classList.add('bp')}
   const tapB=document.getElementById('tbTap');if(tapB)tapB.querySelector('b').textContent=AR(n);
@@ -357,7 +429,7 @@ function paintMode(){
   const noBeads=st.mode==='tap'||st.mode==='clicker';
   document.getElementById('tbx').classList.toggle('tap',noBeads);
   document.getElementById('tbHint').innerHTML=`<b>${esc(styName(s))}</b> · ${esc(TX(s.h[0],s.h[1],s.h[2],s.h[3]))}`;
-  document.getElementById('tbMat').hidden=noBeads;
+  document.getElementById('tbMat').hidden=noBeads;paintZm();
   if(st.mode==='tap'){sg.innerHTML=`<label class="tb-tap" id="tbTap" role="button" aria-label="${esc(TX('Count','عُدّ',"Lakkaa'i",'Tiri'))}">${HSW}<b>${AR(getN())}</b></label>`;hsw(sg);
     document.getElementById('tbTap').addEventListener('click',()=>{TAPH=true;count();TAPH=false;const t=document.getElementById('tbTap');t.classList.remove('pr');void t.offsetWidth;t.classList.add('pr')})}
   else if(st.mode==='clicker')beads=Clicker(sg);
@@ -394,7 +466,7 @@ function Clicker(stage){
    gesture takes that count back. */
 let beads=null;
 const clampN=(a,b,...v)=>Math.round(Math.max(a,Math.min(b,...v)));
-function uncount(){const n=getN();if(n<=0)return;setN(n-1);dzAdd(-1);try{renderTab(curTab())}catch(e){}paintCount(n-1)}
+function uncount(){if(pieces()&&WPOS>0){WPOS=Math.max(0,WPOS-st.wpt);paintPh();return}const n=getN();if(n<=0)return;setN(n-1);dzAdd(-1);try{renderTab(curTab())}catch(e){}paintCount(n-1)}
 function Beads(stage,kind){
   stage.innerHTML=`<div class="tb-str k-${kind}" id="tbStr" tabindex="0" role="button"><svg class="tb-th" aria-hidden="true"><path/></svg><label class="tb-hl" aria-hidden="true">${HSW}</label></div>`;
   const el=stage.firstChild,svg=el.firstChild,thp=svg.firstChild,lab=el.querySelector('.tb-hl');hsw(el);
@@ -415,11 +487,11 @@ function Beads(stage,kind){
   function sep(i,d){const o=nb(i,d);if(!o)return Infinity;let g=(o.x-BS[i].x)*d;if(periodic){g=((g%C)+C)%C}return g-S}
   function layout(){
     W=el.clientWidth||340;H=el.clientHeight||360;cx=W/2;cy=H/2;periodic=false;let d='';
-    if(kind==='v'){D=clampN(46,74,H/6.6,W*.22);P=u=>[cx,cy+u,0,1];LV=H/2;d=`M${cx} -20V${H+20}`}
-    else if(kind==='h'){D=clampN(42,66,W/6.2,H*.3);P=u=>[cx+u,cy,1,0];LV=W/2;d=`M-20 ${cy}H${W+20}`}
-    else if(kind==='ring'){D=clampN(30,46,Math.min(W,H)*.13);R=Math.min(W,H)/2-D*.66;C=2*Math.PI*R;
+    if(kind==='v'){D=Zm()*clampN(46,74,H/6.6,W*.22);P=u=>[cx,cy+u,0,1];LV=H/2;d=`M${cx} -20V${H+20}`}
+    else if(kind==='h'){D=Zm()*clampN(42,66,W/6.2,H*.3);P=u=>[cx+u,cy,1,0];LV=W/2;d=`M-20 ${cy}H${W+20}`}
+    else if(kind==='ring'){D=Zm()*clampN(30,46,Math.min(W,H)*.13);R=Math.min(W,H)/2-D*.66;C=2*Math.PI*R;
       P=u=>{const t=-Math.PI/2+u/R,c=Math.cos(t),s=Math.sin(t);return[cx+R*c,cy+R*s,-s,c]};d=`M${cx} ${cy-R}a${R} ${R} 0 1 1 -.01 0Z`}
-    else{D=clampN(34,54,Math.min(W*.13,H*.16));const a=Math.min(W*.34,H*.4),b=Math.min(H*.52,a*1.3),cyE=H-D*.72-b;
+    else{D=Zm()*clampN(34,54,Math.min(W*.13,H*.16));const a=Math.min(W*.34,H*.4),b=Math.min(H*.52,a*1.3),cyE=H-D*.72-b;
       const M=240,pts=[];let acc=0,pv=null;for(let i=0;i<=M;i++){const f=-Math.PI/2+Math.PI*i/M,x=cx+a*Math.sin(f),y=cyE+b*Math.cos(f);if(pv)acc+=Math.hypot(x-pv[0],y-pv[1]);pts.push([acc,x,y,f]);pv=[x,y]}
       const half=acc/2;LV=half+cyE+D;
       P=u=>{if(u>=half)return[cx+a,cyE-(u-half),0,-1];if(u<=-half)return[cx-a,cyE-(-u-half),0,1];
@@ -432,7 +504,7 @@ function Beads(stage,kind){
     SPC=spc;S=D*(SPC?1.2:.97);GAP=D*(kind==='ring'?.9:.95);E=D/.8;px=Math.round(E*dpr);
     // keep the beads where they are on a resize; start fresh only the first time (one space in the middle)
     BS.forEach(drop);BS=[];
-    if(kind==='ring'){N=Math.max(12,Math.floor((C-GAP)/S));periodic=true;
+    if(kind==='ring'){N=Math.max(6,Math.floor((C-GAP)/S));periodic=true;
       for(let i=0;i<N;i++){const b=mk();b.x=GAP/2+S/2+i*S;b.vi=i%5;BS.push(b)}}
     else{const n=Math.ceil(LV/S)+3;for(let i=-n;i<n;i++){const b=mk();b.x=(i+.5)*S+(i<0?-GAP/2:GAP/2);b.vi=((i%5)+5)%5;b.g=i;BS.push(b)}}
     BS.forEach(b=>{b.el.style.width=b.el.style.height=E+'px';b.el._k='';if(b.sp){const se=D*.36/.8;b.sp.style.width=b.sp.style.height=se+'px';b.sp._e=se;b.sp.style.backgroundImage=`url(${beadImg('gold',0,Math.round(se*dpr),'v')})`}});
@@ -447,7 +519,7 @@ function Beads(stage,kind){
   function draw(){recycle();
     for(let i=0;i<BS.length;i++){const b=BS[i],u=periodic?((b.x%C)+C)%C-C/2*0:b.x;
       if(!periodic&&Math.abs(u)>LV+E){b.el.style.visibility='hidden';if(b.sp)b.sp.style.visibility='hidden';continue}
-      const p=P(u),ax=Math.abs(p[2])>Math.abs(p[3])?'h':'v',key=st.mat+b.vi+ax+px;
+      const p=P(u),ax=Math.abs(p[2])>Math.abs(p[3])?'h':'v',key=st.mat+(st.mat==='cr_custom'?st.cc:'')+b.vi+ax+px;
       if(b.el._k!==key){b.el.style.backgroundImage=`url(${beadImg(st.mat,b.vi,px,ax)})`;b.el._k=key}
       b.el.style.visibility='';b.el.style.transform=`translate3d(${(p[0]-E/2).toFixed(2)}px,${(p[1]-E/2).toFixed(2)}px,0)`;b.el.style.zIndex=String(1000+Math.round(p[1]));
       if(b.sp){const g=sep(i,1),op=1-sst(0,S*.3,g);if(op<.03){b.sp.style.visibility='hidden'}else{const q=P(u+S/2),e=b.sp._e;b.sp.style.visibility='';b.sp.style.opacity=op.toFixed(2);
@@ -553,15 +625,18 @@ function Beads(stage,kind){
 }
 
 /* ---------- bead settings sheet: materials (optional) + vibration + bead sound + volume ---------- */
-/* bead style picker: one short page with four tabs (Crystal, Stone, Wood, Modern) so ✕ and every bead fit on screen */
+/* bead style picker: one short page with three tabs (Crystal, Stone, Wood) so ✕ and every bead fit on screen */
 function styleSheet(){
-  let tab=(MAT[st.mat]||{}).g||'k';
+  let tab=(MAT[st.mat]||{}).g||'k';if(!MGROUPS.some(m=>m[0]===tab))tab='k';
   openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(TX('Bead style','شكل الحبّات','Akkaataa callee','Qaabka kuusha'))}</h1>${XB}</div>
   <div class="tb-tabs nosw" role="tablist">${MGROUPS.map(([g,n])=>`<button role="tab" data-tg="${g}">${esc(TX(...n))}</button>`).join('')}</div>
   <div class="tb-mg nosw" id="tbMG"></div>`);
   const sh=document.getElementById('sh');sh.classList.add('nosw');
   const paint=()=>{sh.querySelectorAll('[data-tg]').forEach(b=>{const on=b.dataset.tg===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
     const mg=document.getElementById('tbMG');mg.innerHTML=Object.keys(MAT).filter(k=>MAT[k].g===tab).map(k=>`<button data-mat="${k}" class="${k===st.mat?'on':''}" aria-pressed="${k===st.mat}"><img alt="" src="${beadImg(k,1,96)}"><span>${esc(matName(k))}</span></button>`).join('');
+        if(tab==='k'){mg.insertAdjacentHTML('beforeend',`<label class="tb-cc"><input type="color" id="tbCC" value="${st.cc}" aria-label="${esc(TX('Pick any colour','اختر أي لون','Halluu filadhu','Dooro midab kasta'))}"><span>${esc(TX('Pick any colour','اختر أي لون','Halluu filadhu','Dooro midab kasta'))}</span></label>`);
+      document.getElementById('tbCC').oninput=e=>{st.cc=e.target.value;st.mat='cr_custom';saveSt();setCC();Object.keys(BCACHE).forEach(k=>{if(k.indexOf('cr_custom')===0)delete BCACHE[k]});
+        const im=mg.querySelector('[data-mat="cr_custom"] img');if(im)im.src=beadImg('cr_custom',1,96);mg.querySelectorAll('[data-mat]').forEach(x=>{const on=x.dataset.mat==='cr_custom';x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()}}
     mg.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{st.mat=b.dataset.mat;saveSt();haptic(false);clack(false);
       mg.querySelectorAll('[data-mat]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()})};
   sh.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{tab=b.dataset.tg;paint()});paint();
@@ -573,6 +648,8 @@ function beadSettings(mats){
   setTimeout(()=>{const sh=document.getElementById('sh');sh.classList.add('nosw');const off=new MutationObserver(()=>{if(!sh.classList.contains('on')){sh.classList.remove('nosw');off.disconnect()}});off.observe(sh,{attributes:true,attributeFilter:['class']})});
   openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(mats?TX('Bead style','شكل الحبّات','Akkaataa callee','Qaabka kuusha'):TX('Tasbih beads','حبّات التسبيح','Callee tasbiihaa','Kuusha tasbiixda'))}</h1>${XB}</div>
   ${mats?[['m',TX('Modern','عصري','Ammayyaa','Casri')],['c',TX('Classic','كلاسيكي','Durii','Caadi')]].map(([gk,gt])=>`<p class="tb-sh">${esc(gt)}</p><div class="tb-mg">${keys.filter(k=>MAT[k].g===gk).map(k=>`<button data-mat="${k}" class="${k===st.mat?'on':''}" aria-pressed="${k===st.mat}"><img alt="" src="${beadImg(k,1,96)}"><span>${esc(matName(k))}</span></button>`).join('')}</div>`).join(''):''}
+  <p class="tb-sh">${esc(TX('Bead size','حجم الحبّات','Guddina callee','Cabbirka kuusha'))}</p>
+  <div class="tb-sw"><div class="tb-vol"><i class="ph ph-magnifying-glass-minus"></i><input type="range" id="tbZm" min="60" max="160" step="5" value="${Math.round(Zm()*100)}" aria-label="${esc(TX('Bead size','حجم الحبّات','Guddina callee','Cabbirka kuusha'))}"><i class="ph ph-magnifying-glass-plus"></i></div></div>
   <p class="tb-sh">${esc(TX('Vibration','الاهتزاز','Raafama','Gariir'))}</p>
   <div class="tb-sw">
    <label><span><b>${esc(TX('Bead vibration','اهتزاز الحبّات','Raafama callee','Gariirka kuusha'))}</b><small>${esc(TX('On every bead, stronger at 33 and 100','مع كل حبّة، وأقوى عند ٣٣ و١٠٠','Callee hundaaf, 33 fi 100 irratti cimaa','Kuul kasta, 33 iyo 100 way ka xoog badan tahay'))}</small></span><input type="checkbox" switch id="tbVib" ${st.vib?'checked':''}></label>
@@ -586,6 +663,7 @@ function beadSettings(mats){
   <p class="tb-note">${esc(TX('iPhone: you feel a tick each time you tap a bead or the button. Since iOS 26.5, Safari allows vibration only for taps, not swipes, so swipes give the click sound. iPad has no vibration motor. The click follows your silent switch.','آيفون: تشعر بنقرة مع كل لمسة على حبّة أو على الزرّ. منذ iOS 26.5 يسمح سفاري بالاهتزاز للّمس فقط وليس للسحب، فالسحب يعطي صوت الطقطقة. آيباد لا يحتوي على محرّك اهتزاز. الطقطقة تتبع زرّ الصامت.',"iPhone: yeroo callee ykn qabduu tuqxu raafama ni dhageessa. iOS 26.5 irraa kaasee Safari raafama tuqaaf qofa hayyama, harkisuuf miti. iPad motora raafamaa hin qabu.",'iPhone: waxaad dareemaysaa gariir mar kasta oo aad taabato kuul ama badhanka. Laga bilaabo iOS 26.5, Safari wuxuu gariir u oggol yahay taabashada oo keliya, ma aha jiidista. iPad ma laha matoor gariir.'))}</p>`);
   document.querySelectorAll('#sh [data-mat]').forEach(b=>b.onclick=()=>{st.mat=b.dataset.mat;saveSt();haptic(false);clack(false);
     document.querySelectorAll('#sh [data-mat]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()});
+  {const zr=document.getElementById('tbZm'),zp=()=>zr.style.setProperty('--p',((zr.value-60)/100*100)+'%');zp();zr.oninput=()=>{st.zm=zr.value/100;saveSt();zp();if(beads)beads.refresh()}}
   document.getElementById('tbVib').onchange=e=>{st.vib=e.target.checked;saveSt();hsw();paintAV()};
   const tv=document.getElementById('tbTryV');tv.querySelector('.tb-hs').disabled=false;tv.querySelector('.tb-hs').addEventListener('click',e=>e.stopPropagation());
   tv.addEventListener('click',()=>{if(!IS_IOS){const v=st.vib;st.vib=true;haptic(false);st.vib=v}});
@@ -634,6 +712,33 @@ function friday(){
 if(R&&R.dhikr){const o=R.dhikr;R.dhikr=function(){const r=o.apply(this,arguments);try{friday()}catch(e){}return r}}
 try{friday()}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{friday()}catch(e){}});
+
+/* ---------- Hisn al-Muslim audio per dhikr (cut from the site's own Hisn recording) ---------- */
+// set -> item index -> clip in /hisn/clips (cut by tools/hisn/cut.py from the site's Hisn recording).
+// Qur'an items read only by name in that recording (Ayat al-Kursi, the 3 Quls) and evening "Amsayna" (read as a note) have no clip.
+const HISN_CLIPS={
+ morning:{1:'m-asbahna.m4a',2:'m-bika-asbahna.m4a',3:'sayyid-istighfar.m4a',4:'bismillah-la-yadurr.m4a',5:'subhan-adada.m4a',6:'subhan-wabihamdih.m4a',7:'astaghfir-atub.m4a'},
+ evening:{2:'e-bika-amsayna.m4a',3:'sayyid-istighfar.m4a',4:'bismillah-la-yadurr.m4a',5:'audhu-kalimat.m4a',6:'subhan-wabihamdih.m4a'},
+ sleep:{1:'baqarah-285-286.m4a',3:'bismika-rabbi.m4a',4:'bismika-amutu.m4a',5:'subhanallah.m4a',6:'alhamdulillah.m4a',7:'allahu-akbar.m4a'}
+};
+const HCB='../../hisn/clips/';
+let hA=null,hKey='';
+function hisnBtn(){
+  if(typeof ZS!=='object'||!ZS)return;const f=(HISN_CLIPS[ZS.set]||{})[ZS.i];const top=document.querySelector('#zCard .top');if(!top)return;
+  const old=document.getElementById('zHa');if(old)old.remove();if(!f)return;
+  const key=ZS.set+':'+ZS.i,playing=hA&&!hA.paused&&hKey===key;
+  const b=document.createElement('button');b.id='zHa';b.className='zha'+(playing?' on':'');
+  b.setAttribute('aria-label',TX('Listen','استمع','Dhaggeeffadhu','Dhageyso'));
+  b.innerHTML=`<i class="ph-fill ${playing?'ph-pause':'ph-play'}"></i><span>${esc(TX('Listen','استمع','Dhaggeeffadhu','Dhageyso'))}</span>`;
+  b.onclick=e=>{e.stopPropagation();if(!hA){hA=new Audio();hA.preload='none';hA.onended=hA.onpause=hA.onplay=()=>hisnBtn()}
+    if(hKey===key&&!hA.paused){hA.pause();return}
+    if(hKey!==key){hA.src=HCB+f;hKey=key}hA.play().catch(()=>toast(TX('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin')))};
+  top.appendChild(b)
+}
+if(typeof window.zDraw==='function'){const oz=window.zDraw;window.zDraw=function(){const r=oz.apply(this,arguments);try{hisnBtn()}catch(e){}return r}}
+if(typeof window.zClose==='function'){const oc=window.zClose;window.zClose=function(){if(hA)hA.pause();return oc.apply(this,arguments)}}
+{const zx=document.getElementById('zrX');if(zx)zx.onclick=()=>window.zClose()}
+try{if(typeof ZS==='object'&&ZS)hisnBtn()}catch(e){}
 
 /* deep links for previews/tests: ?tbx=beads|tap&mat=jade */
 const QP=new URLSearchParams(location.search);

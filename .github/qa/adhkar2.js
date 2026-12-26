@@ -22,7 +22,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  ok('morning has al-afwa wal-afiyah and radeetu',ms.some(x=>/الْعَفْوَ/.test(x))&&ms.some(x=>/رَضِيتُ/.test(x)));
  const es=await p.evaluate(()=>FQZ.steps('evening').map(s=>s.q?s.keys[0]:(s.ar||'')));
  ok('evening has al-afwa, radeetu, bismillah and the perfect words',es.some(x=>/الْعَفْوَ/.test(x))&&es.some(x=>/رَضِيتُ/.test(x))&&es.some(x=>/لَا يَضُرُّ/.test(x))&&es.some(x=>/التَّامَّاتِ/.test(x)));
- ok('only Qur\'an items have a recording (no hadith recordings stored here)',await p.evaluate(()=>['morning','evening'].every(k=>FQZ.steps(k).every(s=>!s.au&&!s.clip))));
+ ok('every dhikr in morning and evening has a recording',await p.evaluate(()=>['morning','evening'].every(k=>FQZ.steps(k).every(s=>s.q||s.au||s.clip))));
  // Ayat al-Kursi: ayah-end number
  await p.evaluate(()=>FQZ.go(0,false));await p.waitForTimeout(400);
  ok('ayah ends with its number',await p.evaluate(()=>{const e=document.querySelector('.fz-ae');return !!e&&/255|٢٥٥/.test(e.textContent)}));
@@ -37,9 +37,10 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  // counting: counter button, tap button, double tap, said/good-deeds row
  const ia=await p.evaluate(()=>FQZ.steps('morning').findIndex(s=>/رَضِيتُ/.test(s.ar||'')));
  await p.evaluate(i=>FQZ.go(i,false),ia);await p.waitForTimeout(400);
- await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1/'));
- await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2/'));
- ok('said today next to good deeds',await p.evaluate(()=>{const t=document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));return /2/.test(t)&&/20\+/.test(t)}));
+ await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1'));
+ await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2'));
+ await p.waitForTimeout(500);const ajt=await p.evaluate(()=>document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' '));console.log('stat box text:',ajt);
+ ok('said today next to good deeds',/(Times said today|عدد مرات الذكر اليوم)\s*2(?!\d)/.test(ajt)&&/(Good deeds, at least|حسنات، على الأقل)\s*20(?!\d)/.test(ajt));
  await snap('a2_count');
  await p.click('#fzAi');await p.waitForTimeout(400);ok('info shows the Qur\'an sources',await p.evaluate(()=>['6/160','bukhari:6491','2/261','98/5'].every(u=>document.querySelector(`#sh a[href*="${u}"]`))));await snap('a3_ajr_info');
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
@@ -55,10 +56,9 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  const c0=num(await p.textContent('.fz-num'));
  await p.click('#zCard .fzw[data-i="1"]');await p.waitForTimeout(500);
  ok('one tap on a word opens its card',await p.isVisible('.fz-pop'));ok('tapping a word does not count',num(await p.textContent('.fz-num'))===c0);
- ok('a du\'a word has a meaning and no sound button',await p.evaluate(()=>{const e=document.querySelector('.fz-pop');return !e.querySelector('[data-sl]')&&(L==='ar'||e.querySelector('.fz-wm').textContent.length>0)}));
- await snap('a4_word');await p.mouse.click(195,120);await p.waitForTimeout(500);
- await p.evaluate(()=>FQZ.go(1,false));await p.waitForTimeout(400);await p.click('#zCard .fzw[data-s="1"][data-i="1"]');await p.waitForTimeout(500);
- ok('a Qur\'an word has its own audio',await p.isVisible('.fz-pop [data-sl="0"]'));
+ ok('the du\'a word has its own audio',await p.isVisible('.fz-pop [data-sl="0"]'));
+ ok('the word times come from the aligned recording',await p.evaluate(()=>{const T=FQZ.timesFor(FQZ.AU.q[0]);return !!T&&T.filter(Boolean).length>=T.length-2&&T[1][1]>T[1][0]}));
+ await snap('a4_word');
  await p.click('.fz-pop [data-sl="1"]');await p.waitForTimeout(1500);ok('slow word plays without errors',errs.length===0);
  await p.click('.fz-pop .fz-wr');await p.waitForTimeout(200);ok('repeat a word ×3',await p.evaluate(()=>FQZ.st.wr===3&&/3|٣/.test(document.querySelector('.fz-wr').textContent)));
  await p.evaluate(()=>{FQZ.st.wr=1});await p.mouse.click(195,120);await p.waitForTimeout(300);
@@ -79,9 +79,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
  // evening amsayna uses the Hisn recording, its differing words have no word audio
  await p.evaluate(()=>zOpen('evening',4));await p.waitForTimeout(800);
- ok('evening note about the wording',await p.evaluate(()=>!!document.querySelector('.fz-eve')||!!document.querySelector('#fzT .fz-h')));
- await p.evaluate(()=>zOpen('h1',0));await p.waitForTimeout(700);
- ok('Hisn library: how to say it, and the full English on sunnah.com',await p.evaluate(()=>document.querySelector('.fz-tr').textContent.length>10&&(L==='ar'||/sunnah\.com\/hisn:/.test((document.querySelector('.fz-ml2 a')||{}).href))));await snap('a7b_hisn');
+ ok('evening amsayna has a recording and a note',await p.evaluate(()=>!!FQZ.cur().au&&!!document.querySelector('.fz-eve')));
  // the book inside the site
  await p.click('#fzTi');await p.waitForTimeout(300);await p.evaluate(()=>{[...document.querySelectorAll('#fzM .fz-mg')].pop().classList.add('open')});await p.click('#fzM [data-book]');await p.waitForTimeout(900);
  ok('the book opens inside the site with all 163 pages',await p.evaluate(()=>document.querySelectorAll('.fz-book img').length===163&&location.hostname==='fq.test'));
