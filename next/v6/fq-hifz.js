@@ -152,7 +152,7 @@ const REPS=[1,3,5,10,20,0];
 const repTxt=n=>n?'×'+N(n):'∞';
 
 /* ================= screens ================= */
-function seg(on){return `<div class="wk-seg hz-seg3" role="tablist">${[['quran',X("Qur'an",'القرآن',"Qur'aana","Qur'aanka")],['hifz',X('Hifz','الحفظ','Hifzii','Xifdi')],['dhikr',X('Dhikr','الذكر','Zikrii','Dhikriga')]].map(([k,l])=>`<button role="tab" data-ws="${k}" aria-selected="${k===on}" class="${k===on?'on':''}">${l}</button>`).join('')}<i class="wk-ink"></i></div>`}
+function seg(on){return `<div class="wk-seg hz-seg3" role="tablist">${[['quran',X("Qur'an",'القرآن',"Qur'aana","Qur'aanka"),'book-open-text'],['hifz',X('Hifz','الحفظ','Hifzii','Xifdi'),'notebook'],['dhikr',X('Dhikr','الذكر','Zikrii','Dhikriga'),'circles-three']].map(([k,l,ic])=>`<button role="tab" data-ws="${k}" aria-selected="${k===on}" class="${k===on?'on':''}"><i class="ph${k===on?'-fill':''} ph-${ic}" aria-hidden="true"></i><span>${l}</span></button>`).join('')}<i class="wk-ink"></i></div>`}
 function addSegs(){['quran','dhikr'].forEach(k=>{const s=$('s-'+k);if(!s)return;const g=s.querySelector('.wk-seg');if(g&&!g.querySelector('[data-ws="hifz"]')){g.outerHTML=seg(k)}})}
 const anchor=$('s-dhikr')||$('s-quran');
 anchor.insertAdjacentHTML('afterend',`<section class="scr" id="s-hifz"><div class="hd wk-hd hz-hd">${seg('hifz')}<button class="ib" id="hzSet" aria-label="${esc(X('Plan settings','إعدادات الخطة','Qindaa\'ina karoora','Habaynta qorshaha'))}">${IC('sliders-horizontal')}</button></div><div id="hzB"></div></section>

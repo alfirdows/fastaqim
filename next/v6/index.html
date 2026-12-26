@@ -233,6 +233,7 @@ html.dark .big{color:#08251d}
 .tab a i{font-size:24px;line-height:1}.tab a .tsb{font-size:24px}
 .tab a.on{background:var(--accT);color:var(--acc)}
 .mp{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 88px);z-index:29;display:none;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:22px;background:var(--night1);color:#f3eee5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.mp .mpq{font:700 13px Inter,Plex,sans-serif}.mp .mpq.on{outline:2px solid var(--acc);outline-offset:-2px}.mp .eq{display:none!important}.mp .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mp.on{display:flex;animation:fi .25s}
 .mp .tx{flex:1;min-width:0}.mp b{display:block;font-size:14.5px}.mp small{font-size:12px;opacity:.75}
 .mp .pb{height:3px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:5px;overflow:hidden}.mp .pb i{display:block;height:100%;width:0;background:#d8c08e}
@@ -996,6 +997,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
   
  </div>
  <div class="gl">
+  <button id="mWatch"><span class="ic c-b"><i class="ph ph-hammer"></i></span><span data-t="Watch it being built|شاهد البناء"></span><i class="ph ph-caret-right cv flip"></i></button>
   <button data-soon><span class="ic c-g"><i class="ph ph-chat-circle-text"></i></span><span data-t="Feedback|ملاحظات"></span><i class="ph ph-caret-right cv flip"></i></button>
   <button data-soon><span class="ic c-r"><i class="ph ph-warning-circle"></i></span><span data-t="Report a problem|الإبلاغ عن مشكلة"></span><i class="ph ph-caret-right cv flip"></i></button>
  </div>
@@ -1020,7 +1022,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 </section>
 
 <nav class="tab" id="tab"></nav>
-<div class="mp" id="mp"><span class="eq"><i></i><i></i><i></i></span><span class="tx"><b id="mpT"></b><small id="mpS"></small><span class="pb"><i id="mpB"></i></span></span><button id="mpP" aria-label="Play/pause"><i class="ph-fill ph-pause"></i></button><button id="mpX" aria-label="Close"><i class="ph ph-x"></i></button></div>
+<div class="mp" id="mp"><span class="eq"><i></i><i></i><i></i></span><span class="tx"><b id="mpT"></b><small id="mpS"></small><span class="pb"><i id="mpB"></i></span></span><button id="mpR" class="mpq" aria-label="Repeat"><i class="ph ph-repeat"></i></button><button id="mpV" class="mpq" aria-label="Speed">1×</button><button id="mpP" aria-label="Play/pause"><i class="ph-fill ph-pause"></i></button><button id="mpX" aria-label="Close"><i class="ph ph-x"></i></button></div>
 
 <!-- dhikr reader -->
 <div class="zr" id="zr">
@@ -1581,11 +1583,16 @@ $('scrim').onclick=closeSheet;
 const AU=new Audio();AU.preload='none';
 const LOCAL_A=new Set(['002255','002285','002286','112001','112002','112003','112004','113001','113002','113003','113004','113005','114001','114002','114003','114004','114005','114006']);
 const aUrl=k=>{const[su,a]=k.split(':').map(Number),id=String(su).padStart(3,'0')+String(a).padStart(3,'0');return LOCAL_A.has(id)?'../../audio/g/'+id+'.mp3':'https://everyayah.com/data/Ghamadi_40kbps/'+id+'.mp3'};
-let AQ=[];function playAyat(keys,title){AQ=keys.slice(1);AU.src=aUrl(keys[0]);AU.play().catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=title;$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
-function playKursi(){AQ=[];AU.src='../../audio/g/002255.mp3';AU.play().then(()=>{}).catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=T('Ayat al-Kursi','آية الكرسي');$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
+/* repeat (0 off, 1 this ayah, 2 from where you started) and speed; rate is set as the default too, because iPhone resets it on every new ayah */
+let AK=[],RPT=0,RATE=1;const RATES=[1,1.25,1.5,.75];
+const mpOpt=()=>{const r=$('mpR'),v=$('mpV');if(!r)return;r.classList.toggle('on',RPT>0);r.innerHTML=`<i class="ph ${RPT===1?'ph-repeat-once':'ph-repeat'}"></i>`;r.setAttribute('aria-label',[T('Repeat is off','التكرار متوقف'),T('Repeating this ayah','تكرار هذه الآية'),T('Repeating from the start','تكرار من البداية')][RPT]);v.textContent=L==='ar'?AR(String(RATE).replace('.','٫'))+'×':RATE+'×';v.classList.toggle('on',RATE!==1);v.setAttribute('aria-label',T('Speed','السرعة')+' '+v.textContent)};
+let AQ=[];function playAyat(keys,title){AK=keys.slice();AQ=keys.slice(1);AU.src=aUrl(keys[0]);AU.defaultPlaybackRate=AU.playbackRate=RATE;mpOpt();AU.play().catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=title;$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
+function playKursi(){AK=['2:255'];AQ=[];mpOpt();AU.src='../../audio/g/002255.mp3';AU.play().then(()=>{}).catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=T('Ayat al-Kursi','آية الكرسي');$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
 const mpIc=()=>{$('mpP').innerHTML=`<i class="ph-fill ${AU.paused?'ph-play':'ph-pause'}"></i>`;$('mp').classList.toggle('pl',!AU.paused)};
-AU.onplay=mpIc;AU.onpause=mpIc;AU.ontimeupdate=()=>{$('mpB').style.width=(AU.duration?AU.currentTime/AU.duration*100:0)+'%'};AU.onended=()=>{if(AQ.length){AU.src=aUrl(AQ.shift());AU.play().catch(()=>{});return}mpIc();$('mpB').style.width='100%'};
-$('mpP').onclick=()=>AU.paused?AU.play():AU.pause();$('mpX').onclick=()=>{AU.pause();$('mp').classList.remove('on')};
+AU.onplay=mpIc;AU.onpause=mpIc;AU.ontimeupdate=()=>{$('mpB').style.width=(AU.duration?AU.currentTime/AU.duration*100:0)+'%'};AU.onended=()=>{if(RPT===1){AU.currentTime=0;AU.play().catch(()=>{});return}if(!AQ.length&&RPT===2&&AK.length)AQ=AK.slice();if(AQ.length){AU.src=aUrl(AQ.shift());AU.play().catch(()=>{});return}mpIc();$('mpB').style.width='100%'};
+$('mpP').onclick=()=>AU.paused?AU.play():AU.pause();$('mpX').onclick=()=>{AU.pause();AQ=[];$('mp').classList.remove('on');$$('#rdB .ra.pl').forEach(x=>x.classList.remove('pl'));$$('#rdB .w.on').forEach(x=>x.classList.remove('on'))};
+$('mpR').onclick=()=>{RPT=(RPT+1)%3;vib(8);mpOpt();toast($('mpR').getAttribute('aria-label'))};
+$('mpV').onclick=()=>{RATE=RATES[(RATES.indexOf(RATE)+1)%RATES.length];AU.defaultPlaybackRate=AU.playbackRate=RATE;vib(8);mpOpt()};
 
 
 /* ================= v6: Home pins, Qur'an card, Tools, own lists ================= */
@@ -1859,7 +1866,7 @@ Object.assign(DICT,{
 'English meaning':['Hiika Afaan Ingiliffaa','Macnaha Ingiriisiga']});
 Object.assign(DICT_T,{'Ayah {0} · Page {1} · Juz {2}':['Aayaa {0} · Fuula {1} · Juz {2}','Aayadda {0} · Bogga {1} · Juz {2}'],'Page {0}':['Fuula {0}','Bogga {0}'],'Juz {0}':['Juz {0}','Juz {0}'],
 'Surah {0}':['Suuraa {0}','Suuradda {0}'],'{0} ayat · Juz {1} · Page {2}':['Aayaa {0} · Juz {1} · Fuula {2}','{0} aayadood · Juz {1} · Bogga {2}'],'Ayah {0} · Juz {1}':['Aayaa {0} · Juz {1}','Aayadda {0} · Juz {1}'],
-'Open page {0}':['Fuula {0} bani','Fur bogga {0}'],'Time for {0}':['Yeroon {0} ga\'eera','Waa waqtigii {0}'],'{0} km':['km {0}','{0} km']});
+'Open page {0}':['Fuula {0} bani','Fur bogga {0}'],'Time to pray {0}. The deed most beloved to Allah is salah at its time. Bukhari 527':['Yeroo salaata {0}. Hojiin Rabbiin biratti hundarra jaallatamaan salaata yeroo isheetti salaatuudha. Bukhaarii 527','Waa waqtigii salaadda {0}. Camalka Alle ugu jecel yahay waa salaadda oo waqtigeeda la tukado. Bukhari 527'],'Time for {0}':['Yeroon {0} ga\'eera','Waa waqtigii {0}'],'{0} km':['km {0}','{0} km']});
 TPL.splice(0,TPL.length,...Object.keys(DICT_T).sort((a,b)=>b.replace(/\{\d\}/g,'').length-a.replace(/\{\d\}/g,'').length).map(k=>[new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+?)')+'$'),k]));
 
 /* ---- adhkar sets from the live site (only sahih or hasan, each with its sunnah.com page) ---- */
@@ -1943,7 +1950,7 @@ $('rdB').addEventListener('click',e=>{const B=$('rdB');
  if(!was){ra.classList.add('sel');const su=RD.su,n=ra.dataset.n;ra.insertAdjacentHTML('beforeend',`<div class="rac"><button data-ra="play"><i class="ph-fill ph-play"></i>${T('Play from here','شغّل من هنا')}</button><button data-ra="mark"><i class="ph ph-bookmark-simple"></i>${T('Save my place','احفظ موضعي')}</button><a href="https://quran.com/${su}/${n}" target="_blank" rel="noopener" aria-label="Quran.com"><i class="ph ph-arrow-square-out"></i></a></div>`)}});
 function qSave(su,ay){const d=RQ.c[su];if(!d)return;const o=qLast();if(o.su===su&&o.ay===ay)return;S.qLast={su,ay,p:d.p[ay-1],j:d.j[ay-1]};save()}
 {let t=0;addEventListener('scroll',()=>{if(!$('s-read').classList.contains('on'))return;clearTimeout(t);t=setTimeout(()=>{const els=$$('#rdB .ra');for(const el of els){if(el.getBoundingClientRect().bottom>90){qSave(RQ.su,+el.dataset.n);break}}},700)},{passive:true})}
-function rdHl(){const m=String(AU.src||'').match(/(\d{3})(\d{3})\.mp3/);$$('#rdB .ra.pl').forEach(x=>x.classList.remove('pl'));if(!m||AU.paused&&AU.ended)return;
+function rdHl(){const m=String(AU.src||'').match(/(\d{3})(\d{3})\.mp3/);$$('#rdB .ra.pl').forEach(x=>x.classList.remove('pl'));if(!m||AU.paused)return;
  const su=+m[1],n=+m[2];if(su!==RQ.su||!$('s-read').classList.contains('on'))return;const el=$('a'+n);if(!el)return;el.classList.add('pl');
  const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-150)scrollTo({top:r.top+scrollY-110,behavior:'smooth'})}
 AU.addEventListener('playing',rdHl);
@@ -2047,7 +2054,7 @@ function pushItems(){const n=S.notif||nDef(),out=[],now=Date.now(),on=k=>n.all&&
  const at=(d,hm,add)=>{const[h,m]=hm.split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m+(add||0)).getTime()};
  for(let i=0;i<30;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);let P=null;
   if(S.loc&&isFinite(S.loc.lat)){P=prayerTimes(d,S.loc.lat,S.loc.lng,S.loc.meth||'mwl',S.loc.hanafi);const A=S.loc.adj||{};for(const k in A)if(P[k]){const[h,m]=P[k].split(':').map(Number),t=(h*60+m+A[k]+1440)%1440;P[k]=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}}
-  if(P)SAL.forEach(s=>{if(on('sal.'+s[0]))out.push({at:at(d,P[s[0]]),title:T('Time for '+s[1],'حان وقت '+s[2]),body:f12(P[s[0]]),tag:'sal-'+s[0]})});
+  if(P)SAL.forEach(s=>{if(on('sal.'+s[0]))out.push({at:at(d,P[s[0]]),title:T(s[1],s[2])+' · '+f12(P[s[0]]),body:T('Time to pray '+s[1]+'. The deed most beloved to Allah is salah at its time. Bukhari 527','حان وقت صلاة '+s[2]+'. أحب الأعمال إلى الله الصلاة على وقتها. البخاري ٥٢٧'),tag:'sal-'+s[0]})});
   if(P&&on('zk.morning'))out.push({at:at(d,P.fajr,30),title:T('Morning adhkar','أذكار الصباح'),body:'',tag:'zk-m'});
   if(P&&on('zk.evening'))out.push({at:at(d,P.asr,30),title:T('Evening adhkar','أذكار المساء'),body:'',tag:'zk-e'});
   if(P&&on('zk.sleep'))out.push({at:sleepAt(d,P.isha,at),title:T('Before sleep','أذكار النوم'),body:'',tag:'zk-s'});
@@ -2465,6 +2472,8 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-nudge.js" defer></script>
 <link rel="stylesheet" href="fq-polish.css">
 <script src="fq-polish.js" defer></script>
+<link rel="stylesheet" href="fq-edit.css">
+<script src="fq-edit.js" defer></script>
 <script src="../../haptic.js" defer></script>
 <link rel="stylesheet" href="fq-cup.css">
 <script src="fq-cup.js" defer></script>
@@ -2482,7 +2491,9 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-portal.js" defer></script>
 <link rel="stylesheet" href="fq-coach.css">
 <script src="fq-coach.js" defer></script>
+<link rel="stylesheet" href="fq-dayline.css?v=1">
 <link rel="stylesheet" href="fq-plan.css">
+<script src="fq-dayline.js?v=1" defer></script>
 <script src="fq-plan.js" defer></script>
 <link rel="stylesheet" href="fq-quick.css">
 <script src="fq-quick.js" defer></script>

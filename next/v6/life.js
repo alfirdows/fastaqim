@@ -239,7 +239,7 @@ R.fam=()=>{$('fmT').textContent=U('Family schedule','جدول العائلة','S
  if($('fmSh'))$('fmSh').onclick=shareSheet};
 
 /* =================== GUIDES =================== */
-let GC='calm',GD='breath';
+let GC='calm',GD='breath',LFA=null;
 const cat=id=>LG.find(c=>c.id===id)||LG[0];
 function openGuide(k){const[c,g]=k.split('/');GC=c;GD=g;go('g')}
 R.gc=()=>{const c=cat(GC);$('gcT').textContent=X(c.t);
@@ -250,14 +250,17 @@ R.g=()=>{const c=cat(GC),g=c.g.find(x=>x.id===GD)||c.g[0],i=c.g.indexOf(g),pv=c.
  const goLbl={dhikr:U('Open Dhikr','افتح الذكر','Zikrii bani','Fur Dikriga'),hab:U('Open my evening review','افتح محاسبة المساء','Of qoruu galgalaa bani','Fur is-xisaabinta fiidka')};
  $('gB').innerHTML=`<div class="lf-gh2"><span class="ic c-a">${IC(g.ic,26)}</span><h2>${esc(X(g.t))}</h2><p>${esc(X(g.d))}</p></div>
  ${g.tool==='breath'?breathHTML():''}
- <ol class="lf-steps">${g.st.map(s=>{const lk=s.find(x=>x&&x.u);return `<li><span class="lf-n">${AR(g.st.indexOf(s)+1)}</span><p>${esc(X(s.filter(x=>typeof x==='string')))}${lk?` <a href="${lk.u}" target="_blank" rel="noopener" class="lf-sl">${esc(lk.l)}</a>`:''}</p></li>`}).join('')}</ol>
+ <ol class="lf-steps">${g.st.map(s=>{const lk=s.find(x=>x&&x.u);return `<li><span class="lf-n">${AR(g.st.indexOf(s)+1)}</span><p>${esc(X(s.filter(x=>typeof x==='string')))}${lk?` <a href="${lk.u}" target="_blank" rel="noopener" class="lf-sl">${esc(lk.l)}</a>`:''}${lk&&lk.tr&&L!=='ar'?`<i class="lf-tr notranslate" translate="no" dir="ltr">${esc(lk.tr)}</i>`:''}${lk&&lk.au?`<button class="lf-btn lf-au" data-lfau="${lk.au}">${IC('play',16,1)}${U('Listen','استمع','Dhaggeeffadhu','Dhageyso')}</button>`:''}</p></li>`}).join('')}</ol>
  ${g.tool==='thought'?thoughtHTML():''}
  ${g.go?`<button class="lf-btn" data-go="${g.go}">${IC('arrow-right',16)}${goLbl[g.go]}</button>`:''}
  ${g.w?`<div class="how lf-why">${IC('lightbulb',20)}<div><b>${U('Why it helps','لماذا ينفع','Maaliif akka gargaaru','Sababta ay u caawiso')}</b><small>${esc(X(g.w))}</small></div></div>`:''}
+ ${window.FQC?`<button class="lf-btn" id="gSch">${IC('calendar-blank',16)}${U('Add to my schedule','أضف إلى جدولي','Sagantaa kootti dabali','Ku dar jadwalkayga')}</button>`:''}
  ${refHTML(g.r)}
  <div class="lf-foot">${srcChip()}</div>
  <div class="lf-pn">${pv?`<button data-lfg="${c.id}/${pv.id}">${IC('caret-left',16)}<span>${esc(X(pv.t))}</span></button>`:'<span></span>'}${nx?`<button data-lfg="${c.id}/${nx.id}" class="nx"><span>${esc(X(nx.t))}</span>${IC('caret-right',16)}</button>`:''}</div>`;
  $$('#gB .lf-pn .ph-caret-left,#gB .lf-pn .ph-caret-right').forEach(e=>e.classList.add('flip'));
+ {const a=$('gSch');if(a)a.onclick=()=>{FQC.addSheet();const i=$('kaT');if(i)i.value=X(g.t)}} /* 25 Dec: any guide can go on the person's own schedule, with their own words, day and time */
+ $$('#gB [data-lfau]').forEach(b=>b.onclick=()=>{if(!LFA)LFA=new Audio();if(!LFA.paused){LFA.pause();return}LFA.src=(location.pathname.includes('/next/v6/')?'../../':'')+'hisn/clips/'+b.dataset.lfau;LFA.play().catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')))});
  if(g.tool==='breath')breathBind();if(g.tool==='thought')thoughtBind();fillAyat($('gB'))};
 
 /* breathing helper: in 4, out 6, five rounds, gentle vibration on each change (no sound) */
