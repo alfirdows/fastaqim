@@ -35,7 +35,8 @@ const QWL={};
 function qLive(keys){keys.filter(k=>k!=='|'&&!QWL[k]).forEach(k=>{QWL[k]=1;
  fetch('https://api.quran.com/api/v4/verses/by_key/'+k+'?words=true&word_translation_language=en').then(r=>r.ok?r.json():null).then(j=>{const ws=((j&&j.verse&&j.verse.words)||[]).filter(w=>w.char_type_name==='word');const wd=W&&W.q[k]&&W.q[k].w;
   if(!wd||ws.length!==wd.length){QWL[k]=0;return}ws.forEach((w,i)=>{wd[i][1]=(w.transliteration&&w.transliteration.text)||'';wd[i][2]=(w.translation&&w.translation.text)||''});
-  const s=cur();if(s&&s.q&&qFor(s).some(x=>x.tm===k)){const t=$('fzT');if(t)t.innerHTML=qText(s)}}).catch(()=>{QWL[k]=0})})}
+  document.querySelectorAll('#fzT [data-tk="'+k+'"]').forEach(e=>{e.textContent=wd.map(w=>w[1]).join(' ');e.hidden=false})}) // only this line is filled in: redrawing the ayah would swallow a tap made at that moment
+  .catch(()=>{QWL[k]=0})})}
 // exact word times for every recording, and each recording cut to the dhikr only (tools/hisn-align)
 let AL=null;const ALP=fetch(ROOT+'data/adhkar/align.json').then(r=>r.ok?r.json():{}).then(d=>AL=d||{}).catch(()=>AL={});
 
@@ -230,7 +231,7 @@ function qText(s){let h='',segs=qFor(s),si=0;qLive(segs.map(x=>x.tm));
   if(!words.length&&!isB){if(i===segs.findIndex(y=>!y.basm))h+=`<div class="fz-h" lang="ar" dir="rtl">${esc(strip(s.it.ar))}</div>`;return}
   if(!isB&&window.FQM&&FQM.tjWords){const th=FQM.tjWords(key,words.map(w=>w.ar));if(th)words.forEach((w,k)=>{w.h=th[k]})}
   h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}${isB?'':` <span class="fz-ae" aria-label="${esc(FT('End of ayah '+key.split(':')[1],'نهاية الآية '+N(key.split(':')[1])))}">${ARD(key.split(':')[1])}</span>`}</div>`;
-  if(st.tr&&!isB&&wd&&wd.some(w=>w[1]))h+=`<p class="fz-tr">${esc(wd.map(w=>w[1]).join(' '))}</p>`;
+  if(st.tr&&!isB&&wd)h+=`<p class="fz-tr" data-tk="${key}"${wd.some(w=>w[1])?'':' hidden'}>${esc(wd.map(w=>w[1]).join(' '))}</p>`;
   if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${qEn(qMean(key))}</p>`});
  return h}
 // older Quran.com text: join a stop sign to its word and use the font's own tanween forms, so nothing shows as a dotted circle
