@@ -34,3 +34,5 @@ const _s=R.stars;R.stars=function(){const r=_s.apply(this,arguments);try{card()}
 if($('s-stars')&&$('s-stars').classList.contains('on'))R.stars();
 window.FQDEEDS={pages,sum,card};
 })();
+/* More > Watch it being built */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mWatch'))location.href=location.pathname.replace(/[^/]*$/,'')+'live/'});

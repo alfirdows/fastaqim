@@ -196,3 +196,4 @@ html.fqp-haswp body:has(#s-home.on){background:transparent!important}
 /* 25 Dec: the report sheet sits above every reader, game and sheet so shake works everywhere */
 body.fqp-rp-on #scrim{z-index:99990!important}
 #sh.fqp-top{z-index:99991!important}
+

@@ -1198,7 +1198,7 @@ function tr(e){if(LI<0||e==null)return e;const s=String(e);const d=DICT[s];if(d)
 /* every other language: Google's free website translator (same as the full app) */
 function gtCookie(v){const d=location.hostname;['',';domain='+d,';domain=.'+d].forEach(x=>{document.cookie='googtrans='+(v?'/en/'+v:'')+';path=/'+x+(v?'':';expires=Thu, 01 Jan 1970 00:00:00 GMT')})}
 if(!PINL.includes(LX)){gtCookie(LX);window.gtInit=()=>{try{new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'gtEl')}catch(e){}};
-  addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='gtEl';d.style.display='none';document.body.appendChild(d);const sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=gtInit';document.head.appendChild(sc)})}
+  addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='gtEl';d.style.display='none';document.body.appendChild(d);const g=document.createElement('div');g.className='notranslate';g.translate=false;g.textContent='Translated by Google';g.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:60;font:500 10px/1 system-ui,sans-serif;letter-spacing:.02em;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--sub,#6e6b63);box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:none';document.body.appendChild(g);const sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=gtInit';document.head.appendChild(sc)})}
 else if(/googtrans=\/en\/\w/.test(document.cookie))gtCookie('');
 document.documentElement.lang=LX;if(LX!=='en'&&LX!=='ar')document.documentElement.classList.add('lx-long');if(RTL_L.includes(LX))document.documentElement.dir='rtl';
 /* Qur'an meanings in Oromo (Ghali Apapur, Quran.com 111) and Somali (Mahmud Abduh, Quran.com 46), cached on the device */
@@ -2531,10 +2531,8 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-portal.js" defer></script>
 <link rel="stylesheet" href="fq-coach.css">
 <script src="fq-coach.js" defer></script>
-<link rel="stylesheet" href="fq-dayline.css">
 <link rel="stylesheet" href="fq-deeds.css">
 <link rel="stylesheet" href="fq-plan.css">
-<script src="fq-dayline.js" defer></script>
 <script src="fq-north.js" defer></script>
 <script src="fq-deeds.js" defer></script>
 <script src="fq-plan.js" defer></script>
