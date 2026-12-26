@@ -1,5 +1,5 @@
 /* Fastaqim -> Daily English link (9 Dec 2026)  (c) Fastaqim, all rights reserved.
-   - Home card under "Everything": opens the separate Daily English site (english/), same tab.
+   - Card on the More page (moved off Home 26 Dec 2026): opens the separate Daily English site (english/), same tab.
    - Shows English progress saved on THIS phone (localStorage 'daily-english-v1'): "Lesson 2 done today" or the next lesson.
    - "Plan it": adds a daily "English lesson" block at a chosen time to the planner (S.life.sch), so the coach reminds at that time.
    Progress from another phone needs an account (comes with the Firebase move). No images of beings, no music. */
@@ -29,15 +29,15 @@ function plan(){const b=block(),cur=b?b.s:'15:00';
   if(!block())blocks().push(x);save();closeSheet();try{window.FQWK&&FQWK.rer()}catch(e){}draw();
   if(typeof toast==='function')toast(X('Added to your plan: '+f12_(v),'أضيف إلى خطتك: '+f12_(v),'Karoora keessatti dabalame: '+f12_(v)))};
  const d=document.getElementById('fqenDel');if(d)d.onclick=()=>{const i=blocks().indexOf(block());if(i>=0)blocks().splice(i,1);save();closeSheet();try{window.FQWK&&FQWK.rer()}catch(e){}draw()}}
-function draw(){const home=document.getElementById('s-home');if(!home)return;let c=document.getElementById('fqEn');
+function draw(){const more=document.getElementById('s-more');if(!more)return;let c=document.getElementById('fqEn');
  if(!c){c=document.createElement('section');c.id='fqEn';c.className='fqen'}
- const anchor=document.getElementById('fhHub');if(anchor){if(anchor.nextElementSibling!==c)anchor.insertAdjacentElement('afterend',c)}else if(!c.parentNode)home.appendChild(c);
+ const t=more.querySelector('[data-go="tools"]'),anchor=t&&t.parentNode;if(anchor){if(anchor.nextElementSibling!==c)anchor.insertAdjacentElement('afterend',c)}else if(!c.parentNode)more.appendChild(c);
  const b=block();
  c.innerHTML=`<button type="button" class="fqen-m" id="fqenGo"><span class="fqen-i" aria-hidden="true">Aa</span><span class="fqen-t"><b>Daily English</b><small>${E(status())}</small></span><i class="ph ph-caret-right" aria-hidden="true"></i></button>
  <button type="button" class="fqen-p" id="fqenPl"><i class="ph ph-clock" aria-hidden="true"></i>${b?X('Every day at '+f12_(b.s),'يوميًا '+f12_(b.s),'Guyyaa guyyaan '+f12_(b.s)):X('Plan a time','حدّد وقتًا','Yeroo murteessi')}</button>`;
  document.getElementById('fqenGo').onclick=()=>{location.href='english/'};
  document.getElementById('fqenPl').onclick=plan}
-if(R.home){const _h=R.home;R.home=function(){const r=_h.apply(this,arguments);try{draw()}catch(e){console.error(e)}return r}}
+if(R.more){const _h=R.more;R.more=function(){const r=_h.apply(this,arguments);try{draw()}catch(e){console.error(e)}return r}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{draw()}catch(e){}});
 try{draw()}catch(e){console.error(e)}
 window.FQEN={draw,plan};
