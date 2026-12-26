@@ -166,3 +166,6 @@ html.mq-focus #s-read{padding-top:max(8px,env(safe-area-inset-top))}
 @media (max-width:700px){html.mq-focus .mq-flip:not(.mq-two) .mq-pg{max-width:none;border-radius:14px;padding:8px 8px 6px}}
 html.mq-focus .mq-flip:not(.mq-two) .mq-pg:not(.mq-flow) .mq-w,html.mq-focus .mq-flip:not(.mq-two) .mq-pg:not(.mq-flow) .mq-sh,html.mq-focus .mq-flip:not(.mq-two) .mq-pg:not(.mq-flow) .mq-bs{height:max(calc(var(--mqf)*1.5),calc((100dvh - 215px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/15))}
 html.mq-focus .mq-dock{bottom:calc(10px + env(safe-area-inset-bottom));opacity:.92}
+
+.mq-dock{max-width:100%;box-sizing:border-box}.mq-dock button{min-width:0;flex:0 1 auto}
+@media (max-width:400px){.mq-dock{gap:8px}.mq-dock .mq-dt span,.mq-dock .mq-df span{display:none}.mq-dock .mq-dt,.mq-dock .mq-df{padding:0 14px}}
