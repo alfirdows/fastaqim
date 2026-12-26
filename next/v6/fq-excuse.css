@@ -1,0 +1,15 @@
+/* Excused period card + clearer colours for missed salah. (c) Fastaqim, all rights reserved. */
+.fqx{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px}
+.fqx-i{font-size:22px;color:var(--sub)}
+.fqx-t{display:flex;flex-direction:column;min-width:0}
+.fqx-t b{font-size:15px;font-weight:700;color:var(--ink)}
+.fqx-t small{font-size:12.5px;line-height:1.35;color:var(--sub)}
+.fqx-b{min-height:42px;padding:0 14px;border-radius:13px;border:1.5px solid var(--acc);background:var(--card);color:var(--acc);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.fqx-b:active{transform:scale(.97)}
+html.fqcm #s-home>.fqx{order:3}
+html.fqcm #s-home>#cmSal{order:3}
+.fqx-home+.cms,.fqx-home+.fhs{margin-top:0}
+/* week view: prayed = green, later in its time = light green, made up = gold, not prayed/not marked = soft clay, excused = dashed grey */
+.fsh-none{background:color-mix(in srgb,#c47a5a 16%,var(--card));color:#a65f43;border:1.5px solid color-mix(in srgb,#c47a5a 40%,transparent)}
+.fsh-b-none{background:color-mix(in srgb,#c47a5a 55%,var(--card))}
+.fsh-exc{background:color-mix(in srgb,var(--sub) 10%,var(--card))}
