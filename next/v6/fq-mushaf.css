@@ -26,6 +26,9 @@
 /* options panel, in the page (not hidden in a menu) */
 .mq-pan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px 10px;margin:0 0 14px;box-shadow:0 6px 18px rgba(40,35,20,.06)}
 .mq-pan[hidden]{display:none}
+/* 26 Dec: stays under the title bar wherever you are in the surah (it used to open far up at the top of the page) */
+.mq-pan{position:sticky;top:calc(var(--rdh,60px) + 4px);z-index:4;max-height:calc(100vh - var(--rdh,60px) - 190px);overflow-y:auto;overscroll-behavior:contain}
+.mq-pan.flt{position:fixed;margin:0;box-sizing:border-box;box-shadow:0 14px 40px rgba(40,35,20,.18)}
 .mq-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;flex-wrap:wrap}
 .mq-row+.mq-row{border-top:1px solid var(--line)}
 .mq-row>span{font-weight:600;font-size:14.5px}
