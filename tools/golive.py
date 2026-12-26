@@ -1,8 +1,8 @@
 # Run from anywhere: python3 tools/golive.py  (repo root is found from this file's place)
-# Makes the main page (root index.html) from next/v6, keeping the old main page as index-before-v6.html
+# Makes the main page (root index.html) from next/v6, old main page stays in git history
 import os,shutil,re,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';V=R+'next/v6/'
-if not os.path.exists(R+'index-before-v6.html'):shutil.copy(R+'index.html',R+'index-before-v6.html')
+# (old backup pages are kept in git history only, not served)
 s=open(V+'index.html',encoding='utf8').read()
 def rep(a,b,n=1):
     global s
