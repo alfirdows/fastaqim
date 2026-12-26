@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [assets/tilawa/**, fq-recite.js, next/v6/fq-recite.*, next/v6/vendor/tilawa/**, .github/qa/recite.js, .github/workflows/recite-real.yml]
+    paths: [assets/tilawa/**, fq-recite.js, next/v6/fq-recite.*, next/v6/vendor/tilawa/**, .github/qa/recite.js, .github/qa/vowel.*, .github/workflows/recite-real.yml]
 permissions:
   contents: read
 concurrency:
@@ -48,6 +48,12 @@ jobs:
         if: always()
         env: {REAL: '1', ROOT: '${{ github.workspace }}', BASE: /, OWN: '1', RSU: '1', RA2: '7', EXPECT: mistake}
         run: WAV=$PWD/rec/skip.wav LISTEN_MS=$SKIP_MS node .github/qa/recite.js qa-real-skip
+      - name: A changed long vowel (76:15 read with the word of 76:19) is noticed, and correct recitations are left alone
+        if: always()
+        run: |
+          mkdir -p lab && cd lab && npm init -y >/dev/null && npm i --no-audit --no-fund onnxruntime-node@1.23.0 >/dev/null
+          curl -fsSL https://registry.npmjs.org/@tilawa/core/-/core-1.0.0-rc.1.tgz | tar xz && mv package tw; cd ..
+          bash .github/qa/vowel.sh lab
       - uses: actions/upload-artifact@v4
         if: always()
         with:
