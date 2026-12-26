@@ -360,7 +360,7 @@ function wordPop(seg,i){const all=wordList();let at=all.findIndex(w=>w.seg===seg
 const wordSheet=wordPop;
 
 /* ---------- choose another set: a panel that unfolds under the title ---------- */
-const SETS=[['morning','ph-sun-horizon',['After Fajr','بعد الفجر','Fajrii booda','Fajarka kadib']],['evening','ph-sun-dim',['After Asr','بعد العصر','Asrii booda','Casarka kadib']],['sleep','ph-bed',['Before you sleep','قبل النوم','Hirriba dura','Hurdada ka hor']],['ruqyah','ph-shield-check',['Protection and healing','الحفظ والشفاء','Eegumsaa fi fayyina','Ilaalin iyo bogsiin']],['dua','ph-heart',['When worried','عند الهمّ','Yeroo yaaddoftu','Marka aad welwesho']]];
+const SETS=[['morning','ph-sun-horizon',['After Fajr','بعد الفجر','Fajrii booda','Fajarka kadib']],['evening','ph-sun-dim',['After Asr','بعد العصر','Asrii booda','Casarka kadib']],['sleep','ph-bed',['Before you sleep','قبل النوم','Hirriba dura','Hurdada ka hor']],['ruqyah','ph-shield-check',['Protection and healing','الحفظ والشفاء','Eegumsaa fi fayyina','Ilaalin iyo bogsiin']],['dua','ph-heart',['When worried','عند الهمّ','Yeroo yaaddoftu','Marka aad welwesho']],['h25','ph-list-checks',['After every salah','بعد كل صلاة','Salaata hundumaa booda','Salaad kasta kadib']]];
 function stepTitle(s){const t=title(s);if(t)return t;if(s.ti)return FT(s.ti[0],s.ti[1]||s.ti[0]);const w=strip(s.ar||'').split(' ');return w.slice(0,5).join(' ')+(w.length>5?' …':'')}
 function menuSets(){return SETS.filter(x=>ZK[x[0]]).concat(typeof HISN_SETS==='function'?HISN_SETS():[])}
 function setMenu(){const zr=$('zr');let m=$('fzM');if(m){menuClose();return}

@@ -1,0 +1,21 @@
+// Microphone refused: one tap asks again; if still refused the exact step shows. Run: ROOT=. node .github/qa/mic.js out
+const pw=require('playwright');const devices=pw.devices;const eng=pw[process.env.ENGINE||'chromium'];const fs=require('fs'),path=require('path');
+const ROOT=process.env.ROOT||'.';const MT={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.otf':'font/otf','.webmanifest':'application/json'};
+const OUT=process.argv[2]||'qa-mic';fs.mkdirSync(OUT,{recursive:true});let fails=0;const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
+(async()=>{const b=await eng.launch();const c=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
+ await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:MT[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
+ await c.addInitScript(()=>{window.__allow=false;const md=navigator.mediaDevices||{};Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{window.__gum=(window.__gum||0)+1;if(!window.__allow)throw new Error('NotAllowedError');return {getTracks:()=>[{stop(){}}]}}},configurable:true});window.MediaRecorder=window.MediaRecorder||function(){};window.MediaRecorder.isTypeSupported=()=>false});
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://fq.test/?nosync=1');await p.waitForTimeout(2500);
+ await p.evaluate(()=>{window.__rs=0;window.recStart&&0});
+ const has=await p.evaluate(()=>typeof FQMIC==='function');ok('help sheet function exists',has);
+ await p.evaluate(()=>FQMIC(()=>{window.__retried=1}));await p.waitForTimeout(300);
+ ok('sheet has an Allow microphone button',await p.evaluate(()=>!!document.getElementById('fqpMicGo')));
+ await p.screenshot({path:path.join(OUT,'1_sheet.png')});
+ await p.click('#fqpMicGo');await p.waitForTimeout(300);
+ ok('after a refusal the exact step shows',await p.evaluate(()=>!document.getElementById('fqpMicS').hidden));
+ await p.screenshot({path:path.join(OUT,'2_step.png')});
+ await p.evaluate(()=>{window.__allow=true});await p.click('#fqpMicGo');await p.waitForTimeout(700);
+ ok('when allowed, sheet closes and the action continues',await p.evaluate(()=>!document.getElementById('sh').classList.contains('on')&&window.__retried===1));
+ ok('no page errors',errs.length===0);if(errs.length)console.log(errs);
+ await b.close();console.log(fails?'FAILED '+fails:'ALL PASSED');process.exit(fails?1:0)})();

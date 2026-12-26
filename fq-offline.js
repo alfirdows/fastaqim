@@ -78,7 +78,8 @@ async function put(c,u,p){const at=new Date().toISOString();const {data,error}=a
 /* changes from another device are shown by a quick refresh when nothing is in progress */
 /* changes from another device show at once; every part of the page is fully refreshed the next time Fastaqim comes back to the screen */
 function showNew(){redraw();applyPending=true}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&applyPending&&!busy()){applyPending=false;location.reload()}});
+/* 26 Dec: no automatic reload any more. It threw away the place and any unsent report when she came back from another app; the screens are already redrawn by showNew(). */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&applyPending){applyPending=false;try{redraw()}catch(e){}}});
 /* family profiles keep their own saving (famPush), so sync is only taken over for the main account */
 const FAM=typeof ACT6!=='undefined'&&!!ACT6;
 if(!FAM){window.syPush=syncNow;window.syPull=()=>syncNow();
@@ -124,7 +125,7 @@ function regP(){return navigator.serviceWorker&&navigator.serviceWorker.getRegis
 function checkUpd(){if(navigator.onLine===false)return;lastCheck=Date.now();regP().then(r=>r&&r.update&&r.update()).catch(()=>{})}
 if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl){updReady=true;updCard()}hadCtl=true})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}
- if(updReady&&hiddenAt&&Date.now()-hiddenAt>10*60e3&&!busy()){location.reload();return}
+ /* 26 Dec: a new version never reloads the page by itself; the 'New version ready' card asks first */
  if(Date.now()-lastCheck>60e3)checkUpd()});
 setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastCheck>30*60e3)checkUpd()},5*60e3);
 function updCard(){$$('.fqo-upd').forEach(e=>e.remove());if(!updReady)return;const scr=$$('.scr.on')[0];if(!scr)return;

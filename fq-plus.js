@@ -504,10 +504,17 @@ function tmAct(id){const m=TM.msgs.find(x=>x.id===id);if(!m)return;const mine=m.
  if($('fqpADel'))$('fqpADel').onclick=()=>tmDel(id)}
 function pinList(){const pins=TM.msgs.filter(m=>m.pinned).reverse();openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Pinned','المثبّتة')}</h1>${XB}</div><div class="gl">${pins.map(m=>`<button data-pj="${m.id}"><span class="ic c-a"><i class="ph ${m.kind==='idea'?'ph-lightbulb':m.audio?'ph-microphone':'ph-push-pin'}"></i></span><span dir="auto">${esc(pinTxt(m).slice(0,90))}</span><i class="ph ph-caret-right cv flip"></i></button>`).join('')}</div>`);
  $$('#sh [data-pj]').forEach(b=>b.onclick=()=>{closeSheet();const el=document.querySelector('#fqpCh .fqp-m[data-id="'+b.dataset.pj+'"]');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('fl');setTimeout(()=>el.classList.remove('fl'),1400)}})}
+/* 26 Dec: if the microphone was refused, ask again with one tap (like the location button); if the phone will not ask again, show the one exact step */
+function micHelp(retry){const sa=(()=>{try{return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}catch(e){return false}})();
+ const step=sa?X('The phone remembers your No. Close Fastaqim completely (swipe it away), open it again, and tap Allow when it asks.','الهاتف يتذكر اختيارك. أغلق التطبيق تمامًا (اسحبه للأعلى)، ثم افتحه واضغط سماح عندما يسأل.')
+  :X('The phone remembers your No. In Safari tap aA in the address bar, then Website Settings, then Microphone, then Allow.','الهاتف يتذكر اختيارك. في سفاري اضغط aA في شريط العنوان، ثم إعدادات الموقع، ثم الميكروفون، ثم السماح.');
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Microphone','الميكروفون')}</h1>${XB}</div><div class="fqp-mic"><span class="fqp-mic-i"><i class="ph ph-microphone"></i></span><p>${X('Fastaqim needs your microphone for voice notes and calls. It is only used while you record or call.','يحتاج التطبيق إلى الميكروفون للرسائل الصوتية والمكالمات، ويُستخدم فقط أثناء التسجيل أو المكالمة.')}</p><button class="big" id="fqpMicGo"><i class="ph ph-microphone"></i> ${X('Allow microphone','السماح بالميكروفون')}</button><p class="fqp-mic-s" id="fqpMicS" hidden>${step}</p></div>`);
+ $('fqpMicGo').onclick=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());closeSheet();setTimeout(retry,250)}catch(e){$('fqpMicS').hidden=false;try{vib(8)}catch(_){}}}}
+window.FQMIC=micHelp;
 /* voice notes: recorded on the phone, up to 2 minutes */
 const RC={mr:null,chunks:[],t0:0,tick:0,stream:null};
 async function recStart(){if(!window.MediaRecorder){toast(X('Voice notes are not supported on this browser.','الرسائل الصوتية غير مدعومة في هذا المتصفح.'));return}
- try{RC.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(X('Microphone was not allowed. You can allow it in your phone settings.','لم يُسمح بالميكروفون. يمكنك السماح به من إعدادات الهاتف.'));return}
+ try{RC.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micHelp(()=>recStart());return}
  const mt=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
  RC.mr=new MediaRecorder(RC.stream,Object.assign({audioBitsPerSecond:32000},mt?{mimeType:mt}:{}));RC.chunks=[];RC.mr.ondataavailable=e=>{if(e.data&&e.data.size)RC.chunks.push(e.data)};RC.mr.start(250);RC.t0=Date.now();
  $('fqpCmpR').hidden=true;$('fqpRec').hidden=false;vib(15);clearInterval(RC.tick);RC.tick=setInterval(()=>{const s=(Date.now()-RC.t0)/1000;$('fqpRecT').textContent=fmtS(Math.floor(s));if(s>=120)recStop(true)},250)}
@@ -569,7 +576,7 @@ function clPc(){const pc=new RTCPeerConnection({iceServers:ICE});CL.pc=pc;
   if(s==='failed')clEnd(X("Couldn't connect. Try again, or both use Wi-Fi.",'تعذّر الاتصال. حاول مرة أخرى أو استخدما شبكة Wi-Fi.'))};return pc}
 const clGather=pc=>new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();const t=setTimeout(ok,3500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok()}})});
 async function clMic(){if(!navigator.mediaDevices||!window.RTCPeerConnection){toast(X('Calls are not supported on this browser.','المكالمات غير مدعومة في هذا المتصفح.'));return false}
- try{CL.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return true}catch(e){toast(X('Microphone was not allowed. You can allow it in your phone settings.','لم يُسمح بالميكروفون. يمكنك السماح به من إعدادات الهاتف.'));return false}}
+ try{CL.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return true}catch(e){micHelp(()=>clStart());return false}}
 async function clStart(){if(CL.st!=='idle'){clUI();return}await clListen().catch(()=>{});const others=Object.keys(CL.names).filter(k=>k!==FQA.user().id);CL.peer=others[0]||null;
  CL.st='calling';CL.id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));clUI();
  if(!(await clMic())){clEnd();return}if(CL.st!=='calling')return;
