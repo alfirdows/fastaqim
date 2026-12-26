@@ -103,11 +103,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 
 
 const FEED='https://api.github.com/repos/alfirdows/fastaqim/contents/live/now.json?ref=claude/project-thread-sgjnld';
-async function feed(){try{const r=await fetch(FEED,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json();const d=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
- const L=(d.lines||[]).filter(x=>Date.now()-new Date(x.t)<12*3600e3).slice(-14).reverse();
- if(!L.length){$('feed').hidden=true;return}
- $('fl').innerHTML=L.map((x,i)=>`<div class="fl${i?'':' top'}"><span>${clock(new Date(x.t))}</span><b>${esc(x.say)}</b></div>`).join('');$('fwhen').textContent='Latest line '+ago(L[0].t);$('feed').hidden=false}catch(e){}}
-feed();setInterval(()=>{if(!document.hidden)feed()},12000);
+const EVT='https://api.github.com/repos/alfirdows/fastaqim/events?per_page=40';
+const H={headers:{Accept:'application/vnd.github+json'}};
+let SAYS=[],EVS=[],lastLine=0;
+function plain(m){return clean(String(m).split('\n')[0]).replace(/\s*\(#\d+\)$/,'')}
+function paint(){const all=SAYS.concat(EVS).filter(x=>Date.now()-new Date(x.t)<24*3600e3).sort((a,b)=>new Date(b.t)-new Date(a.t));
+ const seen=new Set(),L=[];for(const x of all){if(seen.has(x.say))continue;seen.add(x.say);L.push(x);if(L.length>=14)break}
+ $('fl').innerHTML=L.length?L.map((x,i)=>`<div class="fl${i?'':' top'}"><span>${clock(new Date(x.t))}</span><b>${esc(x.say)}</b></div>`).join(''):'<p class="empty">Nothing in the last day.</p>';
+ const quiet=L.length&&Date.now()-new Date(L[0].t)>20*60e3;
+ $('fwhen').textContent=L.length?(quiet?'Quiet right now. Last line was '+ago(L[0].t)+'.':'Latest line '+ago(L[0].t)):'';$('feed').hidden=false}
+async function feed(){
+ try{const r=await fetch(FEED,H);if(r.ok){const j=await r.json();const d=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));SAYS=(d.lines||[]).map(x=>({t:x.t,say:x.say}))}}catch(e){}
+ try{const r=await fetch(EVT,H);if(r.ok){const ev=await r.json();EVS=[];ev.filter(e=>e.type==='PushEvent').forEach(e=>(e.payload.commits||[]).forEach(c=>{const m=plain(c.message);if(!m||/^Merge |^live feed line|^golive|build \d/i.test(m))return;EVS.push({t:e.created_at,say:m})}))}}catch(e){}
+ paint()}
+feed();setInterval(()=>{if(!document.hidden)feed()},20000);
 const TABS=['now','lay','try'];
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='lay')pull()});
 const L=[
