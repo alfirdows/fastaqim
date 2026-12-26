@@ -154,3 +154,16 @@ b[class^=qt]{font-weight:inherit}
 .mq-x.mq-rdone,.mq-e.mq-rdone{background:none}
 .mq-x.mq-bad,.mq-e.mq-bad{text-decoration:underline solid rgba(192,57,43,.75);text-decoration-thickness:1.5px;text-underline-offset:.3em}
 html.rc-busy .mq-dock{display:none}
+
+/* a mushaf page that fills the screen: lines share the height, nothing floats in empty space */
+.mq-flip .mq-spread{touch-action:pan-y}
+.mq-flip:not(.mq-two) .mq-pg{max-width:620px}
+.mq-flip:not(.mq-two) .mq-ls{display:flex;flex-direction:column;justify-content:space-between}
+.mq-flip:not(.mq-two) .mq-w,.mq-flip:not(.mq-two) .mq-sh,.mq-flip:not(.mq-two) .mq-bs{height:max(calc(var(--mqf)*1.5),calc((100dvh - 330px)/15))}
+.mq-dock .mq-df{padding:0 14px}
+/* full page: header, bars and tab bar step aside */
+html.mq-focus #s-read .rdh,html.mq-focus #mqBar,html.mq-focus #tab,html.mq-focus .mq-nav,html.mq-focus #s-read .mq-tabsbar{display:none!important}
+html.mq-focus #s-read{padding-top:max(8px,env(safe-area-inset-top))}
+html.mq-focus .mq-flip:not(.mq-two) .mq-pg{max-width:none;border-radius:14px;padding:8px 8px 6px}
+html.mq-focus .mq-flip:not(.mq-two) .mq-w,html.mq-focus .mq-flip:not(.mq-two) .mq-sh,html.mq-focus .mq-flip:not(.mq-two) .mq-bs{height:max(calc(var(--mqf)*1.5),calc((100dvh - 215px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/15))}
+html.mq-focus .mq-dock{bottom:calc(10px + env(safe-area-inset-bottom));opacity:.92}
