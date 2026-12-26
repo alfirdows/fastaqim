@@ -210,7 +210,7 @@ if(!RM){const w=$('wall');let touch=0,dir=1,acc=0;
  const prev=$('eprev'),code=$('ecode'),st=document.createElement('style');st.id='eprevcss';document.head.appendChild(st);
  const MARK='<div class="dl"><div class="dl-t"><b>Dhuhr part</b><span>14 min to Asr</span></div><div class="dl-bar"><i class="past" style="--w:1;--f:0%"></i><i class="cur" style="--w:1;--f:80%"></i><i style="--w:1"></i><i style="--w:1"></i><i style="--w:1"></i><u class="dl-mk" style="left:38%"></u></div><div class="dl-l"><span style="--w:1">Fajr</span><span class="cur" style="--w:1">Dhuhr</span><span style="--w:1">Asr</span><span style="--w:1">Maghrib</span><span style="--w:1">Isha</span></div></div>';
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));let src=null,run=0;
- async function load(){try{const r=await fetch('../fq-dayline.css',{cache:'no-cache'});if(r.ok)src=await r.text()}catch(e){}}
+ async function load(){try{const r=await fetch('dayline.css',{cache:'no-cache'});if(r.ok)src=await r.text()}catch(e){}}
  async function play(){const my=++run;if(!src)await load();if(!src){$('easel').hidden=true;return}
   const rules=src.split(/\n(?=[.@:])/).map(x=>x.trim()).filter(Boolean);
   while(my===run){

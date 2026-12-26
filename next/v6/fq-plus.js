@@ -262,7 +262,7 @@ async function obFlush(){const a=obGet();if(!a.length||!navigator.onLine)return;
 addEventListener('online',()=>setTimeout(obFlush,1500));setTimeout(obFlush,6000);
 async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr(),busy:false};const nm=SCR_NAMES();
  const sh0=$('sh');if(sh0){sh0.classList.remove('fq-full');sh0.classList.add('fqp-top')}document.body.classList.add('fqp-rp-on');
- const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Circle the problem','حدّد مكان المشكلة','Bakka rakkoo mari','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
+ const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Mark the problem','حدّد مكان المشكلة','Bakka rakkoo mallatteessi','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
   :`<button class="fqp-addshot" id="fqpShA"><i class="ph ph-camera"></i><span><b>${X('Add a picture of a screen','أضف صورة شاشة')}</b><small>${esc(X('Takes you to ','ينقلك إلى ')+(nm[lastScr]||X('Home','الرئيسية'))+X(' for a second','لثانية'))}</small></span></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato')}</h1>${XB}</div>
  <p class="note">${X('Tell us what happened. We read every message.','أخبرنا بما حدث. نقرأ كل رسالة.')}</p>
@@ -281,17 +281,23 @@ async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr()
   try{await sendRow(row);closeSheet();vib([10,30,10]);toast(X('Sent. Thank you!','أُرسلت. شكرًا لك!'))}
   catch(e){console.warn('report',e);obSet(obGet().concat([row]));closeSheet();vib([10,30,10]);toast(X('Saved on your phone. It will send by itself when the internet is back.','حُفظ على هاتفك، وسيُرسل تلقائيًا عند عودة الإنترنت.'))}}}
 window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(null,lastScr);return OLD_FB.apply(this,arguments)};
-/* 25 Dec: circle or tap the part you mean on the picture (draw with a finger; a tap leaves a ring) */
-function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.className='fqp-mk';
- o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Circle or tap the problem','ارسم دائرة أو اضغط على المشكلة','Rakkoo marsi ykn tuqi','Wareeji ama taabo dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
+/* 26 Dec: mark the problem with a clean shape only (circle, oval or a straight underline). No freehand drawing. Tap = ready-made size, drag = any size. */
+function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.className='fqp-mk';let tool='c';
+ const TL=[['c',X('Circle','دائرة','Geengoo','Goobo'),'<circle cx="12" cy="12" r="8"/>'],['o',X('Oval','بيضاوي','Hanqaaquu','Ugxan'),'<ellipse cx="12" cy="12" rx="10" ry="6"/>'],['u',X('Underline','خط تحته','Sarara jalaa','Hoos ka xarriiq'),'<path d="M3 17h18"/><path d="M7 11h10" opacity=".35"/>']];
+ o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Mark the problem','حدّد المشكلة','Rakkoo mallatteessi','Calaamadee dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
+ <div class="fqp-mkt" role="radiogroup">${TL.map(([k,n,d])=>`<button data-mt="${k}" role="radio" aria-checked="${k===tool}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">${d}</svg>${n}</button>`).join('')}</div>
  <div class="fqp-mkc"><canvas id="mkC"></canvas></div><button class="big" id="mkOk">${X('Done','تم','Xumure','Dhammaad')}</button>`;
+ o.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{tool=b.dataset.mt;o.querySelectorAll('[data-mt]').forEach(x=>x.setAttribute('aria-checked',x===b));vib(6)});
  document.body.appendChild(o);const img=new Image();img.onload=()=>{const C=$('mkC'),box=o.querySelector('.fqp-mkc'),bw=box.clientWidth,bh=box.clientHeight,r=Math.min(bw/img.width,bh/img.height);
   C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null;
-  const lw=Math.max(4,img.width/110),col='#d9472b';
-  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(m=>{g.beginPath();if(m.length<4){const[x,y]=m[0];g.arc(x,y,img.width/14,0,Math.PI*2)}else{g.moveTo(m[0][0],m[0][1]);m.forEach(p=>g.lineTo(p[0],p[1]))}g.stroke()})};paint();
+  const W=img.width,lw=Math.max(4,W/110),col='#d9472b',big=m=>Math.hypot(m.x2-m.x1,m.y2-m.y1)>W/25;
+  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(m=>{g.beginPath();const tap=!big(m);
+    if(m.t==='u'){const a=tap?m.x1-W/7:m.x1,b=tap?m.x1+W/7:m.x2;g.moveTo(a,m.y1);g.lineTo(b,m.y1)}
+    else{let rx=tap?W/(m.t==='o'?6:12):Math.abs(m.x2-m.x1)/2,ry=tap?W/12:Math.abs(m.y2-m.y1)/2;const cx=tap?m.x1:(m.x1+m.x2)/2,cy=tap?m.y1:(m.y1+m.y2)/2;if(m.t==='c')rx=ry=Math.max(rx,ry);else if(!tap){rx=Math.max(rx,W/20);ry=Math.max(ry,W/40)}g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2)}
+    g.stroke()})};paint();
   const pt=e=>{const b=C.getBoundingClientRect();return[(e.clientX-b.left)/b.width*C.width,(e.clientY-b.top)/b.height*C.height]};
-  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();cur=[pt(e)];marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
-  C.onpointermove=e=>{if(!cur)return;cur.push(pt(e));paint()};C.onpointerup=C.onpointercancel=()=>{cur=null;paint()};
+  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();const[x,y]=pt(e);cur={t:tool,x1:x,y1:y,x2:x,y2:y};marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
+  C.onpointermove=e=>{if(!cur)return;[cur.x2,cur.y2]=pt(e);paint()};C.onpointerup=C.onpointercancel=()=>{cur=null;paint()};
   $('mkU').onclick=()=>{marks.pop();paint();vib(6)};
   $('mkOk').onclick=()=>{let q=.8,d=C.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=C.toDataURL('image/jpeg',q)}o.remove();if(marks.length)done(d)}};
  img.src=src;$('mkX').onclick=()=>o.remove()}

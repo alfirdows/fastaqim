@@ -10,7 +10,9 @@ const SHELL=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.p
 const KEEP=["fq-rem","fq-audio2","fq-data"]; /* never deleted by an update */
 const LIBS=["fonts.googleapis.com","fonts.gstatic.com","cdn.jsdelivr.net","unpkg.com"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(fixAud).then(()=>self.clients.claim()))});
+/* 26 Dec 2026: some Hisn recordings were saved with a silent ending. Drop the old copies once, so the repaired ones are fetched. */
+async function fixAud(){try{const c=await caches.open("fq-audio2");if(await c.match("fix-hisn-1"))return;for(const r of await c.keys())if(r.url.includes("/hisn/a/"))await c.delete(r);await c.put("fix-hisn-1",new Response("1"))}catch(e){}}
 async function rangeFrom(cached,req){const buf=await cached.arrayBuffer();const m=/bytes=(\d*)-(\d*)/.exec(req.headers.get("range")||"");let a=m&&m[1]?+m[1]:0,b=m&&m[2]?+m[2]:buf.byteLength-1;b=Math.min(b,buf.byteLength-1);
  return new Response(buf.slice(a,b+1),{status:206,headers:{"Content-Type":cached.headers.get("Content-Type")||"audio/mp4","Content-Range":`bytes ${a}-${b}/${buf.byteLength}`,"Content-Length":String(b-a+1),"Accept-Ranges":"bytes"}})}
 self.addEventListener("fetch",e=>{const req=e.request;if(req.method!=="GET")return;const url=new URL(req.url);
