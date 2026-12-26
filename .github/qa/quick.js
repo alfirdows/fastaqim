@@ -16,7 +16,7 @@ const OUT=process.argv[2]||'qa-quick';fs.mkdirSync(OUT,{recursive:true});let fai
  ok('#morning opens the morning adhkar',await p2.evaluate(()=>{const z=document.getElementById('zr');return !!z&&(z.classList.contains('on')||getComputedStyle(z).display!=='none')}));
  await p2.close();const p3=await c.newPage();p3.on('pageerror',e=>errs.push(e.message));await p3.goto('https://fq.test'+BASE+'?nosync=1'+LQ+'#more');await p3.waitForTimeout(1500);
  await p3.evaluate(()=>go('more'));await p3.waitForTimeout(500);ok('Lock screen row in More',await p3.isVisible('#mQuick'));
- await p3.click('#mQuick');await p3.waitForTimeout(900);ok('page shows the Tasbih link',/#tasbih/.test(await p3.textContent('.fqq-copy code')));
+ await p3.click('#mQuick');await p3.waitForTimeout(900);ok('short lock-screen sheet with Copy link',await p3.isVisible('#fqqCp')&&(await p3.textContent('#sh')).length<1400);
  await p3.screenshot({path:path.join(OUT,'2_lock.png'),fullPage:false});
  const ov=await p3.evaluate(()=>[...document.querySelectorAll('#sh *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&e.offsetParent&&(r.right>innerWidth+1||r.left<-1)}).map(e=>e.tagName+'.'+e.className).slice(0,5));
  ok('nothing cut off '+JSON.stringify(ov),!ov.length);

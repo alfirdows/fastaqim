@@ -1,0 +1,35 @@
+/* Fastaqim gentle lines + Friday (8 Dec 2026) (c) Fastaqim */
+.gn-per{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px 4px;font-size:14px;color:var(--ink);font-weight:550}
+.gn-pc{display:flex;gap:6px}.gn-pc button{width:44px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:650 15px Inter,Plex,sans-serif;color:var(--ink)}
+.gn-pc button.on{border-color:var(--acc);background:var(--accT);color:var(--acc)}
+.gn-see{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--acc);font:600 14px Inter,Plex,sans-serif;padding:10px 2px;min-height:44px}
+.gn-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.gn-it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.gn-it .ar{margin:0 0 6px;font:600 18px/1.7 Plex,serif;text-align:right;color:var(--ink)}
+.gn-it b{display:block;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+.gn-it small{display:block;margin-top:4px;font-size:12.5px;color:var(--sub)}.gn-it a{color:var(--acc);text-decoration:none;font-weight:600}
+.gn-fr{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.gn-gl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.gn-glh{display:flex;align-items:center;gap:8px}.gn-glh span{flex:1;font-size:13.5px;color:var(--sub);font-weight:600}
+.gn-glh .gn-gv{all:unset;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.gn-glh button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--sub);display:grid;place-items:center;font-size:15px}
+.gn-bar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.gn-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#9cbf9e);border-radius:3px;transition:width .4s}
+.gn-kf{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;font:inherit;color:var(--ink);min-height:56px}
+.gn-ck{width:28px;height:28px;border-radius:50%;border:2px solid #cfc8b8;display:grid;place-items:center;flex:none;color:transparent;font-size:14px;transition:.2s}
+.gn-kf.on .gn-ck{background:var(--acc);border-color:var(--acc);color:#fff}
+.gn-kf>span:nth-child(2){flex:1;display:flex;flex-direction:column}.gn-kf b{font-size:15px}.gn-kf small{font-size:12.5px;color:var(--sub);margin-top:2px}
+.gn-op{font-size:14px;font-weight:650;color:var(--acc);padding:10px 4px 10px 10px}
+.gn-cel{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(251,249,244,.0);transition:background .3s;pointer-events:auto}
+.gn-cel.on{background:rgba(251,249,244,.92)}
+.gn-cb{position:relative;text-align:center;opacity:0;transform:scale(.8);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.3,1)}
+.gn-cel.on .gn-cb{opacity:1;transform:none}
+.gn-cb b{display:block;font-size:64px;font-weight:750;color:var(--acc);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gn-cb p{margin:2px 0 10px;font-size:16px;color:var(--ink);font-weight:600}
+.gn-cb em{display:inline-block;font-style:normal;font-weight:700;color:#86672e;border-top:1px solid #e6d9bb;border-bottom:1px solid #e6d9bb;padding:6px 4px;font-size:14px;letter-spacing:.02em}
+.gn-cb small{display:block;margin-top:12px;font-size:12px;color:var(--sub)}
+.gn-halo{position:absolute;left:50%;top:40px;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(216,192,142,.45),rgba(216,192,142,0) 70%);animation:gnHalo 1.6s ease-out infinite}
+.gn-sp{position:absolute;left:50%;top:40px}.gn-sp i{position:absolute;width:7px;height:7px;border-radius:50%;background:#d8c08e;left:-3px;top:-3px;opacity:0;animation:gnSp 1.3s ease-out forwards}
+.gn-sp i:nth-child(3n){background:var(--acc);width:5px;height:5px}
+@keyframes gnSp{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+@keyframes gnHalo{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gn-halo,.gn-sp i{animation:none}}

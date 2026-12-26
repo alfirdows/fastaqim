@@ -231,9 +231,9 @@ const OLD_FB=window.fbSheet;
 let H2C=null;
 const H2C_SRC=(document.currentScript&&document.currentScript.src||'fq-plus.js').replace(/fq-plus\.js.*$/,'')+'vendor/h2c.min.js';
 function h2cLoad(){if(window.html2canvas)return Promise.resolve();if(H2C)return H2C;H2C=new Promise((ok,no)=>{const s=document.createElement('script');s.src=H2C_SRC;s.onload=ok;s.onerror=()=>{H2C=null;no()};document.head.appendChild(s)});return H2C}
-async function snap(){await h2cLoad();const W=innerWidth,H=innerHeight;
+async function snap(keep){await h2cLoad();const W=innerWidth,H=innerHeight;
  const c=await html2canvas(document.body,{x:scrollX,y:scrollY,width:W,height:H,windowWidth:W,windowHeight:H,scale:Math.min(2,devicePixelRatio||1),useCORS:true,logging:false,backgroundColor:getComputedStyle(document.body).backgroundColor||'#fbf9f4',
-  ignoreElements:el=>el.id==='toast'||el.id==='utoast'||el.id==='scrim'||el.id==='sh'||el.classList&&el.classList.contains('fqp-flash')});
+  ignoreElements:el=>el.id==='toast'||el.id==='utoast'||(!keep&&(el.id==='scrim'||el.id==='sh'))||el.id==='fqpMk'||el.classList&&el.classList.contains('fqp-flash')});
  let cv=c;if(c.width>900){cv=document.createElement('canvas');cv.width=900;cv.height=Math.round(c.height*900/c.width);cv.getContext('2d').drawImage(c,0,0,cv.width,cv.height)}
  let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}return d.length<=600000?d:null}
 const SCR_NAMES=()=>({adhkar:X('Adhkar reader','قارئ الأذكار'),home:X('Home','الرئيسية'),quran:X("Qur'an",'القرآن'),index:X('All surahs','كل السور'),read:X("Qur'an reader",'قارئ القرآن'),dhikr:X('Dhikr','الذكر'),todo:X('To-do','المهام'),more:X('More','المزيد'),notif:X('Notifications','الإشعارات'),cal:X('Calendar','التقويم'),tools:X('Tools','الأدوات'),tool:X('Tool','أداة'),stars:X('Stars','النجوم'),qibla:X('Qibla','القبلة'),settings:X('Settings','الإعدادات'),guide:X('Daily checklist guide','دليل قائمة اليوم'),news:X("What's new",'ما الجديد'),team:X('Team','الفريق'),apv:X('Approvals','الموافقات'),log:X('Change log','سجل التغييرات')});
@@ -242,7 +242,7 @@ let lastScr='home';{const g=window.go;window.go=go=function(s){const c=curScr();
 function flash(){const f=document.createElement('div');f.className='fqp-flash';document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 let RP={shot:null,where:'',busy:false};
 const within=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-const snapSafe=()=>within(snap(),9000).catch(e=>{console.warn('snap',e);return null});
+const snapSafe=k=>within(snap(k),9000).catch(e=>{console.warn('snap',e);return null});
 /* reports that could not be sent are kept on the phone and sent later, so nothing is lost */
 const OB='fq5.reportOutbox';
 const obGet=()=>{try{return JSON.parse(localStorage.getItem(OB)||'[]')}catch(e){return []}};

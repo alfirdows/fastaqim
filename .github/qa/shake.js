@@ -57,7 +57,7 @@ const shake=p=>p.evaluate(async()=>{const m=a=>{const e=new Event('devicemotion'
  /* tap a checklist row: it opens its reader (a fixed spot on screen moves whenever Home changes) */
  await p.evaluate(()=>{if(window.FQCALM)FQCALM.openAcc('ci',true);const r=document.querySelector('#ci [data-ci="morning"]');if(r)r.scrollIntoView({block:'center'})});await p.waitForTimeout(300);await p.locator('#ci [data-ci="morning"]').first().click();await p.waitForTimeout(300);
  ok('first visit: no surprise iPhone prompt on a random tap',await p.evaluate(()=>window.__ask===0));
- await p.waitForTimeout(5000);
+ await p.evaluate(()=>{try{closeSheet()}catch(e){}try{qOpen('1:1')}catch(e){}});await p.waitForTimeout(5000);
  ok('first visit: waits while a reader is open',await p.evaluate(()=>!document.getElementById('fqpShOn')));
  await p.evaluate(()=>{document.querySelector('#zr [data-x], #zr .x, #zr button')&&0;document.getElementById('zr').classList.remove('on');go('home')});await p.waitForTimeout(8500);
  ok('first visit: Shake to report sheet shows with Turn on and a visible close',await p.evaluate(()=>document.getElementById('sh').classList.contains('on')&&!!document.getElementById('fqpShOn')&&!!document.querySelector('#sh [data-x]')));
