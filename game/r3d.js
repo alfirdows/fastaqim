@@ -65,7 +65,7 @@ const GL={},GLP={};let gltfL=null;
 function glbFix(root){const seen=new Set();root.traverse(o=>{if(!o.isMesh||seen.has(o.geometry))return;seen.add(o.geometry);const g=o.geometry;
  for(const k of Object.keys(g.attributes)){const a=g.attributes[k];if(a.array instanceof Float32Array&&!a.normalized)continue;const n=a.count,sz=a.itemSize,f=new Float32Array(n*sz);
   for(let i=0;i<n;i++)for(let j=0;j<sz;j++)f[i*sz+j]=a.getComponent?a.getComponent(i,j):[a.getX(i),a.getY(i),a.getZ(i),a.getW(i)][j];g.setAttribute(k,new T.BufferAttribute(f,sz))}
- const m0=o.material;if(m0&&!m0.map&&m0.color){const nm=(m0.name||'').toLowerCase(),NC={leafsdark:'#2e6a3b',leafsgreen:'#4a9a3e',grass:'#58a443',woodbarkdark:'#6e4a32',woodbark:'#8a5a3a'};for(const k in NC)if(nm.startsWith(k)){m0.color.set(NC[k]);break}}
+ const m0=o.material;if(m0&&/^rc_/.test(m0.name||'')){if(m0.name==='rc_glass'){m0.transparent=true;m0.opacity=.88}return}if(m0&&!m0.map&&m0.color){const nm=(m0.name||'').toLowerCase(),NC={leafsdark:'#2e6a3b',leafsgreen:'#4a9a3e',grass:'#58a443',woodbarkdark:'#6e4a32',woodbark:'#8a5a3a'};for(const k in NC)if(nm.startsWith(k)){m0.color.set(NC[k]);break}}
  const m=o.material;if(m&&m.isMeshBasicMaterial){const nm=new T.MeshStandardMaterial({color:m.color,map:m.map,roughness:.8});o.material=nm}
  else if(m&&m.isMeshStandardMaterial){m.roughness=Math.max(.5,m.roughness);m.metalness=Math.min(.2,m.metalness)}});return root}
 function glbLoad(names){if(!window.T3G)return Promise.resolve();if(!gltfL){gltfL=new T3G.GLTFLoader();gltfL.setMeshoptDecoder(T3G.MeshoptDecoder)}
@@ -101,7 +101,7 @@ let carKey='',WG=null,curW=null,roadT,grassT,shT,curbG,slots=[],KITS=[],farG,car
 function disposeWorld(){if(WG){scene.remove(WG);WG=null}VCM=null;for(const d of DISP)try{d.dispose()}catch(e){}DISP=[];for(const k in MAT)delete MAT[k];POOL={};PROTO={};gateTex={};slots=[];KITS=[];
  if(G)for(const o of G.objs)o._m=null}
 function buildWorld(key){disposeWorld();curW=key;const w=WORLDS[key]||WORLDS.gold,s=W3[key]||w.w3||W3.gold;
- {const nd=wkNeeds(key);const ck=(ST.car||'').startsWith('k:')?[ST.car.slice(2)]:[];if(!glbHas(nd.concat(ck)))glbLoad(nd.concat(ck)).then(()=>{if(curW===key)curW=null})}WG=new T.Group();scene.add(WG);
+ {const nd=wkNeeds(key);const ck=(ST.car||w.car).startsWith('k:')?[(ST.car||w.car).slice(2)]:[];if(!glbHas(nd.concat(ck)))glbLoad(nd.concat(ck)).then(()=>{if(curW===key)curW=null})}WG=new T.Group();scene.add(WG);
  const sk=s.sky||w.sky;SKU.top.value.set(sk[0]);SKU.mid.value.set(sk[1]);SKU.hor.value.set(sk[2]);SKU.sunC.value.set(w.sun);
  const nearV=window.FQNEXT&&(!ST.view||ST.view==='close'||ST.view==='car'||ST.view==='chase');scene.fog=new T.Fog(col(sk[2]).lerp(col(sk[1]),.3),nearV?22:s.fogN,nearV?95:s.fogF);
  hemi.color.set(s.hS);hemi.groundColor.set(s.hG);hemi.intensity=s.hI;sun.color.set(s.sun);sun.intensity=s.sunI;R.toneMappingExposure=s.exp;
@@ -240,7 +240,7 @@ function plateTex(){return cTex(256,80,(g)=>{g.fillStyle='#f8fafc';g.fillRect(0,
 function wheel(r,wd,rim){const g0=new T.Group(),tire=std('#15171b',.85),hub=std(rim,.2,1);const t=M(cyl(r,r,wd,28).rotateZ(Math.PI/2),tire);g0.add(t);const h=M(cyl(r*.62,r*.62,wd+.01,20).rotateZ(Math.PI/2),hub);g0.add(h);
  for(let i=0;i<5;i++){const sp=M(box(wd+.02,r*1.05,r*.16),hub);sp.rotation.x=i*Math.PI/5;g0.add(sp)}g0.add(M(cyl(r*.16,r*.16,wd+.03,10).rotateZ(Math.PI/2),std('#2b2f36',.4,.8)));return g0}
 function mkCar(kind,C){if(kind&&kind.startsWith('k:')){const n=kind.slice(2);if(GL[n]){const g0=new T.Group(),body=gm(n,2.0,true);body.rotation.y=Math.PI;g0.add(body);const wh=[];body.traverse(o=>{if(/^wheel/.test(o.name||''))wh.push(o)});
-  const b=new T.Box3().setFromObject(body);g0.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.material&&!o.material._fq){o.material=o.material.clone();o.material._fq=1;o.material.color.set('#c4c4c4');o.material.roughness=.42;o.material.metalness=.15;o.material.envMapIntensity=.6;DISP.push(o.material)}}});g0.userData={body,wh:wh.length?wh:[],H0:b.max.y};return g0}kind='sleek'}const g0=new T.Group(),body=new T.Group();g0.add(body);
+  const b=new T.Box3().setFromObject(body);const rc=n.startsWith('rc_'),RM={};g0.traverse(o=>{if(o.isMesh&&rc){o.castShadow=o.material.name!=='rc_glass';const m=o.material,k=m.name;if(!RM[k]){if(k==='rc_paint'){const c=new T.Color(C[0]);RM[k]=new T.MeshPhysicalMaterial({color:c,roughness:.3,metalness:.35,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.15})}else{RM[k]=m.clone();RM[k].envMapIntensity=k==='rc_glass'?1.4:1}DISP.push(RM[k])}o.material=RM[k];return}if(o.isMesh){o.castShadow=true;if(o.material&&!o.material._fq){o.material=o.material.clone();o.material._fq=1;o.material.color.set('#c4c4c4');o.material.roughness=.42;o.material.metalness=.15;o.material.envMapIntensity=.6;DISP.push(o.material)}}});g0.userData={body,wh:wh.length?wh:[],H0:b.max.y};return g0}kind='sleek'}const g0=new T.Group(),body=new T.Group();g0.add(body);
  const paint=phy(C[0],{metalness:.5,roughness:.32,clearcoat:1,clearcoatRoughness:.04}),paint2=phy(C[1],{metalness:.5,roughness:.35,clearcoat:1}),dark=std('#121418',.55,.3),glass=phy('#0d1622',{roughness:.04,metalness:.4,clearcoat:1}),
   tail=std('#ff2a2a',.3,0,{emissive:'#ff1f1f',emissiveIntensity:2.6}),chrome=std('#e3e7ec',.12,1),plate=new T.MeshStandardMaterial({map:plateTex(),roughness:.5});DISP.push(plate);
  const wh=[];let H0;

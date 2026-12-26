@@ -9,7 +9,7 @@
 .rw.x{background:#f7ecd6;box-shadow:inset 0 -2px 0 #b9832b}
 .rw.om{box-shadow:inset 0 -2px 0 #b9832b;background:repeating-linear-gradient(90deg,#f7ecd6 0 6px,transparent 6px 10px)}
 .rw.ad{position:relative}
-.rw.ad::before{content:"+";position:absolute;top:-.55em;inset-inline-end:-.25em;font:700 12px/1 system-ui,sans-serif;color:#9a6b1f;background:#f7ecd6;border-radius:6px;padding:2px 4px}
+.rw.ad::before{content:"";position:absolute;top:-.3em;inset-inline-end:0;width:8px;height:8px;border-radius:50%;background:#b9832b;box-shadow:0 0 0 2px #fff} /* extra word: a gold dot, never a plus sign (it reads as a cross) */
 .ra.rc-out{opacity:.45;transition:opacity .3s}
 .rc-hide .ra.rc-in .rw:not(.dn){color:transparent;background:var(--card2);box-shadow:none}
 .rc-hide .ra.rc-in .rw.x:not(.dn),.rc-hide .ra.rc-in .rw.om:not(.dn){color:var(--ink);background:#f7ecd6}
@@ -90,7 +90,7 @@ html.dark .rcp,html.dark .qh .act .rc{color:#8cc39a}
 html.dark .rcb{box-shadow:0 10px 30px rgba(0,0,0,.4)}
 html.dark .rw.x,html.dark .rcl .w,html.dark .rc-hide .ra.rc-in .rw.x:not(.dn),html.dark .rc-hide .ra.rc-in .rw.om:not(.dn){background:#3a3222;color:var(--ink)}
 html.dark .rw.om{background:repeating-linear-gradient(90deg,#3a3222 0 6px,transparent 6px 10px)}
-html.dark .rw.ad::before{background:#3a3222;color:#e2c48d}
+html.dark .rw.ad::before{background:#e2c48d;box-shadow:0 0 0 2px #1b1a17}
 html.dark .rcb .tx small em{color:#e2c48d}
 html.dark .rcs .inf{color:var(--ink)}
 html.dark .rcs .err{background:#3a2a22}
