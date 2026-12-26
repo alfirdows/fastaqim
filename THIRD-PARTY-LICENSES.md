@@ -79,6 +79,7 @@ SOFTWARE.
 
 | Part | Maker | Licence | Where |
 |---|---|---|---|
+| World Magnetic Model 2025 through `geomagnetism` 0.2.0 (Qibla compass) | NOAA/NCEI and BGS (data), Natural Atlas (code) | Public domain (data), Apache 2.0 (code) | `next/v6/fq-decl.js`, `licenses/Apache-2.0-geomagnetism.txt` |
 | Phosphor Icons (icons) | Phosphor Icons | MIT | `ph/`, `licenses/MIT-Phosphor-Icons.txt` |
 | Inter (Latin font) | The Inter Project Authors | SIL OFL 1.1 | `ph/fonts/`, `licenses/OFL-Inter.txt` |
 | IBM Plex Sans Arabic (font) | IBM | SIL OFL 1.1 | `ph/fonts/`, `licenses/OFL-IBM-Plex-Sans-Arabic.txt` |

@@ -233,7 +233,7 @@ function phrases(words,seg){// keep each phrase (up to a comma) together, so lin
  const out=[];let cur=[];words.forEach((w,i)=>{cur.push(wcell(w,seg,i,false));if(/[،,]$/.test(w.ar)){out.push(cur);cur=[]}});if(cur.length)out.push(cur);
  return out.map(p=>`<span class="fz-ph">${p.join(' ')}</span>`).join(' ')}
 function hText(s){const ws=shownWords(s);let h=`<div class="fz-h" lang="ar" dir="rtl">${phrases(ws,0)}</div>`;
- if(ws.some(w=>w.ev)||s.mw)h=`<p class="fz-eve"><i class="ph ph-moon"></i><span>${esc(FT('Evening wording is shown in green. The recording says the morning words (aṣbaḥnā / aṣbaḥtu); you say the evening words: amsaynā / amsaytu.','كلمات المساء مكتوبة باللون الأخضر. التسجيل بلفظ الصباح (أصبحنا / أصبحتُ)، وأنت تقول لفظ المساء: أمسينا / أمسيتُ.','Jechoota galgalaa magariisaan barreeffaman. Sagaleen jecha ganamaa jedha; ati kan galgalaa jedhi.','Erayada fiidka waxaa lagu qoray cagaar. Codku wuxuu leeyahay erayada subaxa; adigu dheh kuwa fiidka.'))}</span></p>`+h;
+ if(ws.some(w=>w.ev)||s.mw)h=`<p class="fz-eve"><i class="ph ph-sun-dim"></i><span>${esc(FT('Evening wording is shown in green. The recording says the morning words (aṣbaḥnā / aṣbaḥtu); you say the evening words: amsaynā / amsaytu.','كلمات المساء مكتوبة باللون الأخضر. التسجيل بلفظ الصباح (أصبحنا / أصبحتُ)، وأنت تقول لفظ المساء: أمسينا / أمسيتُ.','Jechoota galgalaa magariisaan barreeffaman. Sagaleen jecha ganamaa jedha; ati kan galgalaa jedhi.','Erayada fiidka waxaa lagu qoray cagaar. Codku wuxuu leeyahay erayada subaxa; adigu dheh kuwa fiidka.'))}</span></p>`+h;
  if(s.it&&s.it.hn===93&&ZS.set==='ex'&&tahlilAM())h=`<p class="fz-note"><i class="ph-fill ph-star"></i><span>${esc(FT('You said this 100 times this morning. Saying it again now is extra, with extra points and free play. "No one brings anything better than this, except someone who did more."','قلتها ١٠٠ مرة هذا الصباح. قولها الآن زيادة، ولك نقاط ولعب حر إضافي. «ولم يأتِ أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك».','Ganama kana yeroo 100 jette. Amma irra deebi\'uun dabalataa dha.','Subaxnimadan 100 jeer ayaad tiri. Hadda inaad mar kale tiraahdo waa dheeri.'))} <a href="https://sunnah.com/bukhari:3293" target="_blank" rel="noopener">Bukhari 3293 ↗</a></span></p>`+h;
  if(st.tr&&s.tr)h+=`<p class="fz-tr">${esc(s.tr)}</p>`;
  const me=s.me!=null?s.me:s.it.me;if(st.me&&me&&L!=='ar')h+=`<p class="fz-me">${esc(me)}</p>`;return h}
@@ -404,9 +404,10 @@ function pinch(el){const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clien
 // data/hisn/lib.json: chapters of Hisn al-Muslim with only sahih/hasan adhkar (each with its sunnah.com/hisn page) and a male recording per dhikr
 let LIB=null;const XS={morning:'mx',evening:'ex',sleep:'sx'};
 const nar=t=>String(t||'').replace(/<[^>]+>/g,' ').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/[^ء-ي ]/g,' ').replace(/\s+/g,' ').trim();
+const hAu=x=>x.clip?'hisn/clips/'+x.clip+'.m4a':'hisn/a/'+(x.a||x.n)+'.m4a';
 function hItem(x){const src=['Hisn al-Muslim '+x.n,'https://sunnah.com/hisn:'+x.n];
  if(x.qk&&x.qk.length){const o={ar:x.ar,n:x.c||1,mt:'q',_qk:x.qk,hn:x.n,src,ti:x.ti||null,pre:/^\(?\s*أعوذ/.test(x.ar)?'isti':''};Object.defineProperty(o,'me',{get(){return x.en},enumerable:true});return o}
- return {ar:x.ar,tr:x.tr||'',n:x.c||1,mt:'h',au:'hisn/a/'+x.n+'.m4a',hn:x.n,_en:x.en,ti:x.ti||null,src,why:x.ref?x.ref.replace(/\s*\|\s*/g,' '):''}}
+ return {ar:x.ar,tr:x.tr||'',n:x.c||1,mt:'h',au:hAu(x),hn:x.n,_en:x.en,ti:x.ti||null,src,why:x.ref?x.ref.replace(/\s*\|\s*/g,' '):''}}
 function libSets(){if(!LIB)return;LIB.cats.forEach(c=>{const k='h'+c.id;if(!ZK[k])ZK[k]={t:FT(c.en,c.ar),items:c.items.map(hItem),hisn:c.id}});
  // "keep going": the rest of that chapter, without the ones already in the daily set
  [['morning',27],['evening',27],['sleep',28]].forEach(([set,cid])=>{const c=LIB.cats.find(x=>x.id===cid);if(!c||!ZK[set])return;
@@ -423,7 +424,7 @@ window.HISN_SETS=function(){const out=[];Object.entries(XS).forEach(([set,k])=>{
 // a recording from Hisn al-Muslim for a dhikr that has none (same words); evening "amsaynā" uses the morning recording
 function libAu(ar){if(!LIB||!ar)return null;const h=nar(ar).split(' ').slice(0,4).join(' ');if(!h)return null;
  if(/^امسينا وامسى الملك لله/.test(h))return {f:'hisn/a/77.m4a',mw:1};
- for(const c of LIB.cats)for(const x of c.items){if(x.qk)continue;if(nar(x.ar).split(' ').slice(0,4).join(' ')===h)return {f:'hisn/a/'+x.n+'.m4a'}}return null}
+ for(const c of LIB.cats)for(const x of c.items){if(x.qk)continue;if(nar(x.ar).split(' ').slice(0,4).join(' ')===h)return {f:hAu(x)}}return null}
 function tahlilAM(){try{const z=ZK.mx;if(!z)return false;const j=z.items.findIndex(it=>it.hn===93);if(j<0)return false;return (zProg('mx')[j]||0)>=z.items[j].n}catch(e){return false}}
 const isExtra=set=>!!(ZK[set]&&(ZK[set].extra||ZK[set].hisn));
 // extra credit: +1 star per extra dhikr finished (once a day each) and +1 minute of game free play;
