@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>Fastaqim · Being built</title>
+<link rel="stylesheet" href="board.css">
 <style>
 :root{--bg:#fbf9f4;--card:#fff;--ink:#24231f;--sub:#6e6b63;--line:#ece6da;--acc:#2e6b32;--accT:#e8f1e9;--gold:#86672e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,14 +23,124 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 .ok{color:var(--acc)}
 .bar{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:14px;margin-top:6px}
 button{font:inherit;font-weight:600;color:var(--acc);background:var(--accT);border:0;border-radius:12px;padding:10px 16px;min-height:44px}
-.empty{color:var(--sub);padding:6px 2px}
+.nowbox{background:#fff;border:1px solid var(--acc);border-radius:16px;padding:12px 16px;margin:0 0 14px}.nowbox b{display:block}.nowbox small{color:var(--sub);font-size:14px}.fl{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.fl span{color:var(--sub);flex:none;font-size:13px;min-width:62px;padding-top:2px}.fl b{font-weight:500;display:block;margin:0}.fl.top b{font-weight:700;animation:pp .6s}@keyframes pp{from{opacity:0;transform:translateY(-6px)}}.empty{color:var(--sub);padding:6px 2px}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f1eee6;border-radius:12px;padding:4px;margin:0 0 16px;position:sticky;top:0;z-index:5}
+.tabs button{background:transparent;color:var(--sub);border-radius:9px;padding:8px 4px;min-height:44px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+section[hidden]{display:none}
+.stage{position:relative;height:var(--h,330px);margin:8px 0 14px;perspective:900px}
+.lay{position:absolute;left:0;right:0;top:0;height:78px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:10px 14px;transform:translateY(calc(var(--i)*var(--g)*1px)) rotateX(calc(52deg - var(--p)*52deg)) scale(calc(1 - (4 - var(--i))*.015*(1 - var(--p))));transform-origin:50% 0;transition:transform .12s linear;box-shadow:0 2px 6px rgba(0,0,0,.05);overflow:hidden}
+.lay b{display:block;font-size:16px}.lay small{color:var(--sub);font-size:13px;display:block;line-height:1.3}
+.lay .tag{position:absolute;right:12px;top:10px;font-size:12px;color:var(--sub)}
+.lay .sw{position:absolute;left:0;top:0;bottom:0;width:5px}
+.range{width:100%;accent-color:var(--acc);height:44px}
+.hint{display:flex;justify-content:space-between;color:var(--sub);font-size:13px}
+.lay.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--accT)}
+.info{min-height:96px}
+code{font:13px/1.4 ui-monospace,Menlo,monospace;background:#f4f1ea;border-radius:6px;padding:2px 6px;word-break:break-all}
+.pre{--ac:#2e6b32;--fs:17px;--rd:16px;border:1px solid var(--line);background:#fff;border-radius:var(--rd);padding:16px;margin:0 0 12px}
+.pre h3{margin:0 0 4px;font-size:var(--fs)}.pre p{margin:0 0 12px;color:var(--sub);font-size:calc(var(--fs) - 2px)}
+.pre .go{background:var(--ac);color:#fff;border-radius:calc(var(--rd) - 4px);display:inline-block;padding:10px 16px;font-weight:600;font-size:calc(var(--fs) - 2px);transition:all .2s}
+.sws{display:flex;gap:10px;margin:6px 0 14px}
+.sws button{width:44px;height:44px;border-radius:10px;padding:0;border:2px solid transparent;background:var(--c)}
+.sws button[aria-pressed=true]{border-color:var(--ink)}
+.row2{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.row2 label{font-size:14px;color:var(--sub);min-width:84px}
+input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;margin-bottom:12px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step i{font-style:normal;flex:none;width:26px;height:26px;border-radius:8px;background:var(--accT);color:var(--acc);font-weight:700;display:grid;place-items:center;font-size:14px}
+@media(prefers-reduced-motion:reduce){.lay,.pre .go{transition:none}}
+
+.wall{position:relative;margin:0 -16px 6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:10px 16px 14px}
+.wall::-webkit-scrollbar{display:none}
+.wt{position:relative;display:flex;gap:14px;width:max-content}
+.pc{position:relative;flex:none;width:210px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;padding:0;cursor:pointer;transition:transform .18s,box-shadow .2s;box-shadow:0 2px 8px rgba(0,0,0,.05);text-align:left;font:inherit;color:inherit}
+.pc img{display:block;width:100%;height:auto}
+.pc>i{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);font-style:normal;font-weight:600;font-size:13px;padding:6px 10px;border-top:1px solid var(--line)}
+.pc.press{transform:scale(.96)}
+.pc.lit{box-shadow:0 0 0 3px var(--acc),0 6px 18px rgba(46,107,50,.25)}
+.pc.lit>i{background:var(--acc);color:#fff}
+.ptr{position:absolute;left:0;top:0;width:26px;height:26px;pointer-events:none;z-index:3;transition:transform 1.1s cubic-bezier(.4,.1,.2,1)}
+.ptr svg{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.rip{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);pointer-events:none;z-index:2;animation:rp .6s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes rp{to{width:60px;height:60px;opacity:0}}
+.wnote{color:var(--sub);font-size:13px;margin:0 0 12px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(36,35,31,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet div{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet header button{width:44px;height:44px;border-radius:12px;font-size:20px;padding:0}
+.sheet img{width:100%;max-width:360px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:14px}
+
+.pc.mini{aspect-ratio:39/66;background:#fff;cursor:pointer}
+.pc.mini .in{padding:14px 14px 40px;height:100%;display:flex;flex-direction:column}
+.pc.mini h4{margin:0 0 2px;font-size:17px}.pc.mini small{color:var(--sub);font-size:12px}
+.cord{position:relative;flex:1;margin:10px 0;overflow:hidden;display:flex;justify-content:center}
+.cord::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d9cfb8;transform:translateX(-50%)}
+.bd{position:absolute;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#cfe2d0 28%,#2e6b32 100%);box-shadow:0 3px 6px rgba(0,0,0,.18);transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.bd.g{background:radial-gradient(circle at 35% 30%,#fff 0,#ecd9a8 28%,#86672e 100%)}
+.cnt{text-align:center;font-weight:700;font-size:28px;line-height:1}.cnt small{display:block;margin-top:4px}
+.td{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.td u{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #cfc7b5;display:grid;place-items:center;transition:all .25s;text-decoration:none}
+.td u::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .25s;margin-top:-2px}
+.td.on u{background:var(--acc);border-color:var(--acc)}.td.on u::after{transform:rotate(45deg) scale(1)}
+.td span{transition:color .25s}.td.on span{color:var(--sub);text-decoration:line-through}
+.tbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.tbar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+
+.easel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin:0 0 14px}
+.easel .eh{display:flex;justify-content:space-between;align-items:baseline;color:var(--sub);font-size:13px;margin:0 0 8px}.easel .eh b{color:var(--ink);font-size:15px}
+#eprev{min-height:96px;padding:6px 4px 10px;border:1px dashed var(--line);border-radius:12px;font-size:15px}
+#ecode{margin:10px 0 0;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:#f4f1ea;border-radius:12px;padding:10px 12px;height:150px;overflow:hidden;white-space:pre-wrap;word-break:break-all;position:relative}
+#ecode .cur{display:inline-block;width:7px;height:14px;background:var(--acc);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.easel small.fine{display:block;color:var(--sub);font-size:11.5px;margin-top:8px}
+
+h1{font-size:20px!important;margin:2px 0 8px!important}.tabs{margin-bottom:10px!important}
+.easel{min-height:calc(100svh - 170px)}
+#eprev{min-height:34svh;display:flex;flex-direction:column;justify-content:center;padding:14px 10px}
+#eprev .dl{zoom:1.5}
+#ecode{height:26svh;font-size:13.5px}
+.tg{font:inherit;font-weight:600;color:var(--sub);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;margin:2px 0 14px}
 </style></head><body><main>
-<h1>Being built</h1>
+<h1>Watch it being built</h1>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="now" type="button">Live</button><button role="tab" aria-selected="false" data-t="lay" type="button">Layers</button><button role="tab" aria-selected="false" data-t="try" type="button">Try it</button></div>
+<section id="t-now">
+<div id="board"></div>
+<div class="easel" id="easel"><div class="eh"><b id="et">Making: Day line</b><span id="es"></span></div><div id="eprev"></div><pre id="ecode"></pre><small class="fine">Replays the real saved file after the fact, so it runs a little behind the real work. It is not live.</small></div>
+<div class="wall" id="wall"><div class="wt" id="wt"></div></div>
+<div class="sheet" id="sheet" hidden><div><header><b id="sh-t"></b><button id="sh-x" type="button" aria-label="Close">✕</button></header><img id="sh-i" alt=""></div></div>
+<button id="tg" type="button" class="tg">Show the written lines</button>
+<div id="more" hidden>
+<p class="wnote" id="wn">Real Fastaqim screens, plus two small working copies (Tasbih and My day) you can tap. The pointers are only an animation. A green outline means that screen is being changed now. Tap a screen to open it.</p>
 <p class="sub">Every change appears here a minute after it is saved. This page refreshes by itself.</p>
 <div class="bar"><span id="when">Loading…</span><button id="r" type="button">Refresh</button></div>
+<div class="nowbox" id="feed" hidden><b><span class="dot"></span>Claude, as it happens</b><div id="fl"></div><small id="fwhen"></small></div>
 <h2>Working on now</h2><div id="now"><p class="empty">Loading…</p></div>
 <h2>Just went live</h2><div id="done"><p class="empty">Loading…</p></div>
-<p class="sub" style="margin-top:22px">Tip: the full step-by-step is in your chat with Claude. This page shows what has been saved so far.</p>
+</div>
+</section>
+<section id="t-lay" hidden>
+<p class="sub">Slide to pull Fastaqim apart. Tap a layer to read about it.</p>
+<div class="stage" id="stage"></div>
+<input class="range" id="pull" type="range" min="0" max="100" value="0" aria-label="Pull apart">
+<div class="hint"><span>Together</span><span>Apart</span></div>
+<div class="card info" id="info" style="margin-top:12px"><b>Tap a layer</b><small>Each one is a real part of this site.</small></div>
+</section>
+<section id="t-try" hidden>
+<p class="sub">Change it and watch the code line change too. Nothing here touches the real site.</p>
+<div class="pre" id="pre"><h3 id="pt">Assalamu alaykum</h3><p>Next: Dhuhr in 1 h 12 min</p><span class="go">Mark prayed</span></div>
+<div class="card"><small>The line a developer would edit</small><div><code id="cd"></code></div></div>
+<h2>Colour</h2><div class="sws" id="sws"></div>
+<h2>Size and corners</h2>
+<div class="row2"><label>Text</label><input class="range" id="fs" type="range" min="15" max="24" value="17"></div>
+<div class="row2"><label>Corners</label><input class="range" id="rd" type="range" min="0" max="28" value="16"></div>
+<h2>Words</h2><input type="text" id="tx" value="Assalamu alaykum" maxlength="28" aria-label="Greeting">
+<h2>Your turn</h2>
+<div class="card step"><i>1</i><div>Pick a colour you like.</div></div>
+<div class="card step"><i>2</i><div>Tell Claude: <b>“Use this colour on Home”</b>. It changes the real site the same way, one line at a time.</div></div>
+</section>
+<p class="sub" style="margin-top:22px">The Right now list is read from GitHub each time you open the page. It shows changes after they are saved, not each keystroke.</p>
 </main>
 <script>
 const API='https://api.github.com/repos/alfirdows/fastaqim/pulls?state=all&per_page=20&sort=updated&direction=desc';
@@ -49,4 +160,88 @@ async function load(){
 $('r').onclick=load;load();
 setInterval(()=>{if(!document.hidden)load()},90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)load()});
-</script></body></html>
+
+
+const FEED='https://api.github.com/repos/alfirdows/fastaqim/contents/live/now.json?ref=claude/project-thread-sgjnld';
+const EVT='https://api.github.com/repos/alfirdows/fastaqim/events?per_page=40';
+const H={headers:{Accept:'application/vnd.github+json'}};
+let SAYS=[],EVS=[],lastLine=0;
+function plain(m){return clean(String(m).split('\n')[0]).replace(/\s*\(#\d+\)$/,'')}
+let paint=function(){const all=SAYS.concat(EVS).filter(x=>Date.now()-new Date(x.t)<24*3600e3).sort((a,b)=>new Date(b.t)-new Date(a.t));
+ const seen=new Set(),L=[];for(const x of all){if(seen.has(x.say))continue;seen.add(x.say);L.push(x);if(L.length>=14)break}
+ $('fl').innerHTML=L.length?L.map((x,i)=>`<div class="fl${i?'':' top'}"><span>${clock(new Date(x.t))}</span><b>${esc(x.say)}</b></div>`).join(''):'<p class="empty">Nothing in the last day.</p>';
+ const quiet=L.length&&Date.now()-new Date(L[0].t)>20*60e3;
+ $('fwhen').textContent=L.length?(quiet?'Quiet right now. Last line was '+ago(L[0].t)+'.':'Latest line '+ago(L[0].t)):'';$('feed').hidden=false};
+async function feed(){
+ try{const r=await fetch(FEED,H);if(r.ok){const j=await r.json();const d=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));SAYS=(d.lines||[]).map(x=>({t:x.t,say:x.say}))}}catch(e){}
+ try{const r=await fetch(EVT,H);if(r.ok){const ev=await r.json();EVS=[];ev.filter(e=>e.type==='PushEvent').forEach(e=>(e.payload.commits||[]).forEach(c=>{const m=plain(c.message);if(!m||/^Merge |^live feed line|^golive|build \d/i.test(m))return;EVS.push({t:e.created_at,say:m})}))}}catch(e){}
+ paint()}
+feed();setInterval(()=>{if(!document.hidden)feed()},20000);
+
+const PC=[['home','Home',/home|salah|prayer|excused|greeting|coach/i],['dayline','Day line',/day line|dayline|plan|schedule|right now|focus/i],['qibla','Qibla',/qibla|location|city/i],['tasbih','Tasbih (working)',/tasbih|bead|dhikr count/i,1],['todoM','To-do (working)',/to-?do|task|start card|tick/i,1],['dhikr','Adhkar',/adhkar|dhikr|hisn/i],['quran','Qur.an',/qur|mushaf|ayah|tajweed|reader|recite/i],['calendar','Calendar',/calendar|hijri|month/i],['more','More',/more|settings|report|shake|feedback|english|account|edit/i]];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TD=['Fajr prayed','Morning adhkar','Read one page','Drink water'];
+const mini={tasbih:()=>`<div class="in"><h4>Tasbih</h4><small>Tap to count</small><div class="cord" id="cord"></div><div class="cnt"><span id="tc">0</span> / 33<small>SubhanAllah</small></div></div><i>Tasbih (working)</i>`,todoM:()=>`<div class="in"><h4>My day</h4><small id="tdn">0 of 4 done</small><div class="tbar"><i id="tdb"></i></div>${TD.map((t,i)=>`<div class="td" data-i="${i}"><u></u><span>${t}</span></div>`).join('')}</div><i>To-do (working)</i>`};
+$('wt').innerHTML=PC.map(c=>c[3]?`<button class="pc mini" type="button" data-k="${c[0]}">${mini[c[0]]()}</button>`:`<button class="pc" type="button" data-k="${c[0]}"><img src="wall/${c[0]}.jpg" alt="${c[1]} screen" loading="lazy"><i>${c[1]}</i></button>`).join('')+'<div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#fff" stroke="#24231f" stroke-width="1.6" stroke-linejoin="round"/></svg></div>';
+const cards=[...document.querySelectorAll('.pc')];
+let light=function(txt){cards.forEach(c=>c.classList.remove('lit'));if(!txt)return;const m=PC.find(c=>c[2].test(txt));if(m){const el=document.querySelector('.pc[data-k="'+m[0]+'"]');el&&el.classList.add('lit')}};
+const _paint=paint;paint=function(){_paint();const t=document.querySelector('#fl .fl.top b');const q=$('fwhen').textContent.startsWith('Quiet');light(t&&!q?t.textContent:'')};
+function openCard(k){const c=PC.find(x=>x[0]===k);$('sh-t').textContent=c[1];$('sh-i').src='wall/'+k+'.jpg';$('sheet').hidden=false}
+const BD=[];let tc=0,sh=0;const SP=52;
+(function(){const cd=$('cord');for(let i=0;i<9;i++){const e=document.createElement('div');e.className='bd'+(i%2?' g':'');cd.appendChild(e);BD.push(e)}place()})();
+function place(){BD.forEach((e,i)=>{e.style.transform='translateY('+((i*SP)-SP+sh*SP)+'px)'})}
+function tasbihTap(){tc=tc%33+1;$('tc').textContent=tc;sh=1;BD.forEach(e=>e.style.transition='transform .35s cubic-bezier(.3,.7,.3,1)');place();setTimeout(()=>{BD.forEach(e=>e.style.transition='none');BD.unshift(BD.pop());sh=0;place();void BD[0].offsetWidth},360);if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}
+function tdSet(){const r=[...document.querySelectorAll('.td')],n=r.filter(x=>x.classList.contains('on')).length;$('tdn').textContent=n+' of 4 done';$('tdb').style.width=n*25+'%'}
+function tdNext(){const r=[...document.querySelectorAll('.td')],f=r.find(x=>!x.classList.contains('on'));if(f){f.classList.add('on')}else r.forEach(x=>x.classList.remove('on'));tdSet()}
+document.querySelectorAll('.td').forEach(r=>r.onclick=e=>{e.stopPropagation();r.classList.toggle('on');tdSet()});
+const ACT={tasbih:tasbihTap,todoM:tdNext};
+cards.forEach(c=>c.onclick=()=>{ACT[c.dataset.k]?ACT[c.dataset.k]():openCard(c.dataset.k)});//$('sh-x').onclick=()=>$('sheet').hidden=true;$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
+if(!RM){const w=$('wall');let touch=0,dir=1,acc=0;
+ ['touchstart','pointerdown','wheel'].forEach(e=>w.addEventListener(e,()=>touch=Date.now(),{passive:true}));
+ let last=performance.now();(function pan(now){const dt=Math.min(64,now-last);last=now;if(!document.hidden&&Date.now()-touch>2500&&$('t-now').hidden===false){acc+=.018*dt*dir;if(Math.abs(acc)>=1){w.scrollLeft+=Math.trunc(acc);acc-=Math.trunc(acc)}if(w.scrollLeft+w.clientWidth>=w.scrollWidth-1)dir=-1;else if(w.scrollLeft<=0)dir=1}requestAnimationFrame(pan)})(last);
+ const pt=$('ptr');let cur=0;
+ function hop(){if(document.hidden||$('t-now').hidden)return;const vis=cards.filter(c=>{const r=c.getBoundingClientRect();return r.right>40&&r.left<innerWidth-40});if(!vis.length)return;const c=vis[Math.floor(Math.random()*vis.length)];
+  const x=c.offsetLeft+30+Math.random()*(c.offsetWidth-70),y=c.offsetTop+60+Math.random()*(c.offsetHeight-140);
+  pt.style.transform=`translate(${x}px,${y}px)`;
+  setTimeout(()=>{c.classList.add('press');if(ACT[c.dataset.k])ACT[c.dataset.k]();const r=document.createElement('div');r.className='rip';r.style.left=x+'px';r.style.top=y+'px';$('wt').appendChild(r);setTimeout(()=>{c.classList.remove('press');r.remove()},600)},1150)}
+ hop();setInterval(hop,2400)}
+
+(function(){
+ const prev=$('eprev'),code=$('ecode'),st=document.createElement('style');st.id='eprevcss';document.head.appendChild(st);
+ const MARK='<div class="dl"><div class="dl-t"><b>Dhuhr part</b><span>14 min to Asr</span></div><div class="dl-bar"><i class="past" style="--w:1;--f:0%"></i><i class="cur" style="--w:1;--f:80%"></i><i style="--w:1"></i><i style="--w:1"></i><i style="--w:1"></i><u class="dl-mk" style="left:38%"></u></div><div class="dl-l"><span style="--w:1">Fajr</span><span class="cur" style="--w:1">Dhuhr</span><span style="--w:1">Asr</span><span style="--w:1">Maghrib</span><span style="--w:1">Isha</span></div></div>';
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let src=null,run=0;
+ async function load(){try{const r=await fetch('../fq-dayline.css',{cache:'no-cache'});if(r.ok)src=await r.text()}catch(e){}}
+ async function play(){const my=++run;if(!src)await load();if(!src){$('easel').hidden=true;return}
+  const rules=src.split(/\n(?=[.@:])/).map(x=>x.trim()).filter(Boolean);
+  while(my===run){
+   st.textContent='';prev.innerHTML=MARK;code.textContent='';let applied='';$('es').textContent='';
+   await sleep(1200);
+   for(let i=0;i<rules.length&&my===run;i++){const r=rules[i]+'\n';
+    for(let k=0;k<r.length&&my===run;k+=3){code.textContent+=r.slice(k,k+3);code.innerHTML=code.innerHTML.replace(/<span class="cur"><\/span>/,'')+'<span class="cur"></span>';code.scrollTop=code.scrollHeight;await sleep(RM?0:24)}
+    applied+=r;st.textContent=applied;$('es').textContent=(i+1)+' of '+rules.length;await sleep(RM?200:650)}
+   await sleep(4500)}}
+ play();
+})();
+$('tg').onclick=()=>{const m=$('more');m.hidden=!m.hidden;$('tg').textContent=m.hidden?'Show the written lines':'Hide the written lines'};
+const _l2=light;light=function(t){_l2(t);window.fqBoardLight&&fqBoardLight(t)};
+const TABS=['now','lay','try'];
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='lay')pull()});
+const L=[
+['Delivery','Where it lives','#86672e','Free GitHub Pages. Every saved change is published by itself, with no monthly cost. Files: .github/workflows'],
+['Memory','Saves your data','#5d7f9a','Your ticks, plans and notes are saved on your phone first, then in the online database so nothing is lost. Files: fq-auth.js'],
+['Behaviour','What happens when you tap','#2e6b32','JavaScript. Counts your dhikr, marks salah, plays audio, works offline. Files: fq-calm.js, fq-adhkar.js, fq-mushaf.js'],
+['Look','Colours, spacing, fonts','#a99a7a','CSS. This is what makes it calm and light. Files: fq-polish.css, fq-night.css'],
+['Structure','The skeleton','#c9c4b8','HTML. Home, Qur\u2019an, Adhkar, Planner: each screen is a block of plain text the phone turns into buttons and cards. File: index.html']];
+const G=64;let sel=-1;
+function draw(){$('stage').innerHTML=L.map((l,i)=>`<div class="lay${sel===i?' sel':''}" data-i="${i}" style="--i:${i}"><span class="sw" style="background:${l[2]}"></span><span class="tag">${5-i}</span><b>${l[0]}</b><small>${l[1]}</small></div>`).join('');
+ $('stage').querySelectorAll('.lay').forEach(e=>e.onclick=()=>{sel=+e.dataset.i;const l=L[sel];$('info').innerHTML=`<b>${l[0]}</b><small>${l[3]}</small>`;draw();pull()})}
+function pull(){const p=$('pull').value/100,st=$('stage');st.style.setProperty('--p',p);st.style.setProperty('--g',(10+p*(G-10)).toFixed(1));st.style.setProperty('--h',(78+4*(10+p*(G-10))+8)+'px')}
+$('pull').oninput=pull;draw();pull();
+const C=['#2e6b32','#3b6e8f','#86672e','#6b6f76'];let ac=C[0];
+$('sws').innerHTML=C.map(c=>`<button type="button" style="--c:${c}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c===ac}"></button>`).join('');
+function tr(){const p=$('pre').style;p.setProperty('--ac',ac);p.setProperty('--fs',$('fs').value+'px');p.setProperty('--rd',$('rd').value+'px');$('pt').textContent=$('tx').value||' ';
+ $('cd').textContent=`--accent: ${ac}; font-size: ${$('fs').value}px; border-radius: ${$('rd').value}px;`;
+ $('sws').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===ac))}
+$('sws').onclick=e=>{const b=e.target.closest('button');if(b){ac=b.dataset.c;tr();if(navigator.vibrate)navigator.vibrate(8)}};
+['fs','rd','tx'].forEach(i=>$(i).oninput=tr);tr();
+</script><script src="board.js"></script></body></html>

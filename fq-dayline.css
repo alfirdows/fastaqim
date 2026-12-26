@@ -1,0 +1,14 @@
+.dl{margin:10px 2px 20px}
+.dl-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px;color:var(--sub,#6e6b63)}
+.dl-t b{color:var(--ink,#24231f);font-size:15px}
+.dl-bar{position:relative;display:flex;gap:3px;height:12px}
+.dl-bar i{flex:var(--w);border-radius:4px;background:var(--line,#ece6da);position:relative;overflow:hidden}
+.dl-bar i.past{background:#cfe2d0}
+.dl-bar i.cur{background:#e8f1e9}
+.dl-bar i.cur::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--f);background:var(--acc,#2e6b32);opacity:.85;border-radius:4px}
+.dl-mk{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;background:var(--acc,#2e6b32);box-shadow:0 0 0 3px rgba(46,107,50,.18);transform:translateX(-2px);animation:dlp 2.4s ease-in-out infinite}
+@keyframes dlp{50%{box-shadow:0 0 0 6px rgba(46,107,50,.06)}}
+.dl-l{display:flex;gap:3px;margin-top:6px;font-size:12px;color:var(--sub,#6e6b63)}
+.dl-l span{flex:var(--w);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.dl-l span.cur{color:var(--ink,#24231f);font-weight:600}
+@media(prefers-reduced-motion:reduce){.dl-mk{animation:none}}

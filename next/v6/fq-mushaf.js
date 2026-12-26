@@ -26,7 +26,7 @@ function bar(){const s=$('s-read');if(!s)return;let b=$('mqBar');const r=o();
  b.innerHTML=`<div class="mq-seg" role="group" aria-label="${X('View','العرض')}"><button data-vw="a" class="${r.vw==='a'?'on':''}" aria-pressed="${r.vw==='a'}"><i class="ph ph-list-dashes"></i>${X('Ayat','آيات','Aayaata','Aayado')}</button><button data-vw="p" class="${r.vw==='p'?'on':''}" aria-pressed="${r.vw==='p'}"><i class="ph ph-book-open"></i>${X('Mushaf','المصحف','Qur\'aana','Kitaabka')}</button></div>
  <button class="mq-tj ${r.tj?'on':''}" id="mqTj" aria-pressed="${!!r.tj}"><span class="mq-dots"><i></i><i></i><i></i></span>${X('Tajweed','التجويد','Tajwiida','Tajwiid')}<span class="mq-sw"></span></button>`;
  b.querySelectorAll('[data-vw]').forEach(x=>x.onclick=()=>{if(r.vw===x.dataset.vw)return;const k=curKey();r.vw=x.dataset.vw;save();vib(8);if(k)RD={su:+k.split(':')[0],ay:+k.split(':')[1],scroll:true};RQ.key='';bar();panel(false);rdDraw()});
- $('mqTj').onclick=()=>{r.tj=r.tj?0:1;save();vib(8);bar();applyTheme();if(r.vw==='p')renderPages(curPage);else{RQ.key='';rdDraw()}toast(r.tj?X('Tajweed colours on','ألوان التجويد مفعّلة'):X('Tajweed colours off','ألوان التجويد متوقفة'))}}
+ $('mqTj').onclick=()=>{r.tj=r.tj?0:1;save();vib(8);bar();applyTheme();if(r.vw==='p')renderPages(curPage);else{RQ.key='';rdDraw()}document.documentElement.classList.toggle('mq-tjon',!!r.tj);try{if(typeof renderCar==='function')renderCar()}catch(e){}toast(r.tj?X('Tajweed colours on','ألوان التجويد مفعّلة'):X('Tajweed colours off','ألوان التجويد متوقفة'))}}
 function panel(show){const p=$('mqPan');if(!p)return;if(show===undefined)show=p.hidden;p.hidden=!show;const ob=$('rdO');if(ob){ob.classList.toggle('on',show);ob.setAttribute('aria-expanded',show)}if(!show)return;const r=o(),pg=r.vw==='p';
  const sizes=pg?[[1,X('Page','صفحة')],[1.2,'A+'],[1.45,'A++'],[1.75,'A+++']]:[[.9,'A−'],[1,'A'],[1.15,'A+'],[1.3,'A++'],[1.5,'A+++']];
  p.innerHTML=`<div class="mq-row"><span>${X('Text size','حجم الخط','Hamma barreeffamaa','Cabbirka qoraalka')}</span><div class="mq-ch">${sizes.map(([v,l])=>`<button data-sz="${v}" class="${(pg?r.psz||1:r.sz)===v?'on':''}">${l}</button>`).join('')}</div></div>
@@ -46,10 +46,10 @@ function panel(show){const p=$('mqPan');if(!p)return;if(show===undefined)show=p.
 function tjKey(){const grp=[['ghunnah'],['ikhafa','ikhafa_shafawi'],['iqlab'],['idgham_ghunnah','idgham_shafawi'],['idgham_wo_ghunnah'],['qalaqah'],['madda_normal'],['madda_permissible'],['madda_obligatory_mottasel','madda_obligatory_monfasel'],['madda_necessary'],['ham_wasl','laam_shamsiyah','slnt']];
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Tajweed colours','ألوان التجويد')}</h1>${XB}</div><div class="mq-keyl">${grp.map(g=>`<div class="mq-kr"><b class="mq-sw2 qt${MD?MD.rules.indexOf(g[0]):0}"></b><span>${g.map(n=>X(RULE_NAMES[n][0],RULE_NAMES[n][1])).join(' · ')}</span></div>`).join('')}
  <p class="mq-src">${X('Colours follow the common tajweed mushaf colours. Tajweed rules: Quran.com.','الألوان على طريقة مصاحف التجويد المعروفة. أحكام التجويد: Quran.com.')}</p></div>`)}
-function applyTheme(){const s=$('s-read');if(!s)return;const r=o();THEMES.forEach(t=>s.classList.toggle('mq-'+t[0],r.th===t[0]));s.classList.toggle('mq-tjon',!!r.tj);s.classList.toggle('mq-pv',r.vw==='p')}
+function applyTheme(){document.documentElement.classList.toggle('mq-tjon',!!o().tj);const s=$('s-read');if(!s)return;const r=o();THEMES.forEach(t=>s.classList.toggle('mq-'+t[0],r.th===t[0]));s.classList.toggle('mq-tjon',!!r.tj);s.classList.toggle('mq-pv',r.vw==='p')}
 
 /* ---------- ayah by ayah: tajweed + ayah-end sign ---------- */
-const NQ=s=>s.replace(/<[^>]+>/g,'').replace(/[ـ \s]/g,'').replace(/۪/g,'ٜ').replace(/ءۡ/g,'ٔ');
+const NQ=s=>s.replace(/<[^>]+>/g,'').replace(/[۞۩]/g,'').replace(/[ـ \s]/g,'').replace(/۪/g,'ٜ').replace(/ءۡ/g,'ٔ');
 function enhanceAyat(){const r=o(),su=RD.su;$$('#rdB .ra').forEach(ra=>{const p=ra.querySelector('.rar');if(!p||p.dataset.mq||!p.dataset.w)return;p.dataset.mq=1;const n=ra.dataset.n,k=su+':'+n;
   /* ayah-end sign: kept together with the last word */
   const last=p.lastChild;if(last&&last.nodeType===3){const m=last.textContent.match(/^(\s*)([٠-٩]+)\s*$/);if(m){last.textContent=m[1];const wl=p.querySelector('.w:last-of-type');p.insertAdjacentHTML('beforeend',`<span class="mq-e" aria-label="${X('End of ayah '+n,'نهاية الآية '+AD(n))}">${m[2]}</span>`);if(wl){const e=p.lastElementChild;const g=document.createElement('span');g.className='mq-nb';wl.replaceWith(g);g.append(wl,' ',e);if(last.textContent.trim()==='')last.remove()}}}
@@ -60,6 +60,13 @@ function enhanceAyat(){const r=o(),su=RD.su;$$('#rdB .ra').forEach(ra=>{const p=
   for(const h of hs){if(wi>=ws.length)return;const need=NQ(ws[wi].textContent);acc+=NQ(h);out[wi]+=h;if(acc===need){wi++;acc=''}else if(!need.startsWith(acc))return}
   if(wi!==ws.length)return;ws.forEach((w,j)=>{if(out[j])w.innerHTML=out[j]})});}
 
+/* tajweed for ayat shown elsewhere (Home, adhkar, hifz): same words, only coloured. Returns null if the words do not match exactly. */
+const NB=s=>NQ(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
+function tjMap(plain,k){if(!o().tj||!AYW[k])return null;const hs=AYW[k],ws=plain;if(NB(hs.join(''))!==NB(ws.join('')))return null;
+ const out=ws.map(()=>'');let wi=0,acc='';for(const h of hs){if(wi>=ws.length)return null;const need=NB(ws[wi]);acc+=NB(h);out[wi]+=(out[wi]?'':'')+h;if(acc===need){wi++;acc=''}else if(!need.startsWith(acc))return null}
+ return wi===ws.length&&out.every(x=>x)?out.map(x=>x.replace(/[۞۩]\s*/g,'')):null}
+const tjAyah=(k,plain)=>{const m=tjMap(String(plain).split(' ').filter(Boolean),k);return m?m.join(' '):plain};
+const tjWords=(k,words)=>tjMap(words,k);
 /* ---------- mushaf pages ---------- */
 let curPage=1,FIT=null;
 function lineHTML(l,p){if(!l)return '<div class="mq-l"></div>';
@@ -162,7 +169,7 @@ async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-s
 async function keepOffline(t,btn){btn.disabled=true;let n=0;for(let s=1;s<=114;s++){try{await fetch(ROOT+'data/tafsir/'+t.id+'/'+s+'.json')}catch(e){}n++;btn.textContent=X('Saving… ','جارٍ الحفظ… ')+Math.round(n/114*100)+'%'}btn.innerHTML=`<i class="ph ph-check"></i>${X('Saved for offline','محفوظ بلا إنترنت')}`;vib(12)}
 
 /* ---------- audio follows along ---------- */
-function hl(){$$('#mqV .mq-pl').forEach(x=>x.classList.remove('mq-pl'));const m=String(AU.src||'').match(/(\d{3})(\d{3})\.mp3/);if(!m||AU.paused&&AU.ended||o().vw!=='p'||!MD)return;
+function hl(){applyFol();$$('#mqV .mq-pl').forEach(x=>x.classList.remove('mq-pl'));const m=String(AU.src||'').match(/(\d{3})(\d{3})\.mp3/);if(!m||AU.paused&&AU.ended||o().vw!=='p'||!MD)return;
  const k=+m[1]+':'+ +m[2];const ws=$$(`#mqV [data-mk="${k}"]`);if(!ws.length){if(!$('s-read').classList.contains('on')||AU.paused)return;const p=AYP[k];if(p&&o().tn==='f'&&!pageSet(curPage).includes(p))renderPages(p);else if(p&&o().tn==='s'&&(p<+$('mqV').dataset.from||p>+$('mqV').dataset.to))renderPages(p);return}
  ws.forEach(x=>x.classList.add('mq-pl'));if(o().tn==='s'&&$('s-read').classList.contains('on')){const r=ws[0].getBoundingClientRect();if(r.top<topOff()||r.bottom>innerHeight-150)scrollTo({top:r.top+scrollY-innerHeight/3,behavior:'smooth'})}}
 AU.addEventListener('playing',()=>setTimeout(hl,30));AU.addEventListener('ended',()=>setTimeout(hl,30));
@@ -170,9 +177,33 @@ AU.addEventListener('playing',()=>setTimeout(hl,30));AU.addEventListener('ended'
 /* the key ayah on screen, to keep the place when switching view */
 function curKey(){if(o().vw==='p'){return MD?firstKey(curPage):null}const y=topOff()+30;for(const el of $$('#rdB .ra')){if(el.getBoundingClientRect().bottom>y)return RD.su+':'+el.dataset.n}return RD.su+':'+(RD.ay||1)}
 
+/* ---------- reading dock: within thumb reach, in both views ---------- */
+function dock(){const s=$('s-read');if(!s)return;let d=$('mqDock');const r=o(),pm=r.vw==='p';
+ if(!d){s.insertAdjacentHTML('beforeend','<div class="mq-dock" id="mqDock"></div>');d=$('mqDock');
+  d.addEventListener('click',async e=>{const b=e.target.closest('[data-dk]');if(!b)return;const r=o(),a=b.dataset.dk;vib(8);
+   if(a==='tn'){r.tn=r.tn==='s'?'f':'s';save();dock();if(r.vw==='p')renderPages(curPage);toast(r.tn==='s'?X('Scroll to read','مرّر للقراءة'):X('Swipe to turn pages','اسحب لتقليب الصفحات'));return}
+   if(a==='mic'){if(!window.FQRC)return;let su=RD.su,ay=1;
+    if(r.vw==='p'){if(!MD)return;const k=firstKey(curPage).split(':').map(Number);su=k[0];ay=k[1];RD.su=su;RQ.su=su;try{await qJ(su)}catch(e){toast(X("Couldn't load this surah. Check your internet.",'تعذّر تحميل السورة.'));return}}
+    else{const top=$$('#rdB .ra').find(el=>el.getBoundingClientRect().bottom>120);ay=top&&scrollY>200?+top.dataset.n:1}
+    FQRC.startSheet(ay)}})}
+ d.innerHTML=`<button data-dk="mic" class="mq-dm"><i class="ph ph-microphone"></i><span>${X('Recite','سمّع')}</span></button>${pm?`<button data-dk="tn" class="mq-dt"><i class="ph ${r.tn==='s'?'ph-arrows-left-right':'ph-arrows-down-up'}"></i><span>${r.tn==='s'?X('Flip pages','تقليب الصفحات'):X('Scroll','تمرير')}</span></button>`:''}`}
+/* ---------- recite follows the page: highlight the ayah being recited, turn the page, mark ayat to check ---------- */
+const FOL={su:0,cur:null,bad:new Set(),run:0,a1:0,a2:0};
+function applyFol(){$$('#mqV .mq-now,#mqV .mq-bad,#mqV .mq-rdone').forEach(x=>x.classList.remove('mq-now','mq-bad','mq-rdone'));if(!FOL.su)return;
+ if(FOL.run&&FOL.cur){for(let a=FOL.a1;a<FOL.cur;a++)$$(`#mqV [data-mk="${FOL.su}:${a}"]`).forEach(x=>x.classList.add('mq-rdone'))}
+ if(FOL.run&&FOL.cur)$$(`#mqV [data-mk="${FOL.su}:${FOL.cur}"]`).forEach(x=>x.classList.add('mq-now'));
+ FOL.bad.forEach(a=>$$(`#mqV [data-mk="${FOL.su}:${a}"]`).forEach(x=>x.classList.add('mq-bad')))}
+function folShow(){const ws=$$(`#mqV [data-mk="${FOL.su}:${FOL.cur}"]`);if(!ws.length){const p=AYP[FOL.su+':'+FOL.cur];if(p)renderPages(p);return}
+ if(o().tn==='s'){const r=ws[0].getBoundingClientRect();if(r.top<topOff()||r.bottom>innerHeight*.6)scrollTo({top:r.top+scrollY-innerHeight*.3,behavior:'smooth'})}}
+window.FQ_FOLLOW={on:()=>o().vw==='p'&&!!MD,
+ start(su,a1,a2){FOL.su=su;FOL.a1=a1;FOL.a2=a2;FOL.cur=a1;FOL.run=1;FOL.bad.clear();applyFol();document.documentElement.classList.add('mq-follow')},
+ pos(su,a){if(!FOL.run||su!==FOL.su||a===FOL.cur)return;FOL.cur=a;applyFol();folShow();applyFol()},
+ mark(su,a,on){if(su!==FOL.su)return;on?FOL.bad.add(a):FOL.bad.delete(a);applyFol()},
+ end(){FOL.run=0;applyFol();document.documentElement.classList.remove('mq-follow')},
+ jump(su,a){const p=AYP[su+':'+a];if(p){RD.scroll=true;renderPages(p).then(()=>{flashK=su+':'+a;flashKey()})}}};
 /* ---------- hook into the reader ---------- */
 const od=window.rdDraw;
-window.rdDraw=rdDraw=async function(){const r=o();bar();applyTheme();const ob=$('rdO');if(ob&&!ob._mq){ob._mq=1;ob.onclick=()=>panel();ob.setAttribute('aria-label',X('Reading options','خيارات القراءة'));ob.setAttribute('aria-expanded','false')}
+window.rdDraw=rdDraw=async function(){const r=o();bar();dock();applyTheme();const ob=$('rdO');if(ob&&!ob._mq){ob._mq=1;ob.onclick=()=>panel();ob.setAttribute('aria-label',X('Reading options','خيارات القراءة'));ob.setAttribute('aria-expanded','false')}
  if(r.vw==='p'){const su=RD.su,ay=RD.ay||1;try{await load()}catch(e){}flashK=ay>1?su+':'+ay:null;const fb=$('fqpRb');if(fb)fb.hidden=true;return renderPages(MD?pgOf(su,ay):1)}
  const V=$('mqV');if(V){V.hidden=true;V.innerHTML=''}$('rdB').hidden=false;const fb=$('fqpRb');if(fb)fb.hidden=false;
  if(r.tj&&!MD){try{await load()}catch(e){}}
@@ -181,5 +212,8 @@ window.rdDraw=rdDraw=async function(){const r=o();bar();applyTheme();const ob=$(
 new MutationObserver(()=>{if(o().vw==='a')try{enhanceAyat()}catch(e){}}).observe($('rdB'),{childList:true});
 /* opening the Qur'an tab gets the whole mushaf ready in the background (one file, kept for offline by the site's offline store) */
 {const _q=R.quran;R.quran=function(){const r=_q.apply(this,arguments);setTimeout(()=>load().catch(()=>{}),800);return r}}
-window.FQM={load,renderPages,pageSet,get page(){return curPage},opt:o};
+/* Home, adhkar and other screens get tajweed too: load the mushaf words once in the background, then redraw those screens */
+document.documentElement.classList.toggle('mq-tjon',!!o().tj);
+{const go=()=>load().then(()=>{if(!o().tj)return;try{if(typeof renderCar==='function')renderCar();if($('qVq')&&typeof vaQ==='function')vaQ()}catch(e){}}).catch(()=>{});setTimeout(go,3000)}
+window.FQM={tjAyah,tjWords,load,renderPages,pageSet,get page(){return curPage},opt:o};
 })();
