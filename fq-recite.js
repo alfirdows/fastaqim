@@ -92,7 +92,7 @@ async function begin(tw,prep,a1,a2){const su=RD.su,o=ui();try{AU.pause()}catch(e
    if(run.cur)run.cur.classList.remove('now');el.classList.add('now');run.cur=el;
    /* every word up to here has been recited */
    let done=0;for(const r of $$('#rdB .ra.rc-in')){const n=+r.dataset.n,ws=$$('.rw',r);if(n<w.ayah){ws.forEach(x=>x.classList.add('dn'));r.classList.add('dn');done+=ws.length}else if(n===w.ayah){const k=dIdx(n,w.word);ws.forEach((x,i)=>{if(i<k)x.classList.add('dn')});done+=k;if(k>=ws.length)r.classList.add('dn')}}
-   run.heard=1;barSet(w.ayah,done/tot);const rr=el.getBoundingClientRect();if(rr.top<90||rr.bottom>innerHeight-190)scrollTo({top:rr.top+scrollY-innerHeight*.35,behavior:'smooth'})}
+   run.heard=1;barSet(w.ayah,done/tot);const rr=el.getBoundingClientRect();/* 25 Dec: keep the line being read in the upper half, never low behind the bar */if(rr.top<90||rr.bottom>innerHeight*.5)scrollTo({top:rr.top+scrollY-innerHeight*.25,behavior:'smooth'})}
   if(e.type==='checker'){const el=wEl(e.location.ayah,e.location.word);
    if(e.state==='confirmed'){run.marks.set(e.id,e);if(el){el.classList.add(KCLS[e.errorClass]||'x');el.classList.add('dn')}vib(30)}
    else if((e.state==='resolved'||e.state==='uncertain')&&run.marks.has(e.id)){run.marks.delete(e.id);if(el)el.classList.remove('x','om','ad')}
