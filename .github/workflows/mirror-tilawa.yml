@@ -27,13 +27,13 @@ jobs:
           get(){ curl -fL --retry 8 --retry-all-errors --retry-delay 10 -o "$2" "https://tilawa.dev/v1/$1"; echo "$3  $2" | sha256sum -c -; }
           get models/spliced-clean-lite/1-int8/model.onnx $B/models/spliced-clean-lite/1-int8/model.onnx 4974de78d3c35d2542e7a24d99b747e1160d6e31e366fb68492b74a789890f1b
           get models/spliced-clean/1-int8/model.onnx $B/models/spliced-clean/1-int8/model.onnx 714e98addee73b1b8781ad7d99b6d3c745acd9116638baf4e12891f53a15af1b
-          get reference/ref-v2.json $B/reference/ref-v2.json f236384e91e81ad554ba2777bc4073c3ff41e34120343a8a474571c577b7727
+          get reference/ref-v2.json $B/reference/ref-v2.json f236384ea91e81ad554ba2777bc4073c3ff41e34120343a8a474571c577b7727
           # ONNX Runtime web files (MIT) from npm, same version the engine is built with
           mkdir -p /tmp/ort && cd /tmp/ort && npm pack onnxruntime-web@1.30.0 >/dev/null && tar xzf onnxruntime-web-1.30.0.tgz
           cd - >/dev/null
           cp /tmp/ort/package/dist/ort-wasm-simd-threaded.jsep.wasm /tmp/ort/package/dist/ort-wasm-simd-threaded.jsep.mjs $B/runtime/ort/1.30.0/
           cp /tmp/ort/package/dist/ort-wasm-simd-threaded.wasm /tmp/ort/package/dist/ort-wasm-simd-threaded.mjs $B/runtime/ort/1.30.0/ 2>/dev/null || true
-          cp /tmp/ort/package/LICENSE $B/runtime/ort/1.30.0/LICENSE-onnxruntime.txt
+          cp next/v6/vendor/tilawa/LICENSE-onnxruntime.txt $B/runtime/ort/1.30.0/LICENSE-onnxruntime.txt
           du -sh $B; find $B -type f -size +90M -print -exec false {} + || { echo "A file is over GitHub's 100 MB limit"; exit 1; }
       - name: Commit once
         if: env.SKIP != '1'
