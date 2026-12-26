@@ -283,15 +283,24 @@ async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr()
 window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(null,lastScr);return OLD_FB.apply(this,arguments)};
 /* 25 Dec: circle or tap the part you mean on the picture (draw with a finger; a tap leaves a ring) */
 function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.className='fqp-mk';
- o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Circle or tap the problem','ارسم دائرة أو اضغط على المشكلة','Rakkoo marsi ykn tuqi','Wareeji ama taabo dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
- <div class="fqp-mkc"><canvas id="mkC"></canvas></div><button class="big" id="mkOk">${X('Done','تم','Xumure','Dhammaad')}</button>`;
+ /* 26 Dec: she asked for shapes only (circle/oval or underline), no free drawing. Drag a box for a circle or a line for an underline; a tap leaves a ring. */
+ o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Circle or underline the problem','حدّد المشكلة بدائرة أو خط','Rakkoo marsi ykn sararri','Dhibaatada wareeji ama hoosta ka xarri')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
+ <div class="fqp-mkc"><canvas id="mkC"></canvas></div>
+ <div class="fqp-mkt" role="group"><button id="mkTo" class="on" aria-pressed="true"><i class="ph ph-circle"></i>${X('Circle','دائرة','Marsaa','Wareeg')}</button><button id="mkTu" aria-pressed="false"><i class="ph ph-minus"></i>${X('Underline','خط تحت','Sararaa','Xarriiq')}</button></div>
+ <button class="big" id="mkOk">${X('Done','تم','Xumure','Dhammaad')}</button>`;
  document.body.appendChild(o);const img=new Image();img.onload=()=>{const C=$('mkC'),box=o.querySelector('.fqp-mkc'),bw=box.clientWidth,bh=box.clientHeight,r=Math.min(bw/img.width,bh/img.height);
-  C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null;
-  const lw=Math.max(4,img.width/110),col='#d9472b';
-  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(m=>{g.beginPath();if(m.length<4){const[x,y]=m[0];g.arc(x,y,img.width/14,0,Math.PI*2)}else{g.moveTo(m[0][0],m[0][1]);m.forEach(p=>g.lineTo(p[0],p[1]))}g.stroke()})};paint();
+  C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null,tool='o';
+  const lw=Math.max(4,img.width/110),col='#d9472b',tap=img.width/14;
+  const shape=m=>{g.beginPath();if(m.t==='r'){g.arc(m.x1,m.y1,tap,0,Math.PI*2)}
+   else if(m.t==='u'){const y=m.y1;g.moveTo(m.x0,y);g.lineTo(m.x1,y)}
+   else{const cx=(m.x0+m.x1)/2,cy=(m.y0+m.y1)/2,rx=Math.max(tap*.6,Math.abs(m.x1-m.x0)/2*1.12),ry=Math.max(tap*.5,Math.abs(m.y1-m.y0)/2*1.12);g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2)}g.stroke()};
+  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(shape)};paint();
   const pt=e=>{const b=C.getBoundingClientRect();return[(e.clientX-b.left)/b.width*C.width,(e.clientY-b.top)/b.height*C.height]};
-  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();cur=[pt(e)];marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
-  C.onpointermove=e=>{if(!cur)return;cur.push(pt(e));paint()};C.onpointerup=C.onpointercancel=()=>{cur=null;paint()};
+  const setTool=t=>{tool=t;$('mkTo').classList.toggle('on',t==='o');$('mkTu').classList.toggle('on',t==='u');$('mkTo').setAttribute('aria-pressed',t==='o');$('mkTu').setAttribute('aria-pressed',t==='u');vib(6)};
+  $('mkTo').onclick=()=>setTool('o');$('mkTu').onclick=()=>setTool('u');
+  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();const[x,y]=pt(e);cur={t:tool,x0:x,y0:y,x1:x,y1:y,moved:0};marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
+  C.onpointermove=e=>{if(!cur)return;const[x,y]=pt(e);cur.x1=x;cur.y1=y;if(Math.hypot(x-cur.x0,y-cur.y0)>img.width/40)cur.moved=1;if(cur.t==='u')cur.y1=cur.y0;paint()};
+  C.onpointerup=C.onpointercancel=()=>{if(cur&&!cur.moved){cur.t='r';cur.x1=cur.x0;cur.y1=cur.y0}cur=null;paint()};
   $('mkU').onclick=()=>{marks.pop();paint();vib(6)};
   $('mkOk').onclick=()=>{let q=.8,d=C.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=C.toDataURL('image/jpeg',q)}o.remove();if(marks.length)done(d)}};
  img.src=src;$('mkX').onclick=()=>o.remove()}

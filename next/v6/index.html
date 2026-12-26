@@ -823,7 +823,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 #qbB.ok .qr{stroke:var(--acc);stroke-width:5}#qbB.ok .qbm{color:var(--acc);font-weight:700}
 .qbm{text-align:center;font-size:15px;margin:4px 12px 14px;min-height:2.6em}
 .qbe{text-align:center;padding:30px 10px}.qbe>i{font-size:40px;color:var(--acc)}.qbe p{margin:8px 0 6px}
-.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
+.qbn{text-align:center;margin-top:10px}.qbx{margin:8px 12px;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--card)}.qbx summary{min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:600;cursor:pointer}.qbx p{font-size:14px;line-height:1.55;color:var(--sub);margin:0 0 10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
 /* Game overlay */
 .gmo{position:fixed;inset:0;z-index:90;background:#fff;display:none;flex-direction:column}.gmo.on{display:flex}
 .gmh{display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;z-index:2}html[dir=rtl] .gmh{right:auto;left:10px}
@@ -2001,19 +2001,22 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   const draw=q=>{q=q.trim().toLowerCase();const l=QB_CITIES.filter(c=>!q||c[0].toLowerCase().includes(q));$('qbC').innerHTML=l.length?l.map(c=>`<button data-c="${QB_CITIES.indexOf(c)}">${c[0]}</button>`).join(''):`<p class="note">${T('Not in the list? Use my location above.','ليست في القائمة؟ استخدم موقعي بالأعلى.')}</p>`;
    $$('#qbC [data-c]').forEach(b=>b.onclick=()=>{const c=QB_CITIES[+b.dataset.c];S.loc=Object.assign({},S.loc||{},{lat:c[1],lng:c[2],name:c[0],cc:'',meth:methGuess(c[1],c[2])});save();SALDAY='';salApply();vib(10);R.home&&R.home();R.qibla()})};
   $('qbQ').oninput=e=>draw(e.target.value);draw('');return}
- const b=qbBear(S.loc.lat,S.loc.lng),km=qbDist(S.loc.lat,S.loc.lng),tk=[];for(let i=0;i<72;i++)tk.push(`<line x1="130" y1="${i%18===0?14:i%6===0?18:20}" x2="130" y2="26" transform="rotate(${i*5} 130 130)" class="${i%6===0?'tm':''}"/>`);
+ const b=qbBear(S.loc.lat,S.loc.lng),km=qbDist(S.loc.lat,S.loc.lng),QBD=(window.fqDecl?fqDecl(S.loc.lat,S.loc.lng):0),tk=[];for(let i=0;i<72;i++)tk.push(`<line x1="130" y1="${i%18===0?14:i%6===0?18:20}" x2="130" y2="26" transform="rotate(${i*5} 130 130)" class="${i%6===0?'tm':''}"/>`);
  B.innerHTML=`<div class="qbw"><div class="qbd" id="qbD"><svg viewBox="0 0 260 260" class="qbs"><circle cx="130" cy="130" r="124" class="qr"/>${tk.join('')}
   <text x="130" y="48" class="qn">N</text><text x="216" y="135" class="qx">E</text><text x="130" y="222" class="qx">S</text><text x="44" y="135" class="qx">W</text>
   <g transform="rotate(${b.toFixed(1)} 130 130)"><path d="M130 40 L141 120 L130 112 L119 120Z" class="qa"/><circle cx="130" cy="130" r="7" class="qc"/><rect x="121" y="22" width="18" height="18" rx="3" class="qk"/><rect x="121" y="27" width="18" height="3.5" class="qkb"/></g></svg></div>
   <div class="qbi"><span class="qbtop"></span></div></div>
   <p class="qbm" id="qbM">${T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.')}</p>
   <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from North','من الشمال')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
-  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
+  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><details class="qbx"><summary>${T('How sure is this?','ما مدى دقة هذا؟')}</summary>
+  <p>${T('Direction: the shortest way over the globe from your place to the Kaaba (21.4225° N, 39.8262° E). From your place it is '+Math.round(b)+'° clockwise from true North.','الاتجاه: أقصر طريق على الكرة الأرضية من مكانك إلى الكعبة (21.4225° شمالًا، 39.8262° شرقًا). من مكانك هو '+AR(Math.round(b))+'° باتجاه عقارب الساعة من الشمال الحقيقي.')}</p>
+  <p>${T('Compass: a phone compass points to magnetic North, which is '+Math.abs(QBD).toFixed(1)+'° '+(QBD>=0?'east':'west')+' of true North where you are. Fastaqim corrects for this using the World Magnetic Model 2025 (NOAA).','بوصلة الهاتف تشير إلى الشمال المغناطيسي، وهو يبعد '+AR(Math.abs(QBD).toFixed(1))+'° '+(QBD>=0?'شرق':'غرب')+' الشمال الحقيقي في مكانك. يصحّح التطبيق هذا الفرق بنموذج المجال المغناطيسي العالمي 2025 (NOAA).')}</p>
+  <p>${T('If the arrow looks wrong: move away from metal, magnets and cases with magnets, wave the phone in a figure 8 to calibrate, hold it flat. Real accuracy is usually within about 5°. You can also check with a masjid\'s mihrab nearby.','إن بدا السهم خاطئًا: ابتعد عن المعادن والمغناطيس، حرّك الهاتف على شكل ٨ لمعايرته، وأمسكه مستويًا. الدقة الفعلية عادةً في حدود ٥°. ويمكنك المقارنة بمحراب مسجد قريب.')}</p></details><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
  $('qbCh').onclick=()=>{qbStop();S.loc=null;save();SALDAY='';R.qibla()};
  const D=$('qbD'),set=h=>{QB.h=h;D.style.transform=`rotate(${-h}deg)`;const diff=Math.abs(((b-h)%360+540)%360-180),ok=diff<4;
   if(ok!==QB.ok){QB.ok=ok;B.classList.toggle('ok',ok);$('qbM').textContent=ok?T('You are facing the Qibla','أنت تتجه إلى القبلة'):T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.');if(ok)vib([15,40,15])}};
  const start=()=>{let got=false;QB.fn=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;
-   h=(h+((screen.orientation&&screen.orientation.angle)||0)+360)%360;got=true;set(h)};
+   h=(h+QBD+((screen.orientation&&screen.orientation.angle)||0)+720)%360;got=true;set(h)};
   addEventListener('deviceorientationabsolute',QB.fn,true);addEventListener('deviceorientation',QB.fn,true);QB.on=true;$('qbGo').style.display='none';
   setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from North below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
  $('qbGo').onclick=()=>{const DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(r=>{if(r==='granted')start();else toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.'))}).catch(()=>toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.')))}else start()}};
@@ -2479,6 +2482,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-polish.css">
 <script src="fq-polish.js" defer></script>
 <link rel="stylesheet" href="fq-edit.css">
+<script src="fq-decl.js" defer></script>
 <script src="fq-edit.js" defer></script>
 <script src="../../haptic.js" defer></script>
 <link rel="stylesheet" href="fq-cup.css">
