@@ -270,7 +270,7 @@ function step(dt){const g=G;g.t+=dt;
  if(g.mode==='dhikr'&&g.finishZ==null&&g.count>=g.target){g.finishZ=g.dist+14;g.objs.push({k:'finish',z:g.finishZ,ln:1})}
  hud()}
 function coin(ob){const g=G,v=g.dbl>0?2:1;if((ob.h||0)>.4||g.y>.3){g.air=(g.air||0)+v}g.coins+=v;g.combo++;SFX.plip();vib(5);const p=P(ob.ln-1,0,(ob.h||0)+.5);burst(p.x,p.y,'#fde68a',6);
- if(g.mode==='dhikr'&&g.count<g.target){const nw=window.dzNow?dzNow():DZ[ST.dz].ar;if(!window.dzStep||dzStep())g.count=Math.min(g.target,g.count+1);g.fl=g.fl.filter(f=>!f.ar);floatT(nw,p.x,p.y-30,'#fff',true)}
+ if(g.mode==='dhikr'&&g.count<g.target){const nw=window.dzNow?dzNow():DZ[ST.dz].ar;if(!window.dzStep||dzStep()){const c0=g.count;g.count=Math.min(g.target,g.count+1);if(g.count>c0&&window.MINI)MINI.counted(1)}g.fl=g.fl.filter(f=>!f.ar);floatT(nw,p.x,p.y-30,'#fff',true)}
  else{g.fl=g.fl.filter(f=>f.ar||f.life<.5);floatT('+'+v,p.x,p.y-10,'#fde047')}
  if(g.mode!=='dhikr'&&g.combo>0&&g.combo%25===0)toast(g.combo+' '+tl('combo'))}
 function bonus(ob){const g=G,v=(ob.k==='gem'?5:3)*(g.dbl>0?2:1);g.coins+=v;SFX.power();vib([8,20,8]);const p=P(ob.ln-1,0,(ob.h||0)+.5);burst(p.x,p.y,ob.k==='gem'?'#67e8f9':'#fde047',14);g.fl=g.fl.filter(f=>f.ar||f.life<.5);floatT('+'+v,p.x,p.y-10,ob.k==='gem'?'#a5f3fc':'#fde047')}
@@ -296,11 +296,11 @@ function gateHit(ob){const g=G;state='gate';SFX.power();vib([20,40,20]);const s=
 function starsFor(){const b=G.bumps;return b===0?3:b<=2?2:1}
 function finish(){const g=G;g.won=true;state='end';confetti(160);SFX.power();vib([30,50,30,50,80]);
  const st=starsFor();ST.best=Math.max(ST.best,g.score);stSave();
- if(g.mode==='dhikr'){zkAdd(ST.dz,g.count);queue({z:g.count})}
+ if(g.mode==='dhikr'&&window.MINI)MINI.flushZ()
  setTimeout(()=>{const body=g.mode==='dhikr'?`<p class="big" style="font-size:1.3rem">${tl('dhDone')}</p><div class="goal" style="position:static"><div><div class="ar">${DZ[ST.dz].ar}</div><small>× ${g.count}</small></div></div>`
   :`<p class="big" style="font-size:1.4rem">🎉 ${tl('tkDone')}</p><p dir="auto"><b>${esc(g.task?g.task.title:'')}</b></p>`;
   endCard(`<div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>`+body,true)},900)}
-function over(){const g=G;state='end';ST.best=Math.max(ST.best,g.score);stSave();if(g.mode==='dhikr'&&g.count){zkAdd(ST.dz,g.count);queue({z:g.count})}endCard(`<p class="big" style="font-size:1.5rem">${tl('over')}</p>`,false)}
+function over(){const g=G;state='end';ST.best=Math.max(ST.best,g.score);stSave();if(g.mode==='dhikr'&&window.MINI)MINI.flushZ();endCard(`<p class="big" style="font-size:1.5rem">${tl('over')}</p>`,false)}
 function endCard(top,won){const g=G;const saved=US&&!isGuest&&((g.mode==='dhikr'&&g.count)||(g.mode==='task'&&g.stepDone));
  menuShow(`${top}<div class="stats"><div><b>${g.coins}</b><span>🪙 ${tl('coins')}</span></div><div><b>${Math.floor(g.dist)}</b><span>${tl('dist')}</span></div><div><b>${ST.best}</b><span>🏆 ${tl('best')}</span></div></div>
   ${saved?`<p style="font-size:.85rem">${tl('saved')}</p>`:''}<button class="go" id="eA">${tl('again')}</button><a class="sec" href="./?go=app">${tl('back')}</a>`);
@@ -561,9 +561,9 @@ function ruleLine(){try{const go=$('goB');if(go&&!$('ruleL')){const left=Math.ma
 {const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);ruleLine();return r}}ruleLine();
 addEventListener('pagehide',()=>brSet(BR));
 </script>
-<script src="game/minis.js?v=5"></script>
+<script src="game/minis.js?v=6"></script>
 <script src="game/coin.js?v=1"></script>
 <script src="game/fun.js?v=9"></script>
-<script src="game/minis2.js?v=3"></script>
-<script src="game/report.js?v=2"></script>
+<script src="game/minis2.js?v=4"></script>
+<script src="game/report.js?v=3"></script>
 </body></html>
