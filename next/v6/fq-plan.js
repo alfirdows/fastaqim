@@ -224,24 +224,24 @@ function lift(){SALT=(SALT+1)%50;const d=idea(SALT),ln=line(null,SALT);
 
 /* ---------------- ready templates (built around salah) ---------------- */
 /* row: [title en, title ar, when (salah key | 'HH:MM'), offset or 0, minutes, days 'all'|'wd'|'we', sec, kind, steps?] */
-function TPL(){const w=(((WK().coach)||{}).work)||{},ws=w.s||'09:00',we=w.e||'17:00',wdu=((toM(we)-toM(ws))+1440)%1440||480,en=M().en||'am';
+function TPL(){const WIND='21:45',AFTW=(()=>{const m=toM((((WK().coach)||{}).work||{}).e||'17:00')+60;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')})();const w=(((WK().coach)||{}).work)||{},ws=w.s||'09:00',we=w.e||'17:00',wdu=((toM(we)-toM(ws))+1440)%1440||480,en=M().en||'am';
  const focus=en==='pm'?['dhuhr',30]:en==='eve'?['maghrib',25]:en==='late'?['isha',30]:['fajr',40];
  return [
  {id:'work',ic:'briefcase',n:X('Work day','يوم عمل'),s:X('Your work hours, salah anchors, a walk and family time.','ساعات عملك، مع الصلاة، ومشي، ووقت للعائلة.'),r:[
   ['Qur’an: one page','القرآن: صفحة واحدة','fajr',20,15,'all','hz'],['Get ready + breakfast','الاستعداد + الفطور','fajr',60,30,'wd','am'],['Work','العمل',ws,0,wdu,'wd','work','fix'],
-  ['Walk outside','المشي في الخارج','asr',15,20,'all','eve'],['Time with family','وقت مع العائلة','maghrib',15,45,'all','eve'],['Review what I memorised','مراجعة ما حفظت','isha',20,20,'all','hz'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم','isha',90,20,'all','eve']]},
+  ['Walk outside','المشي في الخارج',AFTW,0,20,'all','eve'],['Time with family','وقت مع العائلة','maghrib',15,45,'all','eve'],['Review what I memorised','مراجعة ما حفظت','isha',20,20,'all','hz'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم',WIND,0,20,'all','eve']]},
  {id:'study',ic:'graduation-cap',n:X('Student','طالب'),s:X('Classes, homework after Asr, revision after Isha.','دروس، واجبات بعد العصر، مراجعة بعد العشاء.'),r:[
-  ['Qur’an: one page','القرآن: صفحة واحدة','fajr',20,15,'all','hz'],['Classes','الدروس','08:00',0,420,'wd','work','fix'],['Rest + snack','راحة + وجبة خفيفة','asr',10,20,'wd','eve'],
-  ['Homework (focus)','الواجبات (تركيز)','asr',35,60,'wd','cls'],['Time with family','وقت مع العائلة','maghrib',15,40,'all','eve'],['Revise today’s lessons','مراجعة دروس اليوم','isha',20,30,'wd','cls'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم','isha',90,20,'all','eve']]},
+  ['Qur’an: one page','القرآن: صفحة واحدة','fajr',20,15,'all','hz'],['Classes','الدروس','08:00',0,420,'wd','work','fix'],['Rest + snack','راحة + وجبة خفيفة','15:10',0,20,'wd','eve'],
+  ['Homework (focus)','الواجبات (تركيز)','15:40',0,60,'wd','cls'],['Time with family','وقت مع العائلة','maghrib',15,40,'all','eve'],['Revise today’s lessons','مراجعة دروس اليوم','isha',20,30,'wd','cls'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم',WIND,0,20,'all','eve']]},
  {id:'home',ic:'house-line',n:X('Day at home','يوم في البيت'),s:X('Your focus block at your best-energy time, chores, learning.','وقت تركيز في أفضل أوقات طاقتك، أعمال البيت، تعلم.'),r:[
   ['Qur’an: one page','القرآن: صفحة واحدة','fajr',20,15,'all','hz'],['Gentle 10-min home workout','تمرين منزلي خفيف ١٠ دقائق','fajr',45,10,'all','am','flex','workout'],['Focus block: my main task','وقت التركيز: مهمتي الأساسية',focus[0],focus[1],90,'all','am'],
-  ['Short rest (qailulah)','راحة قصيرة (قيلولة)','dhuhr',20,20,'all','am'],['Home jobs','أعمال البيت','asr',15,45,'all','eve'],['Time with family','وقت مع العائلة','maghrib',15,45,'all','eve'],['Learn something (lecture or book)','تعلّم شيئًا (محاضرة أو كتاب)','isha',20,30,'all','cls'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم','isha',90,20,'all','eve']]},
+  ['Short rest (qailulah)','راحة قصيرة (قيلولة)','dhuhr',20,20,'all','am'],['Home jobs','أعمال البيت','asr',15,45,'all','eve'],['Time with family','وقت مع العائلة','maghrib',15,45,'all','eve'],['Learn something (lecture or book)','تعلّم شيئًا (محاضرة أو كتاب)','isha',20,30,'all','cls'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم',WIND,0,20,'all','eve']]},
  {id:'hifz',ic:'book-open-text',n:X('Hifz focus','تركيز على الحفظ'),s:X('New memorising after Fajr, review spread through the day.','حفظ جديد بعد الفجر، ومراجعة موزعة على اليوم.'),r:[
   ['Hifz: new portion','الحفظ: مقدار جديد','fajr',20,30,'all','hz'],['Review: yesterday’s portion','مراجعة: مقدار الأمس','dhuhr',15,15,'all','hz'],['Listen to today’s portion','استماع لمقدار اليوم','asr',10,15,'all','hz'],
-  ['Muraja’a: older portions','المراجعة: المحفوظ القديم','maghrib',15,20,'all','hz'],['Test myself on today’s portion','اختبار نفسي في مقدار اليوم','isha',20,15,'all','hz'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم','isha',90,20,'all','eve']]},
+  ['Muraja’a: older portions','المراجعة: المحفوظ القديم','maghrib',15,20,'all','hz'],['Test myself on today’s portion','اختبار نفسي في مقدار اليوم','isha',20,15,'all','hz'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم',WIND,0,20,'all','eve']]},
  {id:'gentle',ic:'leaf',n:X('Gentle restart','بداية خفيفة'),s:X('Few anchors for low-energy days.','نقاط ثابتة قليلة للأيام قليلة الطاقة.'),r:[
   ['Qur’an: a few ayat','القرآن: آيات قليلة','fajr',15,10,'all','hz'],['One small task','مهمة صغيرة واحدة','dhuhr',20,25,'all','am'],['Short walk or fresh air','مشي قصير أو هواء نقي','asr',15,15,'all','eve'],
-  ['Call or message family','اتصال أو رسالة للأهل','maghrib',15,10,'all','eve'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم','isha',60,20,'all','eve']]}]}
+  ['Call or message family','اتصال أو رسالة للأهل','maghrib',15,10,'all','eve'],['Wind down + sleep adhkar','الاستعداد للنوم + أذكار النوم',WIND,0,20,'all','eve']]}]}
 const SK=['fajr','dhuhr','asr','maghrib','isha'];
 function tplRows(t){const s=sal();return t.r.map(([en,ar,wh,off,du,dd,sec,k,st])=>{const an=SK.includes(wh),a=an?s[wh]+off:toM(wh);return{t:X(en,ar),en,a:a%1440,du,dd,sec,k:k||'flex',an:an?wh:null,off:an?off:0,st}}).sort((p,q)=>p.a-q.a)}
 function templates(){const T_=TPL();

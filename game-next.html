@@ -21,8 +21,11 @@ button.pill{cursor:pointer}
 .goal .pb{height:8px;border-radius:9px;background:#e2e8f0;margin-top:6px;overflow:hidden}.goal .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10956B,#34d399);border-radius:9px;transition:width .25s}
 [dir=rtl] .goal .pb i{margin-inline-start:auto}
 .goal .st{font:800 14px/1.35 Inter,system-ui;color:#0f172a}
-.card{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(15,23,42,.05),rgba(15,23,42,.55));padding:calc(env(safe-area-inset-top) + 60px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+.card{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(15,23,42,.08),rgba(15,23,42,.42));padding:calc(env(safe-area-inset-top) + 60px) 10px calc(env(safe-area-inset-bottom) + 10px)}
 .card[hidden]{display:none}
+/* 26 Dec: calmer pause/menu backdrop: the dhikr card stays crisp above it, and the combo tag never floats above the sheet */
+body:has(#menu:not([hidden])) .goal{z-index:9}
+#menu:not([hidden]) ~ .mult{display:none!important}
 .sheet{width:100%;max-width:440px;max-height:100%;overflow:auto;background:#fff;border-radius:26px;padding:18px 16px 16px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);touch-action:pan-y}
 .sheet h1{margin:0 0 2px;font:900 1.5rem Inter,system-ui;text-align:center}
 .sheet h2{margin:12px 0 8px;font:800 .78rem Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
@@ -468,7 +471,7 @@ function begin(tasks){SFX.ctx();newRun();const g=G;
   else{g.task={id:null,title:tl('sample')};g.steps=[['Pick up 5 things','التقط 5 أشياء','Wantoota 5 kaasi','Qaado 5 shay'],['Make the bed','رتّب السرير','Siree kee sirreessi','Sariirta hagaaji'],['Open the window','افتح النافذة','Foddaa bani','Fur daaqadda']].map(r=>({text:r[{en:0,ar:1,om:2,so:3}[LG]],done:false}))}
   g.steps.forEach((s,i)=>{const z=45+i*70;g.gates.push(z);g.objs.push({k:'gate',z,i,ln:1})})}
  menuHide();state='play';$('goal').hidden=g.mode==='free';$('hc').hidden=g.mode==='dhikr';$('pz').hidden=false;hud();last=performance.now();loop()}
-function pause(){if(state!=='play'||!G)return;state='pause';cancelAnimationFrame(raf);$('pz').hidden=true;
+function pause(){if(state!=='play'||!G)return;state='pause';cancelAnimationFrame(raf);$('pz').hidden=true;if(G.cd>0){try{draw(performance.now()/1000)}catch(e){}} /* 26 Dec: no frozen 3-2-1 number behind the pause sheet */
  menuShow(`<h1>⏸ ${tl('paused')}</h1><div class="stats"><div><b>${G.coins}</b><span>🪙 ${tl('coins')}</span></div><div><b>${Math.floor(G.dist)}</b><span>${tl('dist')}</span></div></div><button class="go" id="rB">${tl('resume')}</button><a class="sec" href="./?go=app">${tl('back')}</a>`);
  $('rB').onclick=()=>{menuHide();state='play';G.cd=Math.max(G.cd,0);$('pz').hidden=false;last=performance.now();loop()}}
 $('pz').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',pause);addEventListener('pagehide',pause);

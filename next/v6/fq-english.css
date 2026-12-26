@@ -1,5 +1,5 @@
-/* Daily English card on Home (c) Fastaqim */
-.fqen{margin:14px 16px 4px;background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:20px;overflow:hidden}
+/* Daily English card on More page (c) Fastaqim */
+.fqen{margin:14px 0 4px;background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:20px;overflow:hidden}
 .fqen-m{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;text-align:left;font:inherit;color:inherit;min-height:64px}
 .fqen-i{width:44px;height:44px;border-radius:14px;background:#e8f3ed;color:#2e7d5b;display:grid;place-items:center;font-weight:750;font-size:18px;flex:none}
 .fqen-t{flex:1;min-width:0}.fqen-t b{display:block;font-weight:650}.fqen-t small{display:block;opacity:.7;font-size:14px;line-height:1.35}
