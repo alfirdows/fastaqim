@@ -5,7 +5,7 @@
    State: S.excRun {s:'YYYY-MM-DD', k:'fajr', a:[auto-filled 'day|salah'], o:[kept-as-marked 'day|salah']}, S.excHist [{s,e}]. */
 (function(){'use strict';
 if(typeof S!=='object'||window.FQEXC)return;
-const X=(en,ar)=>L==='ar'?ar:(LI>=0&&typeof DICT==='object'&&DICT[en])?DICT[en][LI]:en;
+const X=(en,ar,om,so)=>L==='ar'?ar:(LI===0&&om)?om:(LI===1&&so)?so:(LI>=0&&typeof DICT==='object'&&DICT[en])?DICT[en][LI]:en;
 const K=SAL.map(s=>s[0]);
 const pd=dk=>{const[y,m,d]=dk.split('-').map(Number);return new Date(y,m-1,d,12)};
 const mm=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
@@ -28,11 +28,11 @@ function restore(snap){S.excRun=snap.r;S.excHist=snap.h;S.salah=snap.sal;save();
 function ui(){try{if(typeof renderSalah==='function')renderSalah()}catch(e){}try{if(window.FQHUB&&FQHUB.draw)FQHUB.draw()}catch(e){}
  try{if(window.FQCALM&&FQCALM.strip)FQCALM.strip()}catch(e){}try{if(typeof renderHero==='function'&&$('hero'))renderHero()}catch(e){}
  try{if(R.more&&$('yp')&&$('yp').offsetParent)R.more()}catch(e){}paint()}
-function ask(){const sn=end(false);ui();if(typeof undoToast==='function')undoToast(X('Excused ended. Past days are kept.','انتهى العذر. الأيام السابقة محفوظة.'),()=>restore(sn));else toast(X('Excused ended','انتهى العذر'))}
+function ask(){const sn=end(false);ui();if(typeof undoToast==='function')undoToast(X('Excused ended. Past days are kept.','انتهى العذر. الأيام السابقة محفوظة.','Uzriin xumurameera. Guyyoonni darban ni kuufamu.','Cudurdaarkii waa dhammaaday. Maalmihii hore waa la keydiyay.'),()=>restore(sn));else toast(X('Excused ended','انتهى العذر','Uzriin xumurameera','Cudurdaarka waa la soo afjaray'))}
 
 /* every route that marks a salah goes through fqSalMark (or calls fqExcNote) */
 function note(dk,k,v,prev){const r=S.excRun,id=dk+'|'+k;
- if(!r){if(v==='exc'&&prev!=='exc'){start(dk,k);setTimeout(()=>{ui();if(typeof undoToast==='function')undoToast(X('Excused stays on every day until you end it.','يبقى العذر كل يوم حتى تُنهيه.'),()=>{end(true);ui()})},80)}return}
+ if(!r){if(v==='exc'&&prev!=='exc'){start(dk,k);setTimeout(()=>{ui();if(typeof undoToast==='function')undoToast(X('Excused stays on every day until you end it.','يبقى العذر كل يوم حتى تُنهيه.','Uzriin guyyaa hundaa hanga ati xumurtutti itti fufa.','Cudurdaarku maalin kasta wuu sii socdaa ilaa aad soo afjarto.'),()=>{end(true);ui()})},80)}return}
  if(v==='exc')return;
  if(dk===r.s&&k===r.k){end(true);return}                       /* changing the first salah undoes the whole start */
  if(dk>=r.s&&r.o.indexOf(id)<0){r.o.push(id);save()}}
@@ -41,7 +41,7 @@ function hook(){const f=window.fqSalMark;if(typeof f!=='function'||f._x)return;
 
 /* the card */
 const fmt=dk=>{try{return pd(dk).toLocaleDateString(L==='ar'?'ar':undefined,{month:'short',day:'numeric'})}catch(e){return dk}};
-function cardHTML(r){const n=days(r);return `<i class="ph ph-shield-check fqx-i"></i><span class="fqx-t"><b>${X('Excused','بعذر')} · ${X('day','اليوم')} ${AR(n)}</b><small>${X('Since','منذ')} ${AR(fmt(r.s))}. ${X('Every salah stays Excused until you end it.','تبقى كل صلاة بعذر حتى تُنهيه.')}</small></span><button type="button" class="fqx-b" data-fqx-end>${X('End excused','إنهاء العذر')}</button>`}
+function cardHTML(r){const n=days(r);return `<i class="ph ph-shield-check fqx-i"></i><span class="fqx-t"><b>${X('Excused','بعذر','Uzrii qaba','Cudurdaar')} · ${X('day','اليوم','guyyaa','maalinta')} ${AR(n)}</b><small>${X('Since','منذ','Eegalee','Laga bilaabo')} ${AR(fmt(r.s))}. ${X('Every salah stays Excused until you end it.','تبقى كل صلاة بعذر حتى تُنهيه.','Salaanni hundi hanga ati xumurtutti uzrii qabaatti hafa.','Salaad kasta waxay ku jirtaa cudurdaar ilaa aad soo afjarto.')}</small></span><button type="button" class="fqx-b" data-fqx-end>${X('End excused','إنهاء العذر','Uzrii xumuri','Soo afjar cudurdaarka')}</button>`}
 function paint(){const r=S.excRun;document.querySelectorAll('.fqx').forEach(e=>{if(!r)e.remove();else e.innerHTML=cardHTML(r)});
  if(!r)return;
  const h=$('s-home');if(h&&!h.querySelector(':scope>.fqx')){const c=document.createElement('div');c.className='fqx fqx-home';c.innerHTML=cardHTML(r);const a=$('cmSal')||$('fhSal')||$('greet');if(a)a.insertAdjacentElement('beforebegin',c);else h.prepend(c)}
