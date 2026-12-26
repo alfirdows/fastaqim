@@ -899,7 +899,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 .vrc{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:14px;margin-bottom:16px}.vrc p{margin:0 0 10px;line-height:1.5;font-size:14.5px}.vrc div{display:flex;gap:8px}.vrc .chip.ok{background:var(--acc);border-color:var(--acc);color:#fff}
 .gl .adfr .chip,.adfr .chip{width:auto;flex:none;display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;font-weight:600;color:var(--ink)}
 .swk span{font-size:.55em;font-weight:600;color:var(--sub);margin-inline-start:4px}.swx{display:flex;align-items:center;justify-content:center;gap:2px;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
-</style>
+.qbHow{margin:14px 0 0;text-align:start;font-size:14px;color:var(--sub)}.qbHow summary{cursor:pointer;color:var(--acc);font-weight:600;list-style:none;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}.qbHow summary::-webkit-details-marker{display:none}.qbHow p{margin:8px 0 0;line-height:1.55}</style>
 <link rel="stylesheet" href="life.css">
 </head>
 <body>
@@ -1198,7 +1198,7 @@ function tr(e){if(LI<0||e==null)return e;const s=String(e);const d=DICT[s];if(d)
 /* every other language: Google's free website translator (same as the full app) */
 function gtCookie(v){const d=location.hostname;['',';domain='+d,';domain=.'+d].forEach(x=>{document.cookie='googtrans='+(v?'/en/'+v:'')+';path=/'+x+(v?'':';expires=Thu, 01 Jan 1970 00:00:00 GMT')})}
 if(!PINL.includes(LX)){gtCookie(LX);window.gtInit=()=>{try{new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'gtEl')}catch(e){}};
-  addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='gtEl';d.style.display='none';document.body.appendChild(d);const sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=gtInit';document.head.appendChild(sc)})}
+  addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='gtEl';d.style.display='none';document.body.appendChild(d);const g=document.createElement('div');g.className='notranslate';g.translate=false;g.textContent='Translated by Google';g.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:60;font:500 10px/1 system-ui,sans-serif;letter-spacing:.02em;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--sub,#6e6b63);box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:none';document.body.appendChild(g);const sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=gtInit';document.head.appendChild(sc)})}
 else if(/googtrans=\/en\/\w/.test(document.cookie))gtCookie('');
 document.documentElement.lang=LX;if(LX!=='en'&&LX!=='ar')document.documentElement.classList.add('lx-long');if(RTL_L.includes(LX))document.documentElement.dir='rtl';
 /* Qur'an meanings in Oromo (Ghali Apapur, Quran.com 111) and Somali (Mahmud Abduh, Quran.com 46), cached on the device */
@@ -2010,7 +2010,7 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   <div class="qbi"><span class="qbtop"></span></div></div>
   <p class="qbm" id="qbM">${T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.')}</p>
   <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from North','من الشمال')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
-  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
+  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><details class="qbHow"><summary>${T('How do we know this direction?','كيف نعرف هذا الاتجاه؟')}</summary><p>${T('It is worked out from two points: your place and the Kaaba (21.4225° N, 39.8262° E). The angle is the shortest way between them over the globe, the same method used by mosques and qibla tools. The angle from North above is exact for your place.','يُحسب من نقطتين: مكانك والكعبة (٢١٫٤٢٢٥ شمالًا، ٣٩٫٨٢٦٢ شرقًا). الزاوية هي أقصر طريق بينهما على الكرة الأرضية، وهي الطريقة نفسها التي تستعملها المساجد وأدوات القبلة. الزاوية من الشمال أعلاه دقيقة لمكانك.')}</p><p>${T('Only the phone compass can be off: metal, magnets and cases move it. If the arrow jumps, move the phone in a figure 8 a few times, then try again. To double-check, compare with the qibla of a nearby mosque.','البوصلة في الهاتف وحدها قد تخطئ: المعادن والمغناطيس والأغطية تؤثر فيها. إذا اضطرب السهم فحرّك الهاتف على شكل الرقم ٨ عدة مرات ثم أعد المحاولة. وللتأكد قارن بقبلة مسجد قريب.')}</p></details><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
  $('qbCh').onclick=()=>{qbStop();S.loc=null;save();SALDAY='';R.qibla()};
  const D=$('qbD'),set=h=>{QB.h=h;D.style.transform=`rotate(${-h}deg)`;const diff=Math.abs(((b-h)%360+540)%360-180),ok=diff<4;
   if(ok!==QB.ok){QB.ok=ok;B.classList.toggle('ok',ok);$('qbM').textContent=ok?T('You are facing the Qibla','أنت تتجه إلى القبلة'):T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.');if(ok)vib([15,40,15])}};
@@ -2499,9 +2499,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-portal.js" defer></script>
 <link rel="stylesheet" href="fq-coach.css">
 <script src="fq-coach.js" defer></script>
-<link rel="stylesheet" href="fq-dayline.css?v=1">
 <link rel="stylesheet" href="fq-plan.css">
-<script src="fq-dayline.js?v=1" defer></script>
 <script src="fq-plan.js" defer></script>
 <link rel="stylesheet" href="fq-quick.css">
 <script src="fq-quick.js" defer></script>
