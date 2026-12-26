@@ -61,8 +61,9 @@ function enhanceAyat(){const r=o(),su=RD.su;$$('#rdB .ra').forEach(ra=>{const p=
   if(wi!==ws.length)return;ws.forEach((w,j)=>{if(out[j])w.innerHTML=out[j]})});}
 
 /* tajweed for ayat shown elsewhere (Home, adhkar, hifz): same words, only coloured. Returns null if the words do not match exactly. */
-function tjMap(plain,k){if(!o().tj||!AYW[k])return null;const hs=AYW[k],ws=plain;if(NQ(hs.join(''))!==NQ(ws.join('')))return null;
- const out=ws.map(()=>'');let wi=0,acc='';for(const h of hs){if(wi>=ws.length)return null;const need=NQ(ws[wi]);acc+=NQ(h);out[wi]+=(out[wi]?'':'')+h;if(acc===need){wi++;acc=''}else if(!need.startsWith(acc))return null}
+const NB=s=>NQ(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
+function tjMap(plain,k){if(!o().tj||!AYW[k])return null;const hs=AYW[k],ws=plain;if(NB(hs.join(''))!==NB(ws.join('')))return null;
+ const out=ws.map(()=>'');let wi=0,acc='';for(const h of hs){if(wi>=ws.length)return null;const need=NB(ws[wi]);acc+=NB(h);out[wi]+=(out[wi]?'':'')+h;if(acc===need){wi++;acc=''}else if(!need.startsWith(acc))return null}
  return wi===ws.length&&out.every(x=>x)?out.map(x=>x.replace(/[۞۩]\s*/g,'')):null}
 const tjAyah=(k,plain)=>{const m=tjMap(String(plain).split(' ').filter(Boolean),k);return m?m.join(' '):plain};
 const tjWords=(k,words)=>tjMap(words,k);

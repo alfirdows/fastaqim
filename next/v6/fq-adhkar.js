@@ -219,7 +219,7 @@ function qText(s){let h='',segs=qFor(s),si=0;
   const words=wd?qWords(key):(QD[key]?QD[key].a.split(' ').map(a=>({ar:a,tr:'',en:''})):[]);
   if(!words.length&&!isB){if(i===segs.findIndex(y=>!y.basm))h+=`<div class="fz-h" lang="ar" dir="rtl">${esc(strip(s.it.ar))}</div>`;return}
   if(!isB&&window.FQM&&FQM.tjWords){const th=FQM.tjWords(key,words.map(w=>w.ar));if(th)words.forEach((w,k)=>{w.h=th[k]})}
-  h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}${isB?'':` <span class="fz-ae" aria-label="${esc(FT('End of ayah '+key.split(':')[1],'نهاية الآية '+N(key.split(':')[1])))}">${N(key.split(':')[1])}</span>`}</div>`;
+  h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}${isB?'':` <span class="fz-ae" aria-label="${esc(FT('End of ayah '+key.split(':')[1],'نهاية الآية '+N(key.split(':')[1])))}">${ARD(key.split(':')[1])}</span>`}</div>`;
   if(st.tr&&!isB&&wd)h+=`<p class="fz-tr">${esc(wd.map(w=>w[1]).join(' '))}</p>`;
   if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${esc(qMean(key))}</p>`});
  return h}
