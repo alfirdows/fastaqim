@@ -169,7 +169,7 @@ async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-s
 async function keepOffline(t,btn){btn.disabled=true;let n=0;for(let s=1;s<=114;s++){try{await fetch(ROOT+'data/tafsir/'+t.id+'/'+s+'.json')}catch(e){}n++;btn.textContent=X('Saving… ','جارٍ الحفظ… ')+Math.round(n/114*100)+'%'}btn.innerHTML=`<i class="ph ph-check"></i>${X('Saved for offline','محفوظ بلا إنترنت')}`;vib(12)}
 
 /* ---------- audio follows along ---------- */
-function hl(){$$('#mqV .mq-pl').forEach(x=>x.classList.remove('mq-pl'));const m=String(AU.src||'').match(/(\d{3})(\d{3})\.mp3/);if(!m||AU.paused&&AU.ended||o().vw!=='p'||!MD)return;
+function hl(){applyFol();$$('#mqV .mq-pl').forEach(x=>x.classList.remove('mq-pl'));const m=String(AU.src||'').match(/(\d{3})(\d{3})\.mp3/);if(!m||AU.paused&&AU.ended||o().vw!=='p'||!MD)return;
  const k=+m[1]+':'+ +m[2];const ws=$$(`#mqV [data-mk="${k}"]`);if(!ws.length){if(!$('s-read').classList.contains('on')||AU.paused)return;const p=AYP[k];if(p&&o().tn==='f'&&!pageSet(curPage).includes(p))renderPages(p);else if(p&&o().tn==='s'&&(p<+$('mqV').dataset.from||p>+$('mqV').dataset.to))renderPages(p);return}
  ws.forEach(x=>x.classList.add('mq-pl'));if(o().tn==='s'&&$('s-read').classList.contains('on')){const r=ws[0].getBoundingClientRect();if(r.top<topOff()||r.bottom>innerHeight-150)scrollTo({top:r.top+scrollY-innerHeight/3,behavior:'smooth'})}}
 AU.addEventListener('playing',()=>setTimeout(hl,30));AU.addEventListener('ended',()=>setTimeout(hl,30));
@@ -183,11 +183,24 @@ function dock(){const s=$('s-read');if(!s)return;let d=$('mqDock');const r=o(),p
   d.addEventListener('click',async e=>{const b=e.target.closest('[data-dk]');if(!b)return;const r=o(),a=b.dataset.dk;vib(8);
    if(a==='tn'){r.tn=r.tn==='s'?'f':'s';save();dock();if(r.vw==='p')renderPages(curPage);toast(r.tn==='s'?X('Scroll to read','مرّر للقراءة'):X('Swipe to turn pages','اسحب لتقليب الصفحات'));return}
    if(a==='mic'){if(!window.FQRC)return;let su=RD.su,ay=1;
-    if(r.vw==='p'){if(!MD)return;const k=firstKey(curPage).split(':').map(Number);su=k[0];ay=k[1];r.vw='a';save();RD={su,ay,scroll:true};RQ.key='';bar();await rdDraw();
-     for(let i=0;i<40&&!$('a'+ay);i++)await new Promise(z=>setTimeout(z,100))}
+    if(r.vw==='p'){if(!MD)return;const k=firstKey(curPage).split(':').map(Number);su=k[0];ay=k[1];RD.su=su;RQ.su=su;try{await qJ(su)}catch(e){toast(X("Couldn't load this surah. Check your internet.",'تعذّر تحميل السورة.'));return}}
     else{const top=$$('#rdB .ra').find(el=>el.getBoundingClientRect().bottom>120);ay=top&&scrollY>200?+top.dataset.n:1}
     FQRC.startSheet(ay)}})}
  d.innerHTML=`<button data-dk="mic" class="mq-dm"><i class="ph ph-microphone"></i><span>${X('Recite','سمّع')}</span></button>${pm?`<button data-dk="tn" class="mq-dt"><i class="ph ${r.tn==='s'?'ph-arrows-left-right':'ph-arrows-down-up'}"></i><span>${r.tn==='s'?X('Flip pages','تقليب الصفحات'):X('Scroll','تمرير')}</span></button>`:''}`}
+/* ---------- recite follows the page: highlight the ayah being recited, turn the page, mark ayat to check ---------- */
+const FOL={su:0,cur:null,bad:new Set(),run:0,a1:0,a2:0};
+function applyFol(){$$('#mqV .mq-now,#mqV .mq-bad,#mqV .mq-rdone').forEach(x=>x.classList.remove('mq-now','mq-bad','mq-rdone'));if(!FOL.su)return;
+ if(FOL.run&&FOL.cur){for(let a=FOL.a1;a<FOL.cur;a++)$$(`#mqV [data-mk="${FOL.su}:${a}"]`).forEach(x=>x.classList.add('mq-rdone'))}
+ if(FOL.run&&FOL.cur)$$(`#mqV [data-mk="${FOL.su}:${FOL.cur}"]`).forEach(x=>x.classList.add('mq-now'));
+ FOL.bad.forEach(a=>$$(`#mqV [data-mk="${FOL.su}:${a}"]`).forEach(x=>x.classList.add('mq-bad')))}
+function folShow(){const ws=$$(`#mqV [data-mk="${FOL.su}:${FOL.cur}"]`);if(!ws.length){const p=AYP[FOL.su+':'+FOL.cur];if(p)renderPages(p);return}
+ if(o().tn==='s'){const r=ws[0].getBoundingClientRect();if(r.top<topOff()||r.bottom>innerHeight*.6)scrollTo({top:r.top+scrollY-innerHeight*.3,behavior:'smooth'})}}
+window.FQ_FOLLOW={on:()=>o().vw==='p'&&!!MD,
+ start(su,a1,a2){FOL.su=su;FOL.a1=a1;FOL.a2=a2;FOL.cur=a1;FOL.run=1;FOL.bad.clear();applyFol();document.documentElement.classList.add('mq-follow')},
+ pos(su,a){if(!FOL.run||su!==FOL.su||a===FOL.cur)return;FOL.cur=a;applyFol();folShow();applyFol()},
+ mark(su,a,on){if(su!==FOL.su)return;on?FOL.bad.add(a):FOL.bad.delete(a);applyFol()},
+ end(){FOL.run=0;applyFol();document.documentElement.classList.remove('mq-follow')},
+ jump(su,a){const p=AYP[su+':'+a];if(p){RD.scroll=true;renderPages(p).then(()=>{flashK=su+':'+a;flashKey()})}}};
 /* ---------- hook into the reader ---------- */
 const od=window.rdDraw;
 window.rdDraw=rdDraw=async function(){const r=o();bar();dock();applyTheme();const ob=$('rdO');if(ob&&!ob._mq){ob._mq=1;ob.onclick=()=>panel();ob.setAttribute('aria-label',X('Reading options','خيارات القراءة'));ob.setAttribute('aria-expanded','false')}
