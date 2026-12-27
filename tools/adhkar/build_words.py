@@ -1,11 +1,11 @@
 """Bundle everything the adhkar reader needs into data/adhkar/words.json (one small file, cached offline):
- q: Qur'an words (Quran.com: Arabic, transliteration, English)   h: hadith words (tools/adhkar/hwords.txt, Fastaqim)
+ q: Qur'an words (Arabic only; how to say them and their meaning are asked live from Quran.com)   h: hadith words (tools/adhkar/hwords.txt, Fastaqim)
  c: clip word times (force-aligned, see cut_more.py)              g: Saad al-Ghamdi word times per ayah (data/wbw/ghamdi)
  dur: length in seconds of every audio file the reader plays."""
 import json,os,subprocess,glob
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))+'/'
 out={'q':{},'h':{},'c':{},'g':{},'dur':{}}
-if os.path.exists(R+'data/adhkar/qwords.json'):out['q']=json.load(open(R+'data/adhkar/qwords.json'))
+old=json.load(open(R+'data/adhkar/words.json',encoding='utf8'));out['q']=old['q']
 for hf in ('hwords.txt','hwords-hisn.txt'):  # hand-written words first, then the Hisn al-Muslim library words
     for l in open(R+'tools/adhkar/'+hf,encoding='utf8'):
         if l.startswith('#') or not l.strip():continue
@@ -20,7 +20,8 @@ for k in KEYS:
 def dur(f):
     try:return round(float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',R+f],capture_output=True,text=True).stdout.strip()),3)
     except Exception:return 0
-for f in sorted(glob.glob(R+'audio/g/*.mp3')+glob.glob(R+'hisn/clips/*.m4a')):
+out['dur']={k:v for k,v in old['dur'].items() if k.startswith('https:')}  # EveryAyah.com recitation, played from there
+for f in sorted(glob.glob(R+'hisn/clips/*.m4a')):
     rel=f[len(R):];out['dur'][rel]=dur(rel)
 json.dump(out,open(R+'data/adhkar/words.json','w'),ensure_ascii=False,separators=(',',':'))
 print('words.json',len(out['q']),'ayat',len(out['h']),'hadith words',len(out['c']),'clips',len(out['dur']),'files')

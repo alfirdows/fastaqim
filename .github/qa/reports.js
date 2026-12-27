@@ -34,6 +34,10 @@ let bad=0;const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(v||x===undefined
  await p.evaluate(()=>{for(let i=0;i<33;i++)dzAdd(1);go('stars')});await p.waitForTimeout(500);
  ok('good deeds today = (33 dhikr + 69 letters) x 10',/1,020|١,٠٢٠|١٬٠٢٠/.test(await p.textContent('#hsCard .hs-n b')),await p.textContent('#hsCard .hs-n b'));ok('Stars page fits',await fits());await shot('7_deeds');
  await p.click('#hsI');await p.waitForTimeout(400);await shot('8_deeds_info');await p.evaluate(()=>closeSheet());
+ // report 67: a section and its "more" part are added up, games count in the whole day
+ {const r=await p.evaluate(async()=>{S.zk={};S.hs={};localStorage.removeItem('fastaqim.zk');zOpen('morning',2);FQZ.TG.last=0;FQZ.tapCount();const g=()=>[...document.querySelectorAll('#fzAj b')].map(b=>b.textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).join();
+   const a=g();zOpen('mx',3);await new Promise(r=>setTimeout(r,200));FQZ.TG.last=0;FQZ.tapCount();await new Promise(r=>setTimeout(r,200));const b=g();localStorage.setItem('fastaqim.zk',JSON.stringify({d:dkey(NOW()),n:{0:5},v:2}));FQZ.TG.last=0;await new Promise(r=>setTimeout(r,700));FQZ.TG.last=0;FQZ.tapCount();await new Promise(r=>setTimeout(r,200));return[a,b,g()]});
+  ok('morning and more for the morning add up',r[0]==='10,10'&&r[1]==='20,20'&&r[2]==='30,80',r);await shot('11_section');await p.evaluate(()=>{document.getElementById('zr').classList.remove('on');document.body.style.overflow=''})}
  // stars
  ok('at most 10 task stars a day',await p.evaluate(()=>{const a=S.stars;for(let i=0;i<25;i++)star('task-zz'+i,'x');return S.stars-a===10}));
  // blocked words
