@@ -89,8 +89,12 @@ SOFTWARE.
 | Bead click sounds | juliansmart, Freesound #345511 | CC0 (public domain) | `sfx/README.md` |
 | NSFW image check | Infinite Red (nsfwjs), TensorFlow.js | MIT, Apache 2.0 | `vendor/nsfw/` |
 | Qur'an font (UthmanicHafs) and Hafs text | King Fahd Glorious Qur'an Printing Complex (KFGQPC), via Quran.com | Free to use and share for the Qur'an with the text unchanged | `fonts/`, `ph/fonts/` |
-| Qur'an word data, page layout, English meaning (Saheeh International) | Quran.com API, Tanzil, Saheeh International | Free for non-commercial sharing with credit; text never altered | `q/`, `data/mushaf/` |
-| Tafsir Ibn Kathir (Arabic), Tafsir as-Sa'di (Arabic) | Quran.com | Classical texts; see LEGAL-AUDIT.md | `data/tafsir/` |
-| Recitation clips (al-Ghamdi, al-Akhdar) | EveryAyah.com | Free for non-commercial listening, credit kept | `audio/g/` |
+| English meaning of the Qur'an: Saheeh International | Noor International Center, from **QuranEnc.com, version 1.1.2** (https://quranenc.com/en/browse/english_saheeh) | Free to re-publish when the text is not changed, the publisher and QuranEnc.com are named, the version is shown and the latest version is used. Copied word for word by `tools/translation/` | `q/` |
+| How to say each Qur'an word, and its meaning, in the adhkar reader | Quran.com API | Asked live and kept only while the page is open; not stored here | none |
+| Mushaf page layout and tajweed marks | Quran.com API, Tanzil | Quran.com limits how long its data may be stored. **Permission from the Quran Foundation still to be asked** | `data/mushaf/` |
+| Tafsir Ibn Kathir, Tafsir as-Sa'di | Quran.com | Links only, no text stored | none |
+| Recitation (Saad al-Ghamdi) | EveryAyah.com | Played from their public server, not stored here. No written licence found | none |
 
 Removed on 24 Dec 2026: the English abridged Tafsir Ibn Kathir (a published book by a commercial publisher). Fastaqim now links to it on Quran.com instead of copying it.
+
+Removed on 26 Dec 2026: the stored Arabic tafsir texts, the stored al-Ghamdi recitation files, the stored Quran.com word meanings, and old backup copies that still held them.

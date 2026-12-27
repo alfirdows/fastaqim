@@ -34,7 +34,7 @@ function init(){let ch=false;
 function refLabel(ref){const p=ref.split(':'),n=SU_N[p[0]]||[p[0],p[0]];return X("Qur'an, Surah "+n[0]+' '+ref,'القرآن، سورة '+n[1]+' '+AR(p[0])+':'+AR(p[1]))}
 function idx(){const d=NOW(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),o=(S.whyO&&S.whyO.d===dkey(d))?S.whyO.n:0;return (day+o)%Math.max(1,S.reasons.length)}
 function body(r){if(r.ref){const v=cache[r.ref];if(!v)return '<div class="fqy-ar">…</div>';const p=r.ref.split(':');
-  return '<div class="fqy-ar" dir="rtl" lang="ar">'+lines(r.ref,v.a)+'</div>'+(L==='ar'?'':'<p class="fqy-m">'+esc(v.en)+'</p>')+'<a class="fqy-s" href="https://quran.com/'+p[0]+'/'+p[1]+'" target="_blank" rel="noopener">'+refLabel(r.ref)+' ↗</a>'}
+  return '<div class="fqy-ar" dir="rtl" lang="ar">'+lines(r.ref,v.a)+'</div>'+(L==='ar'?'':'<p class="fqy-m">'+qEn(v.en)+'</p>')+'<a class="fqy-s" href="https://quran.com/'+p[0]+'/'+p[1]+'" target="_blank" rel="noopener">'+refLabel(r.ref)+' ↗</a>'}
  if(r.k){const it=ITEMS[r.k];return '<div class="fqy-ar fqy-hd" dir="rtl" lang="ar">'+it.ar.split(' | ').map(l=>'<span class="fqy-l">'+l+'</span>').join('')+'</div>'+(L==='ar'?'':'<p class="fqy-m">'+esc(it.en)+'</p>')+(it.u?'<a class="fqy-s" href="'+it.u+'" target="_blank" rel="noopener">'+esc(X(it.src[0],it.src[1]))+' ↗</a>':'<span class="fqy-s">'+esc(X(it.src[0],it.src[1]))+'</span>')}
  return '<div class="fqy-t" dir="auto">'+esc(r.t)+'</div>'+(r.n?'<p class="fqy-m" dir="auto">'+esc(r.n)+'</p>':'')}
 function card(){const h=$('s-home');if(!h)return;let el=$('fqWhy');if(!el){el=document.createElement('div');el.id='fqWhy';el.className='fqy';const qc=$('qc');if(qc)qc.parentNode.insertBefore(el,qc);else h.appendChild(el)}

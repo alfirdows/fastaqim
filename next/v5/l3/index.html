@@ -1004,9 +1004,9 @@ function closeSheet(){$('scrim').classList.remove('on');$('sh').classList.remove
 $('scrim').onclick=closeSheet;
 const AU=new Audio();AU.preload='none';
 const LOCAL_A=new Set(['002255','002285','002286','112001','112002','112003','112004','113001','113002','113003','113004','113005','114001','114002','114003','114004','114005','114006']);
-const aUrl=k=>{const[su,a]=k.split(':').map(Number),id=String(su).padStart(3,'0')+String(a).padStart(3,'0');return LOCAL_A.has(id)?'../../../audio/g/'+id+'.mp3':'https://everyayah.com/data/Ghamadi_40kbps/'+id+'.mp3'};
+const aUrl=k=>{const[su,a]=k.split(':').map(Number),id=String(su).padStart(3,'0')+String(a).padStart(3,'0');return LOCAL_A.has(id)?'https://everyayah.com/data/Ghamadi_40kbps/'+id+'.mp3':'https://everyayah.com/data/Ghamadi_40kbps/'+id+'.mp3'};
 let AQ=[];function playAyat(keys,title){AQ=keys.slice(1);AU.src=aUrl(keys[0]);AU.play().catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=title;$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
-function playKursi(){AQ=[];AU.src='../../../audio/g/002255.mp3';AU.play().then(()=>{}).catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=T('Ayat al-Kursi','آية الكرسي');$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
+function playKursi(){AQ=[];AU.src='https://everyayah.com/data/Ghamadi_40kbps/002255.mp3';AU.play().then(()=>{}).catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=T('Ayat al-Kursi','آية الكرسي');$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
 const mpIc=()=>{$('mpP').innerHTML=`<i class="ph-fill ${AU.paused?'ph-play':'ph-pause'}"></i>`;$('mp').classList.toggle('pl',!AU.paused)};
 AU.onplay=mpIc;AU.onpause=mpIc;AU.ontimeupdate=()=>{$('mpB').style.width=(AU.duration?AU.currentTime/AU.duration*100:0)+'%'};AU.onended=()=>{if(AQ.length){AU.src=aUrl(AQ.shift());AU.play().catch(()=>{});return}mpIc();$('mpB').style.width='100%'};
 $('mpP').onclick=()=>AU.paused?AU.play():AU.pause();$('mpX').onclick=()=>{AU.pause();$('mp').classList.remove('on')};
