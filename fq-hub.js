@@ -31,7 +31,7 @@ function draw(){const g=$('greet');if(!g)return;let b=$('fhSal');
  const L5=sal(),dueX=L5.filter(x=>x.due&&!x.v).pop(),n=NOW();
  let nx=L5.find(x=>!x.due),nt;if(nx)nt=at(nx.s[3],n);else{nx=L5[0];nt=at(SAL[0][3],n);nt.setDate(nt.getDate()+1)}
  const dots=L5.map(x=>`<i class="fhs-d ${x.v?(x.v==='exc'?'ex':x.v==='late'?'lt':'ok'):x.due?'due':''}"></i>`).join('');
- b.classList.toggle('due',!!dueX);b.innerHTML=`<button type="button" class="fhs-m" id="fhSalO" aria-label="${X("Today's salah",'صلوات اليوم','Salaata harʼaa','Salaadaha maanta')}"><span class="fhs-ds" aria-hidden="true">${dots}</span>
+ b.classList.toggle('due',!!dueX);b.innerHTML=`<button type="button" class="fhs-m" id="fhSalO" aria-label="${X("Today's salah",'صلوات اليوم','Salaata harʼaa','Salaadaha maanta')}"><span class="fhs-n" aria-hidden="true"><i class="ph ph-check-circle"></i>${AR(L5.filter(x=>x.v).length)}/${AR(5)}</span>
   <span class="fhs-t">${dueX?`<b>${(dueX.inT?X("It's "+sName(dueX.s)+' time','حان وقت '+sName(dueX.s),'Yeroo '+sName(dueX.s)+' ti','Waa waqtigii '+sName(dueX.s)):X(sName(dueX.s)+' not marked yet','لم تُسجَّل '+sName(dueX.s)+' بعد',sName(dueX.s)+' hin galmoofne','Weli lama calaamadin '+sName(dueX.s)))}</b>`:`<span>${X('Next','التالية','Itti aanu','Xigta')}</span> <b>${sName(nx.s)} ${f12(nx.s[3])}</b> <span class="fhs-l">· ${left(nt-n)}</span>`}</span><i class="ph ph-caret-right fhs-c flip" aria-hidden="true"></i></button>
   ${dueX?`<button type="button" class="fhs-p" id="fhSalP"><i class="ph-bold ph-check"></i>${X('Prayed','صلّيت','Salaateera','Waan tukaday')}</button>`:''}`;
  $('fhSalO').onclick=()=>sheet();const p=$('fhSalP');if(p)p.onclick=()=>mark(dueX)}
@@ -59,7 +59,7 @@ function header(){const fh=document.querySelector('#s-home .fh');if(!fh||fh.quer
 function menu(){const nb=document.querySelector('#s-home .fh .fqn-btn'),dark=nb&&nb.getAttribute('aria-pressed')==='true',lg=$('hLang');
  const row=(id,ic,t,em)=>`<button type="button" class="fhm-r" id="${id}"><span class="fhm-i"><i class="ph ${ic}"></i></span><span>${t}</span>${em?`<em>${em}</em>`:''}<i class="ph ph-caret-right flip fhm-c"></i></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Menu','القائمة','Baafata','Liiska')}</h1>${XB}</div><div class="fhm">
-  ${nb?row('fhmN',dark?'ph-sun':'ph-moon',dark?X('Day mode','الوضع النهاري','Haala guyyaa','Habka maalinta'):X('Night mode','الوضع الليلي','Haala halkanii','Habka habeenka'),''):''}
+  ${nb?row('fhmN',dark?'ph-sun':'ph-circle-half',dark?X('Day mode','الوضع النهاري','Haala guyyaa','Habka maalinta'):X('Night mode','الوضع الليلي','Haala halkanii','Habka habeenka'),''):''}
   ${lg?row('fhmL','ph-globe-simple',X('Language','اللغة','Afaan','Luqadda'),lg.textContent.trim()):''}
   ${row('fhmS','ph-gear-six',X('Settings','الإعدادات','Qindaaʼina','Dejinta'),'')}
   ${document.querySelector('.fqp-rp')?row('fhmR','ph-flag',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'),''):''}</div>`);

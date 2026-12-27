@@ -162,4 +162,10 @@ html.cm-lock,html.cm-lock body{overflow:hidden}
 .cms-qi{width:36px;height:36px;border-radius:50%;background:#eef3ee;color:var(--acc);display:grid;place-items:center;flex:none}
 .cms-qt{flex:1;min-width:0;display:flex;flex-direction:column}.cms-qt b{font-size:15px}.cms-qt small{font-size:12.5px;color:var(--sub)}
 .cms-q>.ph{color:var(--sub)}
+
+/* 26 Dec: inside the folded "Daily checklist" row the card does not repeat its own title */
+#ci.cm-in .cit>b{display:none}#ci.cm-in .cit small{font-size:14px;color:var(--ink);font-weight:600}
+
+/* 27 Dec: on iPad and wider, Home cards stack in two even columns with no empty holes (was a row grid that left gaps) */
+@media (min-width:700px){html.fh-calm #s-home.on{display:block!important;column-count:2;column-gap:20px}html.fh-calm #s-home.on>*{break-inside:avoid;-webkit-column-break-inside:avoid;width:100%;margin-top:0;margin-bottom:20px}html.fh-calm #s-home.on>.fh,html.fh-calm #s-home.on>#greet{column-span:all;-webkit-column-span:all}html.fh-calm #s-home.on>[hidden]{display:none!important}}
 html.fqcm #s-home>#fqPushFix{order:2}

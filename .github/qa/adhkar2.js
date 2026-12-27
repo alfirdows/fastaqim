@@ -4,10 +4,13 @@
 const pw=require('playwright');const devices=pw.devices;const eng=pw[process.env.ENGINE||'chromium'];const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||'/home/user/fastaqim',BASE=process.env.BASE||'/';const MT={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf','.mp3':'audio/mpeg','.m4a':'audio/mp4','.webmanifest':'application/manifest+json'};
 const OUT=process.argv[2]||'qa-adhkar2';fs.mkdirSync(OUT,{recursive:true});let fails=0;
+// EveryAyah.com and Quran.com are played by stand-ins here: 3 s of silence, and words named w1, w2 ...
+const WAV=(()=>{const n=24000,b=Buffer.alloc(44+n,128);b.write('RIFF',0);b.writeUInt32LE(36+n,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(8000,28);b.writeUInt16LE(1,32);b.writeUInt16LE(8,34);b.write('data',36);b.writeUInt32LE(n,40);return b})();
+const QW=JSON.parse(fs.readFileSync(path.join(ROOT,'data/adhkar/words.json'))).q;const QC=k=>({verse:{words:QW[k].w.map((w,i)=>({char_type_name:'word',transliteration:{text:'say'+(i+1)},translation:{text:'meaning '+(i+1)}}))}});
 const num=t=>t.replace(/\s/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
 (async()=>{const b=await eng.launch();const c=await b.newContext({...devices[process.env.DEV||'iPhone 13'],deviceScaleFactor:1});
- await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
+ await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host==='everyayah.com')return r.fulfill({body:WAV,contentType:'audio/wav',headers:{'Access-Control-Allow-Origin':'*'}});if(u0.host==='api.quran.com')return r.fulfill({json:QC(u0.pathname.split('/').pop()),headers:{'Access-Control-Allow-Origin':'*'}});if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));
   if(!fs.existsSync(f))return r.fulfill({status:404,body:''});const body=fs.readFileSync(f);const rg=r.request().headers()['range'];
   if(rg){const m=/bytes=(\d*)-(\d*)/.exec(rg);const a=+m[1]||0,e=m[2]?+m[2]:body.length-1;return r.fulfill({status:206,body:body.slice(a,e+1),headers:{'Content-Type':MT[path.extname(f)]||'application/octet-stream','Content-Range':`bytes ${a}-${e}/${body.length}`,'Accept-Ranges':'bytes'}})}
   r.fulfill({body,contentType:MT[path.extname(f)]||'application/octet-stream',headers:{'Accept-Ranges':'bytes'}})});
@@ -37,7 +40,7 @@ const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
  await p.click('#fzCB');await p.waitForTimeout(150);ok('tapping the counter counts',num(await p.textContent('.fz-num')).startsWith('1'));
  await p.evaluate(()=>{const b=document.getElementById('fzTap');b.click();b.click()});await p.waitForTimeout(150);ok('a double tap counts once',num(await p.textContent('.fz-num')).startsWith('2'));
  await p.waitForTimeout(500);const ajt=await p.evaluate(()=>document.getElementById('fzAj').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' '));console.log('stat box text:',ajt);
- ok('said today next to good deeds',/(Times said today|عدد مرات الذكر اليوم)\s*2(?!\d)/.test(ajt)&&/(Good deeds, at least|حسنات، على الأقل)\s*20(?!\d)/.test(ajt));
+ ok('good deeds of the section next to all of today',/(Morning|Evening|Sleep|الصباح|المساء|النوم)\s*20(?!\d)/.test(ajt)&&/(All of today|كل اليوم)\s*\d*20(?!\d)/.test(ajt));
  await snap('a2_count');
  await p.click('#fzAi');await p.waitForTimeout(400);ok('info shows the Qur\'an sources',await p.evaluate(()=>['6/160','bukhari:6491','2/261','98/5'].every(u=>document.querySelector(`#sh a[href*="${u}"]`))));await snap('a3_ajr_info');
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);

@@ -76,3 +76,6 @@
 html.dark .pl-c{box-shadow:none}
 @media (max-width:350px){.pl-bt{grid-template-columns:1fr}.pl-h .pl-lk{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.pl-now i{animation:none}}
+
+.pl-wl{display:block;margin:2px 2px 12px;font-size:15px;line-height:1.45;color:var(--ink);text-decoration:none}.pl-wl small{color:var(--sub);font-size:13px;white-space:nowrap}
+html.fqcm #s-home>#plW{order:2;margin:-4px 2px 12px}

@@ -80,8 +80,9 @@ for f, ar in items.items():
     b = min(dur, s1 + 0.4) if (dur - s1 > 1.0 and sc[-1] > 0.25) else dur
     if a > 0 or b < dur:
         tmp = R + f + '.cut.m4a'
-        fade = f'afade=t=in:st=0:d=0.04,afade=t=out:st={max(0, b - a - 0.12):.3f}:d=0.12'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', R + f, '-ss', f'{a:.3f}', '-to', f'{b:.3f}', '-af', fade, '-vn', '-map', '0:a:0', '-c:a', 'aac', '-b:a', '64k', tmp], check=True)
+        # trim inside the filter and restart the clock, otherwise the fade-out lands too early and silences the ending
+        fade = f'atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.04,afade=t=out:st={max(0, b - a - 0.12):.3f}:d=0.12'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', R + f, '-af', fade, '-vn', '-map', '0:a:0', '-c:a', 'aac', '-b:a', '64k', tmp], check=True)
         os.replace(tmp, R + f)
         report.append(f'CUT {f}: {dur:.1f}s -> {a:.2f}-{b:.2f} (removed {a:.1f}s before, {dur - b:.1f}s after) score {avg:.2f}')
     else:

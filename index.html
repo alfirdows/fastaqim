@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-27.353feb34f9">
+<meta name="fq-build" content="2026-12-27.8a4cff05eb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -827,7 +827,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 #qbB.ok .qr{stroke:var(--acc);stroke-width:5}#qbB.ok .qbm{color:var(--acc);font-weight:700}
 .qbm{text-align:center;font-size:15px;margin:4px 12px 14px;min-height:2.6em}
 .qbe{text-align:center;padding:30px 10px}.qbe>i{font-size:40px;color:var(--acc)}.qbe p{margin:8px 0 6px}
-.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
+.tdc{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-inline-start:auto;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);font:650 15px/1 inherit;font-family:inherit}.tdc i{font-size:19px}.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
 /* Game overlay */
 .gmo{position:fixed;inset:0;z-index:90;background:#fff;display:none;flex-direction:column}.gmo.on{display:flex}
 .gmh{display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;z-index:2}html[dir=rtl] .gmh{right:auto;left:10px}
@@ -903,7 +903,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 .vrc{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:14px;margin-bottom:16px}.vrc p{margin:0 0 10px;line-height:1.5;font-size:14.5px}.vrc div{display:flex;gap:8px}.vrc .chip.ok{background:var(--acc);border-color:var(--acc);color:#fff}
 .gl .adfr .chip,.adfr .chip{width:auto;flex:none;display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;font-weight:600;color:var(--ink)}
 .swk span{font-size:.55em;font-weight:600;color:var(--sub);margin-inline-start:4px}.swx{display:flex;align-items:center;justify-content:center;gap:2px;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
-.qbHow{margin:14px 0 0;text-align:start;font-size:14px;color:var(--sub)}.qbHow summary{cursor:pointer;color:var(--acc);font-weight:600;list-style:none;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}.qbHow summary::-webkit-details-marker{display:none}.qbHow p{margin:8px 0 0;line-height:1.55}</style>
+.qfn{font-size:.62em;line-height:0;opacity:.65;margin-inline-start:1px}</style>
 <link rel="stylesheet" href="life.css?v=fe80c077c1">
 </head>
 <body>
@@ -973,7 +973,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 
 <!-- TODO -->
 <section class="scr" id="s-todo">
- <div class="hd"><h1 data-t="To-do|المهام"></h1></div>
+ <div class="hd"><h1 data-t="To-do|المهام"></h1><button class="tdc" id="tdCal" type="button"><i class="ph ph-calendar-dots"></i><span data-t="Calendar|التقويم|Kaalaandara|Jadwalka"></span></button></div>
  <div class="en" id="en"></div>
  <form class="qa" id="qa"><input id="qaIn" autocomplete="off"><button aria-label="Add"><i class="ph ph-plus"></i></button><div class="qaw" id="qaW"><label class="qaw-f"><i class="ph ph-calendar-blank"></i><span id="qaDl"></span><input type="date" id="qaD" aria-label="Day"></label><label class="qaw-f"><i class="ph ph-alarm"></i><span id="qaTl"></span><input type="time" id="qaT" aria-label="Time"></label><button type="button" class="qaw-x" id="qaX" hidden><i class="ph ph-x"></i></button></div><p class="qaw-n" id="qaN" hidden></p></form>
  <div class="tk" id="tList"></div>
@@ -1046,7 +1046,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 <script src="fq-auth.js?v=493398b9a6"></script>
 <script>
 window.__fqHash=location.hash;
-const DATA={"Q":{"2:255":{"a":"ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٌ وَلَا نَوۡمٌۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٍ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ","en":"Allāh - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."},"2:285":{"a":"ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيۡهِ مِن رَّبِّهِۦ وَٱلۡمُؤۡمِنُونَۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيۡنَ أَحَدٍ مِّن رُّسُلِهِۦۚ وَقَالُواْ سَمِعۡنَا وَأَطَعۡنَاۖ غُفۡرَانَكَ رَبَّنَا وَإِلَيۡكَ ٱلۡمَصِيرُ","en":"The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allāh and His angels and His books and His messengers, [saying], \"We make no distinction between any of His messengers.\" And they say, \"We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.\""},"2:286":{"a":"لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ لَهَا مَا كَسَبَتۡ وَعَلَيۡهَا مَا ٱكۡتَسَبَتۡۗ رَبَّنَا لَا تُؤَاخِذۡنَآ إِن نَّسِينَآ أَوۡ أَخۡطَأۡنَاۚ رَبَّنَا وَلَا تَحۡمِلۡ عَلَيۡنَآ إِصۡرًا كَمَا حَمَلۡتَهُۥ عَلَى ٱلَّذِينَ مِن قَبۡلِنَاۚ رَبَّنَا وَلَا تُحَمِّلۡنَا مَا لَا طَاقَةَ لَنَا بِهِۦۖ وَٱعۡفُ عَنَّا وَٱغۡفِرۡ لَنَا وَٱرۡحَمۡنَآۚ أَنتَ مَوۡلَىٰنَا فَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ","en":"Allāh does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\""},"94:5":{"a":"فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا","en":"For indeed, with hardship [will be] ease [i.e., relief]."},"94:6":{"a":"إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا","en":"Indeed, with hardship [will be] ease."},"94:7":{"a":"فَإِذَا فَرَغۡتَ فَٱنصَبۡ","en":"So when you have finished [your duties], then stand up [for worship]."},"94:8":{"a":"وَإِلَىٰ رَبِّكَ فَٱرۡغَب","en":"And to your Lord direct [your] longing."},"112:1":{"a":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","en":"Say, \"He is Allāh, [who is] One,"},"112:2":{"a":"ٱللَّهُ ٱلصَّمَدُ","en":"Allāh, the Eternal Refuge."},"112:3":{"a":"لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ","en":"He neither begets nor is born,"},"112:4":{"a":"وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ","en":"Nor is there to Him any equivalent.\""},"113:1":{"a":"قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ","en":"Say, \"I seek refuge in the Lord of daybreak"},"113:2":{"a":"مِن شَرِّ مَا خَلَقَ","en":"From the evil of that which He created"},"113:3":{"a":"وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ","en":"And from the evil of darkness when it settles"},"113:4":{"a":"وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ","en":"And from the evil of the blowers in knots"},"113:5":{"a":"وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ","en":"And from the evil of an envier when he envies.\""},"114:1":{"a":"قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ","en":"Say, \"I seek refuge in the Lord of mankind,"},"114:2":{"a":"مَلِكِ ٱلنَّاسِ","en":"The Sovereign of mankind,"},"114:3":{"a":"إِلَٰهِ ٱلنَّاسِ","en":"The God of mankind,"},"114:4":{"a":"مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ","en":"From the evil of the retreating whisperer -"},"114:5":{"a":"ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ","en":"Who whispers [evil] into the breasts of mankind -"},"114:6":{"a":"مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ","en":"From among the jinn and mankind.\""},"13:28":{"a":"ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ","en":"Those who have believed and whose hearts are assured by the remembrance of Allāh. Unquestionably, by the remembrance of Allāh hearts are assured."}},"S":[["Al-Fatihah","الفاتحة",7],["Al-Baqarah","البقرة",286],["Ali 'Imran","آل عمران",200],["An-Nisa","النساء",176],["Al-Ma'idah","المائدة",120],["Al-An'am","الأنعام",165],["Al-A'raf","الأعراف",206],["Al-Anfal","الأنفال",75],["At-Tawbah","التوبة",129],["Yunus","يونس",109],["Hud","هود",123],["Yusuf","يوسف",111],["Ar-Ra'd","الرعد",43],["Ibrahim","إبراهيم",52],["Al-Hijr","الحجر",99],["An-Nahl","النحل",128],["Al-Isra","الإسراء",111],["Al-Kahf","الكهف",110],["Maryam","مريم",98],["Ta-Ha","طه",135],["Al-Anbiya","الأنبياء",112],["Al-Hajj","الحج",78],["Al-Mu'minun","المؤمنون",118],["An-Nur","النور",64],["Al-Furqan","الفرقان",77],["Ash-Shu'ara","الشعراء",227],["An-Naml","النمل",93],["Al-Qasas","القصص",88],["Al-'Ankabut","العنكبوت",69],["Ar-Rum","الروم",60],["Luqman","لقمان",34],["As-Sajdah","السجدة",30],["Al-Ahzab","الأحزاب",73],["Saba","سبأ",54],["Fatir","فاطر",45],["Ya-Sin","يس",83],["As-Saffat","الصافات",182],["Sad","ص",88],["Az-Zumar","الزمر",75],["Ghafir","غافر",85],["Fussilat","فصلت",54],["Ash-Shura","الشورى",53],["Az-Zukhruf","الزخرف",89],["Ad-Dukhan","الدخان",59],["Al-Jathiyah","الجاثية",37],["Al-Ahqaf","الأحقاف",35],["Muhammad","محمد",38],["Al-Fath","الفتح",29],["Al-Hujurat","الحجرات",18],["Qaf","ق",45],["Adh-Dhariyat","الذاريات",60],["At-Tur","الطور",49],["An-Najm","النجم",62],["Al-Qamar","القمر",55],["Ar-Rahman","الرحمن",78],["Al-Waqi'ah","الواقعة",96],["Al-Hadid","الحديد",29],["Al-Mujadilah","المجادلة",22],["Al-Hashr","الحشر",24],["Al-Mumtahanah","الممتحنة",13],["As-Saff","الصف",14],["Al-Jumu'ah","الجمعة",11],["Al-Munafiqun","المنافقون",11],["At-Taghabun","التغابن",18],["At-Talaq","الطلاق",12],["At-Tahrim","التحريم",12],["Al-Mulk","الملك",30],["Al-Qalam","القلم",52],["Al-Haqqah","الحاقة",52],["Al-Ma'arij","المعارج",44],["Nuh","نوح",28],["Al-Jinn","الجن",28],["Al-Muzzammil","المزمل",20],["Al-Muddaththir","المدثر",56],["Al-Qiyamah","القيامة",40],["Al-Insan","الإنسان",31],["Al-Mursalat","المرسلات",50],["An-Naba","النبأ",40],["An-Nazi'at","النازعات",46],["'Abasa","عبس",42],["At-Takwir","التكوير",29],["Al-Infitar","الانفطار",19],["Al-Mutaffifin","المطففين",36],["Al-Inshiqaq","الانشقاق",25],["Al-Buruj","البروج",22],["At-Tariq","الطارق",17],["Al-A'la","الأعلى",19],["Al-Ghashiyah","الغاشية",26],["Al-Fajr","الفجر",30],["Al-Balad","البلد",20],["Ash-Shams","الشمس",15],["Al-Layl","الليل",21],["Ad-Duha","الضحى",11],["Ash-Sharh","الشرح",8],["At-Tin","التين",8],["Al-'Alaq","العلق",19],["Al-Qadr","القدر",5],["Al-Bayyinah","البينة",8],["Az-Zalzalah","الزلزلة",8],["Al-'Adiyat","العاديات",11],["Al-Qari'ah","القارعة",11],["At-Takathur","التكاثر",8],["Al-'Asr","العصر",3],["Al-Humazah","الهمزة",9],["Al-Fil","الفيل",5],["Quraysh","قريش",4],["Al-Ma'un","الماعون",7],["Al-Kawthar","الكوثر",3],["Al-Kafirun","الكافرون",6],["An-Nasr","النصر",3],["Al-Masad","المسد",5],["Al-Ikhlas","الإخلاص",4],["Al-Falaq","الفلق",5],["An-Nas","الناس",6]]};const QD=DATA.Q,SU=DATA.S;for(const k in QD)QD[k].a=QD[k].a.replace(/\u08F0/g,'\u064B').replace(/\u08F1/g,'\u064C').replace(/\u08F2/g,'\u064D');
+const DATA={"Q":{"2:255":{"a":"ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٌ وَلَا نَوۡمٌۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٍ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ","en":"Allāh - there is no deity except Him, the Ever-Living,[98] the Self-Sustaining.[99] Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them,[100] and they encompass not a thing of His knowledge except for what He wills. His Kursī[101] extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High,[102] the Most Great.[103]"},"2:285":{"a":"ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيۡهِ مِن رَّبِّهِۦ وَٱلۡمُؤۡمِنُونَۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيۡنَ أَحَدٍ مِّن رُّسُلِهِۦۚ وَقَالُواْ سَمِعۡنَا وَأَطَعۡنَاۖ غُفۡرَانَكَ رَبَّنَا وَإِلَيۡكَ ٱلۡمَصِيرُ","en":"The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allāh and His angels and His books and His messengers, [saying], \"We make no distinction between any of His messengers.\" And they say, \"We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.\""},"2:286":{"a":"لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ لَهَا مَا كَسَبَتۡ وَعَلَيۡهَا مَا ٱكۡتَسَبَتۡۗ رَبَّنَا لَا تُؤَاخِذۡنَآ إِن نَّسِينَآ أَوۡ أَخۡطَأۡنَاۚ رَبَّنَا وَلَا تَحۡمِلۡ عَلَيۡنَآ إِصۡرًا كَمَا حَمَلۡتَهُۥ عَلَى ٱلَّذِينَ مِن قَبۡلِنَاۚ رَبَّنَا وَلَا تُحَمِّلۡنَا مَا لَا طَاقَةَ لَنَا بِهِۦۖ وَٱعۡفُ عَنَّا وَٱغۡفِرۡ لَنَا وَٱرۡحَمۡنَآۚ أَنتَ مَوۡلَىٰنَا فَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ","en":"Allāh does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\"[111]"},"94:5":{"a":"فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا","en":"For indeed, with hardship [will be] ease [i.e., relief]."},"94:6":{"a":"إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا","en":"Indeed, with hardship [will be] ease."},"94:7":{"a":"فَإِذَا فَرَغۡتَ فَٱنصَبۡ","en":"So when you have finished [your duties], then stand up [for worship]."},"94:8":{"a":"وَإِلَىٰ رَبِّكَ فَٱرۡغَب","en":"And to your Lord direct [your] longing."},"112:1":{"a":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","en":"Say, \"He is Allāh, [who is] One,[2011]"},"112:2":{"a":"ٱللَّهُ ٱلصَّمَدُ","en":"Allāh, the Eternal Refuge.[2012]"},"112:3":{"a":"لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ","en":"He neither begets nor is born,"},"112:4":{"a":"وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ","en":"Nor is there to Him any equivalent.\""},"113:1":{"a":"قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ","en":"Say, \"I seek refuge in the Lord of daybreak"},"113:2":{"a":"مِن شَرِّ مَا خَلَقَ","en":"From the evil of that which He created"},"113:3":{"a":"وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ","en":"And from the evil of darkness when it settles"},"113:4":{"a":"وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ","en":"And from the evil of the blowers in knots[2014]"},"113:5":{"a":"وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ","en":"And from the evil of an envier when he envies.\""},"114:1":{"a":"قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ","en":"Say, \"I seek refuge in the Lord of mankind,"},"114:2":{"a":"مَلِكِ ٱلنَّاسِ","en":"The Sovereign of mankind,"},"114:3":{"a":"إِلَٰهِ ٱلنَّاسِ","en":"The God of mankind,"},"114:4":{"a":"مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ","en":"From the evil of the retreating whisperer[2016] -"},"114:5":{"a":"ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ","en":"Who whispers [evil] into the breasts of mankind -"},"114:6":{"a":"مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ","en":"From among the jinn and mankind.\"[2017]"},"13:28":{"a":"ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ","en":"Those who have believed and whose hearts are assured by the remembrance of Allāh. Unquestionably, by the remembrance of Allāh hearts are assured.\""}},"S":[["Al-Fatihah","الفاتحة",7],["Al-Baqarah","البقرة",286],["Ali 'Imran","آل عمران",200],["An-Nisa","النساء",176],["Al-Ma'idah","المائدة",120],["Al-An'am","الأنعام",165],["Al-A'raf","الأعراف",206],["Al-Anfal","الأنفال",75],["At-Tawbah","التوبة",129],["Yunus","يونس",109],["Hud","هود",123],["Yusuf","يوسف",111],["Ar-Ra'd","الرعد",43],["Ibrahim","إبراهيم",52],["Al-Hijr","الحجر",99],["An-Nahl","النحل",128],["Al-Isra","الإسراء",111],["Al-Kahf","الكهف",110],["Maryam","مريم",98],["Ta-Ha","طه",135],["Al-Anbiya","الأنبياء",112],["Al-Hajj","الحج",78],["Al-Mu'minun","المؤمنون",118],["An-Nur","النور",64],["Al-Furqan","الفرقان",77],["Ash-Shu'ara","الشعراء",227],["An-Naml","النمل",93],["Al-Qasas","القصص",88],["Al-'Ankabut","العنكبوت",69],["Ar-Rum","الروم",60],["Luqman","لقمان",34],["As-Sajdah","السجدة",30],["Al-Ahzab","الأحزاب",73],["Saba","سبأ",54],["Fatir","فاطر",45],["Ya-Sin","يس",83],["As-Saffat","الصافات",182],["Sad","ص",88],["Az-Zumar","الزمر",75],["Ghafir","غافر",85],["Fussilat","فصلت",54],["Ash-Shura","الشورى",53],["Az-Zukhruf","الزخرف",89],["Ad-Dukhan","الدخان",59],["Al-Jathiyah","الجاثية",37],["Al-Ahqaf","الأحقاف",35],["Muhammad","محمد",38],["Al-Fath","الفتح",29],["Al-Hujurat","الحجرات",18],["Qaf","ق",45],["Adh-Dhariyat","الذاريات",60],["At-Tur","الطور",49],["An-Najm","النجم",62],["Al-Qamar","القمر",55],["Ar-Rahman","الرحمن",78],["Al-Waqi'ah","الواقعة",96],["Al-Hadid","الحديد",29],["Al-Mujadilah","المجادلة",22],["Al-Hashr","الحشر",24],["Al-Mumtahanah","الممتحنة",13],["As-Saff","الصف",14],["Al-Jumu'ah","الجمعة",11],["Al-Munafiqun","المنافقون",11],["At-Taghabun","التغابن",18],["At-Talaq","الطلاق",12],["At-Tahrim","التحريم",12],["Al-Mulk","الملك",30],["Al-Qalam","القلم",52],["Al-Haqqah","الحاقة",52],["Al-Ma'arij","المعارج",44],["Nuh","نوح",28],["Al-Jinn","الجن",28],["Al-Muzzammil","المزمل",20],["Al-Muddaththir","المدثر",56],["Al-Qiyamah","القيامة",40],["Al-Insan","الإنسان",31],["Al-Mursalat","المرسلات",50],["An-Naba","النبأ",40],["An-Nazi'at","النازعات",46],["'Abasa","عبس",42],["At-Takwir","التكوير",29],["Al-Infitar","الانفطار",19],["Al-Mutaffifin","المطففين",36],["Al-Inshiqaq","الانشقاق",25],["Al-Buruj","البروج",22],["At-Tariq","الطارق",17],["Al-A'la","الأعلى",19],["Al-Ghashiyah","الغاشية",26],["Al-Fajr","الفجر",30],["Al-Balad","البلد",20],["Ash-Shams","الشمس",15],["Al-Layl","الليل",21],["Ad-Duha","الضحى",11],["Ash-Sharh","الشرح",8],["At-Tin","التين",8],["Al-'Alaq","العلق",19],["Al-Qadr","القدر",5],["Al-Bayyinah","البينة",8],["Az-Zalzalah","الزلزلة",8],["Al-'Adiyat","العاديات",11],["Al-Qari'ah","القارعة",11],["At-Takathur","التكاثر",8],["Al-'Asr","العصر",3],["Al-Humazah","الهمزة",9],["Al-Fil","الفيل",5],["Quraysh","قريش",4],["Al-Ma'un","الماعون",7],["Al-Kawthar","الكوثر",3],["Al-Kafirun","الكافرون",6],["An-Nasr","النصر",3],["Al-Masad","المسد",5],["Al-Ikhlas","الإخلاص",4],["Al-Falaq","الفلق",5],["An-Nas","الناس",6]]};const QD=DATA.Q,SU=DATA.S;for(const k in QD)QD[k].a=QD[k].a.replace(/\u08F0/g,'\u064B').replace(/\u08F1/g,'\u064C').replace(/\u08F2/g,'\u064D');
 const P=new URLSearchParams(location.search);
 /* ===== v6 languages: Afaan Oromoo + Somali word lists (Fastaqim's own), every other language by Google's free website translator ===== */
 const DICT={'Search languages':['Afaan barbaadi','Raadi luqad'],'No language found':['Afaan hin argamne','Luqad lama helin'],'Cleared':['Haqame','Waa la tirtiray'],'What do these mean?':['Kunneen maal jechuu?','Kuwani maxay ka dhigan yihiin?'],'Later in its time':['Yeroo ishee keessatti booda','Dib, waqtigeeda gudihiisa'],'Early in its time':['Jalqaba yeroo ishee','Bilowga waqtigeeda'],'Still in its time':['Ammayyuu yeroo ishee keessa','Weli waqtigeeda gudihiisa'],'In its time. Earliest is the most beloved.':['Yeroo ishee keessa. Jalqaba isheetu caalaa jaallatama.','Waqtigeeda gudihiisa. Bilowgu waa kan ugu jecel.'],'About “Made up”':["Waa'ee “Baafachuu”",'Ku saabsan “Gudasho”'],'About “Excused”':["Waa'ee “Uzrii qaba”",'Ku saabsan “Cudurdaar”'],'What counts as an excuse?':["Maaltu sababa ta'a?",'Maxaa cudur-daar ah?'],
@@ -1064,7 +1064,7 @@ const DICT={'Search languages':['Afaan barbaadi','Raadi luqad'],'No language fou
 'Ayat al-Kursi after salah':['Aayaat al-Kursii salaata booda','Aayatul Kursi salaadda kadib'],
 'Morning adhkar':['Zikrii ganamaa','Adkaarta subaxa'],'Evening adhkar':['Zikrii galgalaa','Adkaarta fiidka'],
 'Duha':['Duhaa','Duhaa'],'Witr':['Witrii','Witir'],'Before-sleep adhkar':['Zikrii hirriba dura','Adkaarta hurdada ka hor'],
-"Daily checklist":["Tarree guyyaa",'Liiska maalinlaha'],'5 salah':['Salaata 5','5 salaadood'],'days':['guyyaa','maalmood'],
+"Saved to your account, same on all your devices":["Herrega kee keessatti olkaa'ame, meeshaalee kee hunda irratti tokko","Waxaa lagu kaydiyay akoonkaaga, waa isku mid qalabkaaga oo dhan"],"Daily checklist":["Tarree guyyaa",'Liiska maalinlaha'],'5 salah':['Salaata 5','5 salaadood'],'days':['guyyaa','maalmood'],
 "Daily checklist complete!":["Tarreen guyyaa xumurame!",'Liiska maalinlaha waa dhammaaday!'],
 'MashaAllah. Keep going.':["MaashaaAllaah. Itti fufi.",'MaashaaAllaah. Sii wad.'],
 'Close':['Cufi','Xir'],'Next':['Itti aanu','Xiga'],'left':['hafe','haray'],
@@ -1225,6 +1225,9 @@ if(LI>=0){const WD=[['Dilbata','Wiixata','Kibxata','Roobii','Kamiisa','Jimaata',
 const T=(e,a)=>L==='ar'?a:(LI<0?e:tr(e));
 const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* the English meaning is shown exactly as QuranEnc.com publishes it; its footnote numbers are shown small */
+function qEn(t){return esc(t).replace(/\s?\[(\d+)\]/g,'<sup class="qfn">$1</sup>')}
+const QEN_C='Saheeh International, Noor International Center, QuranEnc.com v1.1.2';
 const AR=n=>L==='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
 const store=(k,v)=>{if(v===undefined){try{return JSON.parse(localStorage.getItem('fq5.'+k))}catch(e){return null}}if(k==='state'&&v&&typeof v==='object')v._at=Date.now();localStorage.setItem('fq5.'+k,JSON.stringify(v));if(typeof syncSoon==='function')try{syncSoon()}catch(e){}};
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
@@ -1255,7 +1258,10 @@ S.tasks=S.tasks||[];
 S.done=S.done||[];S.sc=S.sc||['kursi','tasbih','morning','evening','qibla','cal','todo'];S.kh=S.kh||[];S.zk=S.zk||{};S.zs=S.zs||{ar:1,tr:1,me:1,size:1,auto:1};
 S.notif=S.notif||null;
 const save=()=>store('state',S);
-function star(key,why){if(S.starLog[key])return false;S.starLog[key]=1;S.stars++;save();toast('+1 ★ '+why);return true}
+function star(key,why){if(S.starLog[key])return false;
+ /* tasks are written by the person, so at most 10 task stars a day: the count stays honest */
+ if(key.startsWith('task-')){const dk=dkey(NOW());const c=S.tsk&&S.tsk.d===dk?S.tsk:{d:dk,n:0};if(c.n>=10)return false;c.n++;S.tsk=c}
+ S.starLog[key]=1;S.stars++;save();toast('+1 ★ '+why);return true}
 
 /* ---------- router ---------- */
 /* Fastaqim's own icons (original, drawn for Fastaqim): every icon stands on the dawn line, the straight horizon */
@@ -1376,7 +1382,7 @@ const DAILY=()=>{let g=VAG();if(!vaReady(g)){const want=g;vaLoad(want).then(()=>
  {t:T('Sunnah of the day','سنة اليوم'),ic:'ph-sun-horizon',ar:'رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا',m:T('The two rak\'ahs before Fajr are better than this world and everything in it.','ركعتا سنة الفجر خير من الدنيا وما فيها.'),s:`<a href="https://sunnah.com/muslim:725a" target="_blank" rel="noopener">${T('Muslim 725','مسلم ٧٢٥')} ↗</a>`}]};
 function renderCar(){const D=DAILY(),dk=dkey(NOW());
  $('car').innerHTML=D.map((d,i)=>`<div class="dc"><div class="t"><i class="ph-fill ${d.ic}"></i><span>${d.t}</span>${d.va?`<button data-vap aria-label="${T('Listen','استماع')}"><i class="ph-fill ph-play"></i></button><button data-van aria-label="${T('Another','أخرى')}"><i class="ph ph-arrows-clockwise"></i></button>`:''}<button data-cp="${i}" aria-label="${T('Copy','نسخ')}"><i class="ph ph-copy"></i></button><button data-shr="${i}" aria-label="${T('Share','مشاركة')}"><i class="ph ph-share-network"></i></button></div>
- <div class="ar ${d.q?'':'h'}">${d.ar}</div>${L==='ar'&&!d.q?'':`<div class="m">${esc(d.m)}</div>`}<div class="s">${d.s}${d.done?` · <a href="#" data-vd>${S.starLog['vod-'+dk]?'✓ '+T('Done today','تمّ اليوم'):'✓ '+T('Done','تم')}</a>`:''}</div></div>`).join('');
+ <div class="ar ${d.q?'':'h'}">${d.ar}</div>${L==='ar'&&!d.q?'':`<div class="m">${qEn(d.m)}</div>`}<div class="s">${d.s}${d.done?` · <a href="#" data-vd>${S.starLog['vod-'+dk]?'✓ '+T('Done today','تمّ اليوم'):'✓ '+T('Done','تم')}</a>`:''}</div></div>`).join('');
  $('dots').innerHTML=D.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
  const c=$('car');c.onscroll=()=>{const i=Math.round(Math.abs(c.scrollLeft)/c.clientWidth);$$('#dots i').forEach((e,j)=>e.classList.toggle('on',i===j))};
  const txt=d=>d.ar.replace(/<[^>]+>/g,'')+'\n'+d.m+'\n'+d.s.replace(/<[^>]+>/g,'').replace(' ↗','');
@@ -1384,7 +1390,7 @@ function renderCar(){const D=DAILY(),dk=dkey(NOW());
  $$('[data-shr]').forEach(b=>b.onclick=async()=>{try{await navigator.share({text:txt(D[b.dataset.shr])})}catch(e){}});
  const vp=$('car').querySelector('[data-vap]');if(vp)vp.onclick=()=>playAyat(D[0].va,vaRef(D[0].va).t);
  const vn=$('car').querySelector('[data-van]');if(vn)vn.onclick=()=>{const dk=dkey(NOW());S.vaO={d:dk,n:((S.vaO&&S.vaO.d===dk?S.vaO.n:0)+1)%VA.length};save();vib(10);renderCar();if($('qVq'))vaQ()};
- const vd=$('car').querySelector('[data-vd]');if(vd)vd.onclick=e=>{e.preventDefault();if(star('vod-'+dk,T('Ayah of the day read','قرأت آية اليوم'))){vib(20);renderCar()}}}
+ const vd=$('car').querySelector('[data-vd]');if(vd)vd.onclick=e=>{e.preventDefault();if(star('vod-'+dk,T('Ayah of the day read','قرأت آية اليوم'))){if(window.fqDeedAyat)fqDeedAyat(D[0].va);vib(20);renderCar()}}}
 function renderHj(){const d=NOW(),h=hParts(d);
  $('hj').innerHTML=`<span class="w">${d.toLocaleDateString(L==='ar'?'ar':(LI>=0?LX:'en'),{weekday:'long'})}</span><span class="d">${AR(h.d)}</span><span class="mo">${hm(h.m)} ${AR(h.y)}${T(' AH',' هـ')}</span><span class="g">${d.toLocaleDateString(L==='ar'?'ar-EG-u-nu-latn':(LI>=0?LX:'en-GB'),{day:'numeric',month:'long',year:'numeric'})}</span>`}
 const SCALL={kursi:['ph-book-open',T('Ayat al-Kursi','آية الكرسي'),()=>playKursi()],tasbih:['tsb',T('Tasbih','التسبيح'),()=>tasbih()],morning:['ph-sun-horizon',T('Morning adhkar','أذكار الصباح'),()=>toast(T('Coming in the full build','قريبًا في النسخة الكاملة'))],evening:['ph-sun-dim',T('Evening adhkar','أذكار المساء'),()=>toast(T('Coming in the full build','قريبًا في النسخة الكاملة'))],
@@ -1418,25 +1424,31 @@ let _vaLast=VA_DAY();setInterval(()=>{if($('s-home').classList.contains('on'))re
 /* ---------- quran ---------- */
 const TK30=(p,td)=>`<div class="tk30">${Array.from({length:30},(_,i)=>`<i class="${i<Math.floor(p*30)?'on':i===Math.floor(p*30)&&td?'td':''}"></i>`).join('')}</div>`;
 function vaQ(){let g=VAG();if(!vaReady(g)){const w=g;vaLoad(w).then(()=>{if(vaReady(w))vaQ()});g=VA[0]}const rf=vaRef(g);
- $('qVq').innerHTML=`<div class="t"><span>${T('Ayah of the day','آية اليوم')}</span><button data-pa aria-label="${T('Listen','استماع')}"><i class="ph-fill ph-play"></i></button></div><div class="ar">${g.map(k=>QH(k)+'\u00a0<span class="am">'+ARD(k.split(':')[1])+'</span>').join(' ')}</div>${L==='ar'?'':`<p class="en2">${esc(g.map(k=>QD[k].en).join(' '))}</p>`}<a href="${rf.u}" target="_blank" rel="noopener">${rf.t} ↗</a>`;
+ $('qVq').innerHTML=`<div class="t"><span>${T('Ayah of the day','آية اليوم')}</span><button data-pa aria-label="${T('Listen','استماع')}"><i class="ph-fill ph-play"></i></button></div><div class="ar">${g.map(k=>QH(k)+'\u00a0<span class="am">'+ARD(k.split(':')[1])+'</span>').join(' ')}</div>${L==='ar'?'':`<p class="en2">${qEn(g.map(k=>QD[k].en).join(' '))}</p>`}<a href="${rf.u}" target="_blank" rel="noopener">${rf.t} ↗</a>`;
  $('qVq').querySelector('[data-pa]').onclick=()=>playAyat(g,rf.t);$('qVod').textContent=rf.r}
 R.quran=()=>{$('qResume').textContent=T('Ayah 255 · Page 42 · Juz 3','الآية ٢٥٥ · الصفحة ٤٢ · الجزء ٣');$('qSu').textContent=T('Al-Baqarah','سورة البقرة');
  $('qJs').innerHTML=JUZ.map((k,i)=>`<button data-juz="${i+1}" class="${i===2?'on':''}">${AR(i+1)}<small>${T('juz','جزء')}</small></button>`).join('');
  $$('#qJs [data-juz]').forEach(b=>b.onclick=()=>{ixJ=+b.dataset.juz;go('index')});
  vaQ();
- $('khList').innerHTML=S.kh.length?S.kh.map((k,i)=>{const per=Math.ceil(604/k.days),from=k.done+1,to=Math.min(604,k.done+per);return `<div class="kh"><div class="r"><span><b>${esc(k.name||T('My khatmah','ختمتي'))}</b><br><small>${T('Today: pages '+from+'–'+to,'اليوم: الصفحات '+AR(from)+'–'+AR(to))}</small></span><button class="go" data-khd="${i}">${T('Read today','قرأت اليوم')}</button></div>${TK30(k.done/604,k.last!==dkey(NOW()))}<small>${AR(Math.round(k.done/604*100))}% · ${T(k.days+' days','خلال '+AR(k.days)+' يومًا')}</small></div>`}).join(''):`<div class="khe">${TK30(0,0)}<p>${T('30 steps, one juz each. Pick your own pace.','٣٠ خطوة، جزء لكل خطوة. اختر وتيرتك.')}</p><button class="go2" data-khn><i class="ph ph-plus"></i>${T('Start a khatmah','ابدأ ختمة')}</button></div>`;
- $$('[data-khd]').forEach(b=>b.onclick=()=>{const k=S.kh[b.dataset.khd],per=Math.ceil(604/k.days),dk=dkey(NOW());if(k.last===dk){toast(T('Already marked today','سُجّل اليوم'));return}k.done=Math.min(604,k.done+per);k.last=dk;star('kh-'+dk,T("Today's khatmah portion",'ورد الختمة اليوم'));save();vib(20);R.quran()})};
+ $('khList').innerHTML=S.kh.length?S.kh.map((k,i)=>{const per=khPer(k),hf=per===.5,from=Math.floor(k.done)+1,to=Math.min(604,Math.ceil(k.done+per));return `<div class="kh"><div class="r"><span><b>${esc(k.name||T('My khatmah','ختمتي'))}</b><br><small>${hf?(k.done%1?T('Today: page '+from+', second half','اليوم: الصفحة '+AR(from)+'، النصف الثاني'):T('Today: page '+from+', first half','اليوم: الصفحة '+AR(from)+'، النصف الأول')):from===to?T('Today: page '+from,'اليوم: الصفحة '+AR(from)):T('Today: pages '+from+'–'+to,'اليوم: الصفحات '+AR(from)+'–'+AR(to))}</small></span><button class="go" data-khd="${i}">${T('Read today','قرأت اليوم')}</button></div>${TK30(k.done/604,k.last!==dkey(NOW()))}<small>${AR(Math.round(k.done/604*100))}% · ${k.pg?khPace(k.pg):T(k.days+' days','خلال '+AR(k.days)+' يومًا')}</small></div>`}).join(''):`<div class="khe">${TK30(0,0)}<p>${T('30 steps, one juz each. Pick your own pace.','٣٠ خطوة، جزء لكل خطوة. اختر وتيرتك.')}</p><button class="go2" data-khn><i class="ph ph-plus"></i>${T('Start a khatmah','ابدأ ختمة')}</button></div>`;
+ $$('[data-khd]').forEach(b=>b.onclick=()=>{const k=S.kh[b.dataset.khd],per=khPer(k),dk=dkey(NOW());if(k.last===dk){toast(T('Already marked today','سُجّل اليوم'));return}const d0=k.done;k.done=Math.min(604,k.done+per);k.last=dk;if(window.fqDeedPages)fqDeedPages(d0,k.done);star('kh-'+dk,T("Today's khatmah portion",'ورد الختمة اليوم'));save();vib(20);R.quran()})};
 $('khNew').onclick=khSheet;document.addEventListener('click',e=>{if(e.target.closest('[data-khn]'))khSheet()});
-function khSheet(){let type='std',days=30;
+/* pages for one day: k.pg (from half a page) or the 604 pages over k.days */
+const khPer=k=>k.pg||Math.ceil(604/k.days);
+const khPace=p=>p===.5?T('Half a page a day','نصف صفحة يوميًا'):p===1?T('1 page a day','صفحة يوميًا'):T(p+' pages a day',AR(p)+' صفحات يوميًا');
+const KH_PG=[.5,1,2,3,4,5,10];
+function khSheet(){let type='pg',days=30,pgI=0;
  const draw=()=>{openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('New khatmah','ختمة جديدة')}</h1>${XB}</div>
  <input class="inp" id="khN" placeholder="${T('Name (optional)','الاسم (اختياري)')}" value="${esc($('khN')?$('khN').value:'')}">
  <h3>${T('How to split it','طريقة التقسيم')}</h3>
- ${[['std','ph-calendar-dots',T('Even pages a day','صفحات متساوية يوميًا'),T('The 604 pages split evenly over the days you choose','تقسيم ٦٠٤ صفحات بالتساوي على الأيام التي تختارها')],['juz','ph-list-numbers',T('One juz a day','جزء كل يوم'),T('30 days, one juz each day','٣٠ يومًا، جزء كل يوم')],['week','ph-repeat',T('In one week','في أسبوع'),T('About 87 pages a day','نحو ٨٧ صفحة يوميًا')]].map(([v,ic,a,b])=>`<button class="opt ${type===v?'on':''}" data-ty="${v}"><i class="ph ${ic}"></i><span><b>${a}</b><small>${b}</small></span><span class="rd">✓</span></button>`).join('')}
+ ${[['pg','ph-book-open-text',T('A small amount each day','قدر يسير كل يوم'),T('Start from half a page and go at your own pace','ابدأ من نصف صفحة وامضِ على مهلك')],['std','ph-calendar-dots',T('Even pages a day','صفحات متساوية يوميًا'),T('The 604 pages split evenly over the days you choose','تقسيم ٦٠٤ صفحات بالتساوي على الأيام التي تختارها')],['juz','ph-list-numbers',T('One juz a day','جزء كل يوم'),T('30 days, one juz each day','٣٠ يومًا، جزء كل يوم')],['week','ph-repeat',T('In one week','في أسبوع'),T('About 87 pages a day','نحو ٨٧ صفحة يوميًا')]].map(([v,ic,a,b])=>`<button class="opt ${type===v?'on':''}" data-ty="${v}"><i class="ph ${ic}"></i><span><b>${a}</b><small>${b}</small></span><span class="rd">✓</span></button>`).join('')}
+ ${type==='pg'?`<div class="step"><span>${khPace(KH_PG[pgI])}<small>${(m=>T('Finishes in about '+(m<24?m+' months':(Math.round(m/6)/2)+' years'),'تنتهي خلال نحو '+(m<24?AR(m)+' شهرًا':AR(Math.round(m/6)/2)+' سنة')))(Math.max(1,Math.round(604/KH_PG[pgI]/30.4)))}</small></span><button data-pg="-1" aria-label="Less">−</button><b>${KH_PG[pgI]===.5?'½':AR(KH_PG[pgI])}</b><button data-pg="1" aria-label="More">+</button></div>`:''}
  ${type==='std'?`<div class="step"><span>${T('Days','الأيام')}<small>${T('≈ '+Math.ceil(604/days)+' pages a day','≈ '+AR(Math.ceil(604/days))+' صفحة يوميًا')}</small></span><button data-d="-1" aria-label="Fewer">−</button><b>${AR(days)}</b><button data-d="1" aria-label="More">+</button></div>`:''}
  <button class="big" id="khGo">${T('Start khatmah','ابدأ الختمة')}</button>`);
  $$('#sh [data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;days=type==='juz'?30:type==='week'?7:days;draw()});
+ $$('#sh [data-pg]').forEach(b=>b.onclick=()=>{pgI=Math.max(0,Math.min(KH_PG.length-1,pgI+(+b.dataset.pg)));vib(6);draw()});
  $$('#sh [data-d]').forEach(b=>b.onclick=()=>{days=Math.max(3,Math.min(365,days+(+b.dataset.d)*(days>=60?10:1)));draw()});
- $('khGo').onclick=()=>{S.kh.unshift({name:$('khN').value.trim(),days:type==='juz'?30:type==='week'?7:days,done:0});save();closeSheet();vib(20);toast(T('Khatmah started','بدأت الختمة'));R.quran()}};draw()}
+ $('khGo').onclick=()=>{S.kh.unshift({name:$('khN').value.trim(),days:type==='juz'?30:type==='week'?7:type==='pg'?Math.ceil(604/KH_PG[pgI]):days,...(type==='pg'?{pg:KH_PG[pgI]}:{}),done:0});save();closeSheet();vib(20);toast(T('Khatmah started','بدأت الختمة'));R.quran()}};draw()}
 
 /* ---------- index ---------- */
 const JUZ=['1:1','2:142','2:253','3:93','4:24','4:148','5:82','6:111','7:88','8:41','9:93','11:6','12:53','15:1','17:1','18:75','21:1','23:1','25:21','27:56','29:46','33:31','36:28','39:32','41:47','46:1','51:31','58:1','67:1','78:1'];
@@ -1513,6 +1525,7 @@ const SZ={s:T('5 min','٥ د'),m:T('15 min','١٥ د'),l:T('1 hr+','ساعة+')}
 function renderEn(){const e=S.energy||'';$('en').innerHTML=`<b>${T('Energy right now','طاقتك الآن')}</b>${[['low',T('Low','منخفضة')],['ok',T('Okay','متوسطة')],['high',T('High','عالية')]].map(([v,l])=>`<button data-en="${v}" class="${e===v?'on':''}">${l}</button>`).join('')}`;
  $$('#en [data-en]').forEach(b=>b.onclick=()=>{S.energy=S.energy===b.dataset.en?'':b.dataset.en;save();vib(8);R.todo()})}
 const enSort=L0=>{const e=S.energy,o={s:0,m:1,l:2};if(!e)return L0;return L0.slice().sort((a,b)=>e==='low'?o[a.sz||'m']-o[b.sz||'m']:e==='high'?o[b.sz||'m']-o[a.sz||'m']:0)};
+$('tdCal').onclick=()=>go('cal');
 R.todo=()=>{renderEn();$('qaIn').placeholder=T('Add a task…','أضف مهمة…');try{qaLab()}catch(e){}
  $('tList').innerHTML=S.tasks.length?(S.energy==='low'?`<p class="note" style="margin:0 0 8px">${T('Quick ones first.','السريعة أولًا.')}</p>`:S.energy==='high'?`<p class="note" style="margin:0 0 8px">${T('Big ones first, while you have the energy.','الكبيرة أولًا ما دامت طاقتك عالية.')}</p>`:'')+enSort(S.tasks).map(t=>taskRow(t)).join(''):`<p class="empty">${S.done.length?T('Nothing left. Well done!','لا شيء متبقٍ. أحسنت!'):T('No tasks yet. Type one above or tap the mic.','لا مهام بعد. اكتب مهمة أعلاه أو اضغط على الميكروفون.')}</p>`;
  $('tDone').innerHTML=S.done.length?S.done.map(t=>taskRow(t,1)).join(''):`<p class="empty">${T('Finished tasks show here','تظهر هنا المهام المنجزة')}</p>`;bindTasks($('tList'));bindTasks($('tDone'))};
@@ -1586,13 +1599,12 @@ function openSheet(h){const sh=$('sh');sh.innerHTML='<div class="grab"></div>'+h
 function closeSheet(){$('scrim').classList.remove('on');$('sh').classList.remove('on')}
 $('scrim').onclick=closeSheet;
 const AU=new Audio();AU.preload='none';
-const LOCAL_A=new Set(['002255','002285','002286','112001','112002','112003','112004','113001','113002','113003','113004','113005','114001','114002','114003','114004','114005','114006']);
-const aUrl=k=>{const[su,a]=k.split(':').map(Number),id=String(su).padStart(3,'0')+String(a).padStart(3,'0');return LOCAL_A.has(id)?'audio/g/'+id+'.mp3':'https://everyayah.com/data/Ghamadi_40kbps/'+id+'.mp3'};
+const aUrl=k=>{const[su,a]=k.split(':').map(Number),id=String(su).padStart(3,'0')+String(a).padStart(3,'0');return 'https://everyayah.com/data/Ghamadi_40kbps/'+id+'.mp3'};
 /* repeat (0 off, 1 this ayah, 2 from where you started) and speed; rate is set as the default too, because iPhone resets it on every new ayah */
 let AK=[],RPT=0,RATE=1;const RATES=[1,1.25,1.5,.75];
 const mpOpt=()=>{const r=$('mpR'),v=$('mpV');if(!r)return;r.classList.toggle('on',RPT>0);r.innerHTML=`<i class="ph ${RPT===1?'ph-repeat-once':'ph-repeat'}"></i>`;r.setAttribute('aria-label',[T('Repeat is off','التكرار متوقف'),T('Repeating this ayah','تكرار هذه الآية'),T('Repeating from the start','تكرار من البداية')][RPT]);v.textContent=L==='ar'?AR(String(RATE).replace('.','٫'))+'×':RATE+'×';v.classList.toggle('on',RATE!==1);v.setAttribute('aria-label',T('Speed','السرعة')+' '+v.textContent)};
 let AQ=[];function playAyat(keys,title){AK=keys.slice();AQ=keys.slice(1);AU.src=aUrl(keys[0]);AU.defaultPlaybackRate=AU.playbackRate=RATE;mpOpt();AU.play().catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=title;$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
-function playKursi(){AK=['2:255'];AQ=[];mpOpt();AU.src='audio/g/002255.mp3';AU.play().then(()=>{}).catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=T('Ayat al-Kursi','آية الكرسي');$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
+function playKursi(){AK=['2:255'];AQ=[];mpOpt();AU.src=aUrl('2:255');AU.play().then(()=>{}).catch(()=>toast(T('Could not play. Check your internet.','تعذّر التشغيل. تحقق من الإنترنت.')));$('mpT').textContent=T('Ayat al-Kursi','آية الكرسي');$('mpS').textContent=T('Saad al-Ghamdi','سعد الغامدي');$('mp').classList.add('on','pl');mpIc()}
 const mpIc=()=>{$('mpP').innerHTML=`<i class="ph-fill ${AU.paused?'ph-play':'ph-pause'}"></i>`;$('mp').classList.toggle('pl',!AU.paused)};
 AU.onplay=mpIc;AU.onpause=mpIc;AU.ontimeupdate=()=>{$('mpB').style.width=(AU.duration?AU.currentTime/AU.duration*100:0)+'%'};AU.onended=()=>{if(RPT===1){AU.currentTime=0;AU.play().catch(()=>{});return}if(!AQ.length&&RPT===2&&AK.length)AQ=AK.slice();if(AQ.length){AU.src=aUrl(AQ.shift());AU.play().catch(()=>{});return}mpIc();$('mpB').style.width='100%'};
 $('mpP').onclick=()=>AU.paused?AU.play():AU.pause();$('mpX').onclick=()=>{AU.pause();AQ=[];$('mp').classList.remove('on');$$('#rdB .ra.pl').forEach(x=>x.classList.remove('pl'));$$('#rdB .w.on').forEach(x=>x.classList.remove('on'))};
@@ -1629,7 +1641,7 @@ const TI_P={
 const PH={money:'wallet',recipes:'cooking-pot',nasheeds:'headphones',saved:'bookmark-simple',habits:'check-circle',water:'drop',medicine:'pill',fasting:'calendar-check',
  gift:'gift',book:'book',list:'list-bullets',leaf:'leaf',cart:'shopping-cart',plane:'airplane-tilt',pen:'pencil-simple',bulb:'lightbulb',heartbeat:'heartbeat',home2:'house',
  pin:'push-pin',plus:'plus',tools:'squares-four',quran2:'book-open-text',dots:'dots-three',
- home:'house',quran:'book-open-text',dhikr:'circle-dashed',todo:'check-square',more:'dots-three-outline',fajr:'sun-horizon',dhuhr:'sun',asr:'sun-dim',maghrib:'cloud-sun',isha:'moon'};
+ home:'house',quran:'book-open-text',dhikr:'circle-dashed',todo:'check-square',more:'dots-three-outline',fajr:'sun-horizon',dhuhr:'sun',asr:'sun-dim',maghrib:'cloud-sun',isha:'lamp-pendant'};
 const TI=(k,sz=22,fill)=>`<i class="ph${fill?'-fill':''} ph-${PH[k]||'list-bullets'} ti2" style="font-size:${sz}px" aria-hidden="true"></i>`;
 FQI=(k,on)=>`<i class="fqi ph${on?'-fill':''} ph-${PH[k]||'circle'}" aria-hidden="true"></i>`;
 const LIST_ICONS=['list','gift','recipes','book','cart','leaf','plane','pen','bulb','heartbeat','home2','saved'];
@@ -1736,7 +1748,7 @@ function drawMoney(t){const d=tData('money');d.items=d.items||[];const m=moneyIn
 /* More: Tools row icon */
 {const _rm=R.more;R.more=()=>{_rm();$('mToolsIc').innerHTML=TI('tools',18);$('mTools').textContent=T(S.pins.length+' on Home',AR(S.pins.length)+' في الرئيسية')}}
 /* Dhikr count badge: count tasbih + adhkar taps per day */
-function dzAdd(k){const t=store('tsbDay')||{},dk=dkey(NOW());t[dk]=(t[dk]||0)+k;Object.keys(t).forEach(x=>{if(x<dkey(new Date(NOW()-7*864e5)))delete t[x]});store('tsbDay',t)}
+function dzAdd(k){const t=store('tsbDay')||{},dk=dkey(NOW());t[dk]=(t[dk]||0)+k;Object.keys(t).forEach(x=>{if(x<dkey(new Date(NOW()-7*864e5)))delete t[x]});store('tsbDay',t);if(window.fqDeedDhikr)fqDeedDhikr(k)}
 /* Reading text: lines break at natural pauses in the meaning, never mid-phrase */
 function pauseBreak(txt,ar){if(!txt)return txt;
  if(ar)return txt.replace(/([ۖۗۚۛ])\s+/g,'$1<br>');
@@ -1810,9 +1822,9 @@ async function syPull(u){try{const c=await FQA.sb();const {data,error}=await c.f
       if(!sessionStorage.getItem('fq5.pulled')){sessionStorage.setItem('fq5.pulled','1');location.reload();return}}
     else if(data&&!data.v6&&data.state){if(syImport(data.state)){toast(T('Your data was brought over from Fastaqim','تم نقل بياناتك من Fastaqim'));R.home&&R.home()}await syPush()}
     else await syPush();SY.st='ok'}catch(e){SY.st='err'}syBadge()}
-function syBadge(){const b=$('mAcct');if(!b)return;const u=window.FQA&&FQA.user();b.querySelector('.tx').innerHTML=u?`<b>${esc(u.email||T('Signed in','تم الدخول'))}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Synced','تمت المزامنة')}</small>`:`<b>${T('Sign in','تسجيل الدخول')}</b><small>${T('Sign in to keep your data safe on all your devices','سجّل الدخول لتبقى بياناتك محفوظة على كل أجهزتك')}</small>`}
+function syBadge(){const b=$('mAcct');if(!b)return;const u=window.FQA&&FQA.user();b.querySelector('.tx').innerHTML=u?`<b>${esc(u.email||T('Signed in','تم الدخول'))}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Saved to your account, same on all your devices','محفوظ في حسابك، ونفسه على كل أجهزتك')}</small>`:`<b>${T('Sign in','تسجيل الدخول')}</b><small>${T('Sign in to keep your data safe on all your devices','سجّل الدخول لتبقى بياناتك محفوظة على كل أجهزتك')}</small>`}
 function acctSheet(){const u=window.FQA&&FQA.user();
-  if(u){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Account','الحساب')}</h1>${XB}</div><div class="gl"><div class="arow"><i class="ph ph-user-circle"></i><span><b>${esc(u.email||'')}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Synced','تمت المزامنة')}</small></span></div></div><button class="dang" id="acOut">${T('Sign out','تسجيل الخروج')}</button>`);
+  if(u){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Account','الحساب')}</h1>${XB}</div><div class="gl"><div class="arow"><i class="ph ph-user-circle"></i><span><b>${esc(u.email||'')}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Saved to your account, same on all your devices','محفوظ في حسابك، ونفسه على كل أجهزتك')}</small></span></div></div><button class="dang" id="acOut">${T('Sign out','تسجيل الخروج')}</button>`);
     $('acOut').onclick=async()=>{await FQA.signOut();closeSheet();syBadge()};return}
   openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Sign in','تسجيل الدخول')}</h1>${XB}</div><p class="note">${T('Sign in to keep your data safe on all your devices','سجّل الدخول لتبقى بياناتك محفوظة على كل أجهزتك')}</p><div id="acBox"></div>`);
   FQA.mount($('acBox'),{google:T('Continue with Google','المتابعة باستخدام Google'),or:T('or with email','أو بالبريد الإلكتروني'),email:T('Email','البريد الإلكتروني'),pw:T('Password','كلمة المرور'),in:T('Sign in','تسجيل الدخول'),up:T('Create account','إنشاء حساب'),forgot:T('Forgot password?','نسيت كلمة المرور؟')},u2=>{if(u2){closeSheet();syPull(u2);syBadge()}})}
@@ -1941,9 +1953,9 @@ async function rdDraw(){const su=RD.su,s=SU[su-1],B=$('rdB'),o=rdO(),showMe=L!==
   d.v.forEach(([a,en],i)=>{const n=i+1;
    if(i>0&&d.p[i]!==d.p[i-1])h+=`<div class="rpg"><span>${T('Page '+d.p[i],'الصفحة '+AR(d.p[i]))}${d.j[i]!==d.j[i-1]?' · '+T('Juz '+d.j[i],'الجزء '+AR(d.j[i])):''}</span></div>`;
    const w=a.split(' '),txt=w.length>2?w.slice(0,-1).join(' ')+' '+w[w.length-1]:a;
-   h+=`<div class="ra" id="a${n}" data-n="${n}"><p class="rar" lang="ar" dir="rtl">${txt} ${ARD(n)}</p>${showMe?`<p class="rme notranslate" translate="no">${esc(mt&&mt[i]||en)}</p>`:''}</div>`});
-  const mn=L==='ar'?'':(mt?QTRN[LI]:'Saheeh International');
-  h+=`<div class="rend"><div class="rsrc"><span>${L==='ar'?'الرسم العثماني (QuranEnc)':T('Arabic: Uthmani script (QuranEnc). Meaning:','')+' '+esc(mn)}</span><a href="https://quran.com/${su}" target="_blank" rel="noopener">Quran.com ↗</a></div>
+   h+=`<div class="ra" id="a${n}" data-n="${n}"><p class="rar" lang="ar" dir="rtl">${txt} ${ARD(n)}</p>${showMe?`<p class="rme notranslate" translate="no">${mt&&mt[i]?esc(mt[i]):qEn(en)}</p>`:''}</div>`});
+  const mn=L==='ar'?'':(mt?QTRN[LI]:QEN_C);
+  h+=`<div class="rend"><div class="rsrc"><span>${L==='ar'?'الرسم العثماني (QuranEnc)':T('Arabic: Uthmani script (QuranEnc). Meaning:','')+' '+esc(mn)}${L==='ar'||mt?'':`. ${T('Small numbers are its notes:','')} <a href="https://quranenc.com/en/browse/english_saheeh/${su}" target="_blank" rel="noopener">QuranEnc.com ↗</a>`}</span><a href="https://quran.com/${su}" target="_blank" rel="noopener">Quran.com ↗</a></div>
    <div class="rnav">${su>1?`<button class="rnb" data-rn="${su-1}"><i class="ph ph-caret-left flip"></i><span><small>${T('Previous','السابقة')}</small><b>${esc(suName(su-1))}</b></span></button>`:'<span></span>'}${su<114?`<button class="rnb nx" data-rn="${su+1}"><span><small>${T('Next','التالية')}</small><b>${esc(suName(su+1))}</b></span><i class="ph ph-caret-right flip"></i></button>`:'<span></span>'}</div></div>`;
   B.innerHTML=h;RQ.key=key;RQ.su=su;rdHl()}
  if(RD.scroll){RD.scroll=false;const n=RD.ay;requestAnimationFrame(()=>{const el=n>1&&$('a'+n);if(el){scrollTo(0,el.getBoundingClientRect().top+scrollY-74);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}else scrollTo(0,0)})}}
@@ -1977,7 +1989,7 @@ function qLabels(){const q=qLast(),nm=suName(q.su),k=q.su+':'+q.ay;
  const qb=document.querySelector('#qc .qct b'),qs=document.querySelector('#qc .qct small:not(.ey)');if(qb)qb.textContent=T('Surah '+SU[q.su-1][0],'سورة '+SU[q.su-1][1]);if(qs)qs.textContent=T('Ayah '+q.ay+' · Juz '+q.j,'الآية '+AR(q.ay)+' · الجزء '+AR(q.j));
  const cb=document.querySelector('#cont .tx small');if(cb)cb.textContent=nm+' · '+T('Ayah '+q.ay,'الآية '+AR(q.ay));
  $$('#qJs [data-juz]').forEach(b=>b.classList.toggle('on',+b.dataset.juz===q.j))}
-{const _q=R.quran;R.quran=()=>{_q();qLabels();qMeta().then(m=>{if(!m)return;$$('#khList [data-khd]').forEach(b=>{const k=S.kh[+b.dataset.khd];if(!k||k.done>=604)return;const pg=k.done+1,st=m.page[pg-1];if(!st)return;
+{const _q=R.quran;R.quran=()=>{_q();qLabels();qMeta().then(m=>{if(!m)return;$$('#khList [data-khd]').forEach(b=>{const k=S.kh[+b.dataset.khd];if(!k||k.done>=604)return;const pg=Math.floor(k.done)+1,st=m.page[pg-1];if(!st)return;
   const row=b.closest('.kh');if(row.querySelector('.khop'))return;row.insertAdjacentHTML('beforeend',`<button class="khop" data-read="${st[0]}:${st[1]}"><i class="ph ph-book-open-text"></i>${T('Open page '+pg,'افتح الصفحة '+AR(pg))}</button>`)})})};
  const _i=R.index;R.index=()=>{_i();qLabels()};const _qc=renderQC;renderQC=function(){_qc.apply(this,arguments);qLabels()};const _h=R.home;R.home=()=>{_h();qLabels()}}
 
@@ -1990,8 +2002,8 @@ R.stars=()=>{$('stT').textContent=T('Stars & streaks','النجوم والسلا
   <b class="stn">${AR(S.stars)}</b><small>${T('Stars','النجوم')}</small></div>
  <div class="stg"><div><b>${AR(ciStreak())}</b><small>${T('Days in a row','أيام متتالية')}</small></div><div><b>${AR(wk)}</b><small>${T('This week','هذا الأسبوع')}</small></div></div>
  <div class="kh stc"><h3>${T('Last 14 days','آخر ١٤ يومًا')}</h3><div class="stbars">${d14.map(([d,v],i)=>`<div class="stb ${i===13?'td':''}"><span style="--h:${Math.round(v/mx*100)}%"><em>${v?AR(v):''}</em></span><small>${d.toLocaleDateString(loc,{weekday:'short'}).slice(0,2)}</small></div>`).join('')}</div></div>
- <div class="kh"><h3>${T('How to earn a star','كيف تكسب نجمة')}</h3>${[['ph-clock',T('Each salah prayed on time','كل صلاة في وقتها')],['ph-path',T('Each item on the Daily checklist','كل عنصر في قائمة اليوم')],['ph-hands-clapping',T('Finishing a set of adhkar','إتمام مجموعة أذكار')],['ph-book-open-text',T('Reading the ayah of the day','قراءة آية اليوم')],['ph-book-bookmark',T("Today's khatmah portion",'ورد الختمة اليوم')],['ph-check-square',T('Finishing a task','إنجاز مهمة')]].map(([ic,t])=>`<div class="stw"><i class="ph ${ic}"></i><span>${t}</span><b>+${AR(1)}</b></div>`).join('')}
- <p class="stnote">${T('Undo takes the star back, so the count stays honest.','التراجع يُرجع النجمة، ليبقى العدد صادقًا.')}</p></div>`};
+ <div class="kh"><h3>${T('How to earn a star','كيف تكسب نجمة')}</h3>${[['ph-clock',T('Each salah prayed on time','كل صلاة في وقتها')],['ph-path',T('Each item on the Daily checklist','كل عنصر في قائمة اليوم')],['ph-hands-clapping',T('Finishing a set of adhkar','إتمام مجموعة أذكار')],['ph-book-open-text',T('Reading the ayah of the day','قراءة آية اليوم')],['ph-book-bookmark',T("Today's khatmah portion",'ورد الختمة اليوم')],['ph-check-square',T('Finishing a task (up to 10 a day)','إنجاز مهمة (حتى ١٠ في اليوم)')]].map(([ic,t])=>`<div class="stw"><i class="ph ${ic}"></i><span>${t}</span><b>+${AR(1)}</b></div>`).join('')}
+ <p class="stnote">${T('Marked something you did not do? Untick it and its star goes back, so the count stays honest.','علّمت شيئًا لم تفعله؟ أزل العلامة فتعود نجمته، ليبقى العدد صادقًا.')}</p></div>`};
 SCALL.stars[2]=()=>go('stars');
 
 /* ---- Qibla ---- */
@@ -2013,13 +2025,23 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   <g transform="rotate(${b.toFixed(1)} 130 130)"><path d="M130 40 L141 120 L130 112 L119 120Z" class="qa"/><circle cx="130" cy="130" r="7" class="qc"/><rect x="121" y="22" width="18" height="18" rx="3" class="qk"/><rect x="121" y="27" width="18" height="3.5" class="qkb"/></g></svg></div>
   <div class="qbi"><span class="qbtop"></span></div></div>
   <p class="qbm" id="qbM">${T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.')}</p>
-  <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from North','من الشمال')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
-  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><details class="qbHow"><summary>${T('How do we know this direction?','كيف نعرف هذا الاتجاه؟')}</summary><p>${T('It is worked out from two points: your place and the Kaaba (21.4225° N, 39.8262° E). The angle is the shortest way between them over the globe, the same method used by mosques and qibla tools. The angle from North above is exact for your place.','يُحسب من نقطتين: مكانك والكعبة (٢١٫٤٢٢٥ شمالًا، ٣٩٫٨٢٦٢ شرقًا). الزاوية هي أقصر طريق بينهما على الكرة الأرضية، وهي الطريقة نفسها التي تستعملها المساجد وأدوات القبلة. الزاوية من الشمال أعلاه دقيقة لمكانك.')}</p><p>${T('Only the phone compass can be off: metal, magnets and cases move it. If the arrow jumps, move the phone in a figure 8 a few times, then try again. To double-check, compare with the qibla of a nearby mosque.','البوصلة في الهاتف وحدها قد تخطئ: المعادن والمغناطيس والأغطية تؤثر فيها. إذا اضطرب السهم فحرّك الهاتف على شكل الرقم ٨ عدة مرات ثم أعد المحاولة. وللتأكد قارن بقبلة مسجد قريب.')}</p></details><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
+  <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from true north','من الشمال الحقيقي')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
+  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn" id="qbAc" hidden></p><button class="qbhow" id="qbHow"><i class="ph ph-info"></i>${T('How do we know this is right?','كيف نعرف أن هذا صحيح؟')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
  $('qbCh').onclick=()=>{qbStop();S.loc=null;save();SALDAY='';R.qibla()};
  const D=$('qbD'),set=h=>{QB.h=h;D.style.transform=`rotate(${-h}deg)`;const diff=Math.abs(((b-h)%360+540)%360-180),ok=diff<4;
   if(ok!==QB.ok){QB.ok=ok;B.classList.toggle('ok',ok);$('qbM').textContent=ok?T('You are facing the Qibla','أنت تتجه إلى القبلة'):T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.');if(ok)vib([15,40,15])}};
+ /* a compass needle points to magnetic north; the Qibla angle is from true north, so the difference for this place is added */
+ const dec=window.fqDeclination?fqDeclination(S.loc.lat,S.loc.lng):0;
+ const acc=a=>{const el=$('qbAc');if(!el||typeof a!=='number')return;const bad=a<0||a>20;el.hidden=false;el.classList.toggle('bad',bad);
+  el.textContent=bad?T('The compass is not sure yet. Move your phone in a figure 8, away from metal.','البوصلة غير دقيقة الآن. حرّك هاتفك على شكل الرقم 8 بعيدًا عن المعادن.'):T('Compass accuracy: within '+Math.round(a)+'°','دقة البوصلة: في حدود '+AR(Math.round(a))+'°')};
+ $('qbHow').onclick=()=>openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('How we know the Qibla','كيف نعرف القبلة')}</h1>${XB}</div>
+  <div class="qbh"><p><b>1.</b> ${T('We take your place and the place of the Kaaba (21.4225° N, 39.8262° E), and work out the shortest way between them over the earth.','نأخذ مكانك ومكان الكعبة (٢١٫٤٢٢٥° شمالًا، ٣٩٫٨٢٦٢° شرقًا) ونحسب أقصر طريق بينهما على سطح الأرض.')}</p>
+  <p><b>2.</b> ${T('From '+(S.loc.name?esc(S.loc.name):'your place')+' that is '+b.toFixed(1)+'° from true north, turning right.','من '+(S.loc.name?esc(S.loc.name):'مكانك')+' تكون '+AR(b.toFixed(1))+'° من الشمال الحقيقي باتجاه اليمين.')}</p>
+  <p><b>3.</b> ${T('A phone compass points to magnetic north. Here that is '+Math.abs(dec).toFixed(1)+'° '+(dec>=0?'east':'west')+' of true north, so we correct it.','بوصلة الهاتف تشير إلى الشمال المغناطيسي، وهو هنا '+AR(Math.abs(dec).toFixed(1))+'° '+(dec>=0?'شرق':'غرب')+' الشمال الحقيقي، فنصحّح الفرق.')}</p>
+  <p class="note">${T('Metal, a magnetic case or a car can still turn the needle. If it jumps, move the phone in a figure 8 a few times. To be sure, compare with a second app or your masjid.','قد يحرّك المعدن أو الغلاف المغناطيسي أو السيارة الإبرة. إذا اضطربت فحرّك الهاتف على شكل الرقم ٨ عدة مرات. للتأكد قارن بتطبيق آخر أو بمسجدك.')}</p>
+  <a class="big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://qiblafinder.withgoogle.com/" target="_blank" rel="noopener">${T('Compare with Google Qibla Finder','قارن مع Google Qibla Finder')} ↗</a></div>`);
  const start=()=>{let got=false;QB.fn=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;
-   h=(h+((screen.orientation&&screen.orientation.angle)||0)+360)%360;got=true;set(h)};
+   let tw=(screen.orientation&&screen.orientation.angle)||0;/* iPhone: held upright is always 0 or 180 */if(typeof e.webkitCompassHeading==='number'&&innerHeight>innerWidth&&tw%180)tw=0;h=(h+dec+tw+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
   addEventListener('deviceorientationabsolute',QB.fn,true);addEventListener('deviceorientation',QB.fn,true);QB.on=true;$('qbGo').style.display='none';
   setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from North below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
  $('qbGo').onclick=()=>{const DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(r=>{if(r==='granted')start();else toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.'))}).catch(()=>toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.')))}else start()}};
@@ -2027,10 +2049,15 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
 SCALL.qibla[2]=()=>go('qibla');
 
 /* ---- Game (opens on top, with a close button back to Fastaqim) ---- */
-function gameOpen(){const o=$('gmO'),f=$('gmF');if(!f.src)f.src='game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}}
-function gameClose(){const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';$('gmF').removeAttribute('src')}
+/* Closing only hides it: the game is paused and saved, and opening it again carries on. The phone's own back also closes it instead of leaving Fastaqim. */
+function gameOpen(){const o=$('gmO'),f=$('gmF');if(o.classList.contains('on'))return;if(!f.getAttribute('src'))f.src='game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}
+ try{if(!(history.state&&history.state.game))history.pushState({game:1},'',location.href)}catch(e){}}
+function gameHide(){const o=$('gmO');if(!o.classList.contains('on'))return;try{const w=$('gmF').contentWindow,z=w.document.getElementById('mPz');if(z)z.click();w.dispatchEvent(new Event('blur'));w.dispatchEvent(new Event('pagehide'))}catch(e){}
+ o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function gameClose(){gameHide();try{if(history.state&&history.state.game)history.back()}catch(e){}}
+addEventListener('popstate',gameHide);
 $('gmF').addEventListener('load',()=>{try{const d=$('gmF').contentDocument;if(d)d.addEventListener('click',e=>{const a=e.target.closest('a[href*="go=app"]');if(a){e.preventDefault();gameClose()}},true)}catch(e){}});
-$('gmX').onclick=()=>{const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';const f=$('gmF');f.removeAttribute('src')};
+$('gmX').onclick=gameClose;
 
 /* ---- Feedback and Report a problem ---- */
 function fbSheet(kind){const pr=kind==='problem';
@@ -2363,19 +2390,34 @@ const BLOCK_EN=['alcohol','alcoholic','beer','beers','wine','wines','vodka','whi
  'gamble','gambling','casino','bet','bets','betting','lottery','lotto','poker','slots','blackjack','porn','pornography','strip club','girlfriend','girlfriends','boyfriend','boyfriends','dating','date night','hookup','hook up','tinder','bumble','situationship','pork','bacon'];
 const BLOCK_AR=['خمر','الخمر','كحول','كحولي','بيرة','بيره','نبيذ','فودكا','ويسكي','مخدرات','مخدر','حشيش','كوكايين','هيروين','موسيقى','موسيقي','أغنية','أغاني','اغاني','اغنية','حفلة موسيقية','حفل غنائي','مهرجان موسيقي','ديسكو','ملهى','قمار','كازينو','يانصيب','مراهنة','رهان','إباحية','خنزير','بوي فريند','بويفريند','جيرل فريند','مواعدة'];
 const BLOCK_OM=['alkoolii','araqee','farsoo','daadhii','biiraa','wayinii','muuziqaa','qumaara','qoricha sammuu','jaalallee','michuu jaalalaa'];
+/* 26 Dec: the same haram items in the site's other common languages. Words that mean something harmless in another language here are left out on purpose
+   (for example Turkish "bir", Oromo "bira", Swahili "jua", siwak "arak"). */
+const BLOCK_INT=['alcool','álcool','alkohol','alkol','alcol','bière','vin rouge','vin blanc','vodka','rhum','cerveza','cervezas','cerveja','whisky','rakı','şarap','içki','içki içmek','pombe','mvinyo','khamri','khamro','khamar','minuman keras','wein','birra',
+ 'drogue','drogues','droga','drogas','drogen','droghe','uyuşturucu','esrar','narkoba','narkotika','ganja','mihadarati','daroogo','maandooriye','marihuana','haschisch','maconha','charas',
+ 'casino','kasino','pari sportif','paris sportifs','apuesta','apuestas','apostas','loterie','lotería','loteria','piyango','kumarhane','kumar oynamak','berjudi','perjudian','judi online','khamaar','jua khelna','glücksspiel','scommesse',
+ 'musique','música','musica','musik','müzik','muzik','musika','muziki','muusig','chanson','chansons','canción','canciones','canzone','canzoni','şarkı','şarkılar','lagu','lagu-lagu','heeso','nyimbo za mapenzi',
+ 'porno','pornographie','pornografía','pornografia','pornografi','porc','cerdo','carne de porco','maiale','schweinefleisch','domuz eti','daging babi','nguruwe','hilib doofaar',
+ 'petite amie','petit ami','namorada','namorado','pacar','pacaran',
+ 'शराब','बीयर','जुआ','ड्रग्स','चरस','गांजा','संगीत','अश्लील','सूअर का मांस','गर्लफ्रेंड','बॉयफ्रेंड','মদ','জুয়া','গাঁজা','মাদক','শূকরের মাংস','পর্ন','গার্লফ্রেন্ড','বয়ফ্রেন্ড',
+ 'водка','пиво','вино','алкоголь','наркотики','казино','свинина','музыка','порно'];
+const BLOCK_INT_AR=['شراب نوشی','مشروب الکلی','نوشیدن الکل','آبجو','شراب پینا','جوا کھیلنا','چرس','ہیروئن','سور کا گوشت','گوشت خوک','موسیقی','گرل فرینڈ','بوائے فرینڈ','پورن','فحش فلم'];
+const BLOCK_HAN=['啤酒','白酒','喝酒','赌博','毒品','色情','猪肉'];
 const BLK={extra:[]};
 const blkNorm=s=>String(s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[إأآ]/g,'ا');
 const BLOCK_BAD=['fuck','fucking','fucked','fucker','motherfucker','fck','fuk','shit','shitty','bullshit','bitch','bitches','bastard','asshole','ass','damn','dick','dickhead','pussy','cunt','whore','slut','piss','cock','wtf','stfu','sex','sexy','sexting','nude','nudes','horny','boobs','tits','hoe',
- 'merde','putain','puta','puto','mierda','joder','cabrón','scheiße','scheisse','arschloch','siktir','amk','orospu','bhenchod','madarchod','chutiya','harami','wasmo','dhillo','siil','sharmuuto','kintir','anjing','bangsat','kontol','memek'];
-const BLOCK_BAD_AR=['كس','زب','شرموطة','شرموطه','عاهرة','قحبة','قحبه','منيوك','نيك','يلعن','سكس'];
+ 'merde','putain','puta','puto','mierda','joder','cabrón','scheiße','scheisse','arschloch','siktir','amk','orospu','bhenchod','madarchod','chutiya','harami','wasmo','dhillo','siil','sharmuuto','kintir','anjing','bangsat','kontol','memek',
+ 'connard','connasse','salope','enculé','pute','ta gueule','pendejo','pendeja','coño','gilipollas','hijo de puta','cabron','caralho','merda','foda-se','buceta','cazzo','stronzo','vaffanculo','fotze','hurensohn','wichser','schlampe','piç','yarrak','siktirgit','kahpe',
+ 'bhosdike','gandu','kamina','kaminey','haramzada','haramzade','behenchod','bajingan','brengsek','goblok','ngentot','lonte','pepek','puki','qaniis','motherfuckers','douchebag','twat','wanker','bollocks','faggot','nigger','nigga','retard',
+ 'मादरचोद','बहनचोद','भोसड़ी','चूतिया','हरामी','रंडी','কুত্তার বাচ্চা','খানকি','মাগি','блядь','сука','хуй','пизда','ебать'];
+const BLOCK_BAD_AR=['كس','زب','شرموطة','شرموطه','عاهرة','قحبة','قحبه','منيوك','نيك','يلعن','سكس','متناك','عرص','كسمك','طيز','ابن الكلب','حرامزادہ','حرامزاده','بہن چود','مادر چود','کتیا','کمینہ','جنده'];
 const blkEsc=n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function blkWords(t,L,AR){for(const w of L){const n=blkNorm(w).trim();if(!n)continue;
     if(/[؀-ۿ]/.test(n)){if(t.includes(n))return w;continue}
-    if(new RegExp('(^|[^\\p{L}])'+blkEsc(n)+'([^\\p{L}]|$)','u').test(t))return w}
+    if(new RegExp('(^|[^\\p{L}\\p{M}])'+blkEsc(n)+'([^\\p{L}\\p{M}]|$)','u').test(t))return w}
   for(const w of AR){const n=blkNorm(w);if(new RegExp('(^|[^\\u0600-\\u06FF])(و|ف|ب|ل|ال|وال|بال|لل)?'+n+'([^\\u0600-\\u06FF]|$)').test(t))return w}return null}
 const blockedBad=text=>text?blkWords(blkNorm(text),BLOCK_BAD,BLOCK_BAD_AR):null;
 const BAD_EMO=/🏳\uFE0F?\u200D(?:🌈|⚧)|🇮🇱|[🎵🎶🎸🎹🎷🎺🥁🎻🎤🎧📯🪕🪗🪘🍷🍺🍻🥂🍸🍹🥃🍾🍶🐷🐖🐽🥓🎲🃏🎰♠♣♦💀☠😈👿👹👺🎄🎅🤶🎃👻✝☦✡🕉☸☯🔯🕎⛪🛕🕍⛩🍆🍑🖕💋💏💑😘😚😙👙🩲🔞💩🚬🤘💃🕺🪩]/u;
-function blocked(text){if(!text)return null;const t=blkNorm(text);if(quitIntent(text))return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR);return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,[...BLOCK_EN,...BLOCK_OM,...BLK.extra],BLOCK_AR)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR)}
+function blocked(text){if(!text)return null;const t=blkNorm(text);if(quitIntent(text))return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR);return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,[...BLOCK_EN,...BLOCK_OM,...BLOCK_INT,...BLK.extra],[...BLOCK_AR,...BLOCK_INT_AR])||BLOCK_HAN.find(w=>t.includes(w))||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR)}
 const QUIT_RE=/\b(quit|quitting|stop|stopping|avoid|avoiding|leave|leaving|give up|giving up|cut (down|back|out)|reduce|less|no more|without|overcome|resist|break free|recover|recovery|sober|tawbah|tawba|repent|repentance|clean from|days? (free|clean|without))\b|ترك|اترك|أترك|الإقلاع|اقلع|أقلع|التوقف|توقف|أتوقف|تجنب|اجتنب|بدون|بلا|التوبة|أتوب|توبة|الابتعاد|ابتعد|dhiisuu|dhiisi|dhiisa|irraa fagaadhu|irraa fagaachuu|joojin|jooji|joojiyo|ka fogow|ka tag|ka dheeraw|toobad/i;
 function quitIntent(t){return QUIT_RE.test(t||'')}
 const BLK_MSG=[["Let's leave this one out. Fastaqim is for plans that bring you closer to Allah. What could go here instead, like a walk, a nasheed, a lecture or time with family?",'لنترك هذا. Fastaqim لخطط تقرّبك من الله. ماذا يمكن أن تضع بدلًا منه، كمشي أو محاضرة أو وقت مع العائلة؟'],
@@ -2417,7 +2459,7 @@ function admDraw(){const B=$('admB'),Rw=ADM6.rows,wk=7*864e5,me=FQA.user().id,nw
   <div class="gl">${linked.length?linked.map(r=>`<div class="adfr"><span class="ic c-a"><i class="ph ph-user"></i></span><span class="tx"><b dir="auto">${esc(r.name||'—')}</b><small>${esc(r.email||'')}${r.request==='pending'?' · '+T('Asked','بانتظار الرد'):''}</small></span>${r.request==='allowed'?`<button class="chip" data-av="${r.user_id}">${T('View','عرض')}</button><button class="chip" data-ax="${r.user_id}">${T('Remove','إزالة')}</button>`:''}</div>`).join(''):`<p class="note" style="padding:14px">${T('None yet.','لا شيء بعد.')}</p>`}</div>
   <div class="adrq"><input class="inp" id="admE" type="email" dir="ltr" autocomplete="off" placeholder="${T('Their email','بريده الإلكتروني')}"><div><button class="chip" id="admQ">${T('Request to view','اطلب العرض')}</button><button class="chip" id="admG">${T('Family admin (under 18)','مسؤول عائلي (دون 18)')}</button></div><p class="note">${T('They choose Allow or Decline. Read only.','يختار هو السماح أو الرفض. للقراءة فقط.')}</p></div>
   <p class="glh">${T('Blocked words','الكلمات المحظورة')}</p>
-  <div class="adbw"><p class="note">${T('The built-in list covers alcohol, drugs, music, gambling and more, in English, Arabic and Oromo. Add your own, one per line.','القائمة المدمجة تشمل الخمر والمخدرات والموسيقى والقمار وغيرها بالإنجليزية والعربية والأورومية. أضف كلماتك، كل كلمة في سطر.')}</p><textarea class="inp" id="blkTa" rows="4" dir="auto">${esc(BLK.extra.join('\n'))}</textarea><button class="big" id="blkSave">${T('Save words','احفظ الكلمات')}</button></div>`;
+  <div class="adbw"><p class="note">${T('The built-in list covers alcohol, drugs, music, gambling and more, in English, Arabic, Oromo, Somali, Urdu, Hindi, Bengali, Persian, Turkish, Indonesian, Malay, Swahili, French, Spanish, Portuguese, Italian, German, Russian and Chinese. Add your own, one per line.','القائمة المدمجة تشمل الخمر والمخدرات والموسيقى والقمار وغيرها بالإنجليزية والعربية والأورومية. أضف كلماتك، كل كلمة في سطر.')}</p><textarea class="inp" id="blkTa" rows="4" dir="auto">${esc(BLK.extra.join('\n'))}</textarea><button class="big" id="blkSave">${T('Save words','احفظ الكلمات')}</button></div>`;
  const rpc=async(n,a,ok)=>{try{const sb=await FQA.sb();const {error}=await sb.rpc(n,a);if(error)throw error;toast(ok);R.adm()}catch(e){toast(T("Couldn't send. Check your internet.",'تعذّر الإرسال. تحقّق من الإنترنت.'))}};
  const byEmail=()=>{const e=$('admE').value.trim().toLowerCase(),r=e&&Rw.find(x=>(x.email||'').toLowerCase()===e);if(!r)toast(T('No account with that email.','لا يوجد حساب بهذا البريد.'));return r};
  $('admQ').onclick=()=>{const r=byEmail();if(r)rpc('request_view',{p_user:r.user_id},T('Request sent','تم إرسال الطلب'))};
@@ -2453,9 +2495,9 @@ if(P.get('cel'))celebrate('sleep');if(P.get('mp')){$('mpT').textContent=T('Ayat 
 if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.get('open')+'"]');if(b)b.click()},50);
 </script>
 <script src="life-data.js?v=b8eba8df47"></script>
-<script src="life.js?v=9e627fe290"></script>
-<link rel="stylesheet" href="fq-plus.css?v=40022766b5">
-<script src="fq-plus.js?v=724c07d056" defer></script>
+<script src="life.js?v=9b6a71a255"></script>
+<link rel="stylesheet" href="fq-plus.css?v=49ed9b0a54">
+<script src="fq-plus.js?v=4c955cbeef" defer></script>
 <link rel="stylesheet" href="fq-own.css?v=78ca8c5297">
 <script src="fq-own.js?v=0530e1efab"></script>
 <link rel="stylesheet" href="fq-months.css?v=d7eb3303fc">
@@ -2463,25 +2505,25 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-voice.css?v=c8bff2a0b7">
 <script src="fq-voice.js?v=9b722b7275" defer></script>
 <link rel="stylesheet" href="fq-night.css?v=73849f62ac">
-<script src="fq-night.js?v=010184eac6" defer></script>
+<script src="fq-night.js?v=72a378b8e5" defer></script>
 <link rel="stylesheet" href="fq-why.css?v=42b7aa58a6">
-<script src="fq-why.js?v=fa7c450ccd" defer></script>
+<script src="fq-why.js?v=000ad26fa2" defer></script>
 <link rel="stylesheet" href="fq-salinfo.css?v=5fd9be7e67">
-<script src="fq-salinfo.js?v=aa14f54b58" defer></script>
+<script src="fq-salinfo.js?v=1e0d654160" defer></script>
 <link rel="stylesheet" href="fq-salhist.css?v=b05215dbba">
 <script src="fq-salhist.js?v=dfa05e3d3e" defer></script>
 <link rel="stylesheet" href="fq-excuse.css?v=ad3c4a82f0">
 <script src="fq-excuse.js?v=03628f290e" defer></script>
-<link rel="stylesheet" href="fq-adhkar.css?v=7218e5bae4">
-<script src="fq-adhkar.js?v=4288d97e6b" defer></script>
+<link rel="stylesheet" href="fq-adhkar.css?v=49cf99a0e7">
+<script src="fq-adhkar.js?v=ed94fb7bfc" defer></script>
 <link rel="stylesheet" href="fq-recite.css?v=d455dcc841">
-<script src="fq-recite.js?v=57b2d61f86" defer></script>
+<script src="fq-recite.js?v=fcd58aeb7e" defer></script>
 <link rel="stylesheet" href="fq-cal.css?v=f5a914a4f1">
-<script src="fq-cal.js?v=83bec4eb43" defer></script>
+<script src="fq-cal.js?v=f976264536" defer></script>
 <link rel="stylesheet" href="fq-money.css?v=820b830940">
-<script src="fq-money.js?v=7af18891f7" defer></script>
+<script src="fq-money.js?v=881bfb3849" defer></script>
 <link rel="stylesheet" href="fq-nudge.css?v=2d2a824f0e">
-<script src="fq-nudge.js?v=ccc5a11e0e" defer></script>
+<script src="fq-nudge.js?v=864617a22b" defer></script>
 <link rel="stylesheet" href="fq-polish.css?v=6d41e59752">
 <script src="fq-polish.js?v=2414b4422b" defer></script>
 <link rel="stylesheet" href="fq-edit.css?v=637dc6653d">
@@ -2491,30 +2533,33 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="haptic.js?v=2051d66880" defer></script>
 <link rel="stylesheet" href="fq-cup.css?v=2db1729da5">
 <script src="fq-cup.js?v=52a9cde12a" defer></script>
-<link rel="stylesheet" href="fq-mushaf.css?v=a73cf30ea0">
-<script src="fq-mushaf.js?v=e40bbea9bd" defer></script>
-<link rel="stylesheet" href="fq-hifz.css?v=38805b1eae">
-<script src="fq-hifz.js?v=336218d71a" defer></script>
+<link rel="stylesheet" href="fq-mushaf.css?v=2dd85adbea">
+<script src="fq-mushaf.js?v=4df7845bb0" defer></script>
+<link rel="stylesheet" href="fq-hifz.css?v=d9ca738bfa">
+<script src="fq-hifz.js?v=0f9a3b1997" defer></script>
 <link rel="stylesheet" href="fq-depth.css?v=87e917299d">
 <script src="fq-depth.js?v=9bcf907e57" defer></script>
 <link rel="stylesheet" href="fq-offline.css?v=4b455f3f9a">
-<script src="fq-offline.js?v=5e8f7cce91" defer></script>
+<script src="fq-offline.js?v=08d0bac450" defer></script>
 <link rel="stylesheet" href="fq-week.css?v=826e9f2974">
-<script src="fq-week.js?v=54cdb48fd8" defer></script>
+<script src="fq-week.js?v=5dbb7795af" defer></script>
 <link rel="stylesheet" href="fq-portal.css?v=bffa705cc0">
 <script src="fq-portal.js?v=a59e782e9d" defer></script>
 <link rel="stylesheet" href="fq-coach.css?v=30b34b8df9">
 <script src="fq-coach.js?v=f57859c2f6" defer></script>
-<link rel="stylesheet" href="fq-plan.css?v=3677f0874c">
-<script src="fq-plan.js?v=5b88b6b147" defer></script>
+<link rel="stylesheet" href="fq-deeds.css?v=6b29b5b345">
+<link rel="stylesheet" href="fq-plan.css?v=40dda11935">
+<script src="fq-north.js?v=01e18e2ed7" defer></script>
+<script src="fq-deeds.js?v=d0acfc1aa1" defer></script>
+<script src="fq-plan.js?v=2901c775a6" defer></script>
 <link rel="stylesheet" href="fq-quick.css?v=c5dd3e6905">
-<script src="fq-quick.js?v=6e03450221" defer></script>
-<link rel="stylesheet" href="fq-hub.css?v=681199f4ae">
-<script src="fq-hub.js?v=0f9df2e44a" defer></script>
+<script src="fq-quick.js?v=ee838f0450" defer></script>
+<link rel="stylesheet" href="fq-hub.css?v=99707bb2c5">
+<script src="fq-hub.js?v=6c20895721" defer></script>
 <link rel="stylesheet" href="fq-worth.css?v=898a5d50b5">
 <script src="fq-worth.js?v=53b17d4db1" defer></script>
-<link rel="stylesheet" href="fq-calm.css?v=88a82be843">
-<script src="fq-calm.js?v=819c05fc24" defer></script>
+<link rel="stylesheet" href="fq-calm.css?v=60fe929b57">
+<script src="fq-calm.js?v=10daea1084" defer></script>
 <link rel="stylesheet" href="fq-focus.css?v=a4951c1f0f">
 <script src="fq-focus.js?v=5a1ffe17b9" defer></script>
 <link rel="stylesheet" href="fq-english.css?v=1057c5ae2c">

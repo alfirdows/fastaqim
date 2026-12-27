@@ -53,7 +53,7 @@
  /* ---- switch ---- */
  function meta(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',isOn()?'#161b18':'#fbf9f4')}
  function lbl(){var ar=(H.lang||'').indexOf('ar')===0;return isOn()?(ar?'الوضع الفاتح':'Light mode'):(ar?'الوضع الليلي':'Night mode')}
- function paint(){document.querySelectorAll('.fqn-btn').forEach(function(b){b.innerHTML='<i class="ph '+(isOn()?'ph-sun':'ph-moon')+'"></i>';b.setAttribute('aria-label',lbl());b.setAttribute('aria-pressed',isOn()?'true':'false');b.title=lbl()})}
+ function paint(){document.querySelectorAll('.fqn-btn').forEach(function(b){b.innerHTML='<i class="ph '+(isOn()?'ph-sun':'ph-circle-half')+'"></i>';b.setAttribute('aria-label',lbl());b.setAttribute('aria-pressed',isOn()?'true':'false');b.title=lbl()})}
  function set(on){H.classList.add('fqn-anim');H.classList.toggle('dark',on);try{localStorage.setItem(K,on?'1':'0')}catch(e){}apply();meta();paint();
   try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}setTimeout(function(){H.classList.remove('fqn-anim')},450)}
  window.fqNight={set:set,on:isOn,toggle:function(){set(!isOn())},refresh:function(){if(isOn())convert()}};
