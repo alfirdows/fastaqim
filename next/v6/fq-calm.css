@@ -168,3 +168,4 @@ html.cm-lock,html.cm-lock body{overflow:hidden}
 
 /* 27 Dec: on iPad and wider, Home cards stack in two even columns with no empty holes (was a row grid that left gaps) */
 @media (min-width:700px){html.fh-calm #s-home.on{display:block!important;column-count:2;column-gap:20px}html.fh-calm #s-home.on>*{break-inside:avoid;-webkit-column-break-inside:avoid;width:100%;margin-top:0;margin-bottom:20px}html.fh-calm #s-home.on>.fh,html.fh-calm #s-home.on>#greet{column-span:all;-webkit-column-span:all}html.fh-calm #s-home.on>[hidden]{display:none!important}}
+html.fqcm #s-home>#fqPushFix{order:2}
