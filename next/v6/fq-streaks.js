@@ -52,7 +52,7 @@ function html(){const rows=LIST().map(([id,ic,nm,t])=>({id,ic,nm,t,r:run(t,1,400
  <h3 class="sk-h">${esc(X('Every Friday','كل جمعة',"Jum'aa hunda",'Jimce kasta'))}</h3>
  <div class="sk-list">${w.map(x=>`<div class="sk-row ${x.r.cur?'':'z'}"><span class="sk-ic"><i class="ph ${x.ic}"></i></span><span class="sk-nm"><b>${esc(x.nm)}</b><small>${esc(X('Best','الأفضل','Isa caalu','Ugu fiican'))} ${num(x.r.best)}</small></span><span class="sk-n"><b>${num(x.r.cur)}</b><small>${esc(X('weeks','أسابيع','torban','toddobaad'))}</small></span></div>`).join('')}</div>
  <p class="stnote">${esc(X('Excused days are skipped, never counted as a break. Today stays open until it ends.','أيام العذر لا تقطع السلسلة. واليوم يبقى مفتوحًا حتى ينتهي.',"Guyyoonni dhiifamaa hin lakkaaʼaman. Har'i hamma dhumutti banaa dha.",'Maalmaha cudurdaarka lama tiriyo. Maanta way furan tahay ilaa ay dhammaato.'))}</p>`}
-let TAB='streaks';
+let TAB='stars';
 function mount(){const b=$('stB');if(!b)return;const kids=[...b.children].filter(e=>!e.classList.contains('sk-wrap')&&!e.classList.contains('sk-seg'));
  let seg=b.querySelector('.sk-seg');if(!seg){b.insertAdjacentHTML('afterbegin',`<div class="sk-seg wk-seg" role="tablist"><button data-sk="streaks" role="tab"><i class="ph ph-flame"></i>${esc(X('Streaks','السلاسل','Walitti fufiinsa','Isku xigxig'))}</button><button data-sk="stars" role="tab"><i class="ph ph-star"></i>${esc(X('Stars','النجوم','Urjii','Xiddigo'))}</button></div><div class="sk-wrap"></div>`);seg=b.querySelector('.sk-seg')}
  seg.querySelectorAll('[data-sk]').forEach(x=>{const on=x.dataset.sk===TAB;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);x.onclick=()=>{TAB=x.dataset.sk;mount()}});
