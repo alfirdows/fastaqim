@@ -1,0 +1,18 @@
+/* Fastaqim reader drawing space (26 Dec 2026). White and light grey, one green accent. */
+.fqd{margin:14px 0 4px}
+.fqd-open{display:flex;align-items:center;gap:8px;margin:0 auto;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line,#e6e5e0);background:#fff;color:var(--ink,#1f2a24);font:600 14px/1 inherit;cursor:pointer}
+.fqd-open i{font-size:20px;color:var(--acc,#2e6b32)}
+.fqd-pg{border-radius:16px;background:#fbfbfa;box-shadow:0 0 0 1px var(--line,#e6e5e0);padding:10px 10px 12px}
+.fqd-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+.fqd-top b{font:650 14px/1.2 inherit;color:var(--ink,#1f2a24)}
+.fqd-x{width:44px;height:44px;margin:-6px -6px -6px 0;border:0;background:none;font-size:20px;color:#6b6a64;display:grid;place-items:center;cursor:pointer}
+.fqd-cvw{position:relative;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #ecebe6;background-image:radial-gradient(#e9e8e3 1px,transparent 1.2px);background-size:18px 18px}
+#fqdCv{display:block;width:100%;height:170px;touch-action:none;border-radius:12px}
+.fqd-em{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0 24px;text-align:center;font:500 13.5px/1.4 inherit;color:#a3a29b;pointer-events:none}
+.fqd-tl{display:flex;gap:8px;margin:10px 0 8px}
+.fqd-tl button{height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line,#e6e5e0);background:#fff;color:var(--ink,#1f2a24);font:600 14px/1 inherit;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;cursor:pointer}
+.fqd-tl #fqdMark{flex:1}
+.fqd-tl i{font-size:19px}
+.fqd-done{width:100%;height:50px;border:0;border-radius:14px;background:var(--acc,#2e6b32);color:#fff;font:650 15px/1 inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.fqd-n{margin:10px 4px 0;font:500 12.5px/1.45 inherit;color:#8f8e88;text-align:center}
+.fqd-em[hidden]{display:none}
