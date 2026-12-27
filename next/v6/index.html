@@ -2043,10 +2043,15 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
 SCALL.qibla[2]=()=>go('qibla');
 
 /* ---- Game (opens on top, with a close button back to Fastaqim) ---- */
-function gameOpen(){const o=$('gmO'),f=$('gmF');if(!f.src)f.src='../../game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}}
-function gameClose(){const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';$('gmF').removeAttribute('src')}
+/* Closing only hides it: the game is paused and saved, and opening it again carries on. The phone's own back also closes it instead of leaving Fastaqim. */
+function gameOpen(){const o=$('gmO'),f=$('gmF');if(o.classList.contains('on'))return;if(!f.getAttribute('src'))f.src='../../game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}
+ try{if(!(history.state&&history.state.game))history.pushState({game:1},'',location.href)}catch(e){}}
+function gameHide(){const o=$('gmO');if(!o.classList.contains('on'))return;try{const w=$('gmF').contentWindow,z=w.document.getElementById('mPz');if(z)z.click();w.dispatchEvent(new Event('blur'));w.dispatchEvent(new Event('pagehide'))}catch(e){}
+ o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function gameClose(){gameHide();try{if(history.state&&history.state.game)history.back()}catch(e){}}
+addEventListener('popstate',gameHide);
 $('gmF').addEventListener('load',()=>{try{const d=$('gmF').contentDocument;if(d)d.addEventListener('click',e=>{const a=e.target.closest('a[href*="go=app"]');if(a){e.preventDefault();gameClose()}},true)}catch(e){}});
-$('gmX').onclick=()=>{const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';const f=$('gmF');f.removeAttribute('src')};
+$('gmX').onclick=gameClose;
 
 /* ---- Feedback and Report a problem ---- */
 function fbSheet(kind){const pr=kind==='problem';

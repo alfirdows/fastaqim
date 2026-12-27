@@ -11,6 +11,12 @@ const OUT=process.argv[2]||'qa-asks';fs.mkdirSync(OUT,{recursive:true});let fail
  await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('fq5.wline'));o.t-=4*36e5;localStorage.setItem('fq5.wline',JSON.stringify(o))});await p.reload();await p.waitForTimeout(1500);ok('back after 4 hours: a new line',(await line())!==a);
  await p.evaluate(()=>go('todo'));await p.waitForTimeout(500);ok('calendar button on To-do',await p.isVisible('#tdCal'));await p.screenshot({path:path.join(OUT,'todo.png')});
  ok('nothing wider than the screen',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.click('#tdCal');await p.waitForTimeout(400);ok('it opens the calendar',await p.evaluate(()=>document.getElementById('s-cal').classList.contains('on')));
+ // report 71: the phone's back, or the button back to Fastaqim, keeps the game; opening it again carries on
+ await p.evaluate(()=>{go('home');gameOpen()});await p.waitForTimeout(2500);const gf=()=>p.frames().find(f=>/game/.test(f.url())),open=()=>p.evaluate(()=>document.getElementById('gmO').classList.contains('on'));
+ await gf().evaluate(()=>{const k=Object.keys(MINI.games)[0];MINI.start(k,'dhikr',true);window.__same=1});await p.waitForTimeout(700);const had=await gf().evaluate(()=>!!MINI.cur);
+ await p.goBack().catch(()=>{});await p.waitForTimeout(400);ok("the phone's back closes the game and stays in Fastaqim",!(await open())&&await p.isVisible('#s-home'));
+ await p.evaluate(()=>gameOpen());await p.waitForTimeout(500);ok('opened again: the same game, paused, ready to carry on',had&&await open()&&await gf().evaluate(()=>window.__same===1&&!!MINI.cur&&MINI.cur.paused));await p.screenshot({path:path.join(OUT,'game.png')});
+ await gf().evaluate(()=>document.getElementById('back').click());await p.waitForTimeout(400);ok('the button back to Fastaqim closes it too',!(await open()));
  const lib=JSON.parse(fs.readFileSync(path.join(ROOT,'data/hisn/lib.json')));const miss=[];lib.cats.forEach(k=>k.items.forEach(i=>{if(i.qk||i.na)return;const f=i.clip?'hisn/clips/'+i.clip+'.m4a':'hisn/a/'+(i.a||i.n)+'.m4a';const n=path.join(ROOT,f);if(!fs.existsSync(n)||fs.statSync(n).size<4000)miss.push(f)}));
  ok('every dhikr has a recording with sound in it '+miss,!miss.length);
  ok('no page errors '+JSON.stringify(errs),!errs.length);await b.close();process.exit(fails?1:0)})();
