@@ -65,6 +65,14 @@ jobs:
           echo "== Muslim guide + Baqarah card (main: en, ar, iPhone SE)"; BASE=/ node .github/qa/guide.js qa-guide; BASE=/ LANGQ=lang=ar node .github/qa/guide.js qa-guide-ar; BASE=/ DEV="iPhone SE" node .github/qa/guide.js qa-guide-se
           echo "== Hifz (preview + main, ar)"; BASE=/next/v6/ node .github/qa/hifz.js qa-hifz; BASE=/ node .github/qa/hifz.js qa-hifz-main; BASE=/ LANGQ=lang=ar node .github/qa/hifz.js qa-hifz-ar
           echo "== Refresh fix and reminders card"; node .github/qa/pushfix.js qa-pushfix; node .github/qa/keep.js qa-keep
+      - name: Daily wird and share (preview + main page, iPhone SE and 13, all languages)
+        if: matrix.engine == 'webkit'
+        env:
+          ENGINE: webkit
+          ROOT: ${{ github.workspace }}
+        run: |
+          echo "== preview"; node .github/qa/share.js qa-share
+          echo "== main page"; SBASE=/ node .github/qa/share.js qa-share-main
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -86,4 +94,6 @@ jobs:
             qa-recite
             qa-recite-ar
             qa-mushaf
+            qa-share
+            qa-share-main
           retention-days: 7
