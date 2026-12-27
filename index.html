@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-26.8c97cbd815">
+<meta name="fq-build" content="2026-12-27.55d1956619">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -903,8 +903,8 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 .vrc{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:14px;margin-bottom:16px}.vrc p{margin:0 0 10px;line-height:1.5;font-size:14.5px}.vrc div{display:flex;gap:8px}.vrc .chip.ok{background:var(--acc);border-color:var(--acc);color:#fff}
 .gl .adfr .chip,.adfr .chip{width:auto;flex:none;display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;font-weight:600;color:var(--ink)}
 .swk span{font-size:.55em;font-weight:600;color:var(--sub);margin-inline-start:4px}.swx{display:flex;align-items:center;justify-content:center;gap:2px;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
-</style>
-<style>.qfn{font-size:.62em;line-height:0;opacity:.65;margin-inline-start:1px}</style>
+.qfn{font-size:.62em;line-height:0;opacity:.65;margin-inline-start:1px}
+.qbHow{margin:14px 0 0;text-align:start;font-size:14px;color:var(--sub)}.qbHow summary{cursor:pointer;color:var(--acc);font-weight:600;list-style:none;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}.qbHow summary::-webkit-details-marker{display:none}.qbHow p{margin:8px 0 0;line-height:1.55}</style>
 <link rel="stylesheet" href="life.css?v=fe80c077c1">
 </head>
 <body>
@@ -1065,7 +1065,7 @@ const DICT={'Search languages':['Afaan barbaadi','Raadi luqad'],'No language fou
 'Ayat al-Kursi after salah':['Aayaat al-Kursii salaata booda','Aayatul Kursi salaadda kadib'],
 'Morning adhkar':['Zikrii ganamaa','Adkaarta subaxa'],'Evening adhkar':['Zikrii galgalaa','Adkaarta fiidka'],
 'Duha':['Duhaa','Duhaa'],'Witr':['Witrii','Witir'],'Before-sleep adhkar':['Zikrii hirriba dura','Adkaarta hurdada ka hor'],
-"Daily checklist":["Tarree guyyaa",'Liiska maalinlaha'],'5 salah':['Salaata 5','5 salaadood'],'days':['guyyaa','maalmood'],
+"Saved to your account, same on all your devices":["Herrega kee keessatti olkaa'ame, meeshaalee kee hunda irratti tokko","Waxaa lagu kaydiyay akoonkaaga, waa isku mid qalabkaaga oo dhan"],"Daily checklist":["Tarree guyyaa",'Liiska maalinlaha'],'5 salah':['Salaata 5','5 salaadood'],'days':['guyyaa','maalmood'],
 "Daily checklist complete!":["Tarreen guyyaa xumurame!",'Liiska maalinlaha waa dhammaaday!'],
 'MashaAllah. Keep going.':["MaashaaAllaah. Itti fufi.",'MaashaaAllaah. Sii wad.'],
 'Close':['Cufi','Xir'],'Next':['Itti aanu','Xiga'],'left':['hafe','haray'],
@@ -1813,9 +1813,9 @@ async function syPull(u){try{const c=await FQA.sb();const {data,error}=await c.f
       if(!sessionStorage.getItem('fq5.pulled')){sessionStorage.setItem('fq5.pulled','1');location.reload();return}}
     else if(data&&!data.v6&&data.state){if(syImport(data.state)){toast(T('Your data was brought over from Fastaqim','تم نقل بياناتك من Fastaqim'));R.home&&R.home()}await syPush()}
     else await syPush();SY.st='ok'}catch(e){SY.st='err'}syBadge()}
-function syBadge(){const b=$('mAcct');if(!b)return;const u=window.FQA&&FQA.user();b.querySelector('.tx').innerHTML=u?`<b>${esc(u.email||T('Signed in','تم الدخول'))}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Synced','تمت المزامنة')}</small>`:`<b>${T('Sign in','تسجيل الدخول')}</b><small>${T('Sign in to keep your data safe on all your devices','سجّل الدخول لتبقى بياناتك محفوظة على كل أجهزتك')}</small>`}
+function syBadge(){const b=$('mAcct');if(!b)return;const u=window.FQA&&FQA.user();b.querySelector('.tx').innerHTML=u?`<b>${esc(u.email||T('Signed in','تم الدخول'))}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Saved to your account, same on all your devices','محفوظ في حسابك، ونفسه على كل أجهزتك')}</small>`:`<b>${T('Sign in','تسجيل الدخول')}</b><small>${T('Sign in to keep your data safe on all your devices','سجّل الدخول لتبقى بياناتك محفوظة على كل أجهزتك')}</small>`}
 function acctSheet(){const u=window.FQA&&FQA.user();
-  if(u){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Account','الحساب')}</h1>${XB}</div><div class="gl"><div class="arow"><i class="ph ph-user-circle"></i><span><b>${esc(u.email||'')}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Synced','تمت المزامنة')}</small></span></div></div><button class="dang" id="acOut">${T('Sign out','تسجيل الخروج')}</button>`);
+  if(u){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Account','الحساب')}</h1>${XB}</div><div class="gl"><div class="arow"><i class="ph ph-user-circle"></i><span><b>${esc(u.email||'')}</b><small>${SY.st==='err'?T('Saved on this device','محفوظ على هذا الجهاز'):T('Saved to your account, same on all your devices','محفوظ في حسابك، ونفسه على كل أجهزتك')}</small></span></div></div><button class="dang" id="acOut">${T('Sign out','تسجيل الخروج')}</button>`);
     $('acOut').onclick=async()=>{await FQA.signOut();closeSheet();syBadge()};return}
   openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('Sign in','تسجيل الدخول')}</h1>${XB}</div><p class="note">${T('Sign in to keep your data safe on all your devices','سجّل الدخول لتبقى بياناتك محفوظة على كل أجهزتك')}</p><div id="acBox"></div>`);
   FQA.mount($('acBox'),{google:T('Continue with Google','المتابعة باستخدام Google'),or:T('or with email','أو بالبريد الإلكتروني'),email:T('Email','البريد الإلكتروني'),pw:T('Password','كلمة المرور'),in:T('Sign in','تسجيل الدخول'),up:T('Create account','إنشاء حساب'),forgot:T('Forgot password?','نسيت كلمة المرور؟')},u2=>{if(u2){closeSheet();syPull(u2);syBadge()}})}
@@ -1824,6 +1824,8 @@ if(window.FQA&&window.top===window&&!P.has('v')&&!P.has('x')&&!P.has('nosync')){
 if(QTR_ID)qtrLoad(Object.keys(QD));
 /* the wordmark hides (logo stays) when the header has no room, so it is never cut */
 function fhFit(){$$('.fh').forEach(h=>{const w=h.querySelector('.wm');if(!w)return;w.classList.toggle('tight',false);if(h.scrollWidth>h.clientWidth+1||h.getBoundingClientRect().right>document.documentElement.clientWidth)w.classList.toggle('tight',true)})}
+/* the later scripts change the header's width after these checks: check once more, so the name is not left hidden */
+addEventListener('load',()=>{setTimeout(fhFit,300);setTimeout(fhFit,2500)});
 fhFit();addEventListener('resize',fhFit);setTimeout(fhFit,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fhFit);
 /* moving from the old main page: bring over this phone's own tasks, place and name once (signed out too) */
 try{if(!localStorage.getItem('fq5.liveImp')){localStorage.setItem('fq5.liveImp','1');const o=JSON.parse(localStorage.getItem('launchpad.v1')||'null');if(o){if(S.loc)delete o.loc;if(S.tasks&&S.tasks.some(x=>x.id>10))delete o.tasks;syImport(o)}}}catch(e){}
@@ -2015,7 +2017,7 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   <div class="qbi"><span class="qbtop"></span></div></div>
   <p class="qbm" id="qbM">${T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.')}</p>
   <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from North','من الشمال')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
-  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
+  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><details class="qbHow"><summary>${T('How do we know this direction?','كيف نعرف هذا الاتجاه؟')}</summary><p>${T('It is worked out from two points: your place and the Kaaba (21.4225° N, 39.8262° E). The angle is the shortest way between them over the globe, the same method used by mosques and qibla tools. The angle from North above is exact for your place.','يُحسب من نقطتين: مكانك والكعبة (٢١٫٤٢٢٥ شمالًا، ٣٩٫٨٢٦٢ شرقًا). الزاوية هي أقصر طريق بينهما على الكرة الأرضية، وهي الطريقة نفسها التي تستعملها المساجد وأدوات القبلة. الزاوية من الشمال أعلاه دقيقة لمكانك.')}</p><p>${T('Only the phone compass can be off: metal, magnets and cases move it. If the arrow jumps, move the phone in a figure 8 a few times, then try again. To double-check, compare with the qibla of a nearby mosque.','البوصلة في الهاتف وحدها قد تخطئ: المعادن والمغناطيس والأغطية تؤثر فيها. إذا اضطرب السهم فحرّك الهاتف على شكل الرقم ٨ عدة مرات ثم أعد المحاولة. وللتأكد قارن بقبلة مسجد قريب.')}</p></details><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
  $('qbCh').onclick=()=>{qbStop();S.loc=null;save();SALDAY='';R.qibla()};
  const D=$('qbD'),set=h=>{QB.h=h;D.style.transform=`rotate(${-h}deg)`;const diff=Math.abs(((b-h)%360+540)%360-180),ok=diff<4;
   if(ok!==QB.ok){QB.ok=ok;B.classList.toggle('ok',ok);$('qbM').textContent=ok?T('You are facing the Qibla','أنت تتجه إلى القبلة'):T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.');if(ok)vib([15,40,15])}};
@@ -2475,7 +2477,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-excuse.js?v=03628f290e" defer></script>
 <link rel="stylesheet" href="fq-adhkar.css?v=ee644758d3">
 <script src="fq-adhkar.js?v=c5c9135032" defer></script>
-<link rel="stylesheet" href="fq-recite.css?v=dc2cc6ceb6">
+<link rel="stylesheet" href="fq-recite.css?v=d455dcc841">
 <script src="fq-recite.js?v=57b2d61f86" defer></script>
 <link rel="stylesheet" href="fq-cal.css?v=f5a914a4f1">
 <script src="fq-cal.js?v=83bec4eb43" defer></script>
@@ -2512,7 +2514,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-hub.js?v=0f9df2e44a" defer></script>
 <link rel="stylesheet" href="fq-worth.css?v=898a5d50b5">
 <script src="fq-worth.js?v=53b17d4db1" defer></script>
-<link rel="stylesheet" href="fq-calm.css?v=21cf992620">
+<link rel="stylesheet" href="fq-calm.css?v=2127c2b7c5">
 <script src="fq-calm.js?v=819c05fc24" defer></script>
 <link rel="stylesheet" href="fq-focus.css?v=a4951c1f0f">
 <script src="fq-focus.js?v=5a1ffe17b9" defer></script>
