@@ -31,7 +31,7 @@ function draw(){const g=$('greet');if(!g)return;let b=$('fhSal');
  const L5=sal(),dueX=L5.filter(x=>x.due&&!x.v).pop(),n=NOW();
  let nx=L5.find(x=>!x.due),nt;if(nx)nt=at(nx.s[3],n);else{nx=L5[0];nt=at(SAL[0][3],n);nt.setDate(nt.getDate()+1)}
  const dots=L5.map(x=>`<i class="fhs-d ${x.v?(x.v==='exc'?'ex':x.v==='late'?'lt':'ok'):x.due?'due':''}"></i>`).join('');
- b.classList.toggle('due',!!dueX);b.innerHTML=`<button type="button" class="fhs-m" id="fhSalO" aria-label="${X("Today's salah",'صلوات اليوم','Salaata harʼaa','Salaadaha maanta')}"><span class="fhs-ds" aria-hidden="true">${dots}</span>
+ b.classList.toggle('due',!!dueX);b.innerHTML=`<button type="button" class="fhs-m" id="fhSalO" aria-label="${X("Today's salah",'صلوات اليوم','Salaata harʼaa','Salaadaha maanta')}"><span class="fhs-n" aria-hidden="true"><i class="ph ph-check-circle"></i>${AR(L5.filter(x=>x.v).length)}/${AR(5)}</span>
   <span class="fhs-t">${dueX?`<b>${(dueX.inT?X("It's "+sName(dueX.s)+' time','حان وقت '+sName(dueX.s),'Yeroo '+sName(dueX.s)+' ti','Waa waqtigii '+sName(dueX.s)):X(sName(dueX.s)+' not marked yet','لم تُسجَّل '+sName(dueX.s)+' بعد',sName(dueX.s)+' hin galmoofne','Weli lama calaamadin '+sName(dueX.s)))}</b>`:`<span>${X('Next','التالية','Itti aanu','Xigta')}</span> <b>${sName(nx.s)} ${f12(nx.s[3])}</b> <span class="fhs-l">· ${left(nt-n)}</span>`}</span><i class="ph ph-caret-right fhs-c flip" aria-hidden="true"></i></button>
   ${dueX?`<button type="button" class="fhs-p" id="fhSalP"><i class="ph-bold ph-check"></i>${X('Prayed','صلّيت','Salaateera','Waan tukaday')}</button>`:''}`;
  $('fhSalO').onclick=()=>sheet();const p=$('fhSalP');if(p)p.onclick=()=>mark(dueX)}
