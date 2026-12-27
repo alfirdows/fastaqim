@@ -64,7 +64,7 @@ jobs:
           echo "== Calm Home, one small thing, done today, edit options, game report (main: en, ar SE, Home Screen)"; BASE=/ node .github/qa/calm.js qa-calm; BASE=/ LANGQ=lang=ar DEV="iPhone SE" node .github/qa/calm.js qa-calm-ar; BASE=/ STANDALONE=1 node .github/qa/calm.js qa-calm-sa
           echo "== Muslim guide + Baqarah card (main: en, ar, iPhone SE)"; BASE=/ node .github/qa/guide.js qa-guide; BASE=/ LANGQ=lang=ar node .github/qa/guide.js qa-guide-ar; BASE=/ DEV="iPhone SE" node .github/qa/guide.js qa-guide-se
           echo "== Hifz (preview + main, ar)"; BASE=/next/v6/ node .github/qa/hifz.js qa-hifz; BASE=/ node .github/qa/hifz.js qa-hifz-main; BASE=/ LANGQ=lang=ar node .github/qa/hifz.js qa-hifz-ar
-          echo "== Refresh fix and reminders card"; node .github/qa/pushfix.js qa-pushfix; node .github/qa/keep.js qa-keep
+          echo "== Refresh fix and reminders card"; node .github/qa/pushfix.js qa-pushfix; node .github/qa/keep.js qa-keep; node .github/qa/findtime.js qa-findtime
       - uses: actions/upload-artifact@v4
         if: always()
         with:
