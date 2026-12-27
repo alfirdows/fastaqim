@@ -52,16 +52,18 @@ async function mount(box,t,done){t=Object.assign({google:'Continue with Google',
   const c=await sbReal();const fin=()=>{if(done)done(cur())};
   const creds=()=>{const email=q('.fqa-e').value.trim(),password=q('.fqa-p').value;if(!email||!password){say(t.typeEmail);return null}return{email,password}};
   const fbErr=e=>{const c=String(e&&e.code||'');return /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?t.wrong:/email-already-in-use/.test(c)?t.inUse:/weak-password/.test(c)?t.weak:/network/.test(c)?t.net:(e&&e.message||t.net)};
+  /* 27 Dec: reminders, family circles and family profiles still live on Supabase and need a Supabase session. Every email account gets the same account there, quietly (sign in; if it does not exist yet, create it). */
+  const sbMirror=async(c,cr)=>{try{let x=await c.auth.signInWithPassword(cr);if(!(x&&x.data&&x.data.user)){x=await c.auth.signUp(cr)}if(x&&x.data&&x.data.user){USER=x.data.user;fire()}}catch(e){}};
   const fbIn=async u=>{FQFB.set(FQFB.shape(u));SH=null;USER=USER||null;fire();fin()};
   /* email: Firebase is the account; Supabase signs in quietly too when that account exists there (reminders, family) */
   q('.fqa-in').onclick=async()=>{const cr=creds();if(!cr)return;say(t.busy);let F;try{F=(await fb()).F()}catch(e){say(t.net);return}
-    try{const r=await F.signInWithEmailAndPassword(FQFB.auth(),cr.email,cr.password);c.auth.signInWithPassword(cr).then(x=>{if(x&&x.data&&x.data.user)USER=x.data.user},()=>{});say('');fbIn(r.user)}
+    try{const r=await F.signInWithEmailAndPassword(FQFB.auth(),cr.email,cr.password);sbMirror(c,cr);say('');fbIn(r.user)}
     catch(e){/* an older account that only exists on Supabase: sign in there, then make the same account on Firebase */
       const o=await c.auth.signInWithPassword(cr).catch(()=>null);if(o&&o.data&&o.data.user){USER=o.data.user;
         try{const r=await F.createUserWithEmailAndPassword(FQFB.auth(),cr.email,cr.password);say('');fbIn(r.user);return}catch(e2){say('');fire();fin();return}}
       say(fbErr(e))}};
   q('.fqa-up').onclick=async()=>{const cr=creds();if(!cr)return;say(t.busy);let F;try{F=(await fb()).F()}catch(e){say(t.net);return}
-    try{const r=await F.createUserWithEmailAndPassword(FQFB.auth(),cr.email,cr.password);F.sendEmailVerification(r.user).catch(()=>{});say('');fbIn(r.user)}catch(e){say(fbErr(e))}};
+    try{const r=await F.createUserWithEmailAndPassword(FQFB.auth(),cr.email,cr.password);F.sendEmailVerification(r.user).catch(()=>{});sbMirror(c,cr);say('');fbIn(r.user)}catch(e){say(fbErr(e))}};
   q('.fqa-f').onclick=async()=>{const email=q('.fqa-e').value.trim();if(!email){say(t.typeEmail);return}say(t.busy);
     try{const F=(await fb()).F();await F.sendPasswordResetEmail(FQFB.auth(),email);say(t.check)}catch(e){say(/user-not-found/.test(e&&e.code)?t.check:fbErr(e))}};
   try{if(!(window.google&&google.accounts&&google.accounts.id))await load('https://accounts.google.com/gsi/client');const n=await nonce();
