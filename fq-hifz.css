@@ -249,3 +249,13 @@
 .hz-seg3 button.on{background:var(--accT,#e8f1e9);color:var(--acc);box-shadow:none;border-end-start-radius:12px}
 .hz-seg3 button.on:after{display:none}
 .hz-seg3 button:not(.on):active{background:#f4f1ea}
+
+/* Qur'an quiz */
+.hz-qz{width:100%;display:flex;align-items:center;gap:12px;text-align:start;border:1.5px solid var(--acc);background:linear-gradient(135deg,var(--card) 55%,var(--goldT));border-radius:20px;padding:16px;margin:0 0 12px;font:inherit;color:var(--ink);min-height:76px}
+.hz-qz>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}.hz-qz b{font-size:17px}.hz-qz small{color:var(--sub);font-size:14px;line-height:1.4}.hz-qz>i{color:var(--sub)}
+.hz-qz .hz-gi{margin:0;flex:none;background:var(--acc);color:#fff}
+.hz-tq{font-family:inherit;font-size:19px;line-height:1.95;margin:10px 0 6px;text-align:start}
+.hz-tf{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card)}
+.hz-tf summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--acc);cursor:pointer}
+.hz-tf p{margin:0 0 14px;font-size:17px;line-height:1.9;text-align:start}
+.hz-tf a{display:flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600;font-size:14.5px;text-decoration:none}.hz-tf p+a{border-top:1px solid var(--line)}

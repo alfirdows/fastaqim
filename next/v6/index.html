@@ -823,7 +823,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 #qbB.ok .qr{stroke:var(--acc);stroke-width:5}#qbB.ok .qbm{color:var(--acc);font-weight:700}
 .qbm{text-align:center;font-size:15px;margin:4px 12px 14px;min-height:2.6em}
 .qbe{text-align:center;padding:30px 10px}.qbe>i{font-size:40px;color:var(--acc)}.qbe p{margin:8px 0 6px}
-.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
+.tdc{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-inline-start:auto;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);font:650 15px/1 inherit;font-family:inherit}.tdc i{font-size:19px}.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
 /* Game overlay */
 .gmo{position:fixed;inset:0;z-index:90;background:#fff;display:none;flex-direction:column}.gmo.on{display:flex}
 .gmh{display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;z-index:2}html[dir=rtl] .gmh{right:auto;left:10px}
@@ -899,8 +899,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 .vrc{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:14px;margin-bottom:16px}.vrc p{margin:0 0 10px;line-height:1.5;font-size:14.5px}.vrc div{display:flex;gap:8px}.vrc .chip.ok{background:var(--acc);border-color:var(--acc);color:#fff}
 .gl .adfr .chip,.adfr .chip{width:auto;flex:none;display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;font-weight:600;color:var(--ink)}
 .swk span{font-size:.55em;font-weight:600;color:var(--sub);margin-inline-start:4px}.swx{display:flex;align-items:center;justify-content:center;gap:2px;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
-.qfn{font-size:.62em;line-height:0;opacity:.65;margin-inline-start:1px}
-.qbHow{margin:14px 0 0;text-align:start;font-size:14px;color:var(--sub)}.qbHow summary{cursor:pointer;color:var(--acc);font-weight:600;list-style:none;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}.qbHow summary::-webkit-details-marker{display:none}.qbHow p{margin:8px 0 0;line-height:1.55}</style>
+.qfn{font-size:.62em;line-height:0;opacity:.65;margin-inline-start:1px}</style>
 <link rel="stylesheet" href="life.css">
 </head>
 <body>
@@ -970,7 +969,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 
 <!-- TODO -->
 <section class="scr" id="s-todo">
- <div class="hd"><h1 data-t="To-do|المهام"></h1></div>
+ <div class="hd"><h1 data-t="To-do|المهام"></h1><button class="tdc" id="tdCal" type="button"><i class="ph ph-calendar-dots"></i><span data-t="Calendar|التقويم|Kaalaandara|Jadwalka"></span></button></div>
  <div class="en" id="en"></div>
  <form class="qa" id="qa"><input id="qaIn" autocomplete="off"><button aria-label="Add"><i class="ph ph-plus"></i></button><div class="qaw" id="qaW"><label class="qaw-f"><i class="ph ph-calendar-blank"></i><span id="qaDl"></span><input type="date" id="qaD" aria-label="Day"></label><label class="qaw-f"><i class="ph ph-alarm"></i><span id="qaTl"></span><input type="time" id="qaT" aria-label="Time"></label><button type="button" class="qaw-x" id="qaX" hidden><i class="ph ph-x"></i></button></div><p class="qaw-n" id="qaN" hidden></p></form>
  <div class="tk" id="tList"></div>
@@ -1255,7 +1254,10 @@ S.tasks=S.tasks||[];
 S.done=S.done||[];S.sc=S.sc||['kursi','tasbih','morning','evening','qibla','cal','todo'];S.kh=S.kh||[];S.zk=S.zk||{};S.zs=S.zs||{ar:1,tr:1,me:1,size:1,auto:1};
 S.notif=S.notif||null;
 const save=()=>store('state',S);
-function star(key,why){if(S.starLog[key])return false;S.starLog[key]=1;S.stars++;save();toast('+1 ★ '+why);return true}
+function star(key,why){if(S.starLog[key])return false;
+ /* tasks are written by the person, so at most 10 task stars a day: the count stays honest */
+ if(key.startsWith('task-')){const dk=dkey(NOW());const c=S.tsk&&S.tsk.d===dk?S.tsk:{d:dk,n:0};if(c.n>=10)return false;c.n++;S.tsk=c}
+ S.starLog[key]=1;S.stars++;save();toast('+1 ★ '+why);return true}
 
 /* ---------- router ---------- */
 /* Fastaqim's own icons (original, drawn for Fastaqim): every icon stands on the dawn line, the straight horizon */
@@ -1384,7 +1386,7 @@ function renderCar(){const D=DAILY(),dk=dkey(NOW());
  $$('[data-shr]').forEach(b=>b.onclick=async()=>{try{await navigator.share({text:txt(D[b.dataset.shr])})}catch(e){}});
  const vp=$('car').querySelector('[data-vap]');if(vp)vp.onclick=()=>playAyat(D[0].va,vaRef(D[0].va).t);
  const vn=$('car').querySelector('[data-van]');if(vn)vn.onclick=()=>{const dk=dkey(NOW());S.vaO={d:dk,n:((S.vaO&&S.vaO.d===dk?S.vaO.n:0)+1)%VA.length};save();vib(10);renderCar();if($('qVq'))vaQ()};
- const vd=$('car').querySelector('[data-vd]');if(vd)vd.onclick=e=>{e.preventDefault();if(star('vod-'+dk,T('Ayah of the day read','قرأت آية اليوم'))){vib(20);renderCar()}}}
+ const vd=$('car').querySelector('[data-vd]');if(vd)vd.onclick=e=>{e.preventDefault();if(star('vod-'+dk,T('Ayah of the day read','قرأت آية اليوم'))){if(window.fqDeedAyat)fqDeedAyat(D[0].va);vib(20);renderCar()}}}
 function renderHj(){const d=NOW(),h=hParts(d);
  $('hj').innerHTML=`<span class="w">${d.toLocaleDateString(L==='ar'?'ar':(LI>=0?LX:'en'),{weekday:'long'})}</span><span class="d">${AR(h.d)}</span><span class="mo">${hm(h.m)} ${AR(h.y)}${T(' AH',' هـ')}</span><span class="g">${d.toLocaleDateString(L==='ar'?'ar-EG-u-nu-latn':(LI>=0?LX:'en-GB'),{day:'numeric',month:'long',year:'numeric'})}</span>`}
 const SCALL={kursi:['ph-book-open',T('Ayat al-Kursi','آية الكرسي'),()=>playKursi()],tasbih:['tsb',T('Tasbih','التسبيح'),()=>tasbih()],morning:['ph-sun-horizon',T('Morning adhkar','أذكار الصباح'),()=>toast(T('Coming in the full build','قريبًا في النسخة الكاملة'))],evening:['ph-sun-dim',T('Evening adhkar','أذكار المساء'),()=>toast(T('Coming in the full build','قريبًا في النسخة الكاملة'))],
@@ -1424,19 +1426,25 @@ R.quran=()=>{$('qResume').textContent=T('Ayah 255 · Page 42 · Juz 3','الآي
  $('qJs').innerHTML=JUZ.map((k,i)=>`<button data-juz="${i+1}" class="${i===2?'on':''}">${AR(i+1)}<small>${T('juz','جزء')}</small></button>`).join('');
  $$('#qJs [data-juz]').forEach(b=>b.onclick=()=>{ixJ=+b.dataset.juz;go('index')});
  vaQ();
- $('khList').innerHTML=S.kh.length?S.kh.map((k,i)=>{const per=Math.ceil(604/k.days),from=k.done+1,to=Math.min(604,k.done+per);return `<div class="kh"><div class="r"><span><b>${esc(k.name||T('My khatmah','ختمتي'))}</b><br><small>${T('Today: pages '+from+'–'+to,'اليوم: الصفحات '+AR(from)+'–'+AR(to))}</small></span><button class="go" data-khd="${i}">${T('Read today','قرأت اليوم')}</button></div>${TK30(k.done/604,k.last!==dkey(NOW()))}<small>${AR(Math.round(k.done/604*100))}% · ${T(k.days+' days','خلال '+AR(k.days)+' يومًا')}</small></div>`}).join(''):`<div class="khe">${TK30(0,0)}<p>${T('30 steps, one juz each. Pick your own pace.','٣٠ خطوة، جزء لكل خطوة. اختر وتيرتك.')}</p><button class="go2" data-khn><i class="ph ph-plus"></i>${T('Start a khatmah','ابدأ ختمة')}</button></div>`;
- $$('[data-khd]').forEach(b=>b.onclick=()=>{const k=S.kh[b.dataset.khd],per=Math.ceil(604/k.days),dk=dkey(NOW());if(k.last===dk){toast(T('Already marked today','سُجّل اليوم'));return}k.done=Math.min(604,k.done+per);k.last=dk;star('kh-'+dk,T("Today's khatmah portion",'ورد الختمة اليوم'));save();vib(20);R.quran()})};
+ $('khList').innerHTML=S.kh.length?S.kh.map((k,i)=>{const per=khPer(k),hf=per===.5,from=Math.floor(k.done)+1,to=Math.min(604,Math.ceil(k.done+per));return `<div class="kh"><div class="r"><span><b>${esc(k.name||T('My khatmah','ختمتي'))}</b><br><small>${hf?(k.done%1?T('Today: page '+from+', second half','اليوم: الصفحة '+AR(from)+'، النصف الثاني'):T('Today: page '+from+', first half','اليوم: الصفحة '+AR(from)+'، النصف الأول')):from===to?T('Today: page '+from,'اليوم: الصفحة '+AR(from)):T('Today: pages '+from+'–'+to,'اليوم: الصفحات '+AR(from)+'–'+AR(to))}</small></span><button class="go" data-khd="${i}">${T('Read today','قرأت اليوم')}</button></div>${TK30(k.done/604,k.last!==dkey(NOW()))}<small>${AR(Math.round(k.done/604*100))}% · ${k.pg?khPace(k.pg):T(k.days+' days','خلال '+AR(k.days)+' يومًا')}</small></div>`}).join(''):`<div class="khe">${TK30(0,0)}<p>${T('30 steps, one juz each. Pick your own pace.','٣٠ خطوة، جزء لكل خطوة. اختر وتيرتك.')}</p><button class="go2" data-khn><i class="ph ph-plus"></i>${T('Start a khatmah','ابدأ ختمة')}</button></div>`;
+ $$('[data-khd]').forEach(b=>b.onclick=()=>{const k=S.kh[b.dataset.khd],per=khPer(k),dk=dkey(NOW());if(k.last===dk){toast(T('Already marked today','سُجّل اليوم'));return}const d0=k.done;k.done=Math.min(604,k.done+per);k.last=dk;if(window.fqDeedPages)fqDeedPages(d0,k.done);star('kh-'+dk,T("Today's khatmah portion",'ورد الختمة اليوم'));save();vib(20);R.quran()})};
 $('khNew').onclick=khSheet;document.addEventListener('click',e=>{if(e.target.closest('[data-khn]'))khSheet()});
-function khSheet(){let type='std',days=30;
+/* pages for one day: k.pg (from half a page) or the 604 pages over k.days */
+const khPer=k=>k.pg||Math.ceil(604/k.days);
+const khPace=p=>p===.5?T('Half a page a day','نصف صفحة يوميًا'):p===1?T('1 page a day','صفحة يوميًا'):T(p+' pages a day',AR(p)+' صفحات يوميًا');
+const KH_PG=[.5,1,2,3,4,5,10];
+function khSheet(){let type='pg',days=30,pgI=0;
  const draw=()=>{openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('New khatmah','ختمة جديدة')}</h1>${XB}</div>
  <input class="inp" id="khN" placeholder="${T('Name (optional)','الاسم (اختياري)')}" value="${esc($('khN')?$('khN').value:'')}">
  <h3>${T('How to split it','طريقة التقسيم')}</h3>
- ${[['std','ph-calendar-dots',T('Even pages a day','صفحات متساوية يوميًا'),T('The 604 pages split evenly over the days you choose','تقسيم ٦٠٤ صفحات بالتساوي على الأيام التي تختارها')],['juz','ph-list-numbers',T('One juz a day','جزء كل يوم'),T('30 days, one juz each day','٣٠ يومًا، جزء كل يوم')],['week','ph-repeat',T('In one week','في أسبوع'),T('About 87 pages a day','نحو ٨٧ صفحة يوميًا')]].map(([v,ic,a,b])=>`<button class="opt ${type===v?'on':''}" data-ty="${v}"><i class="ph ${ic}"></i><span><b>${a}</b><small>${b}</small></span><span class="rd">✓</span></button>`).join('')}
+ ${[['pg','ph-book-open-text',T('A small amount each day','قدر يسير كل يوم'),T('Start from half a page and go at your own pace','ابدأ من نصف صفحة وامضِ على مهلك')],['std','ph-calendar-dots',T('Even pages a day','صفحات متساوية يوميًا'),T('The 604 pages split evenly over the days you choose','تقسيم ٦٠٤ صفحات بالتساوي على الأيام التي تختارها')],['juz','ph-list-numbers',T('One juz a day','جزء كل يوم'),T('30 days, one juz each day','٣٠ يومًا، جزء كل يوم')],['week','ph-repeat',T('In one week','في أسبوع'),T('About 87 pages a day','نحو ٨٧ صفحة يوميًا')]].map(([v,ic,a,b])=>`<button class="opt ${type===v?'on':''}" data-ty="${v}"><i class="ph ${ic}"></i><span><b>${a}</b><small>${b}</small></span><span class="rd">✓</span></button>`).join('')}
+ ${type==='pg'?`<div class="step"><span>${khPace(KH_PG[pgI])}<small>${(m=>T('Finishes in about '+(m<24?m+' months':(Math.round(m/6)/2)+' years'),'تنتهي خلال نحو '+(m<24?AR(m)+' شهرًا':AR(Math.round(m/6)/2)+' سنة')))(Math.max(1,Math.round(604/KH_PG[pgI]/30.4)))}</small></span><button data-pg="-1" aria-label="Less">−</button><b>${KH_PG[pgI]===.5?'½':AR(KH_PG[pgI])}</b><button data-pg="1" aria-label="More">+</button></div>`:''}
  ${type==='std'?`<div class="step"><span>${T('Days','الأيام')}<small>${T('≈ '+Math.ceil(604/days)+' pages a day','≈ '+AR(Math.ceil(604/days))+' صفحة يوميًا')}</small></span><button data-d="-1" aria-label="Fewer">−</button><b>${AR(days)}</b><button data-d="1" aria-label="More">+</button></div>`:''}
  <button class="big" id="khGo">${T('Start khatmah','ابدأ الختمة')}</button>`);
  $$('#sh [data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;days=type==='juz'?30:type==='week'?7:days;draw()});
+ $$('#sh [data-pg]').forEach(b=>b.onclick=()=>{pgI=Math.max(0,Math.min(KH_PG.length-1,pgI+(+b.dataset.pg)));vib(6);draw()});
  $$('#sh [data-d]').forEach(b=>b.onclick=()=>{days=Math.max(3,Math.min(365,days+(+b.dataset.d)*(days>=60?10:1)));draw()});
- $('khGo').onclick=()=>{S.kh.unshift({name:$('khN').value.trim(),days:type==='juz'?30:type==='week'?7:days,done:0});save();closeSheet();vib(20);toast(T('Khatmah started','بدأت الختمة'));R.quran()}};draw()}
+ $('khGo').onclick=()=>{S.kh.unshift({name:$('khN').value.trim(),days:type==='juz'?30:type==='week'?7:type==='pg'?Math.ceil(604/KH_PG[pgI]):days,...(type==='pg'?{pg:KH_PG[pgI]}:{}),done:0});save();closeSheet();vib(20);toast(T('Khatmah started','بدأت الختمة'));R.quran()}};draw()}
 
 /* ---------- index ---------- */
 const JUZ=['1:1','2:142','2:253','3:93','4:24','4:148','5:82','6:111','7:88','8:41','9:93','11:6','12:53','15:1','17:1','18:75','21:1','23:1','25:21','27:56','29:46','33:31','36:28','39:32','41:47','46:1','51:31','58:1','67:1','78:1'];
@@ -1513,6 +1521,7 @@ const SZ={s:T('5 min','٥ د'),m:T('15 min','١٥ د'),l:T('1 hr+','ساعة+')}
 function renderEn(){const e=S.energy||'';$('en').innerHTML=`<b>${T('Energy right now','طاقتك الآن')}</b>${[['low',T('Low','منخفضة')],['ok',T('Okay','متوسطة')],['high',T('High','عالية')]].map(([v,l])=>`<button data-en="${v}" class="${e===v?'on':''}">${l}</button>`).join('')}`;
  $$('#en [data-en]').forEach(b=>b.onclick=()=>{S.energy=S.energy===b.dataset.en?'':b.dataset.en;save();vib(8);R.todo()})}
 const enSort=L0=>{const e=S.energy,o={s:0,m:1,l:2};if(!e)return L0;return L0.slice().sort((a,b)=>e==='low'?o[a.sz||'m']-o[b.sz||'m']:e==='high'?o[b.sz||'m']-o[a.sz||'m']:0)};
+$('tdCal').onclick=()=>go('cal');
 R.todo=()=>{renderEn();$('qaIn').placeholder=T('Add a task…','أضف مهمة…');try{qaLab()}catch(e){}
  $('tList').innerHTML=S.tasks.length?(S.energy==='low'?`<p class="note" style="margin:0 0 8px">${T('Quick ones first.','السريعة أولًا.')}</p>`:S.energy==='high'?`<p class="note" style="margin:0 0 8px">${T('Big ones first, while you have the energy.','الكبيرة أولًا ما دامت طاقتك عالية.')}</p>`:'')+enSort(S.tasks).map(t=>taskRow(t)).join(''):`<p class="empty">${S.done.length?T('Nothing left. Well done!','لا شيء متبقٍ. أحسنت!'):T('No tasks yet. Type one above or tap the mic.','لا مهام بعد. اكتب مهمة أعلاه أو اضغط على الميكروفون.')}</p>`;
  $('tDone').innerHTML=S.done.length?S.done.map(t=>taskRow(t,1)).join(''):`<p class="empty">${T('Finished tasks show here','تظهر هنا المهام المنجزة')}</p>`;bindTasks($('tList'));bindTasks($('tDone'))};
@@ -1628,7 +1637,7 @@ const TI_P={
 const PH={money:'wallet',recipes:'cooking-pot',nasheeds:'headphones',saved:'bookmark-simple',habits:'check-circle',water:'drop',medicine:'pill',fasting:'calendar-check',
  gift:'gift',book:'book',list:'list-bullets',leaf:'leaf',cart:'shopping-cart',plane:'airplane-tilt',pen:'pencil-simple',bulb:'lightbulb',heartbeat:'heartbeat',home2:'house',
  pin:'push-pin',plus:'plus',tools:'squares-four',quran2:'book-open-text',dots:'dots-three',
- home:'house',quran:'book-open-text',dhikr:'circle-dashed',todo:'check-square',more:'dots-three-outline',fajr:'sun-horizon',dhuhr:'sun',asr:'sun-dim',maghrib:'cloud-sun',isha:'moon'};
+ home:'house',quran:'book-open-text',dhikr:'circle-dashed',todo:'check-square',more:'dots-three-outline',fajr:'sun-horizon',dhuhr:'sun',asr:'sun-dim',maghrib:'cloud-sun',isha:'lamp-pendant'};
 const TI=(k,sz=22,fill)=>`<i class="ph${fill?'-fill':''} ph-${PH[k]||'list-bullets'} ti2" style="font-size:${sz}px" aria-hidden="true"></i>`;
 FQI=(k,on)=>`<i class="fqi ph${on?'-fill':''} ph-${PH[k]||'circle'}" aria-hidden="true"></i>`;
 const LIST_ICONS=['list','gift','recipes','book','cart','leaf','plane','pen','bulb','heartbeat','home2','saved'];
@@ -1735,7 +1744,7 @@ function drawMoney(t){const d=tData('money');d.items=d.items||[];const m=moneyIn
 /* More: Tools row icon */
 {const _rm=R.more;R.more=()=>{_rm();$('mToolsIc').innerHTML=TI('tools',18);$('mTools').textContent=T(S.pins.length+' on Home',AR(S.pins.length)+' في الرئيسية')}}
 /* Dhikr count badge: count tasbih + adhkar taps per day */
-function dzAdd(k){const t=store('tsbDay')||{},dk=dkey(NOW());t[dk]=(t[dk]||0)+k;Object.keys(t).forEach(x=>{if(x<dkey(new Date(NOW()-7*864e5)))delete t[x]});store('tsbDay',t)}
+function dzAdd(k){const t=store('tsbDay')||{},dk=dkey(NOW());t[dk]=(t[dk]||0)+k;Object.keys(t).forEach(x=>{if(x<dkey(new Date(NOW()-7*864e5)))delete t[x]});store('tsbDay',t);if(window.fqDeedDhikr)fqDeedDhikr(k)}
 /* Reading text: lines break at natural pauses in the meaning, never mid-phrase */
 function pauseBreak(txt,ar){if(!txt)return txt;
  if(ar)return txt.replace(/([ۖۗۚۛ])\s+/g,'$1<br>');
@@ -1976,7 +1985,7 @@ function qLabels(){const q=qLast(),nm=suName(q.su),k=q.su+':'+q.ay;
  const qb=document.querySelector('#qc .qct b'),qs=document.querySelector('#qc .qct small:not(.ey)');if(qb)qb.textContent=T('Surah '+SU[q.su-1][0],'سورة '+SU[q.su-1][1]);if(qs)qs.textContent=T('Ayah '+q.ay+' · Juz '+q.j,'الآية '+AR(q.ay)+' · الجزء '+AR(q.j));
  const cb=document.querySelector('#cont .tx small');if(cb)cb.textContent=nm+' · '+T('Ayah '+q.ay,'الآية '+AR(q.ay));
  $$('#qJs [data-juz]').forEach(b=>b.classList.toggle('on',+b.dataset.juz===q.j))}
-{const _q=R.quran;R.quran=()=>{_q();qLabels();qMeta().then(m=>{if(!m)return;$$('#khList [data-khd]').forEach(b=>{const k=S.kh[+b.dataset.khd];if(!k||k.done>=604)return;const pg=k.done+1,st=m.page[pg-1];if(!st)return;
+{const _q=R.quran;R.quran=()=>{_q();qLabels();qMeta().then(m=>{if(!m)return;$$('#khList [data-khd]').forEach(b=>{const k=S.kh[+b.dataset.khd];if(!k||k.done>=604)return;const pg=Math.floor(k.done)+1,st=m.page[pg-1];if(!st)return;
   const row=b.closest('.kh');if(row.querySelector('.khop'))return;row.insertAdjacentHTML('beforeend',`<button class="khop" data-read="${st[0]}:${st[1]}"><i class="ph ph-book-open-text"></i>${T('Open page '+pg,'افتح الصفحة '+AR(pg))}</button>`)})})};
  const _i=R.index;R.index=()=>{_i();qLabels()};const _qc=renderQC;renderQC=function(){_qc.apply(this,arguments);qLabels()};const _h=R.home;R.home=()=>{_h();qLabels()}}
 
@@ -1989,8 +1998,8 @@ R.stars=()=>{$('stT').textContent=T('Stars & streaks','النجوم والسلا
   <b class="stn">${AR(S.stars)}</b><small>${T('Stars','النجوم')}</small></div>
  <div class="stg"><div><b>${AR(ciStreak())}</b><small>${T('Days in a row','أيام متتالية')}</small></div><div><b>${AR(wk)}</b><small>${T('This week','هذا الأسبوع')}</small></div></div>
  <div class="kh stc"><h3>${T('Last 14 days','آخر ١٤ يومًا')}</h3><div class="stbars">${d14.map(([d,v],i)=>`<div class="stb ${i===13?'td':''}"><span style="--h:${Math.round(v/mx*100)}%"><em>${v?AR(v):''}</em></span><small>${d.toLocaleDateString(loc,{weekday:'short'}).slice(0,2)}</small></div>`).join('')}</div></div>
- <div class="kh"><h3>${T('How to earn a star','كيف تكسب نجمة')}</h3>${[['ph-clock',T('Each salah prayed on time','كل صلاة في وقتها')],['ph-path',T('Each item on the Daily checklist','كل عنصر في قائمة اليوم')],['ph-hands-clapping',T('Finishing a set of adhkar','إتمام مجموعة أذكار')],['ph-book-open-text',T('Reading the ayah of the day','قراءة آية اليوم')],['ph-book-bookmark',T("Today's khatmah portion",'ورد الختمة اليوم')],['ph-check-square',T('Finishing a task','إنجاز مهمة')]].map(([ic,t])=>`<div class="stw"><i class="ph ${ic}"></i><span>${t}</span><b>+${AR(1)}</b></div>`).join('')}
- <p class="stnote">${T('Undo takes the star back, so the count stays honest.','التراجع يُرجع النجمة، ليبقى العدد صادقًا.')}</p></div>`};
+ <div class="kh"><h3>${T('How to earn a star','كيف تكسب نجمة')}</h3>${[['ph-clock',T('Each salah prayed on time','كل صلاة في وقتها')],['ph-path',T('Each item on the Daily checklist','كل عنصر في قائمة اليوم')],['ph-hands-clapping',T('Finishing a set of adhkar','إتمام مجموعة أذكار')],['ph-book-open-text',T('Reading the ayah of the day','قراءة آية اليوم')],['ph-book-bookmark',T("Today's khatmah portion",'ورد الختمة اليوم')],['ph-check-square',T('Finishing a task (up to 10 a day)','إنجاز مهمة (حتى ١٠ في اليوم)')]].map(([ic,t])=>`<div class="stw"><i class="ph ${ic}"></i><span>${t}</span><b>+${AR(1)}</b></div>`).join('')}
+ <p class="stnote">${T('Marked something you did not do? Untick it and its star goes back, so the count stays honest.','علّمت شيئًا لم تفعله؟ أزل العلامة فتعود نجمته، ليبقى العدد صادقًا.')}</p></div>`};
 SCALL.stars[2]=()=>go('stars');
 
 /* ---- Qibla ---- */
@@ -2012,13 +2021,23 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   <g transform="rotate(${b.toFixed(1)} 130 130)"><path d="M130 40 L141 120 L130 112 L119 120Z" class="qa"/><circle cx="130" cy="130" r="7" class="qc"/><rect x="121" y="22" width="18" height="18" rx="3" class="qk"/><rect x="121" y="27" width="18" height="3.5" class="qkb"/></g></svg></div>
   <div class="qbi"><span class="qbtop"></span></div></div>
   <p class="qbm" id="qbM">${T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.')}</p>
-  <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from North','من الشمال')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
-  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><details class="qbHow"><summary>${T('How do we know this direction?','كيف نعرف هذا الاتجاه؟')}</summary><p>${T('It is worked out from two points: your place and the Kaaba (21.4225° N, 39.8262° E). The angle is the shortest way between them over the globe, the same method used by mosques and qibla tools. The angle from North above is exact for your place.','يُحسب من نقطتين: مكانك والكعبة (٢١٫٤٢٢٥ شمالًا، ٣٩٫٨٢٦٢ شرقًا). الزاوية هي أقصر طريق بينهما على الكرة الأرضية، وهي الطريقة نفسها التي تستعملها المساجد وأدوات القبلة. الزاوية من الشمال أعلاه دقيقة لمكانك.')}</p><p>${T('Only the phone compass can be off: metal, magnets and cases move it. If the arrow jumps, move the phone in a figure 8 a few times, then try again. To double-check, compare with the qibla of a nearby mosque.','البوصلة في الهاتف وحدها قد تخطئ: المعادن والمغناطيس والأغطية تؤثر فيها. إذا اضطرب السهم فحرّك الهاتف على شكل الرقم ٨ عدة مرات ثم أعد المحاولة. وللتأكد قارن بقبلة مسجد قريب.')}</p></details><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
+  <div class="stg"><div><b>${AR(Math.round(b))}°</b><small>${T('from true north','من الشمال الحقيقي')}</small></div><div><b>${T(km.toLocaleString('en')+' km',AR(km)+' كم')}</b><small>${T('to Makkah','إلى مكة')}</small></div></div>
+  <button class="big" id="qbGo"><i class="ph ph-compass"></i> ${T('Start compass','شغّل البوصلة')}</button><p class="note qbn" id="qbAc" hidden></p><button class="qbhow" id="qbHow"><i class="ph ph-info"></i>${T('How do we know this is right?','كيف نعرف أن هذا صحيح؟')}</button><p class="note qbn">${T('Hold your phone flat, away from metal and magnets.','أمسك الهاتف بشكل مستوٍ بعيدًا عن المعادن والمغناطيس.')}</p><p class="note qbn"><button id="qbCh" style="background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;padding:10px;min-height:44px">${T('Change place','تغيير المكان')}${S.loc.name?' · '+esc(S.loc.name):''}</button>`;
  $('qbCh').onclick=()=>{qbStop();S.loc=null;save();SALDAY='';R.qibla()};
  const D=$('qbD'),set=h=>{QB.h=h;D.style.transform=`rotate(${-h}deg)`;const diff=Math.abs(((b-h)%360+540)%360-180),ok=diff<4;
   if(ok!==QB.ok){QB.ok=ok;B.classList.toggle('ok',ok);$('qbM').textContent=ok?T('You are facing the Qibla','أنت تتجه إلى القبلة'):T('Turn slowly until the gold arrow points up.','استدر ببطء حتى يشير السهم الذهبي إلى الأعلى.');if(ok)vib([15,40,15])}};
+ /* a compass needle points to magnetic north; the Qibla angle is from true north, so the difference for this place is added */
+ const dec=window.fqDeclination?fqDeclination(S.loc.lat,S.loc.lng):0;
+ const acc=a=>{const el=$('qbAc');if(!el||typeof a!=='number')return;const bad=a<0||a>20;el.hidden=false;el.classList.toggle('bad',bad);
+  el.textContent=bad?T('The compass is not sure yet. Move your phone in a figure 8, away from metal.','البوصلة غير دقيقة الآن. حرّك هاتفك على شكل الرقم 8 بعيدًا عن المعادن.'):T('Compass accuracy: within '+Math.round(a)+'°','دقة البوصلة: في حدود '+AR(Math.round(a))+'°')};
+ $('qbHow').onclick=()=>openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${T('How we know the Qibla','كيف نعرف القبلة')}</h1>${XB}</div>
+  <div class="qbh"><p><b>1.</b> ${T('We take your place and the place of the Kaaba (21.4225° N, 39.8262° E), and work out the shortest way between them over the earth.','نأخذ مكانك ومكان الكعبة (٢١٫٤٢٢٥° شمالًا، ٣٩٫٨٢٦٢° شرقًا) ونحسب أقصر طريق بينهما على سطح الأرض.')}</p>
+  <p><b>2.</b> ${T('From '+(S.loc.name?esc(S.loc.name):'your place')+' that is '+b.toFixed(1)+'° from true north, turning right.','من '+(S.loc.name?esc(S.loc.name):'مكانك')+' تكون '+AR(b.toFixed(1))+'° من الشمال الحقيقي باتجاه اليمين.')}</p>
+  <p><b>3.</b> ${T('A phone compass points to magnetic north. Here that is '+Math.abs(dec).toFixed(1)+'° '+(dec>=0?'east':'west')+' of true north, so we correct it.','بوصلة الهاتف تشير إلى الشمال المغناطيسي، وهو هنا '+AR(Math.abs(dec).toFixed(1))+'° '+(dec>=0?'شرق':'غرب')+' الشمال الحقيقي، فنصحّح الفرق.')}</p>
+  <p class="note">${T('Metal, a magnetic case or a car can still turn the needle. If it jumps, move the phone in a figure 8 a few times. To be sure, compare with a second app or your masjid.','قد يحرّك المعدن أو الغلاف المغناطيسي أو السيارة الإبرة. إذا اضطربت فحرّك الهاتف على شكل الرقم ٨ عدة مرات. للتأكد قارن بتطبيق آخر أو بمسجدك.')}</p>
+  <a class="big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://qiblafinder.withgoogle.com/" target="_blank" rel="noopener">${T('Compare with Google Qibla Finder','قارن مع Google Qibla Finder')} ↗</a></div>`);
  const start=()=>{let got=false;QB.fn=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;
-   h=(h+((screen.orientation&&screen.orientation.angle)||0)+360)%360;got=true;set(h)};
+   let tw=(screen.orientation&&screen.orientation.angle)||0;/* iPhone: held upright is always 0 or 180 */if(typeof e.webkitCompassHeading==='number'&&innerHeight>innerWidth&&tw%180)tw=0;h=(h+dec+tw+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
   addEventListener('deviceorientationabsolute',QB.fn,true);addEventListener('deviceorientation',QB.fn,true);QB.on=true;$('qbGo').style.display='none';
   setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from North below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
  $('qbGo').onclick=()=>{const DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(r=>{if(r==='granted')start();else toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.'))}).catch(()=>toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.')))}else start()}};
@@ -2026,10 +2045,15 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
 SCALL.qibla[2]=()=>go('qibla');
 
 /* ---- Game (opens on top, with a close button back to Fastaqim) ---- */
-function gameOpen(){const o=$('gmO'),f=$('gmF');if(!f.src)f.src='../../game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}}
-function gameClose(){const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';$('gmF').removeAttribute('src')}
+/* Closing only hides it: the game is paused and saved, and opening it again carries on. The phone's own back also closes it instead of leaving Fastaqim. */
+function gameOpen(){const o=$('gmO'),f=$('gmF');if(o.classList.contains('on'))return;if(!f.getAttribute('src'))f.src='../../game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}
+ try{if(!(history.state&&history.state.game))history.pushState({game:1},'',location.href)}catch(e){}}
+function gameHide(){const o=$('gmO');if(!o.classList.contains('on'))return;try{const w=$('gmF').contentWindow,z=w.document.getElementById('mPz');if(z)z.click();w.dispatchEvent(new Event('blur'));w.dispatchEvent(new Event('pagehide'))}catch(e){}
+ o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function gameClose(){gameHide();try{if(history.state&&history.state.game)history.back()}catch(e){}}
+addEventListener('popstate',gameHide);
 $('gmF').addEventListener('load',()=>{try{const d=$('gmF').contentDocument;if(d)d.addEventListener('click',e=>{const a=e.target.closest('a[href*="go=app"]');if(a){e.preventDefault();gameClose()}},true)}catch(e){}});
-$('gmX').onclick=()=>{const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';const f=$('gmF');f.removeAttribute('src')};
+$('gmX').onclick=gameClose;
 
 /* ---- Feedback and Report a problem ---- */
 function fbSheet(kind){const pr=kind==='problem';
@@ -2362,19 +2386,34 @@ const BLOCK_EN=['alcohol','alcoholic','beer','beers','wine','wines','vodka','whi
  'gamble','gambling','casino','bet','bets','betting','lottery','lotto','poker','slots','blackjack','porn','pornography','strip club','girlfriend','girlfriends','boyfriend','boyfriends','dating','date night','hookup','hook up','tinder','bumble','situationship','pork','bacon'];
 const BLOCK_AR=['خمر','الخمر','كحول','كحولي','بيرة','بيره','نبيذ','فودكا','ويسكي','مخدرات','مخدر','حشيش','كوكايين','هيروين','موسيقى','موسيقي','أغنية','أغاني','اغاني','اغنية','حفلة موسيقية','حفل غنائي','مهرجان موسيقي','ديسكو','ملهى','قمار','كازينو','يانصيب','مراهنة','رهان','إباحية','خنزير','بوي فريند','بويفريند','جيرل فريند','مواعدة'];
 const BLOCK_OM=['alkoolii','araqee','farsoo','daadhii','biiraa','wayinii','muuziqaa','qumaara','qoricha sammuu','jaalallee','michuu jaalalaa'];
+/* 26 Dec: the same haram items in the site's other common languages. Words that mean something harmless in another language here are left out on purpose
+   (for example Turkish "bir", Oromo "bira", Swahili "jua", siwak "arak"). */
+const BLOCK_INT=['alcool','álcool','alkohol','alkol','alcol','bière','vin rouge','vin blanc','vodka','rhum','cerveza','cervezas','cerveja','whisky','rakı','şarap','içki','içki içmek','pombe','mvinyo','khamri','khamro','khamar','minuman keras','wein','birra',
+ 'drogue','drogues','droga','drogas','drogen','droghe','uyuşturucu','esrar','narkoba','narkotika','ganja','mihadarati','daroogo','maandooriye','marihuana','haschisch','maconha','charas',
+ 'casino','kasino','pari sportif','paris sportifs','apuesta','apuestas','apostas','loterie','lotería','loteria','piyango','kumarhane','kumar oynamak','berjudi','perjudian','judi online','khamaar','jua khelna','glücksspiel','scommesse',
+ 'musique','música','musica','musik','müzik','muzik','musika','muziki','muusig','chanson','chansons','canción','canciones','canzone','canzoni','şarkı','şarkılar','lagu','lagu-lagu','heeso','nyimbo za mapenzi',
+ 'porno','pornographie','pornografía','pornografia','pornografi','porc','cerdo','carne de porco','maiale','schweinefleisch','domuz eti','daging babi','nguruwe','hilib doofaar',
+ 'petite amie','petit ami','namorada','namorado','pacar','pacaran',
+ 'शराब','बीयर','जुआ','ड्रग्स','चरस','गांजा','संगीत','अश्लील','सूअर का मांस','गर्लफ्रेंड','बॉयफ्रेंड','মদ','জুয়া','গাঁজা','মাদক','শূকরের মাংস','পর্ন','গার্লফ্রেন্ড','বয়ফ্রেন্ড',
+ 'водка','пиво','вино','алкоголь','наркотики','казино','свинина','музыка','порно'];
+const BLOCK_INT_AR=['شراب نوشی','مشروب الکلی','نوشیدن الکل','آبجو','شراب پینا','جوا کھیلنا','چرس','ہیروئن','سور کا گوشت','گوشت خوک','موسیقی','گرل فرینڈ','بوائے فرینڈ','پورن','فحش فلم'];
+const BLOCK_HAN=['啤酒','白酒','喝酒','赌博','毒品','色情','猪肉'];
 const BLK={extra:[]};
 const blkNorm=s=>String(s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[إأآ]/g,'ا');
 const BLOCK_BAD=['fuck','fucking','fucked','fucker','motherfucker','fck','fuk','shit','shitty','bullshit','bitch','bitches','bastard','asshole','ass','damn','dick','dickhead','pussy','cunt','whore','slut','piss','cock','wtf','stfu','sex','sexy','sexting','nude','nudes','horny','boobs','tits','hoe',
- 'merde','putain','puta','puto','mierda','joder','cabrón','scheiße','scheisse','arschloch','siktir','amk','orospu','bhenchod','madarchod','chutiya','harami','wasmo','dhillo','siil','sharmuuto','kintir','anjing','bangsat','kontol','memek'];
-const BLOCK_BAD_AR=['كس','زب','شرموطة','شرموطه','عاهرة','قحبة','قحبه','منيوك','نيك','يلعن','سكس'];
+ 'merde','putain','puta','puto','mierda','joder','cabrón','scheiße','scheisse','arschloch','siktir','amk','orospu','bhenchod','madarchod','chutiya','harami','wasmo','dhillo','siil','sharmuuto','kintir','anjing','bangsat','kontol','memek',
+ 'connard','connasse','salope','enculé','pute','ta gueule','pendejo','pendeja','coño','gilipollas','hijo de puta','cabron','caralho','merda','foda-se','buceta','cazzo','stronzo','vaffanculo','fotze','hurensohn','wichser','schlampe','piç','yarrak','siktirgit','kahpe',
+ 'bhosdike','gandu','kamina','kaminey','haramzada','haramzade','behenchod','bajingan','brengsek','goblok','ngentot','lonte','pepek','puki','qaniis','motherfuckers','douchebag','twat','wanker','bollocks','faggot','nigger','nigga','retard',
+ 'मादरचोद','बहनचोद','भोसड़ी','चूतिया','हरामी','रंडी','কুত্তার বাচ্চা','খানকি','মাগি','блядь','сука','хуй','пизда','ебать'];
+const BLOCK_BAD_AR=['كس','زب','شرموطة','شرموطه','عاهرة','قحبة','قحبه','منيوك','نيك','يلعن','سكس','متناك','عرص','كسمك','طيز','ابن الكلب','حرامزادہ','حرامزاده','بہن چود','مادر چود','کتیا','کمینہ','جنده'];
 const blkEsc=n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function blkWords(t,L,AR){for(const w of L){const n=blkNorm(w).trim();if(!n)continue;
     if(/[؀-ۿ]/.test(n)){if(t.includes(n))return w;continue}
-    if(new RegExp('(^|[^\\p{L}])'+blkEsc(n)+'([^\\p{L}]|$)','u').test(t))return w}
+    if(new RegExp('(^|[^\\p{L}\\p{M}])'+blkEsc(n)+'([^\\p{L}\\p{M}]|$)','u').test(t))return w}
   for(const w of AR){const n=blkNorm(w);if(new RegExp('(^|[^\\u0600-\\u06FF])(و|ف|ب|ل|ال|وال|بال|لل)?'+n+'([^\\u0600-\\u06FF]|$)').test(t))return w}return null}
 const blockedBad=text=>text?blkWords(blkNorm(text),BLOCK_BAD,BLOCK_BAD_AR):null;
 const BAD_EMO=/🏳\uFE0F?\u200D(?:🌈|⚧)|🇮🇱|[🎵🎶🎸🎹🎷🎺🥁🎻🎤🎧📯🪕🪗🪘🍷🍺🍻🥂🍸🍹🥃🍾🍶🐷🐖🐽🥓🎲🃏🎰♠♣♦💀☠😈👿👹👺🎄🎅🤶🎃👻✝☦✡🕉☸☯🔯🕎⛪🛕🕍⛩🍆🍑🖕💋💏💑😘😚😙👙🩲🔞💩🚬🤘💃🕺🪩]/u;
-function blocked(text){if(!text)return null;const t=blkNorm(text);if(quitIntent(text))return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR);return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,[...BLOCK_EN,...BLOCK_OM,...BLK.extra],BLOCK_AR)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR)}
+function blocked(text){if(!text)return null;const t=blkNorm(text);if(quitIntent(text))return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR);return (BAD_EMO.test(text)?'emoji':null)||blkWords(t,[...BLOCK_EN,...BLOCK_OM,...BLOCK_INT,...BLK.extra],[...BLOCK_AR,...BLOCK_INT_AR])||BLOCK_HAN.find(w=>t.includes(w))||blkWords(t,BLOCK_BAD,BLOCK_BAD_AR)}
 const QUIT_RE=/\b(quit|quitting|stop|stopping|avoid|avoiding|leave|leaving|give up|giving up|cut (down|back|out)|reduce|less|no more|without|overcome|resist|break free|recover|recovery|sober|tawbah|tawba|repent|repentance|clean from|days? (free|clean|without))\b|ترك|اترك|أترك|الإقلاع|اقلع|أقلع|التوقف|توقف|أتوقف|تجنب|اجتنب|بدون|بلا|التوبة|أتوب|توبة|الابتعاد|ابتعد|dhiisuu|dhiisi|dhiisa|irraa fagaadhu|irraa fagaachuu|joojin|jooji|joojiyo|ka fogow|ka tag|ka dheeraw|toobad/i;
 function quitIntent(t){return QUIT_RE.test(t||'')}
 const BLK_MSG=[["Let's leave this one out. Fastaqim is for plans that bring you closer to Allah. What could go here instead, like a walk, a nasheed, a lecture or time with family?",'لنترك هذا. Fastaqim لخطط تقرّبك من الله. ماذا يمكن أن تضع بدلًا منه، كمشي أو محاضرة أو وقت مع العائلة؟'],
@@ -2416,7 +2455,7 @@ function admDraw(){const B=$('admB'),Rw=ADM6.rows,wk=7*864e5,me=FQA.user().id,nw
   <div class="gl">${linked.length?linked.map(r=>`<div class="adfr"><span class="ic c-a"><i class="ph ph-user"></i></span><span class="tx"><b dir="auto">${esc(r.name||'—')}</b><small>${esc(r.email||'')}${r.request==='pending'?' · '+T('Asked','بانتظار الرد'):''}</small></span>${r.request==='allowed'?`<button class="chip" data-av="${r.user_id}">${T('View','عرض')}</button><button class="chip" data-ax="${r.user_id}">${T('Remove','إزالة')}</button>`:''}</div>`).join(''):`<p class="note" style="padding:14px">${T('None yet.','لا شيء بعد.')}</p>`}</div>
   <div class="adrq"><input class="inp" id="admE" type="email" dir="ltr" autocomplete="off" placeholder="${T('Their email','بريده الإلكتروني')}"><div><button class="chip" id="admQ">${T('Request to view','اطلب العرض')}</button><button class="chip" id="admG">${T('Family admin (under 18)','مسؤول عائلي (دون 18)')}</button></div><p class="note">${T('They choose Allow or Decline. Read only.','يختار هو السماح أو الرفض. للقراءة فقط.')}</p></div>
   <p class="glh">${T('Blocked words','الكلمات المحظورة')}</p>
-  <div class="adbw"><p class="note">${T('The built-in list covers alcohol, drugs, music, gambling and more, in English, Arabic and Oromo. Add your own, one per line.','القائمة المدمجة تشمل الخمر والمخدرات والموسيقى والقمار وغيرها بالإنجليزية والعربية والأورومية. أضف كلماتك، كل كلمة في سطر.')}</p><textarea class="inp" id="blkTa" rows="4" dir="auto">${esc(BLK.extra.join('\n'))}</textarea><button class="big" id="blkSave">${T('Save words','احفظ الكلمات')}</button></div>`;
+  <div class="adbw"><p class="note">${T('The built-in list covers alcohol, drugs, music, gambling and more, in English, Arabic, Oromo, Somali, Urdu, Hindi, Bengali, Persian, Turkish, Indonesian, Malay, Swahili, French, Spanish, Portuguese, Italian, German, Russian and Chinese. Add your own, one per line.','القائمة المدمجة تشمل الخمر والمخدرات والموسيقى والقمار وغيرها بالإنجليزية والعربية والأورومية. أضف كلماتك، كل كلمة في سطر.')}</p><textarea class="inp" id="blkTa" rows="4" dir="auto">${esc(BLK.extra.join('\n'))}</textarea><button class="big" id="blkSave">${T('Save words','احفظ الكلمات')}</button></div>`;
  const rpc=async(n,a,ok)=>{try{const sb=await FQA.sb();const {error}=await sb.rpc(n,a);if(error)throw error;toast(ok);R.adm()}catch(e){toast(T("Couldn't send. Check your internet.",'تعذّر الإرسال. تحقّق من الإنترنت.'))}};
  const byEmail=()=>{const e=$('admE').value.trim().toLowerCase(),r=e&&Rw.find(x=>(x.email||'').toLowerCase()===e);if(!r)toast(T('No account with that email.','لا يوجد حساب بهذا البريد.'));return r};
  $('admQ').onclick=()=>{const r=byEmail();if(r)rpc('request_view',{p_user:r.user_id},T('Request sent','تم إرسال الطلب'))};
@@ -2504,7 +2543,10 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-portal.js" defer></script>
 <link rel="stylesheet" href="fq-coach.css">
 <script src="fq-coach.js" defer></script>
+<link rel="stylesheet" href="fq-deeds.css">
 <link rel="stylesheet" href="fq-plan.css">
+<script src="fq-north.js" defer></script>
+<script src="fq-deeds.js" defer></script>
 <script src="fq-plan.js" defer></script>
 <link rel="stylesheet" href="fq-quick.css">
 <script src="fq-quick.js" defer></script>

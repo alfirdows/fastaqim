@@ -86,6 +86,7 @@ SOFTWARE.
 | Framework7 (preview pages only) | Vladimir Kharlampidi | MIT | `next/v/`, `licenses/MIT-Framework7.txt` |
 | three.js (game) | three.js authors | MIT | `game/three-lib.js`, `licenses/MIT-three.js.txt` |
 | 3D cars, buildings, nature (game) | Kenney, Quaternius | CC0 (public domain) | `game/models/CREDITS.txt` |
+| Realistic sports car (game) | "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH (simplified, recoloured, logos and textures removed) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `game/models/CREDITS.txt` |
 | Bead click sounds | juliansmart, Freesound #345511 | CC0 (public domain) | `sfx/README.md` |
 | NSFW image check | Infinite Red (nsfwjs), TensorFlow.js | MIT, Apache 2.0 | `vendor/nsfw/` |
 | Qur'an font (UthmanicHafs) and Hafs text | King Fahd Glorious Qur'an Printing Complex (KFGQPC), via Quran.com | Free to use and share for the Qur'an with the text unchanged | `fonts/`, `ph/fonts/` |

@@ -44,7 +44,7 @@ R.news=()=>{markNews();$('fqpNews').innerHTML=NEWS.map(n=>`<p class="glh">${esc(
 /* owner-only change log (rows live in Supabase, readable only by the owner) */
 addScreen('log',`<div class="hd sub">${BACK}<h1>${X('Change log','سجل التغييرات')}</h1><span style="width:44px"></span></div><div id="fqpLog"></div>`);
 R.log=async()=>{const B=$('fqpLog');B.innerHTML=`<p class="rload">${T('Loading…','جارٍ التحميل…')}</p>`;
- if(!(await isOwner())){B.innerHTML=`<div class="qbe"><i class="ph ph-lock-simple"></i><p>${T('Only the owner can open this.','هذه الصفحة للمالك فقط.')}</p></div>`;return}
+ if(!(await roles()).team){B.innerHTML=`<div class="qbe"><i class="ph ph-lock-simple"></i><p>${T('Only the team can open this.','هذه الصفحة للفريق فقط.')}</p></div>`;return}
  try{const sb=await FQA.sb();const {data,error}=await sb.from('fastaqim_changelog').select('day,kind,what').order('day',{ascending:false}).order('id',{ascending:true}).limit(400);if(error)throw error;
   const by={};(data||[]).forEach(r=>{(by[r.day]=by[r.day]||[]).push(r)});const KL={added:X('Added','أُضيف'),changed:X('Changed','تغيّر'),fixed:X('Fixed','أُصلح'),removed:X('Removed','أُزيل')};
   B.innerHTML=`<p class="note">${X('Everything added, changed, fixed or removed, newest first. Only the owner and admins can see this page.','كل ما أُضيف أو تغيّر أو أُصلح أو أُزيل، الأحدث أولًا. هذه الصفحة يراها المالك والمشرفون فقط.')}</p>`+
@@ -234,7 +234,7 @@ function h2cLoad(){if(window.html2canvas)return Promise.resolve();if(H2C)return 
 /* 26 Dec: the picture is drawn from a fresh copy of the page. In that copy every entrance animation started again, so pictures came out
    faded, and on a slow phone the styles were not in yet. Now: wait for the copy's styles and fonts, and show every animation finished. */
 async function snapReady(d){const st=d.createElement('style');
- st.textContent='*,*::before,*::after{animation-delay:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}';d.head.appendChild(st);
+ st.textContent='*,*::before,*::after{animation-delay:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}'+(d.documentElement.lang==='ar'||d.documentElement.dir==='rtl'?'*{letter-spacing:0!important}':'');d.head.appendChild(st);
  const wait=Promise.all([...d.querySelectorAll('link[rel="stylesheet"]')].filter(l=>!l.sheet).map(l=>new Promise(r=>{l.onload=l.onerror=r})));
  await Promise.race([wait,new Promise(r=>setTimeout(r,3000))]);
  if(d.fonts&&d.fonts.ready)await Promise.race([d.fonts.ready,new Promise(r=>setTimeout(r,2000))]);
@@ -262,7 +262,7 @@ async function obFlush(){const a=obGet();if(!a.length||!navigator.onLine)return;
 addEventListener('online',()=>setTimeout(obFlush,1500));setTimeout(obFlush,6000);
 async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr(),busy:false};const nm=SCR_NAMES();
  const sh0=$('sh');if(sh0){sh0.classList.remove('fq-full');sh0.classList.add('fqp-top')}document.body.classList.add('fqp-rp-on');
- const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Circle the problem','حدّد مكان المشكلة','Bakka rakkoo mari','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
+ const shotBox=()=>RP.shot?`<div class="fqp-shot"><img src="${RP.shot}" alt=""><span><b>${X('Screenshot added','أُضيفت صورة الشاشة')}</b><small>${esc(nm[RP.where]||RP.where)}</small><span class="fqp-sb"><button id="fqpShM" class="mk"><i class="ph ph-pencil-circle"></i>${X('Mark the problem','حدّد مكان المشكلة','Bakka rakkoo agarsiisi','Goobta dhibaatada calaamadee')}</button><button id="fqpShX">${X('Remove','إزالة')}</button></span></span></div>`
   :`<button class="fqp-addshot" id="fqpShA"><i class="ph ph-camera"></i><span><b>${X('Add a picture of a screen','أضف صورة شاشة')}</b><small>${esc(X('Takes you to ','ينقلك إلى ')+(nm[lastScr]||X('Home','الرئيسية'))+X(' for a second','لثانية'))}</small></span></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato')}</h1>${XB}</div>
  <p class="note">${X('Tell us what happened. We read every message.','أخبرنا بما حدث. نقرأ كل رسالة.')}</p>
@@ -281,24 +281,23 @@ async function reportSheet(shot,where){RP={shot:shot||null,where:where||curScr()
   try{await sendRow(row);closeSheet();vib([10,30,10]);toast(X('Sent. Thank you!','أُرسلت. شكرًا لك!'))}
   catch(e){console.warn('report',e);obSet(obGet().concat([row]));closeSheet();vib([10,30,10]);toast(X('Saved on your phone. It will send by itself when the internet is back.','حُفظ على هاتفك، وسيُرسل تلقائيًا عند عودة الإنترنت.'))}}}
 window.fbSheet=fbSheet=function(kind){if(kind==='problem')return reportSheet(null,lastScr);return OLD_FB.apply(this,arguments)};
-/* 26 Dec: mark the part you mean on the picture with an oval or an underline only (no free drawing); a tap leaves a ring */
+/* 26 Dec: mark the part you mean with a circle, an oval or an underline (no free drawing). Drag to size it; a tap puts one there. */
 function markup(src,done){const o=document.createElement('div');o.id='fqpMk';o.className='fqp-mk';
- o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Mark the problem','حدّد مكان المشكلة','Rakkoo mallatteessi','Calaamadee dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
- <div class="fqp-mkt" role="radiogroup" aria-label="${X('Shape','الشكل')}"><button type="button" role="radio" data-t="o" aria-checked="true"><i class="ph ph-circle"></i>${X('Oval','دائرة','Geengoo','Goobo')}</button><button type="button" role="radio" data-t="u" aria-checked="false"><i class="ph ph-text-underline"></i>${X('Underline','خط تحت','Jala sarari','Hoos ka xariiq')}</button></div>
- <p class="fqp-mkp">${X('Drag over the part you mean.','اسحب فوق الجزء المقصود.','Bakka jettu irra harkisi.','Ku jiid qaybta aad ula jeeddo.')}</p>
+ o.innerHTML=`<div class="fqp-mkh"><button class="ib" id="mkX" aria-label="${X('Close','إغلاق')}"><i class="ph ph-x"></i></button><b>${X('Mark the problem','حدّد المشكلة','Rakkoo agarsiisi','Calaamadee dhibaatada')}</b><button class="ib" id="mkU" aria-label="${X('Undo','تراجع')}"><i class="ph ph-arrow-counter-clockwise"></i></button></div>
+ <div class="fqp-mkt" role="group">${[['c',X('Circle','دائرة','Geengoo','Goobo'),'<circle cx="12" cy="12" r="8"/>'],['o',X('Oval','بيضاوي','Hanqaaquu','Ugxan'),'<ellipse cx="12" cy="12" rx="10" ry="6"/>'],['u',X('Underline','خط تحت','Jala sarari','Hoos xariiq'),'<path d="M3 18h18"/><path d="M7 5v5a5 5 0 0 0 10 0V5" stroke-width="1.6"/>']].map(([k,l,p])=>`<button data-mk="${k}" class="${k==='c'?'on':''}" aria-pressed="${k==='c'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">${p}</svg>${l}</button>`).join('')}</div>
  <div class="fqp-mkc"><canvas id="mkC"></canvas></div><button class="big" id="mkOk">${X('Done','تم','Xumure','Dhammaad')}</button>`;
- document.body.appendChild(o);let tool='o';o.querySelectorAll('.fqp-mkt button').forEach(bt=>bt.onclick=()=>{tool=bt.dataset.t;o.querySelectorAll('.fqp-mkt button').forEach(x=>x.setAttribute('aria-checked',x===bt?'true':'false'));vib(6)});
- const img=new Image();img.onload=()=>{const C=$('mkC'),box=o.querySelector('.fqp-mkc'),bw=box.clientWidth,bh=box.clientHeight,r=Math.min(bw/img.width,bh/img.height);
-  C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null;
-  const lw=Math.max(4,img.width/110),col='#d9472b',tap=img.width/40;
-  const shape=m=>{const x0=Math.min(m.a[0],m.b[0]),x1=Math.max(m.a[0],m.b[0]),y0=Math.min(m.a[1],m.b[1]),y1=Math.max(m.a[1],m.b[1]);g.beginPath();
-   if(x1-x0<tap&&y1-y0<tap){g.arc(m.a[0],m.a[1],img.width/14,0,Math.PI*2)}
-   else if(m.t==='u'){const y=m.b[1];g.moveTo(x0,y);g.lineTo(x1,y)}
-   else{g.ellipse((x0+x1)/2,(y0+y1)/2,Math.max(tap,(x1-x0)/2+lw),Math.max(tap,(y1-y0)/2+lw),0,0,Math.PI*2)}
-   g.stroke()};
-  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(shape)};paint();
+ document.body.appendChild(o);const img=new Image();img.onload=()=>{const C=$('mkC'),box=o.querySelector('.fqp-mkc'),bw=box.clientWidth,bh=box.clientHeight,r=Math.min(bw/img.width,bh/img.height);
+  C.width=img.width;C.height=img.height;C.style.width=Math.round(img.width*r)+'px';C.style.height=Math.round(img.height*r)+'px';const g=C.getContext('2d');const marks=[];let cur=null,kind='c';
+  o.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{kind=b.dataset.mk;vib(6);o.querySelectorAll('[data-mk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
+  const lw=Math.max(4,img.width/110),col='#d9472b';
+  const paint=()=>{g.drawImage(img,0,0);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=lw;marks.forEach(m=>{const[x0,y0]=m.a,[x1,y1]=m.b,tap=Math.hypot(x1-x0,y1-y0)<img.width/40,U=img.width/14;g.beginPath();
+   if(m.k==='u'){const xa=tap?x0-U*1.6:Math.min(x0,x1),xb=tap?x0+U*1.6:Math.max(x0,x1);g.moveTo(xa,y0);g.lineTo(xb,y0)}
+   else if(tap)g.ellipse(x0,y0,m.k==='o'?U*1.7:U,U,0,0,Math.PI*2);
+   else if(m.k==='c')g.arc((x0+x1)/2,(y0+y1)/2,Math.hypot(x1-x0,y1-y0)/2,0,Math.PI*2);
+   else g.ellipse((x0+x1)/2,(y0+y1)/2,Math.max(U/2,Math.abs(x1-x0)/2),Math.max(U/2,Math.abs(y1-y0)/2),0,0,Math.PI*2);
+   g.stroke()})};paint();
   const pt=e=>{const b=C.getBoundingClientRect();return[(e.clientX-b.left)/b.width*C.width,(e.clientY-b.top)/b.height*C.height]};
-  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();const p=pt(e);cur={t:tool,a:p,b:p};marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
+  C.style.touchAction='none';C.onpointerdown=e=>{e.preventDefault();const p0=pt(e);cur={k:kind,a:p0,b:p0};marks.push(cur);try{C.setPointerCapture(e.pointerId)}catch(_){}paint();vib(6)};
   C.onpointermove=e=>{if(!cur)return;cur.b=pt(e);paint()};C.onpointerup=C.onpointercancel=()=>{cur=null;paint()};
   $('mkU').onclick=()=>{marks.pop();paint();vib(6)};
   $('mkOk').onclick=()=>{let q=.8,d=C.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=C.toDataURL('image/jpeg',q)}o.remove();if(marks.length)done(d)}};
@@ -609,7 +608,7 @@ function moreRows(){const more=$('s-more');if(!more)return;
   $('fqpGoSet').onclick=()=>go('settings');$('fqpGoNews').onclick=()=>go('news');const ne=document.querySelector('#fqpGoNews em');if(ne)ne.id='fqpNewsEm';ne.innerHTML=`<span class="fqp-nd">${X('New','جديد','Haaraa','Cusub')}</span>`;dotSync()}
  roles().then(r=>{let g=$('fqpOwn');if(!r.team&&!r.own){if(g)g.remove();return}
   if(!g){$('fqpSetRow').insertAdjacentHTML('beforebegin','<div class="gl" id="fqpOwn"></div>');g=$('fqpOwn')}
-  g.innerHTML=(r.team?row('fqpGoTeam','ph-chats-circle',X('Team','الفريق'),''):'')+(r.own?row('fqpGoLog','ph-clock-counter-clockwise',X('Change log','سجل التغييرات'),''):'');
+  g.innerHTML=(r.team?row('fqpGoTeam','ph-chats-circle',X('Team','الفريق'),''):'')+((r.own||r.team)?row('fqpGoLog','ph-clock-counter-clockwise',X('Change log','سجل التغييرات'),''):'');
   if($('fqpGoTeam')){$('fqpGoTeam').onclick=()=>go('team');document.querySelector('#fqpGoTeam em').id='fqpTeamEm';teamBadge()}if($('fqpGoLog'))$('fqpGoLog').onclick=()=>go('log')})}
 moreRows();
 {const rm=R.more;R.more=function(){const r=rm?rm.apply(this,arguments):undefined;try{moreRows();teamBadge()}catch(e){}return r}}

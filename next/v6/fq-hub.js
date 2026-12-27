@@ -59,7 +59,7 @@ function header(){const fh=document.querySelector('#s-home .fh');if(!fh||fh.quer
 function menu(){const nb=document.querySelector('#s-home .fh .fqn-btn'),dark=nb&&nb.getAttribute('aria-pressed')==='true',lg=$('hLang');
  const row=(id,ic,t,em)=>`<button type="button" class="fhm-r" id="${id}"><span class="fhm-i"><i class="ph ${ic}"></i></span><span>${t}</span>${em?`<em>${em}</em>`:''}<i class="ph ph-caret-right flip fhm-c"></i></button>`;
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Menu','القائمة','Baafata','Liiska')}</h1>${XB}</div><div class="fhm">
-  ${nb?row('fhmN',dark?'ph-sun':'ph-moon',dark?X('Day mode','الوضع النهاري','Haala guyyaa','Habka maalinta'):X('Night mode','الوضع الليلي','Haala halkanii','Habka habeenka'),''):''}
+  ${nb?row('fhmN',dark?'ph-sun':'ph-circle-half',dark?X('Day mode','الوضع النهاري','Haala guyyaa','Habka maalinta'):X('Night mode','الوضع الليلي','Haala halkanii','Habka habeenka'),''):''}
   ${lg?row('fhmL','ph-globe-simple',X('Language','اللغة','Afaan','Luqadda'),lg.textContent.trim()):''}
   ${row('fhmS','ph-gear-six',X('Settings','الإعدادات','Qindaaʼina','Dejinta'),'')}
   ${document.querySelector('.fqp-rp')?row('fhmR','ph-flag',X('Report a problem','الإبلاغ عن مشكلة','Rakkoo gabaasi','Soo sheeg dhibaato'),''):''}</div>`);
