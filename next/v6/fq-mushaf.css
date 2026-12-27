@@ -183,5 +183,5 @@ html.mq-focus .mq-dock{bottom:calc(10px + env(safe-area-inset-bottom));opacity:.
 .mq-v.mq-pinch .mq-ls{transform:scale(var(--mqpz,1));transform-origin:top center}
 /* links to the tafsir on Quran.com */
 .mq-th{margin:18px 0 8px;font:650 13.5px Inter,Plex,sans-serif;color:var(--sub)}
-.mq-tl{display:grid;gap:8px}.mq-tl a{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:6px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 15px Inter,Plex,sans-serif}
+.mq-tl{display:grid;gap:8px}.mq-tl a,.mq-tl .mq-sm{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:6px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 15px Inter,Plex,sans-serif;text-align:start;width:100%}
 .mq-tl small{display:block;font-weight:500;font-size:12.5px;color:var(--sub)}.mq-tl i{font-size:18px;color:var(--acc)}

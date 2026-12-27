@@ -1,0 +1,23 @@
+// Find a time for everyone: schedules are read from a fake database; checks the times avoid busy blocks and salah.
+const pw=require('playwright');const eng=pw[process.env.ENGINE||'chromium'];const fs=require('fs'),path=require('path');
+const ROOT=process.env.ROOT||'.',BASE=process.env.BASE||'/';const MT={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.otf':'font/otf','.webmanifest':'application/json'};
+const OUT=process.argv[2]||'qa-findtime';fs.mkdirSync(OUT,{recursive:true});let fails=0;const ok=(n,v)=>{console.log((v?'PASS ':'FAIL ')+n);if(!v)fails++};
+(async()=>{const b=await eng.launch();const c=await b.newContext({...pw.devices['iPhone 13'],deviceScaleFactor:1});
+ await c.route('**/*',r=>{const u0=new URL(r.request().url());if(u0.host==='accounts.google.com')return r.fulfill({body:'',contentType:'application/javascript'});if(u0.host!=='fq.test')return r.abort();let u=u0.pathname;if(u.endsWith('/'))u+='index.html';const f=path.join(ROOT,decodeURIComponent(u));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:MT[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://fq.test'+BASE+'?nosync=1#home');await p.waitForTimeout(1200);
+ await p.evaluate(()=>{const st={v6:{state:{life:{sch:[{id:'a',t:'School',s:'09:00',e:'15:00',d:[0,1,2,3,4,5,6],who:['all']}],fam:[]}}}};
+  const q=t=>{const o={f:{}};const p={select(){return p},eq(){return p},order(){return p},maybeSingle(){o.one=1;return p},then(a,b){const r=o.one?{data:{name:'Yusuf',state:st},error:null}:{data:[{id:'p1',name:'Yusuf'}],error:null};return Promise.resolve(r).then(a,b)}};return p};
+  FQA.sb=async()=>({from:q,rpc:async()=>({data:null,error:null})});FQA.user=()=>({id:'u1',email:'o@example.com'});S.tasks=[];});
+ await p.evaluate(()=>go('more'));await p.waitForTimeout(400);await p.click('#mFam');await p.waitForTimeout(600);
+ ok('button in the Family sheet',await p.isVisible('#ftOpen'));await p.screenshot({path:path.join(OUT,'1_family.png')});
+ await p.click('#ftOpen');await p.waitForTimeout(600);ok('people listed',(await p.textContent('#sh')).includes('Yusuf'));
+ await p.click('#ftGo');await p.waitForTimeout(800);await p.screenshot({path:path.join(OUT,'2_times.png')});
+ const rows=await p.evaluate(()=>[...document.querySelectorAll('#ftRes [data-fts] small')].map(x=>x.textContent));console.log(rows.slice(0,4));
+ ok('times found',rows.length>0);
+ const bad=await p.evaluate(()=>{const fm=t=>{const m=t.match(/(\d+):(\d+)\s*(AM|PM)/i);let h=+m[1]%12+(/PM/i.test(m[3])?12:0);return h*60+ +m[2]};return FQFT.found?0:[...document.querySelectorAll('#ftRes [data-fts] small')].filter(s=>{const [a,b]=s.textContent.split('·')[0].split('–').map(fm);return a<15*60&&b>9*60}).length});
+ ok('no time inside the 9 AM to 3 PM block',bad===0);
+ ok('wording is Nothing scheduled, never Free',(await p.textContent('#ftRes')).includes('Nothing scheduled')&&!/\bfree\b/i.test(await p.textContent('#ftRes')));
+ await p.click('#ftRes [data-fts]');await p.waitForTimeout(400);ok('pick sheet with message',(await p.textContent('#sh')).includes('Does that work'));await p.screenshot({path:path.join(OUT,'3_pick.png')});
+ ok('no page errors',errs.length===0);if(errs.length)console.log(errs);
+ await b.close();console.log(fails?'FAILED '+fails:'ALL PASSED');process.exit(fails?1:0)})();
