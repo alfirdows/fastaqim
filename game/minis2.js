@@ -27,6 +27,9 @@ const css=document.createElement('style');css.textContent=`#mini.lt{color:var(--
 .dzb button{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(15,23,42,.1);background:rgba(255,255,255,.9);color:#0f172a;font:700 12px Inter,system-ui;cursor:pointer}
 .dzb button.on{background:#0f172a;color:#fff}.dzb [data-dz="x"].on{background:#e0f2fe;color:#0c4a6e;border-color:#bae6fd}
 .dza .tw-n{color:#b45309}.dza .of{opacity:.5}
+#pk .sph{font:600 .86rem/1.4 Inter,system-ui;color:#475569;margin:2px 0 10px}#pk .spw{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 0;padding:14px 8px;border-radius:14px;background:#f8fafc;font-family:"FQ","Scheherazade New",serif;font-size:26px;line-height:1.7}
+#pk .spg{width:30px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}#pk .spg i{display:block;width:0;height:30px;border-inline-start:2px dashed #cbd5e1}#pk .spg.on i{border-inline-start:3px solid #b45309}
+#pk .spb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}#pk .spb button{height:40px;padding:0 14px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;font:700 .9rem Inter,system-ui;color:#0f172a;cursor:pointer}#pk .spb button.on{background:#fef3c7;border-color:#f59e0b}#pk .spb .go{background:#0f172a;color:#fff;border-color:#0f172a}
 .goal .dztl{color:#334155}.goal .dzm{color:#475569}.goal>div{pointer-events:auto}
 #mini .mb #mI{width:40px;padding:0;justify-content:center}.fqd2{margin-top:8px;font:600 .85rem Inter,system-ui;color:#475569}.fqd2 summary{cursor:pointer;padding:6px 0;text-align:center}
 .fq span{font:600 .85rem/1.35 Inter,system-ui}
@@ -116,12 +119,18 @@ function sparks(P,x0,y0,col,n){for(let i=0;i<n;i++){const a=Math.random()*7,s=60
 function drawParts(x,P,dt){for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.l-=dt;x.globalAlpha=Math.max(0,p.l/.6);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}x.globalAlpha=1;return P.filter(p=>p.l>0)}
 function floatTxt(x,F,dt,ink){for(const f of F){f.y-=46*dt;f.l-=dt*1.1;x.globalAlpha=Math.max(0,f.l);x.textAlign='center';x.font=f.ar?'26px FQ,"Scheherazade New",serif':'900 22px Inter,system-ui';const hw=x.measureText(f.t).width/2+6,W0=x.canvas.width/(devicePixelRatio>2?2:(devicePixelRatio||1));f.x=Math.max(hw,Math.min(W0-hw,f.x));x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.9)';x.strokeText(f.t,f.x,f.y);x.fillStyle=f.c||ink;x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;return F.filter(f=>f.l>0)}
 const dzTop=()=>{const z=DZ[ST.dz||0];return `<div class="bar"><i id="mP"></i></div><div style="text-align:center;margin-top:6px;font-size:22px" class="ar">${z.ar}</div>`};
-/* a few words per tap (ST.wpt, 0 = the whole dhikr): only the step that finishes the phrase counts as one */
-const dzW=()=>DZ[ST.dz||0].ar.split(' '),dzPart=()=>ST.wpt>0&&dzW().length>ST.wpt;
-let WAT=0;window.dzStep=()=>{if(!dzPart())return true;WAT+=ST.wpt;const full=WAT>=dzW().length;if(full)WAT=0;document.querySelectorAll('.dza').forEach(dzWords);return full};
-window.dzNow=()=>dzPart()?dzW().slice(WAT,WAT+ST.wpt).join(' '):DZ[ST.dz||0].ar;
-function dzWords(el){const w=dzW();if(!dzPart()){el.textContent=w.join(' ');return}el.innerHTML=w.map((x,i)=>`<span class="${i>=WAT&&i<WAT+ST.wpt?'tw-n':'of'}">${x}</span>`).join(' ')}
-function dhikrStep(m,n){if(!dzStep())return false;m.count=(m.count||0)+n;const tg=ST.tgt||33,p=$('mP');if(p)p.style.width=Math.min(100,m.count/tg*100)+'%';if(m.count>=tg&&!m.won){m.won=1;m.coins=Math.round(m.count/3)+20;A.MCONF(80);vib([20,40,20,40,20]);setTimeout(()=>MINI.end(false),900);return true}return false}
+/* 26 Dec 2026: the whole dhikr is the default. She can choose where to pause (ST.dcuts[dhikr] = word positions of the cuts);
+   each part is one tap and only the tap that finishes the last part counts as one dhikr. Nothing is ever cut for her. */
+const dzW=()=>DZ[ST.dz||0].ar.split(' ');
+const dzCuts=()=>{const n=dzW().length;return [...new Set(((ST.dcuts||{})[ST.dz||0]||[]).filter(k=>k>0&&k<n))].sort((x,y)=>x-y)};
+const dzSegs=()=>{const n=dzW().length,o=[];let a=0;for(const k of [...dzCuts(),n]){if(k>a){o.push([a,k]);a=k}}return o};
+const dzPart=()=>dzCuts().length>0;
+/* natural parts, by meaning (a pause only where a phrase ends) */
+const DZPRE={4:[2],6:[2,4],7:[2],8:[4,8,12]};
+let WAT=0;window.dzStep=()=>{if(!dzPart())return true;const n=dzSegs().length;WAT++;const full=WAT>=n;if(full)WAT=0;document.querySelectorAll('.dza').forEach(dzWords);return full};
+window.dzNow=()=>{if(!dzPart())return DZ[ST.dz||0].ar;const g=dzSegs()[Math.min(WAT,dzSegs().length-1)];return dzW().slice(g[0],g[1]).join(' ')};
+function dzWords(el){const w=dzW();if(!dzPart()){el.textContent=w.join(' ');return}const g=dzSegs()[Math.min(WAT,dzSegs().length-1)];el.innerHTML=w.map((x,i)=>`<span class="${i>=g[0]&&i<g[1]?'tw-n':'of'}">${x}</span>`).join(' ')}
+function dhikrStep(m,n){if(!dzStep())return false;m.count=(m.count||0)+n;MINI.counted(n);const tg=ST.tgt||33,p=$('mP');if(p)p.style.width=Math.min(100,m.count/tg*100)+'%';if(m.count>=tg&&!m.won){m.won=1;m.coins=Math.round(m.count/3)+20;A.MCONF(80);vib([20,40,20,40,20]);setTimeout(()=>MINI.end(false),900);return true}return false}
 /* ---------- 1) Stack Tower ---------- */
 MINI.games.stack=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(dk?dzTop():''),c=canvasIn(d),x=c.x;let P=[],F=[],fall=[];
  const BH=26,base={x:0,w:0};let tower=[],mv=null,camY=0,dir=1,speed=170,perfect=0,over=false;
@@ -145,8 +154,8 @@ MINI.games.stack=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(d
   x.fillStyle=t.ink;x.globalAlpha=.85;x.font='900 44px Inter,system-ui';x.textAlign='center';x.fillText(String(tower.length-1),W/2,dk?40:60);x.globalAlpha=1;if(!dk)m.coins=Math.round(m.score/2)})}
 /* ---------- 2) Block Breaker ---------- */
 MINI.games.brick=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(dk?dzTop():''),c=canvasIn(d),x=c.x;let P=[],F=[];
- let lvl=1,lives=3,bricks=[],ball,pad={x:0,w:96},tx=0,launched=false,shake=0;
- function layout(){const cols=7,rows=Math.min(3+lvl,8),gap=6,bw=(c.W-24-gap*(cols-1))/cols;bricks=[];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)bricks.push({x:12+k*(bw+gap),y:16+r*24,w:bw,h:18,hp:r<2&&lvl>1?2:1,c:t.pal[(r+lvl)%t.pal.length]})}
+ let lvl=(ST.lvl&&ST.lvl.brick)||1,lives=3,bricks=[],ball,pad={x:0,w:96},tx=0,launched=false,shake=0;
+ function layout(){m.lv=lvl;MINI.save();const cols=7,rows=Math.min(3+lvl,8),gap=6,bw=(c.W-24-gap*(cols-1))/cols;bricks=[];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)bricks.push({x:12+k*(bw+gap),y:16+r*24,w:bw,h:18,hp:r<2&&lvl>1?2:1,c:t.pal[(r+lvl)%t.pal.length]})}
  function reset(){pad.x=c.W/2;tx=pad.x;ball={x:pad.x,y:c.H-80,vx:0,vy:0,r:8};launched=false}
  function launch(){if(launched)return;launched=true;const s=(300+lvl*25)*({slow:.85,normal:1,fast:1.2}[ST.spd]||1);ball.vx=s*.45*(Math.random()<.5?-1:1);ball.vy=-s}
  const mvP=e=>{const r=c.cv.getBoundingClientRect();tx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;if(e.cancelable)e.preventDefault()};
@@ -168,13 +177,15 @@ MINI.games.brick=function(){const m=cur(),dk=m.mode==='dhikr',t=TH(),d=A.shell(d
   P=drawParts(x,P,dt);F=floatTxt(x,F,dt,t.ink);if(!dk){x.font='18px system-ui';x.textAlign='left';x.fillStyle='#ef4444';x.fillText('❤'.repeat(Math.max(0,lives)),12,H-14)}
   if(!launched){x.font='800 15px Inter,system-ui';x.textAlign='center';x.fillStyle=t.ink;x.globalAlpha=.7;x.globalAlpha=1;const pr=(performance.now()/900)%1;x.strokeStyle=t.acc;x.lineWidth=2;x.globalAlpha=1-pr;x.beginPath();x.arc(ball.x,ball.y,ball.r+4+pr*18,0,7);x.stroke();x.globalAlpha=1}if(!dk)m.coins=Math.round(m.score/2)})}
 /* ---------- 3) Color Sort ---------- */
-MINI.games.sort=function(lv){lv=lv||1;const m=cur(),t=TH(),d=A.shell(`<div style="display:flex;justify-content:center;gap:8px;margin-top:2px"><span style="font:800 14px Inter,system-ui;opacity:.85;align-self:center">${tl('lv')} ${lv}</span><button class="chip" id="sU">↶ ${tl('undo')}</button><button class="chip" id="sR">↻</button></div>`),c=canvasIn(d),x=c.x;let P=[];
- const nc=Math.min(7,2+Math.ceil(lv/1.5)),cap=4,nt=nc+2;let tubes=[],sel=-1,hist=[],won=false,lift=0;
+MINI.games.sort=function(lv){lv=lv||(ST.lvl&&ST.lvl.sort)||1;const m=cur(),t=TH(),d=A.shell(`<div style="display:flex;justify-content:center;gap:8px;margin-top:2px"><span style="font:800 14px Inter,system-ui;opacity:.85;align-self:center">${tl('lv')} ${lv}</span><button class="chip" id="sU">↶ ${tl('undo')}</button><button class="chip" id="sR">↻</button></div>`),c=canvasIn(d),x=c.x;let P=[];
+ m.lv=lv;MINI.save();const nc=Math.min(7,2+Math.ceil(lv/1.5)),cap=4,nt=nc+2;let tubes=[],sel=-1,hist=[],won=false,lift=0;
  function gen(){const balls=[];for(let i=0;i<nc;i++)for(let k=0;k<cap;k++)balls.push(i);do{balls.sort(()=>Math.random()-.5);tubes=[];for(let i=0;i<nc;i++)tubes.push(balls.slice(i*cap,i*cap+cap));tubes.push([],[])}while(tubes.some(tb=>tb.length===cap&&tb.every(b=>b===tb[0])))}
  gen();const start0=JSON.stringify(tubes);
- const geo=()=>{const per=Math.min(nt,nt>6?Math.ceil(nt/2):nt),rows=Math.ceil(nt/per),tw=Math.min(64,(c.W-20)/per-10),bh=tw*.9,th=bh*cap+16,gapX=(c.W-per*tw)/(per+1),top=(c.H-rows*(th+40))/2+20;
-  return tubes.map((_,i)=>{const r=Math.floor(i/per),k=i%per,inRow=Math.min(per,nt-r*per),gx=(c.W-inRow*tw)/(inRow+1);return {x:gx+k*(tw+gx),y:top+r*(th+40),w:tw,h:th,bh}})};
- function tap(e){if(won||cur().paused)return;const r=c.cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,G2=geo();const i=G2.findIndex(g=>px>g.x-6&&px<g.x+g.w+6&&py>g.y-30&&py<g.y+g.h+10);if(i<0){sel=-1;return}
+ /* 26 Dec 2026: the whole board must fit the canvas (tube size follows both width and height), the lifted ball too */
+ const geo=()=>{const per=Math.min(nt,nt>6?Math.ceil(nt/2):nt),rows=Math.ceil(nt/per),gapY=14,padT=26,padB=6;
+  let tw=Math.min(64,(c.W-20)/per-10);const hAvail=Math.max(80,c.H-padT-padB-(rows-1)*gapY)/rows;const bh=Math.min(tw*.9,(hAvail-16)/cap);tw=Math.min(tw,bh*1.2);const th=bh*cap+16,top=padT+Math.max(0,(c.H-padT-padB-(rows*th+(rows-1)*gapY))/2);
+  return tubes.map((_,i)=>{const r=Math.floor(i/per),k=i%per,inRow=Math.min(per,nt-r*per),gx=(c.W-inRow*tw)/(inRow+1);return {x:gx+k*(tw+gx),y:top+r*(th+gapY),w:tw,h:th,bh}})};
+ function tap(e){if(won||cur().paused)return;const r=c.cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,G2=geo();const i=G2.findIndex(g=>px>g.x-6&&px<g.x+g.w+6&&py>g.y-10&&py<g.y+g.h+4);if(i<0){sel=-1;return}
   if(sel<0){if(tubes[i].length){sel=i;lift=0;vib(4)}return}if(i===sel){sel=-1;return}
   const a=tubes[sel],b=tubes[i],ball=a[a.length-1];if(b.length<cap&&(!b.length||b[b.length-1]===ball)){hist.push(JSON.stringify(tubes));b.push(a.pop());vib(6);try{SFX.plip()}catch(e){}if(m.mode==='dhikr'&&dhikrStep(m,1))return;
    if(b.length===cap&&b.every(v=>v===b[0])){const g=G2[i];sparks(P,g.x+g.w/2,g.y,t.pal[b[0]%t.pal.length],16);vib([10,20,10])}
@@ -190,8 +201,8 @@ MINI.games.sort=function(lv){lv=lv||1;const m=cur(),t=TH(),d=A.shell(`<div style
   P=drawParts(x,P,dt);m.coins=Math.round(m.score/2)})}
 /* ---------- 4) Bubble Pop ---------- */
 MINI.games.pop=function(){const m=cur(),t=TH(),d=A.shell(`<div class="bar"><i id="mP"></i></div><div style="text-align:center;margin-top:4px;font:800 13px Inter,system-ui;opacity:.85">${tl('lv')} <b id="pL">1</b> · ${tl('tgt2')}: <b id="pT"></b></div>`),c=canvasIn(d),x=c.x;let P=[],F=[];
- const C=8,R=10,PAL=['#f87171','#60a5fa','#facc15','#4ade80','#c084fc'];let lv=1,g=[],target=0,lvScore=0,pops=[],busy=false;
- function newBoard(){const nc=Math.min(5,3+Math.floor((lv+1)/2));g=[];for(let k=0;k<C;k++){g.push([]);for(let r=0;r<R;r++)g[k].push({v:Math.floor(Math.random()*nc),y:r,s:1})}target=500+lv*250;lvScore=0;$('pL').textContent=lv;$('pT').textContent=target;upd()}
+ const C=8,R=10,PAL=['#f87171','#60a5fa','#facc15','#4ade80','#c084fc'];let lv=(ST.lvl&&ST.lvl.pop)||1,g=[],target=0,lvScore=0,pops=[],busy=false;
+ function newBoard(){m.lv=lv;MINI.save();const nc=Math.min(5,3+Math.floor((lv+1)/2));g=[];for(let k=0;k<C;k++){g.push([]);for(let r=0;r<R;r++)g[k].push({v:Math.floor(Math.random()*nc),y:r,s:1})}target=500+lv*250;lvScore=0;$('pL').textContent=lv;$('pT').textContent=target;upd()}
  function upd(){if(m.mode==='dhikr')return;const p=$('mP');if(p)p.style.width=Math.min(100,lvScore/target*100)+'%'}
  const cell=()=>{const s=Math.min(64,(c.W-16)/C,(c.H-20)/R);return {s,ox:(c.W-s*C)/2,oy:c.H-s*R-10}};
  function group(k,r){const v=g[k][r].v,seen=new Set([k+','+r]),st=[[k,r]];while(st.length){const [a,b]=st.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const A2=a+dx,B2=b+dy;if(A2<0||A2>=g.length||!g[A2]||B2<0||B2>=g[A2].length)continue;const key=A2+','+B2;if(seen.has(key)||g[A2][B2].v!==v)continue;seen.add(key);st.push([A2,B2])}}return [...seen].map(s=>s.split(',').map(Number))}
@@ -210,7 +221,7 @@ Object.assign(T,{mi_hint_s:['Tap to drop the block.','اضغط لإسقاط ال
 /* ---------- menu: 8 games, theme picker, how-to for the chosen game ---------- */
 const NG=[['stack','m_stack'],['brick','m_brick'],['sort','m_sort'],['pop','m_pop']];NG.forEach(g=>{if(!GAMES.some(q=>q[0]===g[0]))GAMES.push(g)});
 Object.assign(GMODES,{stack:['dhikr','free'],brick:['dhikr','free'],sort:['free'],pop:['free']});
-GIC.run='<img src="game/cars/sedan_sports.png" alt="" style="width:52px;height:36px;object-fit:contain">';
+GIC.run='<img src="game/cars/rc_sport_1.webp" alt="" style="width:52px;height:36px;object-fit:contain">';
 Object.assign(GIC,{stack:'<svg viewBox="0 0 48 48"><path d="M10 34h28v8H10z" fill="#60a5fa"/><path d="M14 26h22v8H14z" fill="#a78bfa"/><path d="M12 18h22v8H12z" fill="#f472b6"/><path d="M16 8h20v8H16z" fill="#fbbf24"/></svg>',
  brick:'<svg viewBox="0 0 48 48"><rect x="5" y="7" width="11" height="6" rx="2" fill="#f87171"/><rect x="18.5" y="7" width="11" height="6" rx="2" fill="#fbbf24"/><rect x="32" y="7" width="11" height="6" rx="2" fill="#60a5fa"/><rect x="5" y="15" width="11" height="6" rx="2" fill="#c084fc"/><rect x="32" y="15" width="11" height="6" rx="2" fill="#4ade80"/><circle cx="26" cy="30" r="4" fill="#0ea5e9"/><rect x="14" y="38" width="20" height="5" rx="2.5" fill="#6366f1"/></svg>',
  sort:'<svg viewBox="0 0 48 48"><rect x="8" y="6" width="12" height="36" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="28" y="6" width="12" height="36" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="14" cy="35" r="4.5" fill="#f87171"/><circle cx="14" cy="26" r="4.5" fill="#60a5fa"/><circle cx="34" cy="35" r="4.5" fill="#60a5fa"/><circle cx="34" cy="26" r="4.5" fill="#f87171"/><circle cx="14" cy="17" r="4.5" fill="#facc15"/></svg>',
@@ -226,19 +237,28 @@ const DZM=[['Glory be to Allah','Rabbiin hir\'ina hunda irraa qulqulluu dha','Il
  ['O Allah, send blessings upon Muhammad','Yaa Rabbii, Muhammad irratti rahmata buusi','Ilaahayow, naxariis ku naxariiso Muxammad'],
  ['None has the right to be worshipped but Allah alone, with no partner. His is the dominion and His is the praise, and He is over all things capable','Rabbii tokkicha malee dhugaan gabbaramu hin jiru, hiriyaa hin qabu. Mootummaanis kan Isaa, galannis kan Isaa, Inni waan hundumaa irratti danda\'aadha','Ma jiro cid xaq loogu caabudo Ilaahay mooyee, keligiis, shariig ma leh. Isagaa leh mulkiga, isagaana leh mahadda, wax walbana wuu karaa']];
 const DZCLIP={0:'subhanallah.m4a',1:'alhamdulillah.m4a',2:'allahu-akbar.m4a',4:'subhan-wabihamdih.m4a'};
-Object.assign(T,{dz_l:['Listen','استمع','Dhaggeeffadhu','Dhageyso'],dz_c:['Change','تغيير','Jijjiiri','Beddel'],dz_w0:['Whole dhikr each time','الذكر كاملًا كل مرة','Zikrii guutuu','Dhikri dhan'],dz_w1:['1 word each time','كلمة كل مرة','Jecha 1','1 eray'],dz_w2:['2 words each time','كلمتان كل مرة','Jecha 2','2 eray'],dz_w3:['3 words each time','٣ كلمات كل مرة','Jecha 3','3 eray'],dz_m:['Meaning','المعنى','Hiika','Macnaha'],dz_pick:['Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri']});
+Object.assign(T,{dz_l:['Listen','استمع','Dhaggeeffadhu','Dhageyso'],dz_c:['Change','تغيير','Jijjiiri','Beddel'],dz_w0:['Whole dhikr each time','الذكر كاملًا كل مرة','Zikrii guutuu','Dhikri dhan'],dz_w1:['1 word each time','كلمة كل مرة','Jecha 1','1 eray'],dz_w2:['2 words each time','كلمتان كل مرة','Jecha 2','2 eray'],dz_w3:['3 words each time','٣ كلمات كل مرة','Jecha 3','3 eray'],dz_sp:['Split','تقسيم','Qoodi','Kala qaad'],dz_n:['{n} parts','{n} أجزاء','Kutaa {n}','{n} qaybood'],dz_st:['Split the dhikr','تقسيم الذكر','Zikrii qoodi','Kala qaad dhikriga'],dz_hint:['Tap between the words where you want to pause. Each part is one tap, and the dhikr counts once after the last part. Nothing is split unless you choose.','اضغط بين الكلمات حيث تريد التوقف. كل جزء ضغطة، ويُحسب الذكر مرة بعد آخر جزء. لا يُقسَّم شيء إلا إذا اخترت.','Jechoota gidduu tuqi bakka ati dhaabbachuu barbaaddu. Kutaan tokko tuqaa tokko, zikriin immoo kutaa dhumaa booda al tokko lakkaa\'ama. Ati yoo filatte malee homaatuu hin qoodamu.','Taabo inta u dhexaysa erayada meesha aad joojin rabto. Qayb walba hal taabasho, dhikrigana hal ayuu ku xisaabmayaa qaybta ugu dambaysa kadib. Waxba lama kala qaadi haddaadan dooran.'],dz_whole:['Whole dhikr','الذكر كاملًا','Zikrii guutuu','Dhikri dhan'],dz_nat:['Natural parts','أجزاء طبيعية','Kutaalee uumamaa','Qaybo dabiici ah'],dz_ok:['Done','تم','Xumuri','Dhammaad'],dz_m:['Meaning','المعنى','Hiika','Macnaha'],dz_pick:['Choose a dhikr','اختر ذكرًا','Zikrii filadhu','Dooro dhikri']});
 const dzMean=i=>LG==='ar'?'':DZM[i][{en:0,om:1,so:2}[LG]||0];
 const dzShow=()=>ST.dzx!==false;
 let dzA=null;function dzListen(b){const f=DZCLIP[ST.dz||0];if(!f)return;try{if(dzA&&!dzA.paused){dzA.pause();dzA=null;if(b)b.classList.remove('on');return}dzA=new Audio('hisn/clips/'+f);dzA.play();if(b){b.classList.add('on');dzA.onended=()=>b.classList.remove('on')}}catch(e){}}
 const ICL='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const ICC='<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 8h13l-3-3M20 16H7l3 3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dzFill(root){const i=ST.dz||0,z=DZ[i];const q=s=>root.querySelector(s);if(q('.dza'))dzWords(q('.dza'));
- const tr=q('.dztl'),mn=q('.dzm');if(tr){tr.textContent=z.tr;tr.hidden=!dzShow()||LG==='ar'}if(mn){mn.textContent=dzMean(i);mn.hidden=!dzShow()||!dzMean(i)}
- const L=q('[data-dz="l"]');if(L)L.hidden=!DZCLIP[i];const W=q('[data-dz="w"]');if(W){W.hidden=dzW().length<3;W.classList.toggle('on',dzPart());W.querySelector('span').textContent=tl(dzPart()?'dz_w'+ST.wpt:'dz_w0')}const X=q('[data-dz="x"]');if(X){X.hidden=LG==='ar';X.classList.toggle('on',dzShow())}}
+ const tr=q('.dztl'),mn=q('.dzm');if(tr){tr.textContent=z.tr;tr.hidden=!dzShow()||LG==='ar'||(dzW().length>6&&root.classList.contains('dzp'))}if(mn){mn.textContent=dzMean(i);mn.hidden=!dzShow()||!dzMean(i)}
+ const L=q('[data-dz="l"]');if(L)L.hidden=!DZCLIP[i];const W=q('[data-dz="w"]');if(W){W.hidden=dzW().length<2;W.classList.toggle('on',dzPart());W.querySelector('span').textContent=dzPart()?tl('dz_sp')+' · '+tl('dz_n').replace('{n}',dzSegs().length):tl('dz_sp')}const X=q('[data-dz="x"]');if(X){X.hidden=LG==='ar';X.classList.toggle('on',dzShow())}}
 function dzBtns(){return `<button data-dz="l">${ICL}<span>${tl('dz_l')}</span></button><button data-dz="c">${ICC}<span>${tl('dz_c')}</span></button><button data-dz="w"><span></span></button><button data-dz="x"><span>${tl('dz_m')}</span></button>`}
 function dzList(onPick){return [`<div class="dk">${DZ.map((d,i)=>`<button data-z="${i}" class="${(ST.dz||0)===i?'on':''}"><span class="ar">${d.ar}</span>${LG==='ar'?'':`<small>${esc(d.tr)} · ${esc(dzMean(i))}</small>`}</button>`).join('')}</div>`,(c,cl)=>c.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ST.dz=+b.dataset.z;WAT=0;stSave();cl();onPick()})]}
+
+/* chooser: tap the small gap between two words to pause there; tap it again to remove it */
+function dzSplit(root,resume){const i=ST.dz||0,w=dzW();ST.dcuts=ST.dcuts||{};
+ const draw=c=>{const cuts=new Set(dzCuts());c.querySelector('.spw').innerHTML=w.map((x,k)=>`<span class="spx">${x}</span>`+(k<w.length-1?`<button type="button" class="spg${cuts.has(k+1)?' on':''}" data-k="${k+1}" aria-label="${tl('dz_sp')}" aria-pressed="${cuts.has(k+1)}"><i></i></button>`:'')).join('');
+  c.querySelectorAll('.spg').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,a=new Set(dzCuts());a.has(k)?a.delete(k):a.add(k);ST.dcuts[i]=[...a].sort((x,y)=>x-y);WAT=0;stSave();dzFill(root);draw(c)});
+  const nb=c.querySelector('[data-pre]');if(nb)nb.classList.toggle('on',DZPRE[i]&&JSON.stringify(dzCuts())===JSON.stringify(DZPRE[i]));c.querySelector('[data-whole]').classList.toggle('on',!dzPart())};
+ const close=pickSheet(tl('dz_st'),`<p class="sph">${tl('dz_hint')}</p><div class="spw ar" dir="rtl"></div><div class="spb"><button data-whole>${tl('dz_whole')}</button>${DZPRE[i]?`<button data-pre>${tl('dz_nat')}</button>`:''}<button class="go" data-ok>${tl('dz_ok')}</button></div>`,(c,cl)=>{draw(c);
+  c.querySelector('[data-whole]').onclick=()=>{ST.dcuts[i]=[];WAT=0;stSave();dzFill(root);draw(c)};const pr=c.querySelector('[data-pre]');if(pr)pr.onclick=()=>{ST.dcuts[i]=DZPRE[i].slice();WAT=0;stSave();dzFill(root);draw(c)};c.querySelector('[data-ok]').onclick=cl});
+ const pk=$('pk');if(pk){pk.style.zIndex=60;pk.querySelectorAll('.pkx,.pkb,[data-ok]').forEach(x=>x.addEventListener('click',resume))}return close}
 function dzBind(root,pause,resume){root.querySelectorAll('[data-dz]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.dz;
-  if(k==='l')dzListen(b);else if(k==='w'){ST.wpt=((ST.wpt||0)+1)%4;if(ST.wpt>=dzW().length)ST.wpt=0;WAT=0;stSave();dzFill(root)}else if(k==='x'){ST.dzx=!dzShow();stSave();dzFill(root)}
+  if(k==='l')dzListen(b);else if(k==='w'){pause();dzSplit(root,resume)}else if(k==='x'){ST.dzx=!dzShow();stSave();dzFill(root)}
   else{pause();const [h,bd]=dzList(()=>{dzFill(root);resume()});pickSheet(tl('dz_pick'),h,bd);const pk=$('pk');if(pk){pk.style.zIndex=60;pk.querySelectorAll('.pkx,.pkb').forEach(x=>x.addEventListener('click',resume))}}})}
 /* panel inside the small games */
 function dzPanel(){const d=$('mini'),m=cur();if(!d||!m||m.mode!=='dhikr'||d.querySelector('.dzp'))return;

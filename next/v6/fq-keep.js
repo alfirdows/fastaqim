@@ -14,7 +14,7 @@ setInterval(()=>{if(document.visibilityState==='visible')save()},3000);
 addEventListener('scroll',()=>{clearTimeout(save._t);save._t=setTimeout(save,400)},{passive:true});
 /* restore once, after the app has drawn Home */
 function restore(){let v=null;try{v=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
- if(!v||!v.sc||Date.now()-v.t>MAXMIN*60e3)return;if(location.hash&&location.hash!=='#'&&location.hash!=='#home')return;
+ if(!v||!v.sc||Date.now()-v.t>MAXMIN*60e3)return;if(location.hash&&location.hash!=='#'&&location.hash!=='#home')return;try{if(typeof REM0!=='undefined'&&REM0)return}catch(e){}/* opened from a reminder: show that reminder, not the old place */
  if(cur()===v.sc)return;try{go(v.sc,false)}catch(e){return}
  const y=v.y||0;if(y>0)[300,900,1800].forEach(ms=>setTimeout(()=>{if(Math.abs((scrollY||0)-y)>40&&!sheetOn())scrollTo(0,y)},ms))}
 const start=()=>setTimeout(restore,900);

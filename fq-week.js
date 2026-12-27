@@ -376,7 +376,7 @@ function bindPlan(root,redraw){const q=sel=>$$(root+' '+sel);const after=b=>{red
  q('[data-dci]').forEach(b=>b.onclick=()=>{tickCI(b.dataset.dci,b);after(b)});
  q('[data-dtk]').forEach(b=>b.onclick=()=>{tickTask(+b.dataset.dtk);after(b)});
  q('[data-dbt]').forEach(b=>b.onclick=()=>{const id=b.dataset.dbt,k=today(),w=WK(),sd=(w.sd[k]=w.sd[k]||{}),l=(sd[id]=sd[id]||[]),i=l.indexOf('_d');
-  if(i>=0)l.splice(i,1);else{l.push('_d');const x=blk(id);if(window.star)star('blk-'+id+'-'+k,x?x.t:'');vib([12,30,12]);try{ciBurst(b)}catch(e){}}save();after(b)});
+  if(i>=0){l.splice(i,1);const sk='blk-'+id+'-'+k;if(S.starLog[sk]){delete S.starLog[sk];S.stars=Math.max(0,S.stars-1);try{renderStars()}catch(e){}}}else{l.push('_d');const x=blk(id);if(window.star)star('blk-'+id+'-'+k,x?x.t:'');vib([12,30,12]);try{ciBurst(b)}catch(e){}}save();after(b)});
  q('[data-dsl]').forEach(b=>b.onclick=()=>{if(typeof salSheet==='function')salSheet(b.dataset.dsl)});
  q('[data-dsb],[data-dbk]').forEach(b=>b.onclick=()=>blockSheet(b.dataset.dsb||b.dataset.dbk,today()));
  q('[data-dts]').forEach(b=>b.onclick=()=>taskSteps(+b.dataset.dts));

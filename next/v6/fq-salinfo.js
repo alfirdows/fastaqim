@@ -47,7 +47,7 @@ function open(){if(typeof openSheet!=='function')return;
    src(H('abudawud:4403'),'Sunan Abi Dawud 4403 (sahih)','سنن أبي داود ٤٤٠٣ (صحيح)'))}
 
  <h3 class="fsi-h">${X('Not excused: pray as you can','ليس عذرًا: صلِّ بما تستطيع')}</h3>
- ${item('ph-moon',X('Slept through it or forgot','النوم أو النسيان'),
+ ${item('ph-bed',X('Slept through it or forgot','النوم أو النسيان'),
    X('Pray it as soon as you wake up or remember.','صلِّها حين تستيقظ أو تتذكّر.'),'',
    src(H('muslim:684a'),'Sahih Muslim 684','صحيح مسلم ٦٨٤'))}
  ${item('ph-first-aid',X('Ill or in pain','المرض أو الألم'),

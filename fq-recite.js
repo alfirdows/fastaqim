@@ -88,13 +88,38 @@ function goTap(a1,a2){const b=$('rcGo');if(!b||b.disabled)return;
   console.warn('recite load',e);msg(navigator.onLine===false?T('No internet. The first download needs a connection.','لا يوجد إنترنت. التنزيل الأول يحتاج اتصالًا.'):T("Couldn't get the listening engine ready on this browser. Try again, or try on Wi-Fi.",'تعذّر تجهيز محرك الاستماع على هذا المتصفح. حاول مرة أخرى أو على الواي فاي.'),1)})}
 function micErr(e){const r=e&&e.reason;msg(r==='denied'?T('The microphone is blocked. On iPhone: Settings app › Safari › Microphone › Allow, then try again.','الميكروفون محظور. في الآيفون: الإعدادات › سفاري › الميكروفون › السماح، ثم حاول مجددًا.'):T('No microphone was found on this device.','لم يُعثر على ميكروفون في هذا الجهاز.'),1);const b=$('rcGo');if(b){b.disabled=false;$('rcGoT').innerHTML=`<i class="ph-fill ph-microphone"></i> ${T('Start reciting','ابدأ التسميع')}`}}
 
+/* ---------- a changed long vowel ----------
+   The engine compares consonants and whole words, so ويطوف read for ويطاف passes as correct. This compares the sounds it heard with the
+   written ones, one ayah at a time, and flags a word only when a long vowel (ا و ي) was clearly heard as another long vowel between the same letters. */
+/*VC*/function vowels(ref,su,flag){const LV='اۥۦ',ex=n=>{const r=ref.ayahs.find(x=>x.s===su&&x.a===n);if(!r)return null;const c=[];let w=0;
+  [...r.p].forEach((ch,i)=>{while(w+1<r.o.length&&i>=r.o[w+1])w++;const l=c[c.length-1];if(l&&l.c===ch)l.n++;else c.push({c:ch,w:w+1,n:1})});return c};
+ let heard=[],ms=0,cur=0,t0=0;
+ const check=(n,from)=>{const E=ex(n);if(!E)return;const H=[];for(const p of heard){if(p.t<from)continue;const l=H[H.length-1];if(l&&l.c===p.c){l.n++;l.f=Math.max(l.f,p.f)}else H.push({c:p.c,f:p.f,n:1})}
+  const a=E.length,b=H.length;if(!b||a*b>4e7)return;const W=b+1,D=new Float32Array((a+1)*W),M=new Uint8Array((a+1)*W),v=c=>LV.includes(c)||(c>='\u064b'&&c<='\u0650');
+  for(let i=1;i<=a;i++){D[i*W]=i;M[i*W]=1}
+  for(let i=1;i<=a;i++)for(let j=1;j<=b;j++){const x=E[i-1].c,y=H[j-1].c,s=x===y?0:v(x)&&v(y)?.8:1.4;let d=D[(i-1)*W+j-1]+s,m=0;const u=D[(i-1)*W+j]+1,l=D[i*W+j-1]+1;if(u<d){d=u;m=1}if(l<d){d=l;m=2}D[i*W+j]=d;M[i*W+j]=m}
+  let j=0;for(let k=1;k<=b;k++)if(D[a*W+k]<=D[a*W+j])j=k;if(D[a*W+j]>a*.4)return;
+  const to=new Int32Array(a).fill(-1);let i=a;while(i>0){const m=M[i*W+j];if(m===1)i--;else if(m===2)j--;else{i--;j--;to[i]=j}}
+  const seen=new Set,same=k=>to[k]>=0&&H[to[k]].c===E[k].c,near=(k,d)=>{for(k+=d;k>=0&&k<a&&v(E[k].c);k+=d);return k<0||k>=a?-1:k};
+  E.forEach((x,k)=>{if(!LV.includes(x.c)||x.n<2||to[k]<0||seen.has(x.w))return;const y=H[to[k]];if(y.c===x.c||!LV.includes(y.c)||y.n<2||y.f<.8)return;
+   /* the letters on both sides were heard right, with nothing extra between them */
+   const l=near(k,-1),r=near(k,1);if(l<0||!same(l)||to[k]-to[l]>k-l||(r>=0&&(!same(r)||to[r]-to[k]>r-k)))return;
+   /* and so was the rest of the word (a first letter may be swallowed) */
+   const ws=E.map((q,z)=>z).filter(z=>E[z].w===x.w&&!v(E[z].c));if(ws.some((z,i)=>!same(z)&&!(i===0&&z!==l&&to[z]<0)))return;seen.add(x.w);flag(n,x.w,x.c,y.c)})};
+ return{heard(e){ms=e.frameMs||ms;for(const p of e.phonemes)heard.push({c:p.p,t:p.start*ms,f:p.conf})},
+  at(n,t){if(n===cur)return;if(cur&&n>cur)check(cur,t0-5000);if(cur&&n===cur+1){heard=heard.filter(p=>p.t>=t-8000)}cur=n;t0=t},
+  end(){if(cur)check(cur,t0-5000)}}}/*VC-end*/
+
 /* ---------- one recitation ---------- */
 async function begin(tw,prep,a1,a2){const su=RD.su,o=ui();try{AU.pause()}catch(e){}if(window.FQ_FOLLOW&&FQ_FOLLOW.on())FQ_FOLLOW.start(su,a1,a2);
  wrapAyat(a1,a2);const B=$('rdB');B.classList.add('rc-on');B.classList.toggle('rc-hide',!!o.hide);document.documentElement.classList.add('rc-busy');
  const ses=tw.startMemorization({surah:su,fromAyah:a1,toAyah:a2});
  const run=RUN={ses,su,a1,a2,t0:Date.now(),marks:new Map(),cur:null,rec:null,chunks:[],wl:null,mic:null,stopping:false};
  const tot=$$('#rdB .ra.rc-in .rw').length||1;
- ses.subscribe(e=>{if(RUN!==run)return;
+ let vc=null;try{if(window.FQ_RC_REF)vc=vowels(window.FQ_RC_REF,su,(a,k)=>{run.vow=run.vow||[];const at=e=>e.location.ayah===a&&e.location.word===k;if(run.vow.some(at)||[...run.marks.values()].some(at))return;const e={type:'checker',state:'confirmed',id:'v'+a+':'+k,errorClass:'wrong_word',location:{surah:su,ayah:a,word:k}};run.vow.push(e);heardEv(e)})}catch(x){}run.vc=vc;
+ window.FQ_RC_HEARD=e=>{if(RUN===run&&vc)try{vc.heard(e)}catch(x){vc=null}};
+ const heardEv=e=>{if(RUN!==run)return;
+  if(vc&&e.type==='position'&&e.state==='locked'&&e.observed&&e.observed[0]&&e.observed[0].word.surah===su)try{vc.at(e.observed[0].word.ayah,e.timeMs||0)}catch(x){vc=null}
   if(e.type==='position'&&(e.state==='locked')&&e.observed&&e.observed[0]){const w=e.observed[0].word;if(w.surah!==su)return;const F=window.FQ_FOLLOW;if(F&&F.on())F.pos(su,w.ayah,w.word);const el=wEl(w.ayah,w.word);if(!el){if(F&&F.on()){run.heard=1;barSet(w.ayah,Math.max(0,w.ayah-a1)/Math.max(1,a2-a1+1))}return}
    if(run.cur)run.cur.classList.remove('now');el.classList.add('now');run.cur=el;
    /* every word up to here has been recited */
@@ -103,7 +128,7 @@ async function begin(tw,prep,a1,a2){const su=RD.su,o=ui();try{AU.pause()}catch(e
   if(e.type==='checker'){const el=wEl(e.location.ayah,e.location.word);
    if(e.state==='confirmed'){run.marks.set(e.id,e);if(window.FQ_FOLLOW&&FQ_FOLLOW.on())FQ_FOLLOW.mark(su,e.location.ayah,1);if(el){el.classList.add(KCLS[e.errorClass]||'x');el.classList.add('dn')}vib(30)}
    else if((e.state==='resolved'||e.state==='uncertain')&&run.marks.has(e.id)){run.marks.delete(e.id);if(window.FQ_FOLLOW&&FQ_FOLLOW.on()&&![...run.marks.values()].some(m=>m.location.ayah===e.location.ayah))FQ_FOLLOW.mark(su,e.location.ayah,0);if(el)el.classList.remove('x','om','ad')}
-   barSet()}});
+   barSet()}};ses.subscribe(heardEv);
  /* recording (optional, phone only) */
  if(o.rec){try{const st=await prep.stream;const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
    if(mt){const mr=new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:64000});mr.ondataavailable=ev=>ev.data&&ev.data.size&&run.chunks.push(ev.data);mr.start(1000);run.rec={mr,mt}}
@@ -127,8 +152,10 @@ async function stop(quiet){const run=RUN;if(!run||run.stopping)return;run.stoppi
  let blob=null;
  if(run.rec){blob=await new Promise(ok=>{const mr=run.rec.mr;if(mr.state==='inactive')return ok(null);mr.onstop=()=>ok(new Blob(run.chunks,{type:run.rec.mt.split(';')[0]}));try{mr.stop()}catch(e){ok(null)}})}
  try{if(run.mic)await run.mic.stop();else await run.ses.end()}catch(e){}
+ try{run.vc&&run.vc.end()}catch(e){}window.FQ_RC_HEARD=null;
  if(!blob&&run.pcm&&run.pcm.length)blob=wav(run.pcm,16000);
- let mk=[];try{mk=run.ses.mistakes().filter(e=>e.state==='confirmed')}catch(e){mk=[...run.marks.values()]}
+ let mk=[];try{mk=run.ses.mistakes().filter(e=>e.state==='confirmed')}catch(e){mk=[...run.marks.values()].filter(e=>!(run.vow||[]).includes(e))}
+ for(const v of run.vow||[])if(!mk.some(e=>e.location.ayah===v.location.ayah&&e.location.word===v.location.word))mk.push(v);mk.sort((a,b)=>a.location.ayah-b.location.ayah||a.location.word-b.location.word);
  RUN=null;if(window.FQ_FOLLOW)FQ_FOLLOW.end();if(run.cur)run.cur.classList.remove('now');$('rdB').classList.remove('rc-on','rc-hide');$$('#rdB .rc-out').forEach(x=>x.classList.remove('rc-out'));
  const ms=Date.now()-run.t0,id=Date.now().toString(36);
  const reached=(run.heard?1:0)+$$('#rdB .ra.rc-in.dn').length+($$('#rdB .ra.rc-in .rw.dn').length?1:0);

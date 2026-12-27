@@ -10,7 +10,7 @@ if(typeof S!=='object'||window.FQQUICK)return;
 const X=(e,a)=>T(e,a);
 const BASE=location.origin+location.pathname.replace(/next\/v6\/.*$/,'').replace(/index\.html$/,'');
 const LINKS=[['tasbih','ph-circles-three',X('Tasbih','التسبيح'),X('Counter, ready to tap','العدّاد جاهز للضغط')],
- ['morning','ph-sun-horizon',X('Morning adhkar','أذكار الصباح'),''],['evening','ph-moon-stars',X('Evening adhkar','أذكار المساء'),''],['sleep','ph-bed',X('Before sleep','أذكار النوم'),'']];
+ ['morning','ph-sun-horizon',X('Morning adhkar','أذكار الصباح'),''],['evening','ph-sun-dim',X('Evening adhkar','أذكار المساء'),''],['sleep','ph-bed',X('Before sleep','أذكار النوم'),'']];
 /* ---- open from a link ---- */
 function openKey(k){try{
  if(k==='tasbih'){go('dhikr',false);setTimeout(()=>{if(typeof window.tasbihPlus==='function')window.tasbihPlus(null);else{const b=$('tsbBtn');if(b)b.click()}},60);return true}

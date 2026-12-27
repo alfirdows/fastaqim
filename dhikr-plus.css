@@ -174,7 +174,7 @@ label.tb-ckb{cursor:pointer;position:relative}
 .tb-ph span{opacity:.45;transition:opacity .15s,color .15s}.tb-ph .tw-n{opacity:1;color:var(--acc)}.tb-ph .tw-d{opacity:.75}
 .tb-wp{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 2px;flex-wrap:wrap}.tb-wp[hidden]{display:none}
 .tb-wp small{font-size:12.5px;color:var(--sub);margin-inline-end:2px}
-.tb-wp button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:600 13px Inter,Plex,sans-serif}
+.tb-wp button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:600 13px Inter,Plex,sans-serif}
 .tb-wp button[hidden]{display:none}.tb-wp button.on{background:var(--accT);border-color:transparent;color:var(--acc)}
 .tbx h1,#tbx h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #tbx .hd h1#tbT{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
@@ -184,3 +184,7 @@ label.tb-ckb{cursor:pointer;position:relative}
 .tb-goal{flex-wrap:nowrap;padding:0 12px;max-width:100%;box-sizing:border-box}
 .tb-goal button{flex:1 1 0;min-width:0}
 .tb-goal button[data-gc] i{font-size:17px}.tb-goal button[data-gc].on{flex:1.5 1 0}
+
+.tb-wp .tb-wh{flex-basis:100%;margin:2px 8px 0;text-align:center;font:500 12.5px/1.4 Inter,Plex,sans-serif;color:var(--sub)}.tb-wp .tb-wh[hidden]{display:none}
+.tb-ph .tb-gap{width:26px;min-height:40px;border:0;background:none;padding:0;vertical-align:middle;cursor:pointer;opacity:1}.tb-ph .tb-gap i{display:inline-block;height:26px;border-inline-start:2px dashed var(--line)}.tb-ph .tb-gap.on i{border-inline-start:3px solid var(--acc)}
+.tb-ph:has(.tb-gap) span{opacity:1}
