@@ -258,3 +258,4 @@
 .hz-tf{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card)}
 .hz-tf summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--acc);cursor:pointer}
 .hz-tf p{margin:0 0 14px;font-size:17px;line-height:1.9;text-align:start}
+.hz-tf a{display:flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600;font-size:14.5px;text-decoration:none}.hz-tf p+a{border-top:1px solid var(--line)}

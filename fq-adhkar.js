@@ -27,6 +27,16 @@ if(!ZK.kursi&&ZK.morning&&ZK.morning.items[0]&&ZK.morning.items[0]._qk&&ZK.morni
 let W=null,WP=null;
 function loadWords(){if(!WP)WP=fetch(ROOT+'data/adhkar/words.json').then(r=>r.json()).then(d=>{W=d;return d}).catch(()=>{W={q:{},h:{},c:{},g:{},dur:{}};return W});return WP}
 loadWords();
+// Qur'an recitation is played from EveryAyah.com, never stored in this project
+const AYAH='https://everyayah.com/data/Ghamadi_40kbps/';
+const srcOf=f=>/^https:/.test(f)?f:ROOT+f;
+// how to say each Qur'an word and its meaning: asked live from Quran.com and kept only while the page is open
+const QWL={};
+function qLive(keys){keys.filter(k=>k!=='|'&&!QWL[k]).forEach(k=>{QWL[k]=1;
+ fetch('https://api.quran.com/api/v4/verses/by_key/'+k+'?words=true&word_translation_language=en').then(r=>r.ok?r.json():null).then(j=>{const ws=((j&&j.verse&&j.verse.words)||[]).filter(w=>w.char_type_name==='word');const wd=W&&W.q[k]&&W.q[k].w;
+  if(!wd||ws.length!==wd.length){QWL[k]=0;return}ws.forEach((w,i)=>{wd[i][1]=(w.transliteration&&w.transliteration.text)||'';wd[i][2]=(w.translation&&w.translation.text)||''});
+  document.querySelectorAll('#fzT [data-tk="'+k+'"]').forEach(e=>{e.textContent=wd.map(w=>w[1]).join(' ');e.hidden=false})}) // only this line is filled in: redrawing the ayah would swallow a tap made at that moment
+  .catch(()=>{QWL[k]=0})})}
 // exact word times for every recording, and each recording cut to the dhikr only (tools/hisn-align)
 let AL=null;const ALP=fetch(ROOT+'data/adhkar/align.json').then(r=>r.ok?r.json():{}).then(d=>AL=d||{}).catch(()=>AL={});
 
@@ -96,15 +106,15 @@ const isDone=(s,p)=>cnt(s,p)>=s.n;
 const A=new Audio();A.preload='auto';A.setAttribute('playsinline','');
 const AU={q:[],qi:0,step:-1,on:false,word:null,gap:0,round:0};
 function qFor(s){if(s.q){const L=[];const su=+s.keys[0].split(':')[0];
-  if(s.keys[0].endsWith(':1')&&su!==1&&su!==9)L.push({f:'audio/g/001001.mp3',tm:'1:1',basm:1});
-  s.keys.forEach(k=>{const [a,b]=k.split(':');L.push({f:'audio/g/'+String(a).padStart(3,'0')+String(b).padStart(3,'0')+'.mp3',tm:k})});return L}
+  if(s.keys[0].endsWith(':1')&&su!==1&&su!==9)L.push({f:AYAH+'001001.mp3',tm:'1:1',basm:1});
+  s.keys.forEach(k=>{const [a,b]=k.split(':');L.push({f:AYAH+String(a).padStart(3,'0')+String(b).padStart(3,'0')+'.mp3',tm:k})});return L}
  if(s.au)return [{f:s.au}];
  return s.clip?[{f:'hisn/clips/'+s.clip+'.m4a',clip:s.clip}]:[]}
 function segDur(x){const d=W&&W.dur&&W.dur[x.f];return d||(AU.q[AU.qi]===x&&isFinite(A.duration)?A.duration:0)}
 function total(){return AU.q.reduce((t,x)=>t+segDur(x),0)}
 function elapsed(){let t=0;for(let i=0;i<AU.qi;i++)t+=segDur(AU.q[i]);return t+(A.currentTime||0)}
 function setRate(){A.defaultPlaybackRate=st.rate;A.playbackRate=st.rate;try{A.preservesPitch=true;A.webkitPreservesPitch=true}catch(e){}}
-function loadSeg(i,t){AU.qi=i;const x=AU.q[i];const url=ROOT+x.f;if(!A.src.endsWith(x.f)){A.src=url}setRate();if(t){const go=()=>{try{A.currentTime=t}catch(e){}};if(A.readyState>0)go();else A.addEventListener('loadedmetadata',go,{once:true})}}
+function loadSeg(i,t){AU.qi=i;const x=AU.q[i];const url=srcOf(x.f);if(!A.src.endsWith(x.f)){A.src=url}setRate();if(t){const go=()=>{try{A.currentTime=t}catch(e){}};if(A.readyState>0)go();else A.addEventListener('loadedmetadata',go,{once:true})}}
 function play(){if(!AU.q.length)return;AU.word=null;AU.on=true;if(A.ended||!A.src)loadSeg(AU.qi||0);setRate();A.play().catch(()=>{AU.on=false;toast(FT('Audio could not play','تعذّر تشغيل الصوت','Sagaleen hin taphanne','Codka lama shidi karin'));paintPlayer()});paintPlayer();media()}
 function pause(){AU.on=false;clearTimeout(AU.gap);A.pause();paintPlayer()}
 function stop(){AU.on=false;clearTimeout(AU.gap);try{waStop()}catch(e){}try{A.pause()}catch(e){}AU.word=null;paintPlayer()}
@@ -147,7 +157,7 @@ let HL=-1;function hl(i){if(i===-2)return;if(i===HL)return;HL=i;const c=$('fzT')
 // one word, cut exactly: the word is decoded once and played sample-accurately from its start to its end (no spill into the next word)
 const WA={ctx:null,buf:{},src:null};
 function waCtx(){if(!WA.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}WA.ctx=new C()}if(WA.ctx.state!=='running')WA.ctx.resume().catch(()=>{});return WA.ctx}
-function waBuf(url){if(!WA.buf[url])WA.buf[url]=fetch(url).then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>WA.ctx.decodeAudioData(ab,ok,no))).catch(e=>{delete WA.buf[url];throw e});return WA.buf[url]}
+function waBuf(url){if(!WA.buf[url])WA.buf[url]=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>WA.ctx.decodeAudioData(ab,ok,no))).catch(e=>{delete WA.buf[url];throw e});return WA.buf[url]}
 function waStop(){clearTimeout(WA.rt);if(WA.src){try{WA.src.onended=null;WA.src.stop()}catch(e){}WA.src=null}}
 // slow without the deep voice: the word is stretched to twice its length keeping its pitch (WSOLA)
 function stretch(ctx,b,a,d,rate){const sr=b.sampleRate,x0=b.getChannelData(0),s0=Math.max(0,Math.floor(a*sr)),n=Math.min(x0.length-s0,Math.floor(d*sr));const x=x0.subarray(s0,s0+n);
@@ -160,11 +170,12 @@ function sayWord(seg,i,slow,left){const s=cur();if(!s)return;const x=AU.q[seg];c
  clearTimeout(AU.gap);AU.on=false;try{A.pause()}catch(e){}waStop();const ctx=waCtx();if(!ctx)return false;
  if(left==null)left=st.wr||1;
  const a=Math.max(0,T[i][0]),d=Math.max(.08,T[i][1]-a);hl(i);paintPlayer();
- waBuf(ROOT+x.f).then(b=>{waStop();const src=ctx.createBufferSource(),g=ctx.createGain();let off=a,len=d;
+ waBuf(srcOf(x.f)).then(b=>{waStop();const src=ctx.createBufferSource(),g=ctx.createGain();let off=a,len=d;
   if(slow){const k='s|'+x.f+'|'+a;WA.sb=WA.sb||{};if(!WA.sb[k])WA.sb[k]=stretch(ctx,b,a,d,.5);src.buffer=WA.sb[k];off=0;len=src.buffer.duration}else src.buffer=b;
   src.connect(g);g.connect(ctx.destination);
   const now=ctx.currentTime+.02;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.01);g.gain.setValueAtTime(1,Math.max(now+.01,now+len-.02));g.gain.linearRampToValueAtTime(0,now+len);
-  src.start(now,off,len);src.onended=()=>{if(WA.src!==src)return;WA.src=null;const more=left===0||left>1;if(more){WA.rt=setTimeout(()=>sayWord(seg,i,slow,left===0?0:left-1),slow?500:350)}else hl(-1)};WA.src=src}).catch(()=>{});
+  src.start(now,off,len);src.onended=()=>{if(WA.src!==src)return;WA.src=null;const more=left===0||left>1;if(more){WA.rt=setTimeout(()=>sayWord(seg,i,slow,left===0?0:left-1),slow?500:350)}else hl(-1)};WA.src=src}).catch(()=>{ // the sound could not be opened for cutting: play it from the word's start and stop at its end
+  if(AU.qi!==seg||!A.src)loadSeg(seg,a);AU.word={e:a+d};const go=()=>{try{A.currentTime=a}catch(e){}A.playbackRate=slow?.5:1;A.play().catch(()=>{AU.word=null;hl(-1)})};if(A.readyState>0)go();else{A.addEventListener('loadedmetadata',go,{once:true});A.load()}});
  return true}
 function media(){try{if(!('mediaSession' in navigator))return;const s=cur();navigator.mediaSession.metadata=new MediaMetadata({title:title(s)||ZK[ZS.set].t,artist:'Fastaqim',album:ZK[ZS.set].t,artwork:[{src:ROOT+'icon-512.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('play',play);navigator.mediaSession.setActionHandler('pause',pause);
@@ -213,19 +224,19 @@ function build(){const zr=$('zr');zr.classList.add('fz');
 function paintSteps(){const ss=steps(ZS.set),p=zProg(ZS.set);$('fzS').innerHTML=`<div class="fz-path">${ss.map((s,i)=>`<button type="button" data-go="${i}" class="${isDone(s,p)?'dn':''} ${i===ZS.i?'cur':''}" aria-label="${esc(FT('Go to '+(i+1),'اذهب إلى '+N(i+1)))}"><i></i></button>`).join('')}</div>`;
  $('fzS').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,false));
  const pv=$('fzPv'),nx=$('fzNx');if(pv)pv.disabled=ZS.i<=0;if(nx)nx.disabled=ZS.i>=ss.length-1}
-function qText(s){let h='',segs=qFor(s),si=0;
+function qText(s){let h='',segs=qFor(s),si=0;qLive(segs.map(x=>x.tm));
  if(s.pre)h+=`<div class="fz-pre"><small>${esc(FT('First say','قل أولًا','Dura jedhi','Marka hore dheh'))}</small><span lang="ar" dir="rtl">${ISTI}</span></div>`;
  segs.forEach((x,i)=>{const isB=!!x.basm;const key=x.tm;const wd=(W&&W.q[key]&&W.q[key].w)||null;
   const words=wd?qWords(key):(QD[key]?QD[key].a.split(' ').map(a=>({ar:a,tr:'',en:''})):[]);
   if(!words.length&&!isB){if(i===segs.findIndex(y=>!y.basm))h+=`<div class="fz-h" lang="ar" dir="rtl">${esc(strip(s.it.ar))}</div>`;return}
   if(!isB&&window.FQM&&FQM.tjWords){const th=FQM.tjWords(key,words.map(w=>w.ar));if(th)words.forEach((w,k)=>{w.h=th[k]})}
   h+=`<div class="fz-ay${isB?' b':''}" lang="ar" dir="rtl">${words.map((w,k)=>wcell(w,i,k,true)).join(' ')}${isB?'':` <span class="fz-ae" aria-label="${esc(FT('End of ayah '+key.split(':')[1],'نهاية الآية '+N(key.split(':')[1])))}">${ARD(key.split(':')[1])}</span>`}</div>`;
-  if(st.tr&&!isB&&wd)h+=`<p class="fz-tr">${esc(wd.map(w=>w[1]).join(' '))}</p>`;
-  if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${esc(qMean(key))}</p>`});
+  if(st.tr&&!isB&&wd)h+=`<p class="fz-tr" data-tk="${key}"${wd.some(w=>w[1])?'':' hidden'}>${esc(wd.map(w=>w[1]).join(' '))}</p>`;
+  if(st.me&&!isB&&L!=='ar')h+=`<p class="fz-me">${qEn(qMean(key))}</p>`});
  return h}
 // older Quran.com text: join a stop sign to its word and use the font's own tanween forms, so nothing shows as a dotted circle
 // words of an ayah, shown in the site's own Madinah-mushaf text (exactly what the Hafs font expects)
-function qWords(key){const wd=(W&&W.q[key]&&W.q[key].w)||[];const hq=QD[key]&&QD[key].a?QD[key].a.split(' '):null;return wd.map((w,k)=>({ar:(hq&&hq.length===wd.length)?hq[k]:fixQ(w[0]),tr:w[1],en:w[2]}))}
+function qWords(key){const wd=(W&&W.q[key]&&W.q[key].w)||[];const hq=QD[key]&&QD[key].a?QD[key].a.split(' '):null;return wd.map((w,k)=>({ar:(hq&&hq.length===wd.length)?hq[k]:fixQ(w[0]),tr:w[1]||'',en:w[2]||''}))}
 function fixQ(t){return String(t).replace(/\s+([\u06D6-\u06DC])/g,'$1').replace(/\u064C\u06ED/g,'\u064C').replace(/\u064B\u06ED/g,'\u064B').replace(/\u064D\u06ED/g,'\u064D').replace(/\u0652/g,'\u06E1')}
 function qMean(k){try{if(LI>=0&&typeof QTR_ID!=='undefined'){const c=JSON.parse(localStorage.getItem('fq5.qtr.'+QTR_ID)||'{}');if(c[k])return c[k]}}catch(e){}return QD[k]?QD[k].en:''}
 function wcell(w,seg,i,q){return `<span class="fzw${w.ev?' ev':''}" data-s="${seg}" data-i="${i}">${w.h||esc(w.ar)}</span>`}
@@ -463,7 +474,7 @@ function book(){popClose();stop();let z=+(localStorage.getItem('fq.bookz')||1);c
  el.querySelector('[data-bx]').onclick=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),220)};
  pre(Array.from({length:BOOK_N},(_,k)=>pg(k+1)))}
 // everything in a set is saved on the phone when it is opened, so it plays offline later
-function preSet(set){try{const L=[];steps(set).forEach(s=>qFor(s).forEach(x=>L.push(ROOT+x.f)));pre([...new Set(L)])}catch(e){}}
+function preSet(set){try{const L=[];steps(set).forEach(s=>qFor(s).forEach(x=>L.push(srcOf(x.f))));pre([...new Set(L)])}catch(e){}}
 
 /* ---------- take over the old reader ---------- */
 const oldClose=window.zClose;

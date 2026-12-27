@@ -144,7 +144,7 @@ function verLine(){const m=$('s-more');if(!m||$('fqoVer'))return;const p=documen
 /* ================= 3. downloads ================= */
 const AC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const DL=()=>LSG('fq5.dl')||{q:{}};const setDL=v=>LSS('fq5.dl',v);
-let PK=null;const packs=()=>PK||(PK=fetch(ROOT+'data/offline-packs.json').then(r=>r.json()).then(p=>{['ess','hisn'].forEach(k=>{p[k].audio=p[k].audio.map(u=>ROOT+u);p[k].data=p[k].data.map(u=>ROOT+u)});return p}).catch(()=>{PK=null;return null}));
+let PK=null;const packs=()=>PK||(PK=fetch(ROOT+'data/offline-packs.json').then(r=>r.json()).then(p=>{['ess','hisn'].forEach(k=>{p[k].audio=p[k].audio.map(u=>/^https:/.test(u)?u:ROOT+u);p[k].data=p[k].data.map(u=>ROOT+u)});return p}).catch(()=>{PK=null;return null}));
 const abs=u=>new URL(u,location.href).href;
 const qUrl=(s,a)=>'https://everyayah.com/data/Ghamadi_40kbps/'+String(s).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
 let RUN=null;/* one download at a time */
@@ -202,4 +202,6 @@ function moreRow(){const m=$('s-more');if(!m)return;const set=$('fqpGoSet'),old=
 function boot(){moreRow();verLine();chip();if(navigator.serviceWorker)setTimeout(checkUpd,4000);setTimeout(()=>essentials(),9000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.FQOFF={syncNow,pendingN,m3,diffN,essentials,dlSheet,chip,get updReady(){return updReady},set updReady(v){updReady=v;updCard()}};
+/* recitation files and tafsir text that are no longer stored on the site are cleared from this phone once (26 Dec 2026) */
+if(typeof caches!=='undefined'&&!localStorage.getItem('fq5.audClean'))caches.open('fq-audio2').then(async c=>{for(const r of await c.keys())if(new URL(r.url).origin===location.origin&&/\/audio\/g\//.test(new URL(r.url).pathname))await c.delete(r);const d=await caches.open('fq-data');for(const r of await d.keys())if(/\/data\/tafsir\//.test(r.url))await d.delete(r);localStorage.setItem('fq5.audClean','1')}).catch(()=>{});
 })();

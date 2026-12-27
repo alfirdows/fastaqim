@@ -1,8 +1,7 @@
 # Run from anywhere: python3 tools/golive.py  (repo root is found from this file's place)
-# Makes the main page (root index.html) from next/v6, old main page stays in git history
+# Makes the main page (root index.html) from next/v6
 import os,shutil,re,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';V=R+'next/v6/'
-# (old backup pages are kept in git history only, not served)
 s=open(V+'index.html',encoding='utf8').read()
 def rep(a,b,n=1):
     global s
@@ -10,7 +9,6 @@ def rep(a,b,n=1):
     assert c>=n,(a,c);s=s.replace(a,b)
 rep("serviceWorker.register('../../sw.js',{scope:'../../'})","serviceWorker.register('sw.js',{updateViaCache:'none'})")
 rep("'../../game-next.html?from=v6'","'game-next.html?from=v6'")
-rep("'../../audio/g/","'audio/g/")
 s=s.replace("'../../'","''").replace('../../','').replace('../design/v/','ph/')
 assert '../../' not in s,[m.start() for m in re.finditer(r'\.\./\.\./',s)][:3]
 assert '../design' not in s
@@ -58,14 +56,19 @@ open(R+'sw.js','w',encoding='utf8').write(w)
 print('stamped',len(stamped),'shell',len(seen),'build',build)
 
 # ---- offline download packs (data/offline-packs.json): Essentials are saved by themselves, Hisn is one tap ----
-def pack(audio,data):
+# The recitation of the adhkar ayat is played from EveryAyah.com (40 kbit/s); it is not stored in this project.
+W=json.load(open(R+'data/adhkar/words.json',encoding='utf8'))
+QA=sorted(k for k in W['dur'] if k.startswith('https:'))
+QB=int(sum(W['dur'][k] for k in QA)*5000)
+def pack(audio,data,away=[],size=0):
     audio=sorted(set(audio));data=sorted(set(data))
     hh=hashlib.sha1()
+    for f in away:hh.update(f.encode())
     for f in audio+data:hh.update(f.encode());hh.update(open(R+f,'rb').read())
     v=lambda L:[f+'?v='+h8(R+f) for f in L]  # a changed file (re-cut clip) gets a new stamp, so phones fetch it again
-    return {'h':hh.hexdigest()[:10],'bytes':sum(os.path.getsize(R+f) for f in audio+data),'audio':v(audio),'data':v(data)}
+    return {'h':hh.hexdigest()[:10],'bytes':sum(os.path.getsize(R+f) for f in audio+data)+size,'audio':away+v(audio),'data':v(data)}
 rel=lambda g:[os.path.relpath(f,R) for f in glob.glob(R+g)]
-P={'ess':pack(rel('audio/g/*.mp3')+rel('hisn/clips/*.m4a')+rel('hisn/*.m4a'),rel('q/*.json')+rel('data/adhkar/*.json')+['data/hisn/lib.json']),
+P={'ess':pack(rel('hisn/clips/*.m4a')+rel('hisn/*.m4a'),rel('q/*.json')+rel('data/adhkar/*.json')+['data/hisn/lib.json'],QA,QB),
    'hisn':pack(rel('hisn/a/*.m4a'),['data/hisn/lib.json'])}
 json.dump(P,open(R+'data/offline-packs.json','w'),separators=(',',':'))
 print('packs ess %.1f MB, hisn %.1f MB'%(P['ess']['bytes']/1048576,P['hisn']['bytes']/1048576))

@@ -16,12 +16,12 @@ Risk: **clear** = free to use / own work. **unsure** = probably fine, needs the 
 | 8 | Bead sounds | juliansmart | CC0 | clear | Nothing |
 | 9 | Hadith: only links to sunnah.com, Arabic hadith text | Classical books | Public domain | clear | Keep to links and Arabic text |
 | 10 | Qur'an Arabic text and font (KFGQPC) | King Fahd Complex | Free to share unchanged | clear | Never change the text |
-| 11 | English meaning: Saheeh International | Saheeh International | Copyright held; free sharing with credit is customary | unsure | Keep with credit. Public-domain alternative: Pickthall (1930), older English |
+| 11 | English meaning: Saheeh International | Noor International Center | QuranEnc.com allows re-publishing, unchanged and credited | clear | Now QuranEnc.com's exact text, v1.1.2. Update when they publish a new version |
 | 12 | Tafsir Ibn Kathir **English abridged** | Darussalam (publisher) | Copyrighted book | **risky, REMOVED** | Replaced by a link to Quran.com |
-| 13 | Tafsir Ibn Kathir (Arabic) | Ibn Kathir (d. 1373) | Text is public domain; the edition's notes may not be | unsure | Keep |
-| 14 | Tafsir as-Sa'di (Arabic) | as-Sa'di (d. 1956) | Public domain in most countries, still protected in a few until end of 2026 | unsure | Keep; low risk |
-| 15 | Recitations (al-Ghamdi, al-Akhdar) from EveryAyah | The reciters | Free listening, non-commercial | unsure | Keep; site is free, no ads, no sales |
-| 16 | Hisn al-Muslim PDF and 163 page pictures | al-Qahtani; publisher Al-Juraisy | Publisher's edition, copyright unknown | unsure | Kept. Owner said on 24 Dec it is OK to keep. This is her word, not a licence; the publisher's permission is not confirmed |
+| 13 | Tafsir Ibn Kathir (Arabic) | Ibn Kathir (d. 1373), copy from Quran.com | Classical text, but Quran.com limits storing its data | **REMOVED 26 Dec** | Link to Quran.com |
+| 14 | Tafsir as-Sa'di (Arabic) | as-Sa'di (d. 1956), copy from Quran.com | Still protected in some countries | **REMOVED 26 Dec** | Link to Quran.com |
+| 15 | Recitation (al-Ghamdi) from EveryAyah | The reciter | No written licence found | unsure | Stored copies removed 26 Dec; played from EveryAyah.com's public server |
+| 16 | Hisn al-Muslim PDF and 163 page pictures | al-Qahtani; publisher Al-Juraisy | Page 3 of the book allows free sharing when it is complete and unchanged | clear | Never cut or change the pages |
 | 17 | Hisn recordings (`hisn/*.m4a`, clips) | Unknown reciter | Unknown | unsure | Kept. Owner said on 24 Dec it is OK to keep, same note as above |
 | 18 | Hisn English text from sunnah.com data | Translator unknown | Unknown | unsure | Keep Arabic + links; replace English with own words if she wants |
 | 19 | Google Translate widget | Google | Google terms | unsure | Keep; it shows Google's own credit |
@@ -32,4 +32,4 @@ Risk: **clear** = free to use / own work. **unsure** = probably fine, needs the 
 | 24 | Daily English texts | alfirdows | Own work | clear | Nothing |
 
 ## Kept on purpose, with the reason
-These are free to share from their sources and removing them would break the Qur'an reader, so they stay with credit: Saheeh International meaning, EveryAyah recitations, Arabic tafsirs, Hisn PDF and recordings (owner's word). If a rights holder ever writes, remove that item the same day.
+These are free to share from their sources and removing them would break the Qur'an reader, so they stay with credit: Saheeh International meaning (QuranEnc.com's terms), Hisn PDF (the book's own permission) and Hisn recordings (owner's word). If a rights holder ever writes, remove that item the same day.
