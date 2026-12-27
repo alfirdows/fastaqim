@@ -12,9 +12,9 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await p.goto('http://fq.test'+BASE+'?wz=1'+(LQ?'&'+LQ:'')+'#home');await p.waitForTimeout(2000);
  const shot=n=>p.screenshot({path:path.join(OUT,n+'.png')});
  const noSide=()=>p.evaluate(()=>{const s=document.getElementById('sh');if(document.documentElement.scrollWidth>innerWidth+1)return false;if(!s)return true;const R=s.getBoundingClientRect().right;if([...s.querySelectorAll('.gd-i,.gd-r,.gd-dh p,.gd-src,.gd-tr,.big')].some(e=>e.getBoundingClientRect().right>R+1))return false;return s.scrollWidth<=s.clientWidth+1||getComputedStyle(s).overflowX==='hidden'});
- await p.evaluate(()=>{S.pins=[];save();go('quran');go('home')});await p.waitForTimeout(500);
- ok('Guide tile on Home',!!(await p.$('#fhHub [data-hub="guide"]')));
- await p.evaluate(()=>document.querySelector('#fhHub [data-hub="guide"]').click());await p.waitForTimeout(700);
+ await p.evaluate(()=>go('tools'));await p.waitForTimeout(500);
+ ok('Guide is on the All tools page, visible',await p.isVisible('#fhTl [data-fhtl="guide"]'));
+ await p.click('#fhTl [data-fhtl="guide"]');await p.waitForTimeout(700);
  ok('Guide opens with 12 chapters',(await p.$$('#sh [data-gd]')).length===12);ok('no sideways scroll (home)',await noSide());await shot('1_guide_home');
  const ids=await p.evaluate(()=>FQGD.CH.map(c=>c.id));
  for(const id of ids){await p.evaluate(i=>FQGD.open(i),id);await p.waitForTimeout(350);
