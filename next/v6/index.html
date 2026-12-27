@@ -823,7 +823,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 #qbB.ok .qr{stroke:var(--acc);stroke-width:5}#qbB.ok .qbm{color:var(--acc);font-weight:700}
 .qbm{text-align:center;font-size:15px;margin:4px 12px 14px;min-height:2.6em}
 .qbe{text-align:center;padding:30px 10px}.qbe>i{font-size:40px;color:var(--acc)}.qbe p{margin:8px 0 6px}
-.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
+.tdc{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-inline-start:auto;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);font:650 15px/1 inherit;font-family:inherit}.tdc i{font-size:19px}.qbn{text-align:center;margin-top:10px}.qbq{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-bottom:8px}.qbc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:40vh;overflow:auto}.qbc button{font:inherit;padding:12px 14px;min-height:44px;border:1px solid #ddd;border-radius:12px;background:#fff;color:var(--ink)}#qbGo i{vertical-align:-3px;margin-inline-end:6px}
 /* Game overlay */
 .gmo{position:fixed;inset:0;z-index:90;background:#fff;display:none;flex-direction:column}.gmo.on{display:flex}
 .gmh{display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;z-index:2}html[dir=rtl] .gmh{right:auto;left:10px}
@@ -969,7 +969,7 @@ html.lx-long .any b{font-size:14px}html.lx-long .any button{padding:11px 10px;ga
 
 <!-- TODO -->
 <section class="scr" id="s-todo">
- <div class="hd"><h1 data-t="To-do|المهام"></h1></div>
+ <div class="hd"><h1 data-t="To-do|المهام"></h1><button class="tdc" id="tdCal" type="button"><i class="ph ph-calendar-dots"></i><span data-t="Calendar|التقويم|Kaalaandara|Jadwalka"></span></button></div>
  <div class="en" id="en"></div>
  <form class="qa" id="qa"><input id="qaIn" autocomplete="off"><button aria-label="Add"><i class="ph ph-plus"></i></button><div class="qaw" id="qaW"><label class="qaw-f"><i class="ph ph-calendar-blank"></i><span id="qaDl"></span><input type="date" id="qaD" aria-label="Day"></label><label class="qaw-f"><i class="ph ph-alarm"></i><span id="qaTl"></span><input type="time" id="qaT" aria-label="Time"></label><button type="button" class="qaw-x" id="qaX" hidden><i class="ph ph-x"></i></button></div><p class="qaw-n" id="qaN" hidden></p></form>
  <div class="tk" id="tList"></div>
@@ -1521,6 +1521,7 @@ const SZ={s:T('5 min','٥ د'),m:T('15 min','١٥ د'),l:T('1 hr+','ساعة+')}
 function renderEn(){const e=S.energy||'';$('en').innerHTML=`<b>${T('Energy right now','طاقتك الآن')}</b>${[['low',T('Low','منخفضة')],['ok',T('Okay','متوسطة')],['high',T('High','عالية')]].map(([v,l])=>`<button data-en="${v}" class="${e===v?'on':''}">${l}</button>`).join('')}`;
  $$('#en [data-en]').forEach(b=>b.onclick=()=>{S.energy=S.energy===b.dataset.en?'':b.dataset.en;save();vib(8);R.todo()})}
 const enSort=L0=>{const e=S.energy,o={s:0,m:1,l:2};if(!e)return L0;return L0.slice().sort((a,b)=>e==='low'?o[a.sz||'m']-o[b.sz||'m']:e==='high'?o[b.sz||'m']-o[a.sz||'m']:0)};
+$('tdCal').onclick=()=>go('cal');
 R.todo=()=>{renderEn();$('qaIn').placeholder=T('Add a task…','أضف مهمة…');try{qaLab()}catch(e){}
  $('tList').innerHTML=S.tasks.length?(S.energy==='low'?`<p class="note" style="margin:0 0 8px">${T('Quick ones first.','السريعة أولًا.')}</p>`:S.energy==='high'?`<p class="note" style="margin:0 0 8px">${T('Big ones first, while you have the energy.','الكبيرة أولًا ما دامت طاقتك عالية.')}</p>`:'')+enSort(S.tasks).map(t=>taskRow(t)).join(''):`<p class="empty">${S.done.length?T('Nothing left. Well done!','لا شيء متبقٍ. أحسنت!'):T('No tasks yet. Type one above or tap the mic.','لا مهام بعد. اكتب مهمة أعلاه أو اضغط على الميكروفون.')}</p>`;
  $('tDone').innerHTML=S.done.length?S.done.map(t=>taskRow(t,1)).join(''):`<p class="empty">${T('Finished tasks show here','تظهر هنا المهام المنجزة')}</p>`;bindTasks($('tList'));bindTasks($('tDone'))};
@@ -1636,7 +1637,7 @@ const TI_P={
 const PH={money:'wallet',recipes:'cooking-pot',nasheeds:'headphones',saved:'bookmark-simple',habits:'check-circle',water:'drop',medicine:'pill',fasting:'calendar-check',
  gift:'gift',book:'book',list:'list-bullets',leaf:'leaf',cart:'shopping-cart',plane:'airplane-tilt',pen:'pencil-simple',bulb:'lightbulb',heartbeat:'heartbeat',home2:'house',
  pin:'push-pin',plus:'plus',tools:'squares-four',quran2:'book-open-text',dots:'dots-three',
- home:'house',quran:'book-open-text',dhikr:'circle-dashed',todo:'check-square',more:'dots-three-outline',fajr:'sun-horizon',dhuhr:'sun',asr:'sun-dim',maghrib:'cloud-sun',isha:'moon'};
+ home:'house',quran:'book-open-text',dhikr:'circle-dashed',todo:'check-square',more:'dots-three-outline',fajr:'sun-horizon',dhuhr:'sun',asr:'sun-dim',maghrib:'cloud-sun',isha:'lamp-pendant'};
 const TI=(k,sz=22,fill)=>`<i class="ph${fill?'-fill':''} ph-${PH[k]||'list-bullets'} ti2" style="font-size:${sz}px" aria-hidden="true"></i>`;
 FQI=(k,on)=>`<i class="fqi ph${on?'-fill':''} ph-${PH[k]||'circle'}" aria-hidden="true"></i>`;
 const LIST_ICONS=['list','gift','recipes','book','cart','leaf','plane','pen','bulb','heartbeat','home2','saved'];
@@ -2036,7 +2037,7 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   <p class="note">${T('Metal, a magnetic case or a car can still turn the needle. If it jumps, move the phone in a figure 8 a few times. To be sure, compare with a second app or your masjid.','قد يحرّك المعدن أو الغلاف المغناطيسي أو السيارة الإبرة. إذا اضطربت فحرّك الهاتف على شكل الرقم ٨ عدة مرات. للتأكد قارن بتطبيق آخر أو بمسجدك.')}</p>
   <a class="big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://qiblafinder.withgoogle.com/" target="_blank" rel="noopener">${T('Compare with Google Qibla Finder','قارن مع Google Qibla Finder')} ↗</a></div>`);
  const start=()=>{let got=false;QB.fn=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;
-   h=(h+dec+((screen.orientation&&screen.orientation.angle)||0)+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
+   let tw=(screen.orientation&&screen.orientation.angle)||0;/* iPhone: held upright is always 0 or 180 */if(typeof e.webkitCompassHeading==='number'&&innerHeight>innerWidth&&tw%180)tw=0;h=(h+dec+tw+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
   addEventListener('deviceorientationabsolute',QB.fn,true);addEventListener('deviceorientation',QB.fn,true);QB.on=true;$('qbGo').style.display='none';
   setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from North below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
  $('qbGo').onclick=()=>{const DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(r=>{if(r==='granted')start();else toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.'))}).catch(()=>toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.')))}else start()}};
@@ -2044,10 +2045,15 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
 SCALL.qibla[2]=()=>go('qibla');
 
 /* ---- Game (opens on top, with a close button back to Fastaqim) ---- */
-function gameOpen(){const o=$('gmO'),f=$('gmF');if(!f.src)f.src='../../game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}}
-function gameClose(){const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';$('gmF').removeAttribute('src')}
+/* Closing only hides it: the game is paused and saved, and opening it again carries on. The phone's own back also closes it instead of leaving Fastaqim. */
+function gameOpen(){const o=$('gmO'),f=$('gmF');if(o.classList.contains('on'))return;if(!f.getAttribute('src'))f.src='../../game-next.html?from=v6';o.classList.add('on');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{AU.pause()}catch(e){}
+ try{if(!(history.state&&history.state.game))history.pushState({game:1},'',location.href)}catch(e){}}
+function gameHide(){const o=$('gmO');if(!o.classList.contains('on'))return;try{const w=$('gmF').contentWindow,z=w.document.getElementById('mPz');if(z)z.click();w.dispatchEvent(new Event('blur'));w.dispatchEvent(new Event('pagehide'))}catch(e){}
+ o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function gameClose(){gameHide();try{if(history.state&&history.state.game)history.back()}catch(e){}}
+addEventListener('popstate',gameHide);
 $('gmF').addEventListener('load',()=>{try{const d=$('gmF').contentDocument;if(d)d.addEventListener('click',e=>{const a=e.target.closest('a[href*="go=app"]');if(a){e.preventDefault();gameClose()}},true)}catch(e){}});
-$('gmX').onclick=()=>{const o=$('gmO');o.classList.remove('on');o.setAttribute('aria-hidden','true');document.body.style.overflow='';const f=$('gmF');f.removeAttribute('src')};
+$('gmX').onclick=gameClose;
 
 /* ---- Feedback and Report a problem ---- */
 function fbSheet(kind){const pr=kind==='problem';
