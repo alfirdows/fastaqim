@@ -9,6 +9,8 @@ const X=(en,ar,om,so)=>typeof LX!=='undefined'&&LX==='om'&&om?om:typeof LX!=='un
 const day=()=>{S.hs=S.hs||{};const k=dkey(NOW());return S.hs[k]=S.hs[k]||{d:0,q:0}};
 /* first run: the last 7 days of dhikr are already on this phone */
 if(!S.hs){S.hs={};try{const t=store('tsbDay')||{};Object.keys(t).forEach(k=>{if(t[k]>0)S.hs[k]={d:t[k],q:0}})}catch(e){}}
+/* the games are a page of their own: what was said there is already in the day's dhikr number, so take the larger of the two */
+const sync=()=>{try{const k=dkey(NOW()),n=(store('tsbDay')||{})[k]||0,o=S.hs[k];if(n>(o?o.d||0:0)){day().d=n;save()}}catch(e){}};
 const sum=o=>o?((o.d||0)+(o.q||0))*10:0;
 window.fqDeedDhikr=n=>{const o=day();o.d=Math.max(0,(o.d||0)+n);save()};
 /* pages a..b as "done" counts, halves allowed (0 to 0.5 is the first half of page 1) */
@@ -20,19 +22,19 @@ function info(){openSheet(`<div class="hd sub"><span style="width:44px"></span><
  <p>${X('We count only what you marked here, and only the least that is promised. Your real reward is with Allah, and He gives more to whom He wills.','نحسب فقط ما سجّلته هنا، وأقل ما وُعد به. وأجرك الحقيقي عند الله، وهو يضاعف لمن يشاء.')}</p>
  <blockquote><p lang="ar" dir="rtl">مَنْ جَاءَ بِالْحَسَنَةِ فَلَهُ عَشْرُ أَمْثَالِهَا</p><small>${X('Each dhikr is a good deed, written at least 10 times.','كل ذكر حسنة، تُكتب بعشر أمثالها على الأقل.')}</small><a href="https://quran.com/6/160" target="_blank" rel="noopener">${X("Qur'an, Surah Al-An'am 6:160",'القرآن، سورة الأنعام ٦:١٦٠')} ↗</a></blockquote>
  <blockquote><p lang="ar" dir="rtl">مَنْ قَرَأَ حَرْفًا مِنْ كِتَابِ اللَّهِ فَلَهُ بِهِ حَسَنَةٌ وَالْحَسَنَةُ بِعَشْرِ أَمْثَالِهَا</p><small>${X("Each letter of the Qur'an is a good deed, written 10 times. We count the letters on the pages you marked as read.",'كل حرف من القرآن حسنة، والحسنة بعشر أمثالها. نعدّ حروف الصفحات التي سجّلت قراءتها.')}</small><a href="https://sunnah.com/tirmidhi:2910" target="_blank" rel="noopener">${X('Tirmidhi 2910 · hasan','الترمذي ٢٩١٠ · حسن')} ↗</a></blockquote></div>`)}
-function card(){const B=$('stB');if(!B)return;const now=NOW(),D=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);D.push([d,S.hs[dkey(d)]||{d:0,q:0}])}
+function card(){const B=$('stB');if(!B)return;sync();const now=NOW(),D=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);D.push([d,S.hs[dkey(d)]||{d:0,q:0}])}
  const t=D[6][1],all=Object.values(S.hs).reduce((a,o)=>a+sum(o),0),wk=D.reduce((a,x)=>a+sum(x[1]),0),mx=Math.max(1,...D.map(x=>sum(x[1]))),loc=L==='ar'?'ar':(LI>=0?LX:'en');
  const old=$('hsCard');if(old)old.remove();const el=document.createElement('div');el.className='kh hs';el.id='hsCard';
  el.innerHTML=`<div class="hs-h"><h3>${X('Good deeds, at least','حسنات، على الأقل','Hojii gaarii, xiqqaate','Xasanaad, ugu yaraan')}</h3><button class="hs-ib" id="hsI" aria-label="${X('How this is counted','كيف تُحسب')}"><i class="ph ph-info"></i></button></div>
  <div class="hs-n"><b>${fmt(sum(t))}</b><small>${X('today','اليوم','harʼa','maanta')}</small></div>
- <div class="hs-s"><span><i class="ph ph-hands-clapping"></i>${X('Dhikr','الذكر','Zikrii','Dikri')} <b>${fmt((t.d||0)*10)}</b></span><span><i class="ph ph-book-open-text"></i>${X("Qur'an",'القرآن',"Qur'aana",'Quraan')} <b>${fmt((t.q||0)*10)}</b></span></div>
+ <div class="hs-s"><span><i class="ph ph-repeat"></i>${X('Dhikr','الذكر','Zikrii','Dikri')} <b>${fmt((t.d||0)*10)}</b></span><span><i class="ph ph-book-open-text"></i>${X("Qur'an",'القرآن',"Qur'aana",'Quraan')} <b>${fmt((t.q||0)*10)}</b></span></div>
  <div class="hs-b">${D.map(([d,o],i)=>`<div class="${i===6?'td':''}" title="${fmt(sum(o))}"><span><i style="height:${sum(o)?Math.max(6,Math.round(sum(o)/mx*100)):0}%"></i></span><small>${d.toLocaleDateString(loc,{weekday:'short'}).slice(0,2)}</small></div>`).join('')}</div>
  <div class="hs-f"><span>${X('This week','هذا الأسبوع','Torban kana','Toddobaadkan')} <b>${fmt(wk)}</b></span><span>${X('Since you started','منذ بدأت','Erga jalqabdee','Tan iyo bilowgii')} <b>${fmt(all)}</b></span></div>
  <p class="stnote">${X('The least that is promised. Allah gives more to whom He wills.','أقل ما وُعد به، والله يضاعف لمن يشاء.')}</p>`;
  const a=B.querySelector('.stg');a?a.after(el):B.prepend(el);$('hsI').onclick=info}
 const _s=R.stars;R.stars=function(){const r=_s.apply(this,arguments);try{card()}catch(e){console.warn('deeds',e)}return r};
 if($('s-stars')&&$('s-stars').classList.contains('on'))R.stars();
-window.FQDEEDS={pages,sum,card};
+window.FQDEEDS={pages,sum,card,today:()=>{sync();return sum(S.hs[dkey(NOW())])}};
 })();
 /* More > Watch it being built */
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mWatch'))location.href=location.pathname.replace(/[^/]*$/,'')+'live/'});

@@ -8,7 +8,7 @@ const OUT=process.argv[2]||'qa-quiz';fs.mkdirSync(OUT,{recursive:true});let fail
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const snap=n=>p.screenshot({path:path.join(OUT,n+'.png')});
  await p.goto('https://fq.test'+BASE+'?nosync=1'+(process.env.LANGQ?'&'+process.env.LANGQ:'')+'#home');await p.waitForTimeout(1500);await p.evaluate(()=>go('hifz',false));await p.waitForTimeout(900);
  ok('quiz card on the Hifz page',await p.isVisible('[data-game="quiz"]'));await snap('0_card');
- const seen=new Set();
+ const seen=new Set(),tfOk=()=>p.waitForSelector('.hz-tf',{timeout:3000}).catch(()=>0);
  for(const [by,sel,val,lv,tf] of[['su','#qzS','67','e',0],['j','#qzJ','29','m',1],['h','#qzH','31','h',1],['r','#qzS1','103','h',0],['all',null,null,'m',0]]){
   await p.evaluate(()=>go('hifz',false));await p.waitForTimeout(400);await p.click('[data-game="quiz"]');await p.waitForTimeout(350);await p.click(`#sh [data-by="${by}"]`);if(sel)await p.selectOption(sel,val);
   if(by==='r'){await p.selectOption('#qzS2','105');await p.selectOption('#qzA2','5')}
@@ -16,8 +16,8 @@ const OUT=process.argv[2]||'qa-quiz';fs.mkdirSync(OUT,{recursive:true});let fail
   const wide=await p.evaluate(()=>[...document.querySelectorAll('#sh *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)}).length);ok(by+' sheet fits the screen',!wide);
   await p.click('#qzGo');await p.waitForSelector('#hzQ .hz-qc',{timeout:15000});let n=0,out=0;const rng=await p.evaluate(()=>{const s=S.qz;return s.by});
   for(let i=0;i<10;i++){const k=await p.evaluate(()=>{const e=document.querySelector('#hzQ .hz-qc');return e?(document.querySelector('#hzRev')?'carry':document.querySelector('.hz-tq')?'taf':document.querySelector('.hz-opts.surah')?'surah':document.querySelector('.hz-opts.gap')?'gap':'order'):''});if(!k)break;seen.add(k);n++;if(i<2||k==='taf')await snap('2_'+by+'_'+k);
-   if(k==='carry'){await p.click('#hzRev');await p.waitForTimeout(60);if(tf&&!(await p.$('.hz-tf')))out++;await p.click('[data-gr="2"]')}
-   else{await p.click('[data-o="0"]');await p.waitForTimeout(60);if(!(await p.$('.ri')))out++;if(k==='taf'&&!(await p.$('.hz-tf')))out++;if(i===1)await snap('3_'+by+'_answered');await p.click('#hzNx')}
+   if(k==='carry'){await p.click('#hzRev');await p.waitForTimeout(60);if(tf&&!(await tfOk()))out++;await p.click('[data-gr="2"]')}
+   else{await p.click('[data-o="0"]');await p.waitForTimeout(60);if(!(await p.$('.ri')))out++;if(k==='taf'&&!(await tfOk()))out++;if(i===1)await snap('3_'+by+'_answered');await p.click('#hzNx')}
    await p.waitForTimeout(80)}
   ok(`${by} ${lv}${tf?' with tafsir':''}: ${n} questions, answers shown`,n>=5&&!out);await p.waitForTimeout(1100);ok(by+' result page',await p.isVisible('.hz-end'));await snap('4_'+by+'_result')}
  ok('every kind of question came up '+[...seen],['carry','taf','surah','gap','order'].every(x=>seen.has(x)));

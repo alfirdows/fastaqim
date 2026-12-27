@@ -100,9 +100,12 @@ function micErr(e){const r=e&&e.reason;msg(r==='denied'?T('The microphone is blo
   for(let i=1;i<=a;i++)for(let j=1;j<=b;j++){const x=E[i-1].c,y=H[j-1].c,s=x===y?0:v(x)&&v(y)?.8:1.4;let d=D[(i-1)*W+j-1]+s,m=0;const u=D[(i-1)*W+j]+1,l=D[i*W+j-1]+1;if(u<d){d=u;m=1}if(l<d){d=l;m=2}D[i*W+j]=d;M[i*W+j]=m}
   let j=0;for(let k=1;k<=b;k++)if(D[a*W+k]<=D[a*W+j])j=k;if(D[a*W+j]>a*.4)return;
   const to=new Int32Array(a).fill(-1);let i=a;while(i>0){const m=M[i*W+j];if(m===1)i--;else if(m===2)j--;else{i--;j--;to[i]=j}}
-  const seen=new Set,same=k=>k<0||k>=a||(to[k]>=0&&H[to[k]].c===E[k].c);
-  E.forEach((x,k)=>{if(!LV.includes(x.c)||x.n<2||to[k]<0||seen.has(x.w))return;const y=H[to[k]];if(y.c===x.c||!LV.includes(y.c)||y.n<2||y.f<.8||!same(k-1)||!same(k+1)||(k&&to[k]!==to[k-1]+1)||(k+1<a&&to[k+1]!==to[k]+1))return;
-   const ws=E.map((q,z)=>z).filter(z=>E[z].w===x.w&&!v(E[z].c));if(ws.some(z=>!same(z)))return;seen.add(x.w);flag(n,x.w,x.c,y.c)})};
+  const seen=new Set,same=k=>to[k]>=0&&H[to[k]].c===E[k].c,near=(k,d)=>{for(k+=d;k>=0&&k<a&&v(E[k].c);k+=d);return k<0||k>=a?-1:k};
+  E.forEach((x,k)=>{if(!LV.includes(x.c)||x.n<2||to[k]<0||seen.has(x.w))return;const y=H[to[k]];if(y.c===x.c||!LV.includes(y.c)||y.n<2||y.f<.8)return;
+   /* the letters on both sides were heard right, with nothing extra between them */
+   const l=near(k,-1),r=near(k,1);if(l<0||!same(l)||to[k]-to[l]>k-l||(r>=0&&(!same(r)||to[r]-to[k]>r-k)))return;
+   /* and so was the rest of the word (a first letter may be swallowed) */
+   const ws=E.map((q,z)=>z).filter(z=>E[z].w===x.w&&!v(E[z].c));if(ws.some((z,i)=>!same(z)&&!(i===0&&z!==l&&to[z]<0)))return;seen.add(x.w);flag(n,x.w,x.c,y.c)})};
  return{heard(e){ms=e.frameMs||ms;for(const p of e.phonemes)heard.push({c:p.p,t:p.start*ms,f:p.conf})},
   at(n,t){if(n===cur)return;if(cur&&n>cur)check(cur,t0-5000);if(cur&&n===cur+1){heard=heard.filter(p=>p.t>=t-8000)}cur=n;t0=t},
   end(){if(cur)check(cur,t0-5000)}}}/*VC-end*/

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-26.e84c280e59">
+<meta name="fq-build" content="2026-12-27.aafe6fc35a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -2039,7 +2039,7 @@ R.qibla=()=>{$('qbT').textContent=T('Qibla','القبلة');qbStop();const B=$('
   <p class="note">${T('Metal, a magnetic case or a car can still turn the needle. If it jumps, move the phone in a figure 8 a few times. To be sure, compare with a second app or your masjid.','قد يحرّك المعدن أو الغلاف المغناطيسي أو السيارة الإبرة. إذا اضطربت فحرّك الهاتف على شكل الرقم ٨ عدة مرات. للتأكد قارن بتطبيق آخر أو بمسجدك.')}</p>
   <a class="big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://qiblafinder.withgoogle.com/" target="_blank" rel="noopener">${T('Compare with Google Qibla Finder','قارن مع Google Qibla Finder')} ↗</a></div>`);
  const start=()=>{let got=false;QB.fn=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;if(h==null)return;
-   h=(h+dec+((screen.orientation&&screen.orientation.angle)||0)+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
+   let tw=(screen.orientation&&screen.orientation.angle)||0;/* iPhone: held upright is always 0 or 180 */if(typeof e.webkitCompassHeading==='number'&&innerHeight>innerWidth&&tw%180)tw=0;h=(h+dec+tw+720)%360;got=true;set(h);acc(e.webkitCompassAccuracy)};
   addEventListener('deviceorientationabsolute',QB.fn,true);addEventListener('deviceorientation',QB.fn,true);QB.on=true;$('qbGo').style.display='none';
   setTimeout(()=>{if(!got&&QB.on){$('qbM').textContent=T('No compass on this device. Use the angle from North below.','لا توجد بوصلة في هذا الجهاز. استخدم الزاوية من الشمال أدناه.')}},2500)};
  $('qbGo').onclick=()=>{const DOE=window.DeviceOrientationEvent;if(DOE&&typeof DOE.requestPermission==='function'){DOE.requestPermission().then(r=>{if(r==='granted')start();else toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.'))}).catch(()=>toast(T('Compass was not allowed.','لم يُسمح بالبوصلة.')))}else start()}};
@@ -2507,10 +2507,10 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <script src="fq-salhist.js?v=dfa05e3d3e" defer></script>
 <link rel="stylesheet" href="fq-excuse.css?v=ad3c4a82f0">
 <script src="fq-excuse.js?v=03628f290e" defer></script>
-<link rel="stylesheet" href="fq-adhkar.css?v=b1ed4d68d1">
-<script src="fq-adhkar.js?v=06d716e357" defer></script>
+<link rel="stylesheet" href="fq-adhkar.css?v=2afcb1d2a7">
+<script src="fq-adhkar.js?v=e1c2de3f9b" defer></script>
 <link rel="stylesheet" href="fq-recite.css?v=d455dcc841">
-<script src="fq-recite.js?v=913e51f6f8" defer></script>
+<script src="fq-recite.js?v=fcd58aeb7e" defer></script>
 <link rel="stylesheet" href="fq-cal.css?v=f5a914a4f1">
 <script src="fq-cal.js?v=f976264536" defer></script>
 <link rel="stylesheet" href="fq-money.css?v=820b830940">
@@ -2527,7 +2527,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-mushaf.css?v=a73cf30ea0">
 <script src="fq-mushaf.js?v=e40bbea9bd" defer></script>
 <link rel="stylesheet" href="fq-hifz.css?v=6430f0ffaa">
-<script src="fq-hifz.js?v=52ba6ed9ce" defer></script>
+<script src="fq-hifz.js?v=16c5f2daa3" defer></script>
 <link rel="stylesheet" href="fq-depth.css?v=87e917299d">
 <script src="fq-depth.js?v=9bcf907e57" defer></script>
 <link rel="stylesheet" href="fq-offline.css?v=4b455f3f9a">
@@ -2541,7 +2541,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-deeds.css?v=6b29b5b345">
 <link rel="stylesheet" href="fq-plan.css?v=40dda11935">
 <script src="fq-north.js?v=01e18e2ed7" defer></script>
-<script src="fq-deeds.js?v=45122b1ff8" defer></script>
+<script src="fq-deeds.js?v=34a8117652" defer></script>
 <script src="fq-plan.js?v=2901c775a6" defer></script>
 <link rel="stylesheet" href="fq-quick.css?v=c5dd3e6905">
 <script src="fq-quick.js?v=ee838f0450" defer></script>
