@@ -14,8 +14,9 @@ let bad=0;const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(v||x===undefined
  ok('magnetic difference: San Francisco 12.8 E, London 1.2 E, Toronto 10.1 W',await p.evaluate(()=>{const d=new Date('2026-12-26'),n=(a,b,v)=>Math.abs(fqDeclination(a,b,d)-v)<.1;return n(37.77,-122.42,12.81)&&n(51.5,-.13,1.24)&&n(43.65,-79.4,-10.12)}));
  await p.evaluate(()=>{S.loc={lat:37.7749,lng:-122.4194,name:'San Francisco'};go('qibla')});await p.waitForTimeout(400);
  const q=await p.evaluate(async()=>{const bear=qbBear(S.loc.lat,S.loc.lng),dec=fqDeclination(S.loc.lat,S.loc.lng);document.getElementById('qbGo').click();await new Promise(r=>setTimeout(r,200));
-  const fire=h=>{const e=new Event('deviceorientation');Object.defineProperty(e,'webkitCompassHeading',{value:(h+360)%360});Object.defineProperty(e,'webkitCompassAccuracy',{value:8});dispatchEvent(e)};
-  fire(bear-dec);const a=document.getElementById('qbB').classList.contains('ok');fire(bear);const w=document.getElementById('qbB').classList.contains('ok');fire(bear-dec);return{bear,a,w,acc:document.getElementById('qbAc').textContent}});
+  const ang=(screen.orientation&&screen.orientation.angle)||0; /* the test browser can report a turned screen */
+  const fire=h=>{const e=new Event('deviceorientation');Object.defineProperty(e,'webkitCompassHeading',{value:(h-ang+720)%360});Object.defineProperty(e,'webkitCompassAccuracy',{value:8});dispatchEvent(e)};
+  fire(bear-dec);const a=document.getElementById('qbB').classList.contains('ok');fire(bear);const w=document.getElementById('qbB').classList.contains('ok');fire(bear-dec);return{bear,ang,a,w,acc:document.getElementById('qbAc').textContent}});
  ok('facing the Qibla is said at true north, not at magnetic north',q.a&&!q.w,q);await p.waitForTimeout(500);await shot('1_qibla');
  await p.click('#qbHow');await p.waitForTimeout(500);ok('How do we know: opens, fits',await p.isVisible('#sh .qbh')&&await fits());await shot('2_qibla_how');await p.evaluate(()=>closeSheet());
  // adhkar counts match their text
