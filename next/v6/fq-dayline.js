@@ -1,4 +1,4 @@
-/* Day line: the day in salah parts as one thin bar, with a marker for now. Reads times only; changes nothing. */
+/* Day line (OFF since 26 Dec, see draw): the day in salah parts as one thin bar. Still carries the 'Watch it being built' tap. */
 (function(){
 const NM=['Fajr','Dhuhr','Asr','Maghrib','Isha'],KS=['fajr','dhuhr','asr','maghrib','isha'];
 const t12=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return((h+11)%12+1)+':'+String(mm).padStart(2,'0')+(h<12?' AM':' PM')};
@@ -11,6 +11,8 @@ function model(){
  const T=1440-a[0];let cur=-1;for(let i=0;i<5;i++)if(n>=a[i]&&n<a[i+1])cur=i;
  return{a,T,n,cur}}
 function draw(){
+ /* 26 Dec: she asked why there is another Salah card at the bottom of Home. The salah strip at the top already shows it, so this one stays off. */
+ {const e=document.getElementById('dayL');if(e)e.remove();return}
  const h=document.getElementById('dayP');if(!h)return;
  let box=document.getElementById('dayL');
  if(!box){h.insertAdjacentHTML('afterend','<div id="dayL" class="dl" aria-label="Your day in prayer parts"></div>');box=document.getElementById('dayL')}

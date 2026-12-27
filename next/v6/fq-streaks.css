@@ -1,0 +1,18 @@
+/* Fastaqim streaks (8 Dec 2026) (c) Fastaqim */
+.sk-seg{max-width:none;margin:0 0 14px}.sk-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.sk-seg button i{font-size:17px}.sk-seg button.on i{color:var(--acc)}
+.sk-wrap[hidden]{display:none}
+.sk-hero{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px;margin-bottom:16px}
+.sk-hero b{font-size:52px;line-height:1;font-weight:750;color:var(--acc);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sk-hero span{display:flex;flex-direction:column;font-size:15px;font-weight:600;color:var(--ink)}.sk-hero small{font-size:13px;color:var(--sub);font-weight:500;margin-top:2px}
+.sk-hero .sk-0{font-size:15px;color:var(--sub);font-weight:500;line-height:1.5}
+.sk-h{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:4px 4px 8px;font-weight:650}
+.sk-list{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 14px;margin-bottom:18px}
+.sk-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.sk-row:last-child{border-bottom:0}
+.sk-ic{width:38px;height:38px;border-radius:12px;background:var(--accT);color:var(--acc);display:grid;place-items:center;font-size:19px;flex:none}
+.sk-row.z .sk-ic{background:var(--card2);color:var(--sub)}
+.sk-nm{flex:1;min-width:0;display:flex;flex-direction:column}.sk-nm b{font-size:15px;font-weight:600;color:var(--ink)}.sk-nm small{font-size:12px;color:var(--sub);margin-top:1px}
+.sk-d{display:flex;gap:5px;margin-top:7px}.sk-d i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.sk-d i.on{background:var(--acc)}.sk-d i.ex{background:none;box-shadow:inset 0 0 0 1.5px #cfc8b8}.sk-d i.td{outline:1.5px solid rgba(46,107,50,.35);outline-offset:1.5px}
+.sk-n{display:flex;flex-direction:column;align-items:center;min-width:44px}.sk-n b{font-size:22px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.sk-row.z .sk-n b{color:#b9b4a8}.sk-n small{font-size:11px;color:var(--sub)}

@@ -82,12 +82,14 @@ const HUB=[
  ['money','ph-wallet',['Money','المال','Maallaqa','Lacagta'],()=>openTool('money')],
  ['water','ph-drop',['Water','الماء','Bishaan','Biyaha'],()=>openTool('water')],
  ['qibla','ph-compass',['Qibla','القبلة','Qiblaa','Qiblada'],()=>go('qibla')],
+ ['guide','ph-book-bookmark',['Guide','الدليل','Qajeelfama','Hagaha'],()=>{if(window.FQGD)FQGD.open()}],
+ ['learn','ph-graduation-cap',['Learn','تعلّم','Baradhu','Baro'],()=>{if(window.FQLRN)FQLRN.open()}],
  ['all','ph-squares-four',['All tools','كل الأدوات','Meeshaalee hunda','Dhammaan qalabka'],()=>go('tools')]];
 /* the 12 tiles: 7 fixed, then the tools pinned on the Tools page (up to 3), filled up to 11, then All tools */
 function tiles(){const core=['coach','plan','cal','todo','quran','dhikr','tasbih','qibla'].map(id=>HUB.find(x=>x[0]===id));
  const extra=[];const add=id=>{if(extra.length>=3||extra.some(x=>x[0]===id))return;const fixed=HUB.find(x=>x[0]===id);
   if(fixed){extra.push(fixed);return}try{const t=toolOf(id);if(t)extra.push([id,null,[tName(t)],()=>openTool(id),t.ic])}catch(e){}};
- add('nasheeds');(S.pins||[]).forEach(add);['nasheeds','habits','money','water'].forEach(add);
+ add('nasheeds');(S.pins||[]).forEach(add);['guide','learn','nasheeds','habits','money','water'].forEach(add);
  return [...core,...extra,HUB.find(x=>x[0]==='all')]}
 function hub(){const home=$('s-home');if(!home)return;let h=$('fhHub');
  if(!h){h=document.createElement('section');h.id='fhHub';h.className='fhh'}
@@ -106,4 +108,10 @@ setInterval(()=>{const h=$('s-home');if(h&&h.classList.contains('on')&&document.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{draw()}catch(e){}});
 all();
 window.FQHUB={sheet,draw,hub};
+/* 27 Dec: Guide and Learn are always reachable from All tools, whatever is pinned to Home */
+(function(){const L2=(en,ar)=>(typeof L!=='undefined'&&L==='ar')?ar:en;
+ function mount(){const g=document.getElementById('tlg');if(!g||g.querySelector('#fhTl'))return;
+  g.insertAdjacentHTML('afterbegin',`<h3 class="tgh">${L2('Learn','تعلّم')}</h3><div class="tgrid" id="fhTl"><div class="tile"><button class="tmain" data-fhtl="guide"><span class="tic"><i class="ph ph-book-bookmark" style="font-size:22px"></i></span><span class="ttx"><b>${L2('Muslim guide','الدليل')}</b><small>${L2('Prayer, wudu, ghusl, tayammum','الصلاة والوضوء والغسل والتيمم')}</small></span></button></div><div class="tile"><button class="tmain" data-fhtl="learn"><span class="tic"><i class="ph ph-graduation-cap" style="font-size:22px"></i></span><span class="ttx"><b>${L2('Learn','تعلّم')}</b><small>${L2('Names, prophets, his family','الأسماء والأنبياء وآل بيته')}</small></span></button></div></div>`);
+  g.querySelectorAll('[data-fhtl]').forEach(b=>b.onclick=()=>{try{(b.dataset.fhtl==='guide'?window.FQGD:window.FQLRN).open()}catch(e){}})}
+ if(typeof R!=='undefined'&&R.tools&&!R.tools._fh){const o=R.tools;R.tools=function(){const r=o.apply(this,arguments);try{mount()}catch(e){}return r};R.tools._fh=1}})();
 })();

@@ -180,6 +180,10 @@ label.tb-ckb{cursor:pointer;position:relative}
 #tbx .hd h1#tbT{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .tb-cc{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 4px;font-weight:600;color:var(--ink)}
 .tb-cc input{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;padding:2px;background:var(--card)}
+/* 8 Dec: goal row never wider than the screen (long words in Oromo/Somali, small iPhones) */
+.tb-goal{flex-wrap:nowrap;padding:0 12px;max-width:100%;box-sizing:border-box}
+.tb-goal button{flex:1 1 0;min-width:0}
+.tb-goal button[data-gc] i{font-size:17px}.tb-goal button[data-gc].on{flex:1.5 1 0}
 
 .tb-wp .tb-wh{flex-basis:100%;margin:2px 8px 0;text-align:center;font:500 12.5px/1.4 Inter,Plex,sans-serif;color:var(--sub)}.tb-wp .tb-wh[hidden]{display:none}
 .tb-ph .tb-gap{width:26px;min-height:40px;border:0;background:none;padding:0;vertical-align:middle;cursor:pointer;opacity:1}.tb-ph .tb-gap i{display:inline-block;height:26px;border-inline-start:2px dashed var(--line)}.tb-ph .tb-gap.on i{border-inline-start:3px solid var(--acc)}

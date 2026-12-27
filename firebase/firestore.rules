@@ -1,0 +1,69 @@
+rules_version = '2';
+// Planner site database rules. Written once so they rarely need changing.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function email() { return signedIn() && request.auth.token.email_verified == true ? request.auth.token.email.lower() : ''; }
+    function owner() { return email() != '' && hashing.sha256(email()).toHexString().lower() == '0b7f3775409a9340fe731c3a02d19cc372f9ca799ba3382c4a06247f80f8f7dd'; }
+    function team() { return exists(/databases/$(db)/documents/config/team) ? get(/databases/$(db)/documents/config/team).data : {'admins': [], 'helpers': []}; }
+    function isAdmin() { return owner() || (email() != '' && email() in team().admins); }
+    function isTeam() { return isAdmin() || (email() != '' && email() in team().helpers); }
+
+    // Each person's own saved data (and family profiles they own).
+    match /users/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow write: if signedIn() && me() == uid;
+      allow delete: if isAdmin();
+      match /{sub=**} { allow read, write: if signedIn() && me() == uid; allow delete: if isAdmin(); }
+    }
+    // Family member on a shared device: the document name is a long secret made from family code + profile + PIN.
+    match /fam/{key} {
+      allow get: if true;
+      allow update: if request.resource.data.owner == resource.data.owner;
+      allow list, delete: if signedIn() && resource.data.owner == me();
+      allow create: if signedIn() && request.resource.data.owner == me();
+      // a profile handed over to its grown-up owner by email
+      allow list: if email() != '' && resource.data.get('transfer_email', '') == email();
+      allow delete: if email() != '' && resource.data.get('transfer_email', '') == email();
+    }
+    match /famdir/{key} {
+      allow get: if true;
+      allow delete: if signedIn() && resource.data.owner == me();
+      allow create: if signedIn() && request.resource.data.owner == me();
+      allow update: if signedIn() && resource.data.owner == me() && request.resource.data.owner == me();
+    }
+    // Admins and helpers list; site-wide word filter; what's new.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin() || (doc == 'blocklist' && isTeam());
+    }
+    match /blocklist/{w} { allow read: if true; allow write: if isTeam(); }
+    match /teamnames/{uid} { allow read: if isTeam(); allow write: if isTeam() && me() == uid; }
+    match /changelog/{id} { allow read: if true; allow write: if isTeam(); }
+    match /decisions/{id} { allow read, write: if isAdmin(); }
+    // Problem reports and ideas: anyone can send; only the team reads all; senders read their own.
+    match /feedback/{id} {
+      allow create: if true;
+      allow read: if isTeam() || (signedIn() && resource.data.uid == me());
+      allow update, delete: if isTeam();
+    }
+    // Team chat, read marks and call signals.
+    match /teamchat/{id} {
+      allow read: if isTeam();
+      allow create: if isTeam() && request.resource.data.author == me();
+      allow update: if isTeam();
+      allow delete: if isTeam() && (resource.data.author == me() || isAdmin());
+    }
+    match /teamreads/{uid} { allow read, write: if isTeam() && me() == uid; }
+    match /teamsignal/{id} {
+      allow read: if isTeam();
+      allow create: if isTeam() && request.resource.data.sender == me();
+      allow delete: if isTeam();
+    }
+    match /viewreq/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow write: if signedIn() && (me() == uid || isAdmin());
+    }
+  }
+}

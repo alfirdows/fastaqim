@@ -99,7 +99,7 @@ async function renderPages(p){const r=o();const V=pv();if(r.vw!=='p'){V.hidden=t
   requestAnimationFrame(()=>{const el=V.querySelector(`[data-p="${p}"]`);if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-topOff());flashKey()});moreObs()}
  else{const set=pageSet(p);V.innerHTML=`<div class="mq-spread" id="mqSp">${set.map(pageHTML).join('')}</div>${navHTML(set)}`;fitAll($$('.mq-pg',V));navWire();
   if(RD.scroll!==false){RD.scroll=false;scrollTo(0,0)}flashKey()}
- header(p);hl();savePage(p)}
+ header(p);hl();savePage(p);paintMarks()}
 const range=(a,b)=>{const x=[];for(let i=a;i<=b;i++)x.push(i);return x};
 const topOff=()=>{const h=document.querySelector('#s-read .rdh'),b=$('mqBar');return (h?h.offsetHeight:60)+(b?b.offsetHeight:0)+8};
 function pv(){let V=$('mqV');if(!V){$('rdB').insertAdjacentHTML('afterend','<div id="mqV" class="mq-v" hidden></div>');V=$('mqV');wireV(V)}return V}
@@ -154,11 +154,12 @@ async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-s
  const ttl=(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay);
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(ttl)}</h1>${XB}</div>
  <div class="mq-as"><div class="mq-acts"><button data-a="play"><i class="ph-fill ph-play"></i>${X('Play from here','شغّل من هنا')}</button><button data-a="mark"><i class="ph ph-bookmark-simple"></i>${X('Save my place','احفظ موضعي')}</button><button data-a="ayat"><i class="ph ph-list-dashes"></i>${X('Ayah by ayah','آية آية')}</button></div>
+ ${markRow(k)}
  ${L==='ar'?'':'<div class="mq-tb" id="mqTb"></div>'}
  <h3 class="mq-th">${X('Tafsir','التفسير','Tafsiira','Tafsiir')}</h3><div class="mq-tl">${L==='ar'?'':`<a href="${tfUrl(k,'en-tafisr-ibn-kathir')}" target="_blank" rel="noopener"><span>Ibn Kathir<small>English</small></span><i class="ph ph-arrow-square-out"></i></a>`}<a href="${tfUrl(k,'ar-tafsir-ibn-kathir')}" target="_blank" rel="noopener"><span>${X('Ibn Kathir','ابن كثير')}<small>${X('Arabic','العربية')}</small></span><i class="ph ph-arrow-square-out"></i></a><a href="${tfUrl(k,'ar-tafseer-al-saddi')}" target="_blank" rel="noopener"><span>${X("as-Sa'di",'السعدي')}<small>${X('Arabic','العربية')}</small></span><i class="ph ph-arrow-square-out"></i></a></div><p class="mq-src">${X('Opens on Quran.com','يفتح على Quran.com')}</p></div>`);
  $('sh').addEventListener('transitionend',()=>{},{once:true});
  const closeSel=new MutationObserver(()=>{if(!$('sh').classList.contains('on')){$$('#mqV .mq-sel').forEach(x=>x.classList.remove('mq-sel'));closeSel.disconnect()}});closeSel.observe($('sh'),{attributes:true,attributeFilter:['class']});
- $('sh').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='play'){const ks=[];for(let i=ay;i<=SU[su-1][2];i++)ks.push(su+':'+i);playAyat(ks,(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay));closeSheet()}
+ wireMarks(k);$('sh').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='play'){const ks=[];for(let i=ay;i<=SU[su-1][2];i++)ks.push(su+':'+i);playAyat(ks,(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay));closeSheet()}
   else if(a==='mark'){try{await qJ(su)}catch(e){}qSave(su,ay);vib(12);toast(X('Place saved','تم حفظ الموضع'));closeSheet()}
   else{closeSheet();o().vw='a';save();RD={su,ay,scroll:true};RQ.key='';bar();rdDraw()}});
  const B=$('mqTb');if(B){let d=null;try{d=await qJ(su)}catch(e){}const en=d&&d.v[ay-1]?d.v[ay-1][1]:'';B.innerHTML=`<p class="mq-mean">${qEn(en)}</p><p class="mq-src">${esc(QEN_C)}</p>`}}
@@ -205,13 +206,29 @@ window.rdDraw=rdDraw=async function(){const r=o();bar();dock();applyTheme();cons
  if(r.vw==='p'){const su=RD.su,ay=RD.ay||1;try{await load()}catch(e){}flashK=ay>1?su+':'+ay:null;const fb=$('fqpRb');if(fb)fb.hidden=true;return renderPages(MD?pgOf(su,ay):1)}
  const V=$('mqV');if(V){V.hidden=true;V.innerHTML=''}$('rdB').hidden=false;const fb=$('fqpRb');if(fb)fb.hidden=false;
  if(r.tj&&!MD){try{await load()}catch(e){}}
- const res=await od.apply(this,arguments);try{enhanceAyat()}catch(e){console.warn(e)}return res};
+ const res=await od.apply(this,arguments);try{enhanceAyat();paintMarks()}catch(e){console.warn(e)}return res};
 /* the list is re-drawn by other parts (word wrap); keep the marks */
-new MutationObserver(()=>{if(o().vw==='a')try{enhanceAyat()}catch(e){}}).observe($('rdB'),{childList:true});
+new MutationObserver(()=>{if(o().vw==='a')try{enhanceAyat();paintMarks()}catch(e){}}).observe($('rdB'),{childList:true});
 /* opening the Qur'an tab gets the whole mushaf ready in the background (one file, kept for offline by the site's offline store) */
 {const _q=R.quran;R.quran=function(){const r=_q.apply(this,arguments);setTimeout(()=>load().catch(()=>{}),800);return r}}
 /* Home, adhkar and other screens get tajweed too: load the mushaf words once in the background, then redraw those screens */
 document.documentElement.classList.toggle('mq-tjon',!!o().tj);
 {const go=()=>load().then(()=>{if(!o().tj)return;try{if(typeof renderCar==='function')renderCar();if($('qVq')&&typeof vaQ==='function')vaQ()}catch(e){}}).catch(()=>{});setTimeout(go,3000)}
-window.FQM={tjAyah,tjWords,load,renderPages,pageSet,get page(){return curPage},opt:o};
+window.FQM={tjAyah,tjWords,load,renderPages,pageSet,get page(){return curPage},opt:o,paintMarks};
+const QA=()=>(S.qa=S.qa||{});
+const HLC=[['y',X('Soft yellow','أصفر هادئ')],['g',X('Soft green','أخضر هادئ')],['b',X('Soft blue','أزرق هادئ')],['a',X('Soft peach','خوخي هادئ')]];
+/* marks: bookmark, soft highlight, private reflection (tadabbur), on any ayah */
+function markRow(k){const v=QA()[k]||{};return `<div class="qm"><div class="qm-r"><button class="qm-b ${v.b?'on':''}" id="qmB" aria-pressed="${!!v.b}"><i class="${v.b?'ph-fill':'ph'} ph-bookmark-simple"></i>${v.b?X('Bookmarked','عليها علامة','Mallattoon jira','Calaamad leh'):X('Bookmark','ضع علامة','Mallattoo godhi','Calaamadee')}</button>
+ <div class="qm-hl" role="group" aria-label="${X('Highlight','تظليل','Ifsi','Iftiimi')}">${HLC.map(([c,l])=>`<button data-hl="${c}" class="hl-${c} ${v.h===c?'on':''}" aria-label="${esc(l)}" aria-pressed="${v.h===c}"></button>`).join('')}<button data-hl="" class="hl-x" aria-label="${X('No highlight','بلا تظليل')}"><i class="ph ph-x"></i></button></div></div>
+ <label class="qm-n"><span><i class="ph ph-note-pencil"></i>${X('My reflection (tadabbur)','تدبّري','Yaada koo (tadabbur)','Fikirkayga (tadabbur)')}<small>${X('Private, only you see it','خاص، لا يراه غيرك','Dhuunfaa, si qofaatu arga','Gaar ah, adiga keliya ayaa arka')}</small></span>
+ <textarea id="qmN" rows="${v.n?3:2}" maxlength="2000" placeholder="${X('What does this ayah ask of me today?','ماذا تطلب مني هذه الآية اليوم؟','Aayaan kun har\'a maal na gaafata?','Maxay aayaddani iga rabtaa maanta?')}">${esc(v.n||'')}</textarea></label></div>`}
+function setMark(k,f){const q=QA(),v=Object.assign({},q[k]||{});f(v);if(!v.b&&!v.h&&!v.n)delete q[k];else{v.t=Date.now();q[k]=v}save();paintMarks()}
+function wireMarks(k){const b=$('qmB');if(!b)return;b.onclick=()=>{setMark(k,v=>{v.b=v.b?0:1});vib(10);const v=QA()[k]||{};b.classList.toggle('on',!!v.b);b.innerHTML=`<i class="${v.b?'ph-fill':'ph'} ph-bookmark-simple"></i>${v.b?X('Bookmarked','عليها علامة','Mallattoon jira','Calaamad leh'):X('Bookmark','ضع علامة','Mallattoo godhi','Calaamadee')}`};
+ $$('#sh [data-hl]').forEach(x=>x.onclick=()=>{const c=x.dataset.hl;setMark(k,v=>{v.h=c||undefined});vib(8);$$('#sh [data-hl]').forEach(y=>y.classList.toggle('on',!!c&&y.dataset.hl===c))});
+ const n=$('qmN');let t=0;n.oninput=()=>{clearTimeout(t);t=setTimeout(()=>setMark(k,v=>{v.n=n.value.trim()||undefined}),500)};n.onblur=()=>{clearTimeout(t);setMark(k,v=>{v.n=n.value.trim()||undefined})}}
+function paintMarks(){const q=QA();
+ $$('#rdB .ra').forEach(ra=>{const k=RD.su+':'+ra.dataset.n,v=q[k]||{};ra.classList.remove('hl-y','hl-g','hl-b','hl-a');if(v.h)ra.classList.add('hl-'+v.h);ra.classList.toggle('qm-bk',!!v.b);ra.classList.toggle('qm-nt',!!v.n)});
+ $$('#mqV [data-mk]').forEach(w=>{const v=q[w.dataset.mk]||{};w.classList.remove('hl-y','hl-g','hl-b','hl-a');if(v.h)w.classList.add('hl-'+v.h);if(w.classList.contains('mq-e')){w.classList.toggle('qm-bk',!!v.b);w.classList.toggle('qm-nt',!!v.n)}})}
+/* ayah-by-ayah: tapping the ayah number opens its sheet (bookmark, highlight, reflection, tafsir) */
+$('rdB').addEventListener('click',e=>{const m=e.target.closest('.mq-e');if(!m)return;const ra=m.closest('.ra');if(!ra)return;e.stopPropagation();ayahSheet(RD.su+':'+ra.dataset.n)},true);
 })();

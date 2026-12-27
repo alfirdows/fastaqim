@@ -8,6 +8,7 @@
  html.fqcm #s-home>#greet{order:2;margin-bottom:12px}
  html.fqcm #s-home>#cmSal{order:3}
  html.fqcm #s-home>#cmWeb{order:2}
+ html.fqcm #s-home>#fqPushFix{order:2}
  html.fqcm #s-home>#cmNx{order:4}
  html.fqcm #s-home>#cmPin{order:5}
  html.fqcm #s-home>#fhSal{display:none!important}

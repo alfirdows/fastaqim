@@ -90,7 +90,25 @@ function steps(set){if(CACHE[set])return CACHE[set];const z=ZK[set],out=[];
   if(it.au||it.hn){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
   const clip=(CLIP[set]||{})[j];const la=clip?null:libAu(it.ar);
   out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,clip,name:clip||HNAME[set+':'+j],au:la&&la.f,mw:la&&la.mw})});
- return CACHE[set]=out}
+ /* 8 Dec: her own list: hidden items and her order (S.zc[set]={o:[keys],h:{key:1}}); counts stay as in the hadith */
+ const C=(S.zc||{})[set];let res=out;if(C){const kk=s=>s.j+'.'+(s.k==null?'':s.k);res=out.filter(s=>!(C.h||{})[kk(s)]);if(C.o&&C.o.length){const pos={};C.o.forEach((k,i)=>pos[k]=i);res=res.map((s,i)=>[s,pos[kk(s)]!=null?pos[kk(s)]:1000+i]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])}if(!res.length)res=out}
+ return CACHE[set]=res}
+const skey=s=>s.j+'.'+(s.k==null?'':s.k);
+function allSteps(set){const keep=S.zc;S.zc=null;delete CACHE[set];const a=steps(set);S.zc=keep;delete CACHE[set];return a}
+function listSheet(){const set=ZS.set;S.zc=S.zc||{};const C=S.zc[set]=S.zc[set]||{o:[],h:{}};C.h=C.h||{};
+ const all=allSteps(set);const pos={};(C.o||[]).forEach((k,i)=>pos[k]=i);const ord=all.map((s,i)=>[s,pos[skey(s)]!=null?pos[skey(s)]:1000+i]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+ const nm=s=>title(s)||strip(s.ar||'').split(' ').slice(0,5).join(' ')+'…';
+ openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${esc(FT('My list','قائمتي','Tarree koo','Liiskayga'))}</h1>${XB}</div>
+ <p class="note">${esc(FT('Drag ⋮⋮ to change the order. Tap the eye to hide or show one. The words and counts stay exactly as in the hadith.','اسحب ⋮⋮ لتغيير الترتيب، واضغط العين للإخفاء أو الإظهار. تبقى الألفاظ والأعداد كما في الحديث.','Tartiiba jijjiiruuf ⋮⋮ harkisi. Dhoksuuf ija tuqi. Jechoonni fi lakkoofsi akkuma hadiisaatti hafu.','⋮⋮ jiid si aad u beddesho kala horreynta. Il taabo si aad u qariso. Erayada iyo tirada sidooda ayay ahaanayaan.'))}</p>
+ <div class="fzl-box" id="fzMl">${ord.map(s=>{const k=skey(s),hd=!!C.h[k];return `<div class="fzl-i${hd?' off':''}" data-mk="${k}"><button class="wk-grip" data-mg aria-label="${esc(FT('Drag to move','اسحب للتحريك'))}"><i class="ph ph-dots-six-vertical"></i></button><span><b dir="auto">${esc(nm(s))}</b><small>×${N(s.n)}</small></span><button class="fzl-eye" data-me aria-label="${esc(FT('Hide or show','إخفاء أو إظهار'))}"><i class="ph ph-${hd?'eye-slash':'eye'}"></i></button></div>`}).join('')}</div>
+ <button class="fz-reset" id="fzMlR"><i class="ph ph-arrow-counter-clockwise"></i>${esc(FT('Back to the original list','العودة إلى القائمة الأصلية','Gara tarree jalqabaatti deebi\'i','Ku noqo liiska asalka ah'))}</button>`);
+ const box=$('fzMl');const apply=()=>{C.o=[...box.children].map(r=>r.dataset.mk);delete CACHE[set];save();const n=steps(set).length;if(ZS.i>=n)ZS.i=n-1;try{paintSteps();card()}catch(e){}};
+ box.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const r=b.closest('.fzl-i'),k=r.dataset.mk;const vis=[...box.children].filter(x=>!C.h[x.dataset.mk]).length;if(!C.h[k]&&vis<=1)return;if(C.h[k])delete C.h[k];else C.h[k]=1;r.classList.toggle('off',!!C.h[k]);b.innerHTML=`<i class="ph ph-${C.h[k]?'eye-slash':'eye'}"></i>`;vib(8);apply()});
+ box.querySelectorAll('[data-mg]').forEach(h=>{h.style.touchAction='none';h.onpointerdown=e=>{e.preventDefault();const row=h.closest('.fzl-i'),rows=[...box.children],from=rows.indexOf(row),r0=row.getBoundingClientRect(),y0=e.clientY;let to=from;row.classList.add('drag');vib(10);try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2});
+  h.onpointermove=ev=>{const dy=ev.clientY-y0;row.style.transform=`translateY(${dy}px)`;const c=r0.top+r0.height/2+dy;let t=0;mids.forEach((m,i)=>{if(i!==from&&c>m)t++});if(t!==to){to=t;rows.forEach((r,i)=>{if(i===from)return;const sh=(i>from&&i<=to)?-r0.height:(i<from&&i>=to)?r0.height:0;r.style.transform=sh?`translateY(${sh}px)`:''});vib(6)}};
+  h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;rows.forEach(r=>r.style.transform='');row.classList.remove('drag');if(to!==from){const ref=rows.filter((_,i)=>i!==from)[to]||null;box.insertBefore(row,ref);apply()}}}});
+ $('fzMlR').onclick=()=>{delete S.zc[set];delete CACHE[set];save();closeSheet();try{paintSteps();card()}catch(e){}toast(FT('Original list back','عادت القائمة الأصلية','Tarreen jalqabaa deebi\'eera','Liiskii asalka ahaa wuu soo noqday'))}}
 function title(s){if(s.q){if(s.keys.length===1&&s.keys[0]==='2:255')return FT('Ayat al-Kursi','آية الكرسي','Aayaat al-Kursii','Aayatul Kursi');const su=+s.keys[0].split(':')[0],a=s.keys[0].split(':')[1],b=s.keys[s.keys.length-1].split(':')[1],nm=SUR[su]||['Surah '+su,'سورة '+su];
   const whole=su>=112||su===1;return whole?FT(nm[0],'سورة '+nm[1]):FT(nm[0]+' '+a+(b!==a?'–'+b:''),nm[1]+' '+N(a)+(b!==a?'–'+N(b):''))}
  const nm=NAME[s.name];if(nm)return FT(nm[0],nm[1]);if(s.ti)return FT(s.ti[0],s.ti[1]||s.ti[0]);return ''}
@@ -357,7 +375,7 @@ function wordPop(seg,i){const all=wordList();let at=all.findIndex(w=>w.seg===seg
 const wordSheet=wordPop;
 
 /* ---------- choose another set: a panel that unfolds under the title ---------- */
-const SETS=[['morning','ph-sun-horizon',['After Fajr','بعد الفجر','Fajrii booda','Fajarka kadib']],['evening','ph-sun-dim',['After Asr','بعد العصر','Asrii booda','Casarka kadib']],['sleep','ph-bed',['Before you sleep','قبل النوم','Hirriba dura','Hurdada ka hor']],['ruqyah','ph-shield-check',['Protection and healing','الحفظ والشفاء','Eegumsaa fi fayyina','Ilaalin iyo bogsiin']],['dua','ph-heart',['When worried','عند الهمّ','Yeroo yaaddoftu','Marka aad welwesho']]];
+const SETS=[['morning','ph-sun-horizon',['After Fajr','بعد الفجر','Fajrii booda','Fajarka kadib']],['evening','ph-sun-dim',['After Asr','بعد العصر','Asrii booda','Casarka kadib']],['sleep','ph-bed',['Before you sleep','قبل النوم','Hirriba dura','Hurdada ka hor']],['ruqyah','ph-shield-check',['Protection and healing','الحفظ والشفاء','Eegumsaa fi fayyina','Ilaalin iyo bogsiin']],['dua','ph-heart',['When worried','عند الهمّ','Yeroo yaaddoftu','Marka aad welwesho']],['h25','ph-list-checks',['After every salah','بعد كل صلاة','Salaata hundumaa booda','Salaad kasta kadib']]];
 function stepTitle(s){const t=title(s);if(t)return t;if(s.ti)return FT(s.ti[0],s.ti[1]||s.ti[0]);const w=strip(s.ar||'').split(' ');return w.slice(0,5).join(' ')+(w.length>5?' …':'')}
 function menuSets(){return SETS.filter(x=>ZK[x[0]]).concat(typeof HISN_SETS==='function'?HISN_SETS():[])}
 function setMenu(){const zr=$('zr');let m=$('fzM');if(m){menuClose();return}
@@ -389,11 +407,13 @@ function options(){const sw=(k,l,sub)=>`<label class="fz-row"><span><b>${esc(l)}
  ${sw('auto',FT('Move on by itself','الانتقال تلقائيًا','Ofumaan itti fufi','Si toos ah u gudub'),FT('When one is finished, the next one starts','عند الانتهاء يبدأ التالي','Yeroo tokko xumuramu kan itti aanu jalqaba','Marka mid dhammaado kan xiga ayaa bilaabma'))}
  <div class="fz-row col"><b>${esc(FT('Repeat','التكرار','Irra deebi\'uu','Ku celin'))}</b>${seg('rep',['n','one','loop'],v=>FT(...REPS[v]))}</div>
  <div class="fz-row col"><b>${esc(FT('Speed','السرعة','Saffisa','Xawaare'))}</b>${seg('rate',RATES,v=>v+'×')}</div></div>
+ <button class="fz-reset fz-ed" id="fzMy"><i class="ph ph-list-bullets"></i>${esc(FT('Edit my list: order, hide, show','عدّل قائمتي: الترتيب والإخفاء','Tarree koo gulaali','Wax ka beddel liiskayga'))}</button>
  <button class="fz-reset" id="fzRs"><i class="ph ph-arrow-counter-clockwise"></i>${esc(FT('Start this set again from the beginning','ابدأ هذه الأذكار من جديد','Kana jalqabarraa irra deebi\'ii jalqabi','Ka bilow mar kale bilowga'))}</button>
  </div>`);
  const z=$('fzZ');z.oninput=()=>{st.size=z.value/100;$('fzZv').firstChild.textContent=z.value+'% · ';const c=$('zCard');if(c)c.style.setProperty('--fz',st.size)};z.onchange=saveSt;
  document.querySelectorAll('#sh .fz-row .sw').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.k;st[k]=st[k]?0:1;if(!st.ar&&!st.tr&&!st.me)st.ar=1;saveSt();b.classList.toggle('on',!!st[k]);card()});
  document.querySelectorAll('#sh [data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=g.dataset.seg;st[k]=k==='rate'?+b.dataset.v:b.dataset.v;saveSt();g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));setRate();paintPlayer()}));
+ $('fzMy').onclick=()=>listSheet();
  $('fzRs').onclick=()=>{const dk=dkey(NOW());if(S.zk[dk])delete S.zk[dk][ZS.set];save();closeSheet();go(0,false);toast(FT('Started again','بدأت من جديد','Irra deebi\'ee jalqabe','Mar kale ayaa la bilaabay'))}}
 
 /* ---------- pinch to zoom the text ---------- */

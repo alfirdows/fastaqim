@@ -236,5 +236,5 @@ try{if($('s-home').classList.contains('on')){homeCard();qadaCard()}}catch(e){}
 if(location.hash==='#months')go('months',false);
 /* the Hijri day can change at Maghrib while the page is open */
 let lastKey='';setInterval(()=>{const f=today(),k=f.hn.y+'.'+f.hn.m+'.'+f.hn.d;if(k!==lastKey){const first=!lastKey;lastKey=k;if(!first){try{if($('s-home').classList.contains('on')){homeCard();qadaCard()}if($('s-months').classList.contains('on'))R.months()}catch(e){}}}},30000);
-window.FQM={season,findNext,today,MO,EV};
+window.FQMO={season,findNext,today,MO,EV};
 })();

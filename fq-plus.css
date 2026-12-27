@@ -197,3 +197,8 @@ html.fqp-haswp body:has(#s-home.on){background:transparent!important}
 body.fqp-rp-on #scrim{z-index:99990!important}
 #sh.fqp-top{z-index:99991!important}
 
+/* 26 Dec: microphone help sheet */
+.fqp-mic{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 6px 18px;text-align:center}
+.fqp-mic-i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--accT);color:var(--acc);font-size:32px}
+.fqp-mic p{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}.fqp-mic .fqp-mic-s{font-size:14px;color:var(--sub);background:var(--card2);border-radius:14px;padding:12px 14px}
+.fqp-mic .big{width:100%}

@@ -76,7 +76,7 @@ function itemsOn(k){const out=[],v=V();
  else SAL.forEach(z=>out.push({a:toM(z[3]),b:toM(z[3])+20,t:T(z[1],z[2]),sal:z[0]}));
  S.tasks.forEach(t=>{if(t.dt===k&&t.s==null)out.push({any:1,t:t.t,id:t.id,c:catOf(t.t)})});
  (S.done||[]).forEach(t=>{if(t.dt===k)out.push({a:t.s,b:t.s!=null?t.s+(t.du||30):null,any:t.s==null,t:t.t,id:t.id,dn:1,c:catOf(t.t)})});
- if(window.FQM&&FQM.dueOn)try{FQM.dueOn(k).forEach(m=>out.push({any:1,t:m.t,money:m,c:'money'}))}catch(e){}
+ if(window.FQMN&&FQMN.dueOn)try{FQMN.dueOn(k).forEach(m=>out.push({any:1,t:m.t,money:m,c:'money'}))}catch(e){}
  return out}
 const hasPlan=k=>itemsOn(k).some(x=>!x.sal);
 
@@ -166,7 +166,7 @@ $('s-cal').addEventListener('click',e=>{let b;
  if(b=e.target.closest('[data-kgo]')){KC.v=b.dataset.kgo;try{localStorage.setItem('fq5.kcv',KC.v)}catch(x){}R.cal();return}
  if(b=e.target.closest('[data-kadd]')){addSheet(b.dataset.kadd);return}
  if(b=e.target.closest('[data-kt]')){taskSheet(+b.dataset.kt);return}
- if(b=e.target.closest('[data-km]')){if(window.FQM)FQM.dueSheet(b.dataset.km);return}
+ if(b=e.target.closest('[data-km]')){if(window.FQMN)FQMN.dueSheet(b.dataset.km);return}
  if(b=e.target.closest('[data-ks]')){openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Weekly schedule','الجدول الأسبوعي')}</h1>${XB}</div><p class="note">${X('This repeats every week. Change it in Life & family, Family schedule.','هذا يتكرر كل أسبوع. غيّره من الحياة والأسرة، جدول الأسرة.')}</p><button class="kc-big" id="kcFam">${X('Open family schedule','افتح جدول الأسرة')}</button>`);$('kcFam').onclick=()=>{closeSheet();if($('s-fam'))go('fam');else go('more')};return}
  const tl=e.target.closest('#kcTl');if(tl&&e.target===tl||e.target.classList&&e.target.classList.contains('kc-hr')){const r=$('kcTl').getBoundingClientRect(),y=e.clientY-r.top,PX=60;
   const first=$('kcTl').querySelector('.kc-hr');const a0=toMFromLabel();const m=Math.floor((a0+y/PX*60)/30)*30;addSheet(KC.sel,m);return}});
