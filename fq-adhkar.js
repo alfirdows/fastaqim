@@ -87,7 +87,7 @@ function steps(set){if(CACHE[set])return CACHE[set];const z=ZK[set],out=[];
   if(set==='ruqyah'&&/\(×\s*3\)/.test(it.ar)){const a='بِسْمِ اللَّهِ',b=strip(it.ar).replace(/^بِسْمِ اللَّهِ\s*/,'');
    out.push({j,k:0,parts:2,n:3,q:false,ar:a,tr:'Bismillāh',me:FT('In the name of Allah. Put your hand on the place that hurts and say it three times.','بسم الله، ضع يدك على الذي تألّم من جسدك وقلها ثلاثًا.'),it,src:it.src,name:'r-bism3'});
    out.push({j,k:1,parts:2,n:7,q:false,ar:b,tr:'Aʿūdhu billāhi wa qudratihi min sharri mā ajidu wa uḥādhir',me:FT('I seek refuge in Allah and His power from the evil of what I feel and what I fear. Say it seven times.','أعوذ بالله وقدرته من شر ما أجد وأحاذر، سبع مرات.'),it,src:it.src,name:'r-qudrah'});return}
-  if(it.au||it.hn){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
+  if(it.au||it.hn||it._ex){out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,me:it._en?FT(it._en,''):null,it,src:it.src,why:it.why,au:it.au,ti:it.ti});return}
   const clip=(CLIP[set]||{})[j];const la=clip?null:libAu(it.ar);
   out.push({j,k:null,parts:1,n:it.n,q:false,ar:strip(it.ar),tr:it.tr,it,src:it.src,why:it.why,clip,name:clip||HNAME[set+':'+j],au:la&&la.f,mw:la&&la.mw})});
  /* 8 Dec: her own list: hidden items and her order (S.zc[set]={o:[keys],h:{key:1}}); counts stay as in the hadith */
@@ -453,7 +453,15 @@ function libSets(){if(!LIB)return;LIB.cats.forEach(c=>{const k='h'+c.id;if(!ZK[k
    if(qk.includes('2:255')&&/الحي القيوم/.test(nar(x.ar)))return false;if(qk.some(k=>/^11[234]:/.test(k))&&/قل هو الله احد/.test(nar(x.ar)))return false;return true});
   if(set==='evening')rest=rest.filter(x=>x.n!==95&&x.n!==89);   // knowledge du'a and 'rabb al-alamin' wording are said in the morning
   ZK[XS[set]]={t:FT('More for the '+({morning:'morning',evening:'evening',sleep:'night'}[set]),{morning:'المزيد من أذكار الصباح',evening:'المزيد من أذكار المساء',sleep:'المزيد من أذكار النوم'}[set]),items:rest.map(hItem),extra:set}})}
-function loadLib(){return fetch(ROOT+'data/hisn/lib.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.cats){LIB=d;libSets()}return LIB}).catch(()=>null)}
+/* 27 Dec: the two after-prayer extras that belong to ONE prayer each (hasan, Jami' at-Tirmidhi): Fajr 3474, Maghrib 3534. Added at the end of "After each salah" with the prayer named. */
+function salahExtras(){const z=ZK.h25;if(!z||z._ex)return;z._ex=1;
+ const ar='لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+  tr="Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, yuḥyī wa yumīt, wa huwa ʿalā kulli shay'in qadīr.",
+  en='There is no god but Allah alone, with no partner. The kingdom is His and the praise is His. He gives life and causes death, and He has power over all things.';
+ [['Only after Fajr: ten times','فقط بعد الفجر: عشر مرات','tirmidhi:3474','Jami\' at-Tirmidhi 3474 · hasan','Say it ten times before you speak, while still sitting in the same place after Fajr.'],
+  ['Only after Maghrib: ten times','فقط بعد المغرب: عشر مرات','tirmidhi:3534','Jami\' at-Tirmidhi 3534 · hasan','Say it ten times right after the Maghrib prayer.']].forEach(x=>{
+  const la=libAu(ar),o={ar,tr,n:10,mt:'h',au:la?la.f:undefined,hn:null,_en:en,_ex:1,ti:[x[0],x[1]],src:[x[3],'https://sunnah.com/'+x[2]],why:x[4]};z.items.push(o)})}
+function loadLib(){return fetch(ROOT+'data/hisn/lib.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.cats){LIB=d;libSets();salahExtras()}return LIB}).catch(()=>null)}
 loadLib();
 window.HISN_SETS=function(){const out=[];Object.entries(XS).forEach(([set,k])=>{if(ZK[k]&&ZK[k].items.length)out.push([k,'ph-plus-circle',FT(ZK[k].items.length+' more from Hisn al-Muslim',N(ZK[k].items.length)+' ذكرًا إضافيًا من حصن المسلم')])});return out};
 // a recording from Hisn al-Muslim for a dhikr that has none (same words); evening "amsaynā" uses the morning recording
