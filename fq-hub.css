@@ -72,3 +72,6 @@ html.dark .fhh-t:active{background:#2a2c28}
 /* More: the "Settings" group label repeated the "Settings" row under it */
 #s-more .glh[data-t^="Settings|"]{display:none!important}
 .fhh-i .ti2{font-size:24px!important;color:var(--acc,#2e6b32)}
+
+/* 27 Dec: a plain "2/5" count instead of five dots (report: the dots looked like beads) */
+.fhs-n{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--acc);background:var(--accT);border-radius:999px;padding:3px 9px 3px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}.fhs-n i{font-size:15px}
