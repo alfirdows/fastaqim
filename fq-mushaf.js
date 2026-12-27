@@ -148,6 +148,13 @@ function wireV(V){let sx=0,sy=0,st=0,mv=false,drag=false,sp=null;
   if(x<r.width*.16)turn(1);else if(x>r.width*.84)turn(-1)})}
 addEventListener('keydown',e=>{if(o().vw!=='p'||o().tn!=='f'||!$('s-read')||!$('s-read').classList.contains('on')||$('sh').classList.contains('on')||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowLeft')turn(1);else if(e.key==='ArrowRight')turn(-1)});
 
+/* ---------- 27 Dec: ayat that share a run of 5 or more identical words with this one (found by comparing the text, data/mutashabih.json) ---------- */
+let SIMD=null;
+function simLoad(){return SIMD?Promise.resolve(SIMD):fetch(ROOT+'data/mutashabih.json').then(r=>r.ok?r.json():{}).then(d=>SIMD=d).catch(()=>SIMD={})}
+async function simAyah(k){const box=$('mqSim');if(!box)return;const d=await simLoad(),l=d[k];if(!l||!l.length||!$('mqSim'))return;
+ box.innerHTML=`<h3 class="mq-th">${X('Similar wording elsewhere','عبارات متشابهة في مواضع أخرى')}</h3><p class="mq-src">${X('Ayat with the same run of words. Found by comparing the Arabic text, so check each one before you recite.','آيات فيها نفس تسلسل الكلمات، وُجدت بمقارنة النص العربي، فتأكّد من كل موضع قبل القراءة.')}</p>
+ <div class="mq-tl">${l.slice(0,6).map(([a,n])=>{const[s,y]=a.split(':').map(Number);return `<button class="mq-sm" data-sim="${a}"><span>${esc(L==='ar'?SU[s-1][1]:SU[s-1][0])} ${AD(s)}:${AD(y)}<small>${X(n+' words in a row',AD(n)+' كلمات متتالية')}</small></span><i class="ph ph-arrow-right flip"></i></button>`}).join('')}</div>`;
+ box.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const[s,y]=b.dataset.sim.split(':').map(Number);closeSheet();o().vw='a';save();RD={su:s,ay:y,scroll:true};RQ.key='';bar();rdDraw();setTimeout(()=>{try{ayahSheet(b.dataset.sim)}catch(e){}},700)})}
 /* ---------- ayah sheet: actions, meaning, and links to the tafsir on Quran.com (no tafsir text is stored here) ---------- */
 const tfUrl=(k,id)=>`https://quran.com/${k}/tafsirs/${id}`;
 async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-sel').forEach(x=>x.classList.remove('mq-sel'));$$(`#mqV [data-mk="${k}"]`).forEach(x=>x.classList.add('mq-sel'));vib(6);
@@ -156,12 +163,14 @@ async function ayahSheet(k){const[su,ay]=k.split(':').map(Number);$$('#mqV .mq-s
  <div class="mq-as"><div class="mq-acts"><button data-a="play"><i class="ph-fill ph-play"></i>${X('Play from here','شغّل من هنا')}</button><button data-a="mark"><i class="ph ph-bookmark-simple"></i>${X('Save my place','احفظ موضعي')}</button><button data-a="ayat"><i class="ph ph-list-dashes"></i>${X('Ayah by ayah','آية آية')}</button></div>
  ${markRow(k)}
  ${L==='ar'?'':'<div class="mq-tb" id="mqTb"></div>'}
+ <div id="mqSim"></div>
  <h3 class="mq-th">${X('Tafsir','التفسير','Tafsiira','Tafsiir')}</h3><div class="mq-tl">${L==='ar'?'':`<a href="${tfUrl(k,'en-tafisr-ibn-kathir')}" target="_blank" rel="noopener"><span>Ibn Kathir<small>English</small></span><i class="ph ph-arrow-square-out"></i></a>`}<a href="${tfUrl(k,'ar-tafsir-ibn-kathir')}" target="_blank" rel="noopener"><span>${X('Ibn Kathir','ابن كثير')}<small>${X('Arabic','العربية')}</small></span><i class="ph ph-arrow-square-out"></i></a><a href="${tfUrl(k,'ar-tafseer-al-saddi')}" target="_blank" rel="noopener"><span>${X("as-Sa'di",'السعدي')}<small>${X('Arabic','العربية')}</small></span><i class="ph ph-arrow-square-out"></i></a></div><p class="mq-src">${X('Opens on Quran.com','يفتح على Quran.com')}</p></div>`);
  $('sh').addEventListener('transitionend',()=>{},{once:true});
  const closeSel=new MutationObserver(()=>{if(!$('sh').classList.contains('on')){$$('#mqV .mq-sel').forEach(x=>x.classList.remove('mq-sel'));closeSel.disconnect()}});closeSel.observe($('sh'),{attributes:true,attributeFilter:['class']});
  wireMarks(k);$('sh').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='play'){const ks=[];for(let i=ay;i<=SU[su-1][2];i++)ks.push(su+':'+i);playAyat(ks,(L==='ar'?SU[su-1][1]:SU[su-1][0])+' '+AD(su)+':'+AD(ay));closeSheet()}
   else if(a==='mark'){try{await qJ(su)}catch(e){}qSave(su,ay);vib(12);toast(X('Place saved','تم حفظ الموضع'));closeSheet()}
   else{closeSheet();o().vw='a';save();RD={su,ay,scroll:true};RQ.key='';bar();rdDraw()}});
+ simAyah(k);
  const B=$('mqTb');if(B){let d=null;try{d=await qJ(su)}catch(e){}const en=d&&d.v[ay-1]?d.v[ay-1][1]:'';B.innerHTML=`<p class="mq-mean">${qEn(en)}</p><p class="mq-src">${esc(QEN_C)}</p>`}}
 
 /* ---------- audio follows along ---------- */
@@ -214,7 +223,7 @@ new MutationObserver(()=>{if(o().vw==='a')try{enhanceAyat();paintMarks()}catch(e
 /* Home, adhkar and other screens get tajweed too: load the mushaf words once in the background, then redraw those screens */
 document.documentElement.classList.toggle('mq-tjon',!!o().tj);
 {const go=()=>load().then(()=>{if(!o().tj)return;try{if(typeof renderCar==='function')renderCar();if($('qVq')&&typeof vaQ==='function')vaQ()}catch(e){}}).catch(()=>{});setTimeout(go,3000)}
-window.FQM={tjAyah,tjWords,load,renderPages,pageSet,get page(){return curPage},opt:o,paintMarks};
+window.FQM={tjAyah,tjWords,load,renderPages,pageSet,get page(){return curPage},opt:o,paintMarks,ayahSheet};
 const QA=()=>(S.qa=S.qa||{});
 const HLC=[['y',X('Soft yellow','أصفر هادئ')],['g',X('Soft green','أخضر هادئ')],['b',X('Soft blue','أزرق هادئ')],['a',X('Soft peach','خوخي هادئ')]];
 /* marks: bookmark, soft highlight, private reflection (tadabbur), on any ayah */
