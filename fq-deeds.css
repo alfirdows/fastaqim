@@ -1,0 +1,14 @@
+/* good deeds tracker, qibla "how do we know", report picture tools */
+.hs-h{display:flex;align-items:center;justify-content:space-between}.hs-h h3{margin:0}
+.hs-ib{width:44px;height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--sub);font-size:20px;display:grid;place-items:center}[dir=rtl] .hs-ib{margin:-8px 0 -8px -10px}
+.hs-n{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.hs-n b{font-size:38px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}.hs-n small{color:var(--sub);font-size:15px}
+.hs-s{display:flex;flex-wrap:wrap;gap:8px}.hs-s span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--accT);color:var(--acc);font-size:14px}.hs-s b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hs-b{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0 10px}.hs-b div{text-align:center}.hs-b span{display:flex;align-items:flex-end;height:72px;border-radius:8px;background:color-mix(in srgb,var(--line) 45%,transparent);overflow:hidden}
+.hs-b span i{display:block;width:100%;border-radius:8px;background:color-mix(in srgb,var(--acc) 42%,transparent)}.hs-b .td span i{background:var(--acc)}.hs-b small{display:block;margin-top:5px;font-size:12px;color:var(--sub)}.hs-b .td small{color:var(--ink);font-weight:650}
+.hs-f{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--sub);font-size:14px}.hs-f b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hs-i p{line-height:1.55}.hs-i blockquote{margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.hs-i blockquote p{font-size:21px;line-height:1.9;margin:0 0 6px;text-align:center}.hs-i blockquote small{display:block;color:var(--sub);font-size:14px;line-height:1.5;margin-bottom:8px}.hs-i a{color:var(--acc);font-size:14px}
+.qbhow{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 0;min-height:44px;padding:8px 14px;border:0;background:none;color:var(--acc);font:inherit;font-weight:600}
+#qbAc.bad{color:#9a5b16;font-weight:600}.qbh p{line-height:1.55}
+.fqp-mkt{display:flex;gap:8px;justify-content:center}.fqp-mkt button{flex:1;max-width:130px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;white-space:nowrap}[dir=rtl] .fqp-mkt button{font-size:14px;padding:0 6px}.fqp-mkt button.on{border-color:var(--acc);background:var(--accT);color:var(--acc);font-weight:650}
+
+.kh .khop{margin-inline-start:12px}

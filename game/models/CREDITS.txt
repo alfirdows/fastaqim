@@ -1,5 +1,9 @@
-3D models in this folder: CC0 1.0 (public domain), free for any use.
+3D models in this folder: CC0 1.0 (public domain), free for any use, except rc_sport.glb (see below).
 Cars: Kenney "Car Kit" (https://kenney.nl/assets/car-kit)
 Buildings: Kenney "City Kit (Commercial)" (https://kenney.nl/assets/city-kit-commercial)
 Nature (trees, rocks, cactus, crystals, props): Kenney "Nature Kit" and Quaternius (https://quaternius.com), CC0
 Optimized copies from the npm package @netforge/asset-library-files (CC0 art, credits in its NOTICE file).
+
+Realistic sports car (rc_sport.glb): based on "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH, 2024,
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from https://github.com/KhronosGroup/glTF-Sample-Assets
+Changes: simplified, recoloured, all textures and all logos removed. This one file is CC BY 4.0, not CC0.

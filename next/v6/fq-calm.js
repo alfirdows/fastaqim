@@ -38,7 +38,7 @@ function strip(){const h=$('s-home'),g=$('greet');if(!h||!g)return;let b=$('cmSa
  const L5=salState(),n=nowM(),due=L5.filter(x=>x.due&&!x.v).pop();
  let nx=L5.find(x=>!x.due),mins;if(nx)mins=nx.st-n;else{nx=L5[0];mins=1440-n+nx.st}
  /* where "now" sits on the line: from Fajr (0%) to an hour after Isha (100%) */
- const a=L5[0].st,z=L5[4].st+60,pos=Math.max(0,Math.min(100,(n-a)/(z-a)*100)),px=x=>(x.st-a)/(z-a)*100;
+ const a=L5[0].st,z=L5[4].st+60,pos=Math.max(0,Math.min(100,(n-a)/(z-a)*100)),px=x=>Math.max(0,Math.min(100,(x.st-a)/(z-a)*100));
  b.classList.toggle('due',!!due);
  b.innerHTML=`<button type="button" class="cms-top" id="cmSalO" aria-label="${X("Today's salah",'صلوات اليوم','Salaata harʼaa','Salaadaha maanta')}">
   <span class="cms-l">${due?`<small>${due.inT?X('Now','الآن','Amma','Hadda'):X('Not marked yet','لم تُسجَّل بعد','Hin galmoofne','Lama calaamadin')}</small><b>${sName(due.s)}</b>`
