@@ -13,7 +13,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- settings ---------- */
-const DEF={mode:'beads',mat:'olive',goal:33,mute:false,vib:true,snd:true,vol:30,cc:'#1f6f8b',zm:1};
+const DEF={mode:'beads',mat:'olive',goal:33,mute:false,vib:true,snd:true,vol:30,cc:'#1f6f8b',zm:1,pw:true};
 const st=Object.assign({},DEF,store('tbx')||{});
 if(st.mute){st.snd=false;st.vib=false}st.mute=false;   // old single mute button -> two separate switches
 const saveSt=()=>store('tbx',st);
@@ -309,6 +309,7 @@ function tasbihPlus(o){
   ctx=o&&o.key?o:(st.dz&&st.dz!=='free'?dzCtx(st.dz):null);
   const p=ensurePage();OPEN=true;
   p.innerHTML=`<div class="tbw">
+  <label class="tb-any" aria-hidden="true">${HSW}</label>
   <div class="hd sub"><button class="ib" id="tbBack" aria-label="${esc(TX('Back','رجوع','Duubatti','Dib u noqo'))}"><i class="ph ph-caret-left flip"></i></button><h1 id="tbT"></h1><span class="tb-av"><button class="ib tb-mu" id="tbSndB"></button><button class="ib tb-mu" id="tbVibB"></button></span></div>
   ${styRow()}
   <button type="button" class="tb-dz" id="tbDz"><span id="tbDzN"></span><i class="ph ph-caret-down"></i></button>
@@ -324,6 +325,12 @@ function tasbihPlus(o){
   </div>`;
   paintDz();
   p.classList.add('on');document.documentElement.classList.add('tbx-open');
+  hsw(p);
+  /* tap anywhere on the screen counts one (a label under all the controls, so a real tap makes the iPhone tick) */
+  p.querySelector('.tb-any').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;
+    if(beads&&beads.tap)beads.tap();
+    else if(beads&&beads.step){TAPH=true;beads.step();TAPH=false}
+    else{const t=document.getElementById('tbTap');if(t)t.click();else count()}});
   document.getElementById('tbBack').onclick=closePage;
   // sound and vibration are two separate switches (no popup: the button itself shows on / off)
   document.getElementById('tbSndB').onclick=()=>{st.snd=!st.snd;saveSt();paintAV();if(st.snd)clack(false)};
@@ -434,7 +441,7 @@ function paintMode(){
   const sg=document.getElementById('tbStage');if(beads){beads.stop();beads=null}
   const noBeads=st.mode==='tap'||st.mode==='clicker';
   document.getElementById('tbx').classList.toggle('tap',noBeads);
-  document.getElementById('tbHint').innerHTML=`<b>${esc(styName(s))}</b> · ${esc(TX(s.h[0],s.h[1],s.h[2],s.h[3]))}`;
+  document.getElementById('tbHint').innerHTML=`<b>${esc(styName(s))}</b> · ${esc(TX(s.h[0],s.h[1],s.h[2],s.h[3]))}<br><small>${esc(TX('Or tap anywhere to count one.','أو اضغط في أي مكان لعدّ واحدة.',"Ykn bakka kamittuu tuqi, tokko lakkaa'a.",'Ama meel kasta taabo si aad mid u tirisid.'))}</small>`;
   document.getElementById('tbMat').hidden=noBeads;paintZm();
   if(st.mode==='tap'){sg.innerHTML=`<label class="tb-tap" id="tbTap" role="button" aria-label="${esc(TX('Count','عُدّ',"Lakkaa'i",'Tiri'))}">${HSW}<b>${AR(getN())}</b></label>`;hsw(sg);
     document.getElementById('tbTap').addEventListener('click',()=>{TAPH=true;count();TAPH=false;const t=document.getElementById('tbTap');t.classList.remove('pr');void t.offsetWidth;t.classList.add('pr')})}
@@ -476,6 +483,24 @@ function uncount(){if(pieces()&&WPOS>0){WPOS=Math.max(0,WPOS-1);paintPh();return
 function Beads(stage,kind){
   stage.innerHTML=`<div class="tb-str k-${kind}" id="tbStr" tabindex="0" role="button"><svg class="tb-th" aria-hidden="true"><path/></svg><label class="tb-hl" aria-hidden="true">${HSW}</label></div>`;
   const el=stage.firstChild,svg=el.firstChild,thp=svg.firstChild,lab=el.querySelector('.tb-hl');hsw(el);
+  /* PULL VIBRATION (iPhone). WebKit's own switch control tracks a finger that is held on it for 200 ms and then
+     dragged across its middle, and it plays the system tick on every crossing (CheckboxSwitch.cpp, trigger
+     PointerTracking: no user-gesture check). So a big invisible real switch lies under the finger and, each time a
+     bead counts, is slid so the finger is on the other side of its middle: the next touchmove crosses it = one tick.
+     Quick pulls (under 200 ms) and iPad get none. Taps still use the label path. Turns itself off if a pull is cancelled. */
+  let psw=null,pwSide=true,pwArmed=false,pwT=0,pwAt=0;
+  const PWON=()=>IS_IOS&&st.vib&&st.pw!==false&&('switch' in HTMLInputElement.prototype);
+  if(PWON()){psw=document.createElement('input');psw.type='checkbox';psw.setAttribute('switch','');psw.className='tb-ps';psw.tabIndex=-1;psw.setAttribute('aria-hidden','true');
+    psw.addEventListener('click',e=>e.stopPropagation());lab.appendChild(psw)}
+  const pwLen=()=>Math.round((kind==='v'?H:W)*3);
+  function pwPlace(c){if(!psw)return;const v=kind==='v',Lw=pwLen(),Cw=v?W:H;   // c = where the switch's middle sits along the pull axis
+    psw.style.width=Lw+'px';psw.style.height=Cw+'px';
+    if(v){psw.style.left=(W/2-Lw/2)+'px';psw.style.top=(c-Cw/2)+'px';psw.style.transform='rotate(90deg)'}
+    else{psw.style.left=(c-Lw/2)+'px';psw.style.top=(H/2-Cw/2)+'px';psw.style.transform='none'}}
+  const pwAxis=(x,y)=>{const r=el.getBoundingClientRect();return kind==='v'?y-r.top:x-r.left};
+  function pwStart(x,y){if(!psw)return;psw.checked=true;pwSide=true;pwArmed=false;pwAt=performance.now();pwPlace(pwAxis(x,y)-(pwLen()/2-10))}   // finger sits in the thumb end, thumb on the right
+  function pwArm(){if(!psw||!dn||pwArmed||performance.now()-pwAt<230)return;pwArmed=true;clearTimeout(pwT);pwT=setTimeout(()=>{pwArmed=false},100);
+    pwPlace(pwAxis(dn.lx,dn.ly)+(pwSide?30:-30));pwSide=!pwSide}
   el.setAttribute('aria-label',TX('Bead counter. Slide a bead across the space, or press the arrow keys.','عدّاد المسبحة. حرّك حبّة عبر الفراغ أو استخدم الأسهم.',"Lakkaa'aa callee. Callee tokko harkisi.",'Tiriyaha kuusha. Kuul jiid.'));
   const dpr=Math.min(3,window.devicePixelRatio||2),RTL=document.documentElement.dir==='rtl';
   const tapDir=(kind==='h'||kind==='loop')&&RTL?-1:1;
@@ -544,15 +569,15 @@ function Beads(stage,kind){
       if(!t&&g.t[d]){g.t[d]=false;g.side=g.b.ls=d;g.ax=g.b.lax=g.px}
       else if(t&&!g.t[d]){g.t[d]=true;if(g.side!==d&&g.side!==0&&Math.abs(g.b.x-g.ax)>=D*.45){reach(g,d)}g.side=g.b.ls=d;g.ax=g.b.lax=g.b.x}}g.px=g.b.x}
   function reach(g,d){
-    if(g.dir===0||g.dir===d){g.dir=d;g.c++;g.pend=1;count();last={b:g.b,from:g.ax,d}}
-    else{g.c--;uncount();if(g.c===0)g.dir=0;last=null}}
+    if(g.dir===0||g.dir===d){g.dir=d;g.c++;g.pend=1;count();last={b:g.b,from:g.ax,d};pwArm()}
+    else{g.c--;uncount();if(g.c===0)g.dir=0;last=null;pwArm()}}
   const state=b=>{const i=idx(b),t1=sep(i,1)<=EPS,t0=sep(i,-1)<=EPS,fl=!t1&&!t0&&b.ls;   // a bead left half-way remembers where it came from
     return{b,px:b.x,dir:0,c:0,pend:0,side:fl?b.ls:0,ax:fl?b.lax:b.x,t:{'1':t1,'-1':t0}}};
   // ---- animation: gliding beads (momentum + soft friction), short tweens, gentle re-centre
   let glides=[];
   function loop(now){raf=0;if(!alive)return;let busy=false;
     for(const gl of glides){const i=idx(gl.g.b);if(i<0){gl.done=true;continue}
-      if(gl.tw){const t=Math.min(1,(now-gl.t0)/gl.ms);moveTo(i,gl.x0+(gl.x1-gl.x0)*ease(t),false);contacts(gl.g);if(t>=1)gl.done=true}
+      if(gl.tw){const t=Math.min(1,(now-gl.t0)/gl.ms);moveTo(i,gl.x0+(gl.x1-gl.x0)*ease(t),false);if(!gl.nc)contacts(gl.g);if(t>=1)gl.done=true}
       else{const dt=Math.min(32,now-(gl.lt||now));gl.lt=now;const d=gl.v>0?1:-1;const mv=moveTo(i,gl.g.b.x+gl.v*dt,false);contacts(gl.g);
         gl.v*=Math.exp(-dt/150);
         if(Math.abs(gl.v)<.03){const g=sep(i,d);if(g>EPS&&g<D*.22){gl.tw=1;gl.t0=now;gl.ms=120;gl.x0=gl.g.b.x;gl.x1=gl.g.b.x+d*g}else gl.done=true}
@@ -563,7 +588,7 @@ function Beads(stage,kind){
     draw();if(busy||rc)raf=requestAnimationFrame(loop);else idle=setTimeout(centre,260)}
   const kick=()=>{clearTimeout(idle);if(!raf)raf=requestAnimationFrame(loop)};
   function glide(g,v){glides=glides.filter(x=>x.g.b!==g.b);glides.push({g,v,lt:0});kick()}
-  function tweenTo(g,x,ms){glides=glides.filter(x=>x.g.b!==g.b);glides.push({g,tw:1,t0:performance.now(),ms,x0:g.b.x,x1:x});kick()}
+  function tweenTo(g,x,ms,nc){glides=glides.filter(x=>x.g.b!==g.b);glides.push({g,tw:1,nc,t0:performance.now(),ms,x0:g.b.x,x1:x});kick()}
   // only when the open space has drifted near the edge: the hand slides the strand so a space is in view again
   let rc=null;
   function centre(){if(periodic||dn||!alive)return;let best=null;
@@ -601,7 +626,8 @@ function Beads(stage,kind){
     const al=dx*p[2]+dy*p[3],pe=dx*p[3]-dy*p[2];return Math.abs(pe)>Math.abs(al)*1.4?pe:al};
   el.addEventListener('pointerdown',e=>{if(dn)return;const r=el.getBoundingClientRect(),now=performance.now();if(rc)rc=null;
     const gu=grabU(e.clientX-r.left,e.clientY-r.top);dn={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,t0:now,lt:now,u:gu[0],far:gu[1]>D*.9,v:0,mx:0,g:null,pre:0,b:null};
-    try{lab.setPointerCapture(e.pointerId)}catch(_){}});  // capture on the label so a tap's click still lands on it
+    try{lab.setPointerCapture(e.pointerId)}catch(_){}
+    if(e.pointerType==='touch')pwStart(e.clientX,e.clientY)});  // capture on the label so a tap's click still lands on it
   el.addEventListener('pointermove',e=>{if(!dn||e.pointerId!==dn.id)return;const now=performance.now(),dx=e.clientX-dn.lx,dy=e.clientY-dn.ly;dn.lx=e.clientX;dn.ly=e.clientY;
     dn.mx=Math.max(dn.mx,Math.hypot(e.clientX-dn.x0,e.clientY-dn.y0));
     if(!dn.g){dn.pre+=1;if(dn.mx<5)return;
@@ -611,6 +637,7 @@ function Beads(stage,kind){
     if(now>dn.lt){dn.v=dn.v*.35+(s/(now-dn.lt))*.65;dn.lt=now}
     moveTo(i,dn.b.x+s,true);contacts(dn.g);draw()});
   const up=e=>{if(!dn||e.pointerId!==dn.id)return;const g=dn;dn=null;const dt=performance.now()-g.t0;
+    if(e.type==='pointercancel'&&psw&&g.pre<3&&dt>200){st.pw=false;saveSt();psw.remove();psw=null}   // the pull switch broke the touch: switch it off for good
     if(e.type!=='pointercancel'){
       if(!g.g&&g.mx<8&&dt<450){TAPH=true;pull(g.u,tapDir);TAPH=false;kick();return}   // tap = one bead glides across
       if(g.g){if(g.g.pend&&IS_IOS)haptic(false);   // older iPhones only tick inside a finger-up
@@ -624,8 +651,9 @@ function Beads(stage,kind){
   const ro=('ResizeObserver' in window)?new ResizeObserver(()=>{if(!dn)layout()}):null;if(ro)ro.observe(el);
   requestAnimationFrame(layout);
   return{
-    undo(){uncount();if(last){const i=idx(last.b);if(i>=0){const g=state(last.b);g.side=0;tweenTo(g,last.from,200)}last=null}},
+    undo(){uncount();if(last){const i=idx(last.b);if(i>=0){const g=state(last.b);g.side=0;tweenTo(g,last.from,200,1)}/* slide it back without counting it again */last=null}},
     step(dir){pull(0,dir>0?1:-1)},
+    tap(){TAPH=true;pull(0,tapDir);TAPH=false;kick()},
     stop(){alive=false;clearTimeout(idle);if(raf)cancelAnimationFrame(raf);if(ro)ro.disconnect()},
     refresh(){layout()}}
 }
@@ -659,6 +687,7 @@ function beadSettings(mats){
   <p class="tb-sh">${esc(TX('Vibration','الاهتزاز','Raafama','Gariir'))}</p>
   <div class="tb-sw">
    <label><span><b>${esc(TX('Bead vibration','اهتزاز الحبّات','Raafama callee','Gariirka kuusha'))}</b><small>${esc(TX('On every bead, stronger at 33 and 100','مع كل حبّة، وأقوى عند ٣٣ و١٠٠','Callee hundaaf, 33 fi 100 irratti cimaa','Kuul kasta, 33 iyo 100 way ka xoog badan tahay'))}</small></span><input type="checkbox" switch id="tbVib" ${st.vib?'checked':''}></label>
+   <label><span><b>${esc(TX('Vibrate while pulling','اهتزاز أثناء السحب','Harkisuu irratti raafama','Gariir markaad jiidayso'))}</b><small>${esc(TX('iPhone: one tick per bead when you hold a pull a moment. Turn off if pulling ever feels odd.','آيفون: نقرة لكل حبّة عند إبقاء الإصبع لحظة أثناء السحب. أوقفه إن بدا السحب غريبًا.','iPhone: yeroo harkisuu muraasa qabattu callee hundaaf tuqaa tokko. Yoo harkisuun dhaga’amu dhaabi.','iPhone: kuul kasta gariir mid ah markaad jiidka wax yar hayso. Damci haddii jiiddu yaab leeyahay.'))}</small></span><input type="checkbox" switch id="tbPw" ${st.pw!==false?'checked':''}></label>
    <label class="tb-try" id="tbTryV" role="button">${HSW}<i class="ph ph-vibrate"></i><span>${esc(TX('Test vibration','جرّب الاهتزاز','Raafama yaali','Tijaabi gariirka'))}</span></label>
   </div>
   <p class="tb-sh">${esc(TX('Bead sound','صوت الحبّات','Sagalee callee','Codka kuusha'))}</p>
@@ -671,6 +700,7 @@ function beadSettings(mats){
     document.querySelectorAll('#sh [data-mat]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});if(document.getElementById('tbMatI'))paintMat();if(beads)beads.refresh()});
   {const zr=document.getElementById('tbZm'),zp=()=>zr.style.setProperty('--p',((zr.value-60)/100*100)+'%');zp();zr.oninput=()=>{st.zm=zr.value/100;saveSt();zp();if(beads)beads.refresh()}}
   document.getElementById('tbVib').onchange=e=>{st.vib=e.target.checked;saveSt();hsw();paintAV()};
+  document.getElementById('tbPw').onchange=e=>{st.pw=e.target.checked;saveSt();if(beads)paintMode()};
   const tv=document.getElementById('tbTryV');tv.querySelector('.tb-hs').disabled=false;tv.querySelector('.tb-hs').addEventListener('click',e=>e.stopPropagation());
   tv.addEventListener('click',()=>{if(!IS_IOS){const v=st.vib;st.vib=true;haptic(false);st.vib=v}});
   document.getElementById('tbSnd').onchange=e=>{st.snd=e.target.checked;saveSt();paintAV();document.getElementById('tbVolW').classList.toggle('off',!st.snd);if(st.snd)clack(false)};
