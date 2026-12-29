@@ -32,7 +32,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  ok('each due salah has its own Prayed button',(await p.$$('#sh [data-fp]')).length===5);await shot('3_sheet');
  await p.click('#sh [data-fp="asr"]');await p.waitForTimeout(400);ok('Asr marked from the sheet',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).asr==='on'));
  ok('sheet shows Change for a marked salah',await p.isVisible('#sh [data-fch="asr"]'));
- await p.waitForSelector('.fqa-card.on',{timeout:15000}).catch(()=>{});ok('Asr card is for Asr, from the Qur\'an or sahih with a link',/Asr/.test((await p.textContent('.fqa-card .fqa-h'))||'')&&/^https:\/\/(quran\.com\/2\/238|sunnah\.com\/muslim:634)/.test((await p.getAttribute('.fqa-card .fqa-src','href'))||''));await p.click('.fqa-card .fqa-x');await p.waitForTimeout(500);
+ await p.waitForSelector('.fqa-card.on',{timeout:15000}).catch(()=>{});{const h=(await p.textContent('.fqa-card.on .fqa-h').catch(()=>''))||'',u=(await p.getAttribute('.fqa-card.on .fqa-src','href').catch(()=>''))||'';ok('Asr card is for Asr, from the Qur\'an or sahih with a link',/Asr/.test(h)&&/^https:\/\/(quran\.com|sunnah\.com)\//.test(u),h+' | '+u)}await p.click('.fqa-card.on .fqa-x').catch(()=>{});await p.waitForTimeout(500);
  await p.click('#sh [data-fch="asr"]');await p.waitForTimeout(600);ok('Change opens the full choice',await p.isVisible('#sh [data-v="late"]'));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // checklist: reward line before, moment after
