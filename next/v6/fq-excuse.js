@@ -42,14 +42,13 @@ function hook(){const f=window.fqSalMark;if(typeof f!=='function'||f._x)return;
 
 /* the card */
 const fmt=dk=>{try{return pd(dk).toLocaleDateString(L==='ar'?'ar':undefined,{month:'short',day:'numeric'})}catch(e){return dk}};
-function cardHTML(r){const n=days(r);return `<i class="ph ph-shield-check fqx-i"></i><span class="fqx-t"><b>${X('Excused','بعذر','Uzrii qaba','Cudurdaar')} · ${X('day','اليوم','guyyaa','maalinta')} ${AR(n)}</b><small>${X('Since','منذ','Eegalee','Laga bilaabo')} ${AR(fmt(r.s))}. ${X('Every salah stays Excused until you end it.','تبقى كل صلاة بعذر حتى تُنهيه.','Salaanni hundi hanga ati xumurtutti uzrii qabaatti hafa.','Salaad kasta waxay ku jirtaa cudurdaar ilaa aad soo afjarto.')}</small></span><button type="button" class="fqx-b" data-fqx-end>${X('End excused','إنهاء العذر','Uzrii xumuri','Soo afjar cudurdaarka')}</button><button type="button" class="fqx-c" data-fqx-edit>${X('Change dates','تعديل الأيام','Guyyoota jijjiiri','Beddel maalmaha')}</button>`}
-function paint(){const r=S.excRun;document.querySelectorAll('.fqx').forEach(e=>{if(!r)e.remove();else e.innerHTML=cardHTML(r)});
- const h=$('s-home');if(r&&h&&!h.querySelector(':scope>.fqx')){const c=document.createElement('div');c.className='fqx fqx-home';c.innerHTML=cardHTML(r);const a=$('cmSal')||$('fhSal')||$('greet');if(a)a.insertAdjacentElement('beforebegin',c);else h.prepend(c)}
- const w0=document.querySelector('#sh .fsh');if(w0&&!r&&!w0.querySelector('.fqx-lk')){const l=document.createElement('button');l.type='button';l.className='fsi-lk fqx-lk';l.setAttribute('data-fqx-edit','');l.innerHTML='<i class="ph ph-calendar-check"></i>'+X('Set excused days by hand','تحديد أيام العذر يدويًا','Guyyoota uzrii harkaan kaa\'i','Gacanta ku dhig maalmaha cudurdaarka');w0.appendChild(l)}
- if(!r)return;
- const w=document.querySelector('#sh .fsh');if(w&&!w.querySelector('.fqx')){const c=document.createElement('div');c.className='fqx';c.innerHTML=cardHTML(r);w.prepend(c)}}
+function paint(){document.querySelectorAll('.fqx').forEach(e=>e.remove());
+ /* nothing on Home or the week list: quiet links live only inside a salah's own sheet */
+ const lk=()=>{const l=document.createElement('button');l.type='button';l.className='fsi-lk fqx-lk';l.setAttribute('data-fqx-edit','');l.innerHTML='<i class="ph ph-calendar-check"></i>'+X('Change dates','تعديل الأيام','Guyyoota jijjiiri','Beddel maalmaha');return l};
+ const sp=$('spEx');if(sp&&!sp.parentElement.querySelector('.fqx-lk'))sp.insertAdjacentElement('afterend',lk());
+ const ed=$('fshBk');if(ed){const sh=ed.closest('#sh');if(sh&&!sh.querySelector('.fqx-lk')){sh.appendChild(lk());if(S.excRun){const e=document.createElement('button');e.type='button';e.className='fsi-lk fqx-lk';e.setAttribute('data-fqx-end','');e.innerHTML='<i class="ph ph-x-circle"></i>'+X('End excused','إنهاء العذر','Uzrii xumuri','Soo afjar cudurdaarka');sh.appendChild(e)}}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fqx-end]');if(!b)return;e.preventDefault();e.stopPropagation();vib&&vib(10);ask();
- const w=document.querySelector('#sh .fsh');if(w&&window.fqSalHist)window.fqSalHist()},true);
+ if(document.querySelector('#sh #fshBk,#sh .fsh')&&window.fqSalHist)window.fqSalHist()},true);
 
 /* manual dates: start day, and either "still excused" or an end day */
 const iso=d=>dkey(d);
