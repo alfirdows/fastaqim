@@ -1,0 +1,76 @@
+/* Fastaqim "One thing" look. (c) Fastaqim, all rights reserved. Preview only (needs html.fq-one, set by fq-one.js). Light, one green accent, no pills. */
+html.fq-one #fhSal,html.fq-one #plW,html.fq-one #dayP,html.fq-one #cmSal,html.fq-one #fcNow,html.fq-one #cmNx,html.fq-one #cmA-plan,html.fq-one #hero,html.fq-one #pins,html.fq-one #qc{display:none!important}
+#fqOne{display:block;padding:2px 0 6px}
+.fqo-st{display:flex;gap:4px;width:100%;padding:0;border:0;background:none;font:inherit;margin-top:6px}
+.fqo-sb{height:36px;border-radius:9px;border:2px solid #d6dbd8;background:var(--card,#fff);color:#8a928d;display:grid;place-items:center;font-size:12px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.fqo-sb.ok{background:var(--acc,#2e6b32);border-color:var(--acc,#2e6b32);color:#fff}
+.fqo-sb.cur{border-color:var(--acc,#2e6b32);color:var(--acc,#2e6b32);background:var(--card,#fff)}
+.fqo-sb.late{border-color:#c9a96a;color:#86672e}
+.fqo-cap{margin:5px 2px 10px;font-size:12.5px;color:var(--sub,#68706b)}
+.fqo-stack{position:relative}
+.fqo-c{background:var(--card,#fff);border:2px solid var(--acc,#2e6b32);border-radius:20px;padding:20px 18px 18px;box-shadow:0 8px 26px rgba(46,107,50,.10);transition:transform .32s ease,opacity .32s ease}
+.fqo-c.end{border-color:var(--line,#e3e7e4);box-shadow:none}
+.fqo-c.out{transform:translateX(-40px) scale(.97);opacity:0}
+.fqo-stack.in .fqo-c{animation:fqoIn .5s cubic-bezier(.2,1,.3,1)}
+@keyframes fqoIn{from{transform:translateY(22px) scale(.97);opacity:0}}
+.fqo-l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.09em;color:var(--acc,#2e6b32)}
+.fqo-t{margin:4px 0 0;font-size:32px;line-height:1.12;font-weight:800;letter-spacing:-.01em;color:var(--ink,#1f2421)}
+.fqo-t.xl{font-size:54px;line-height:1.05}
+.fqo-s{margin:8px 0 0;font-size:16.5px;line-height:1.4;color:var(--sub,#68706b)}
+.fqo-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:66px;margin-top:18px;border:0;border-radius:14px;background:var(--acc,#2e6b32);color:#fff;font:inherit;font-size:21px;font-weight:750;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.fqo-b:active{transform:translateY(2px);box-shadow:none}
+.fqo-b.sm{width:auto;min-height:48px;margin:0;padding:0 16px;font-size:16px;flex:none}
+.fqo-ch{margin:14px 0 0;text-align:center;font-size:14.5px;color:var(--sub,#68706b)}
+.fqo-ch button{border:0;background:none;color:var(--acc,#2e6b32);font:inherit;font-weight:750;min-height:44px;padding:0 6px}
+.fqo-th{margin:12px 4px 0;font-size:15px;color:var(--sub,#68706b)}.fqo-th b{color:var(--ink,#1f2421)}
+.fqo-day{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-top:14px;padding:0 14px;border:1px solid var(--line,#e3e7e4);border-radius:14px;background:var(--card,#fff);font:inherit;font-size:16.5px;font-weight:650;color:var(--ink,#1f2421);text-align:start}
+.fqo-day span{flex:1}.fqo-day i:first-child{color:var(--acc,#2e6b32)}
+/* Your day sheet */
+#fqoD{display:flex;flex-direction:column;gap:4px}
+.fqo-sum{margin:0 2px 2px;color:var(--sub,#68706b);font-size:14.5px}
+.fqo-z{margin-top:10px}
+.fqo-zl{display:block;font-size:12.5px;font-weight:800;letter-spacing:.09em;color:var(--sub,#68706b);margin-bottom:2px}
+.fqo-zl.now{color:var(--acc,#2e6b32)}
+.fqo-zn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,#e3e7e4)}
+.fqo-zn b{display:block;font-size:22px;font-weight:800;line-height:1.2}.fqo-zn small{display:block;margin-top:2px;font-size:14px;color:var(--sub,#68706b)}
+.fqo-r{display:flex;align-items:baseline;gap:12px;width:100%;min-height:52px;padding:10px 0;border:0;border-bottom:1px solid var(--line,#e3e7e4);background:none;font:inherit;text-align:start;color:var(--ink,#1f2421)}
+.fqo-r b{flex:1;font-size:18px;font-weight:650}.fqo-rt{width:76px;flex:none;font-size:14px;color:var(--sub,#68706b);font-weight:600}.fqo-r small{color:var(--sub,#68706b);font-size:13px}
+.fqo-r.dn b{color:#8d958f;font-weight:550;text-decoration:line-through;text-decoration-color:#c5cbc7}
+.fqo-fold{display:flex;align-items:center;gap:6px;min-height:48px;margin-top:12px;padding:0 2px;border:0;background:none;font:inherit;font-size:15px;font-weight:650;color:var(--sub,#68706b)}
+.fqo-fold[aria-expanded=true] i{transform:rotate(180deg)}
+.fqo-dn[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.fqo-c,.fqo-stack.in .fqo-c{animation:none!important;transition:none!important}}
+
+/* Home order: header, greeting, the one thing, then the rest */
+html.fq-one #s-home{display:flex!important;flex-direction:column}
+html.fq-one #s-home>*{order:9}
+html.fq-one #s-home>.fh{order:0}html.fq-one #s-home>#greet{order:1}html.fq-one #s-home>#fqOne{order:2}html.fq-one #s-home>#fqGuest{order:3}html.fq-one #s-home>#cmPin{order:4}
+
+/* white and light grey, one green accent */
+html.fq-one{--bg:#fff;--card2:#f4f5f4;--line:#e6e9e7}
+html.fq-one body,html.fq-one #s-home{background:#fff}
+html.fq-one .stp{border-radius:12px}
+/* the account note: one slim row */
+html.fq-one #s-home>#fqGuest{order:8;display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:0;margin:6px 0;border-radius:12px;background:#f4f5f4;border:0;box-shadow:none}
+html.fq-one .fqg>b{flex:1;margin:0!important;font-size:12.5px;font-weight:600;color:var(--sub,#68706b);line-height:1.3}
+html.fq-one .fqg>p,html.fq-one .fqg .r .n{display:none}
+html.fq-one .fqg .r{margin:0}html.fq-one .fqg .r .y{min-height:36px;padding:0 12px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+html.fq-one .fqg .x{position:static;order:3;width:32px;min-height:32px;flex:none}
+/* pins fold into one row; the Qur'an card follows */
+html.fq-one #s-home>#cmPin{order:5}html.fq-one #s-home>#fqwHome{order:6}
+html.fq-one #cmPin:not(.fqo-open)>*:not(.cmn-h){display:none!important}
+html.fq-one #cmPin:not(.fqo-open) .cmn-lk{display:none}
+html.fq-one #cmPin{padding-top:2px;padding-bottom:2px}
+html.fq-one #cmPin .cmn-h{cursor:pointer;min-height:48px;align-items:center}
+html.fq-one #cmPin .cmn-h b::after{content:"";display:inline-block;width:8px;height:8px;border:solid var(--sub,#68706b);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:10px;vertical-align:3px;transition:transform .2s}
+html.fq-one #cmPin.fqo-open .cmn-h b::after{transform:rotate(-135deg);vertical-align:-1px}
+html.fq-one .fq-cap,html.fq-one .fq-cap .fq-cp-f{border-radius:10px!important}
+
+html.fq-one .fqa-card.fqo-in{position:relative;left:auto;right:auto;bottom:auto;z-index:auto;margin:6px 0 12px;box-shadow:none;order:2;max-width:none}
+html.fq-one .toast,html.fq-one .utoast{background:#fff!important;color:var(--ink,#1c211e)!important;border:1px solid var(--line,#e6e9e7);box-shadow:0 8px 24px rgba(30,40,35,.12)!important}
+html.fq-one .utoast button{color:var(--acc,#2e6b32)!important}
+html.fq-one .fqg>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.fq-one #s-home>.fqa-card.fqo-in{order:1}
+html.fq-one .toast.fqo-q,html.fq-one .utoast{display:none!important}
+html.fq-one .fqa-card .fqo-un{position:absolute;right:12px;bottom:10px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--acc,#2e6b32);font:inherit;font-weight:700;font-size:14px}
+html.fq-one .fqa-card.fqo-in{padding-bottom:48px}
