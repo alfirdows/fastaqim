@@ -66,13 +66,13 @@ function finale(){vib([20,50,20,50,30,60,60]);
 
 /* ---------- watch today's salah; react only to the person's own tap ---------- */
 let popK=null,snap=null,snapDay=null,tap=0,undo=0;
-document.addEventListener('pointerdown',e=>{tap=Date.now();if(e.target.closest&&e.target.closest('.utoast'))undo=Date.now()},true);
-document.addEventListener('keydown',()=>{tap=Date.now()},true);
+let seq=0;document.addEventListener('pointerdown',e=>{tap=Date.now()*10+(++seq%10);if(e.target.closest&&e.target.closest('.utoast'))undo=tap},true);
+document.addEventListener('keydown',()=>{tap=Date.now()*10+(++seq%10)},true);
 function watch(){try{const dk=tdy(),day=(S.salah||{})[dk]||{};
  if(snapDay!==dk||!snap){snapDay=dk;snap=Object.assign({},day);return}
  let ch=null;SAL.forEach(s=>{const k=s[0],v=day[k]||'',p=snap[k]||'';if(v!==p&&DONE(v))ch={s,v}});
  const was=snap;snap=Object.assign({},day);
- if(ch&&Date.now()-tap<2500&&Date.now()-undo>1500){const n=SAL.filter(s=>DONE(day[s[0]])).length;popK=ch.s[0];react(ch.s,ch.v,n)}
+ if(ch&&Date.now()-Math.floor(tap/10)<2500&&undo<tap){const n=SAL.filter(s=>DONE(day[s[0]])).length;popK=ch.s[0];react(ch.s,ch.v,n)}
  if(ch||SAL.some(s=>(was[s[0]]||'')!==(day[s[0]]||'')))refresh()
  }catch(e){}}
 function refresh(){if($('fqaSS'))sheet(true)}
@@ -84,7 +84,7 @@ const lab=v=>v&&LAB[v]?X(...LAB[v]):'';
 function rows(){const dk=tdy(),day=(S.salah||{})[dk]||{},n=nowM();
  return SAL.map((s,i)=>{const st=mm(s[3]),en=i<4?mm(SAL[i+1][3]):1440;return{s,i,k:s[0],v:day[s[0]]||'',st,due:st<=n,inT:st<=n&&n<en}})}
 function leftTxt(min){const h=Math.floor(min/60),m=min%60;return h?X(h+' h'+(m?' '+m+' min':''),(AR(h)+' س'+(m?' و'+AR(m)+' د':'')),h+' sa'+(m?' '+m+' daq':''),h+' s'+(m?' '+m+' daq':'')):X(Math.max(1,m)+' min',AR(Math.max(1,m))+' د',Math.max(1,m)+' daq',Math.max(1,m)+' daq')}
-function markOn(x){const dk=tdy(),pv=x.v;tap=Date.now();
+function markOn(x){const dk=tdy(),pv=x.v;tap=Date.now()*10+(++seq%10);
  if(typeof window.fqSalMark==='function')fqSalMark(dk,x.k,'on');else{S.salah[dk]=S.salah[dk]||{};S.salah[dk][x.k]='on';save()}
  setTimeout(()=>{if(typeof undoToast==='function')undoToast(sName(x.s)+' · '+lab('on'),()=>{if(window.fqSalMark)fqSalMark(dk,x.k,pv);refresh()})},80)}
 
@@ -127,7 +127,7 @@ function daySheet(dk,openK){const dt=keyDate(dk),o=(S.salah||{})[dk]||{};let ttl
    ${open?`<div class="fqd-o">${opts.map(c=>`<button type="button" class="${c==='exc'?'xs':''} ${v===c?'on':''}" data-ds="${k}|${c}">${lab(c)}</button>`).join('')}${v?`<button type="button" class="xs" data-ds="${k}|">${X('Clear','مسح','Haqi','Tirtir')}</button>`:''}</div>`:''}</div>`}).join('')}</div>`);
  $('fqaBk').onclick=()=>{MO=0;sheet(false)};
  $$('#sh [data-dk]').forEach(b=>b.onclick=()=>{vib(6);daySheet(dk,openK===b.dataset.dk?null:b.dataset.dk)});
- $$('#sh [data-ds]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.ds.split('|'),pv=o[k]||'';tap=Date.now();
+ $$('#sh [data-ds]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.ds.split('|'),pv=o[k]||'';tap=Date.now()*10+(++seq%10);
   if(typeof window.fqSalMark==='function')fqSalMark(dk,k,v);vib(10);daySheet(dk);const s=SAL.find(x=>x[0]===k);
   setTimeout(()=>{if(typeof undoToast==='function')undoToast(sName(s)+' · '+(v?lab(v):X('Cleared','تم المسح','Haqame','Waa la tirtiray')),()=>{fqSalMark(dk,k,pv);if($('fqaDay'))daySheet(dk)})},80)});
  if(typeof bindX==='function')bindX()}
@@ -167,13 +167,14 @@ const key=r=>(r.querySelector('.dp-t b')||r).textContent.trim()+'|'+((r.querySel
 function schedule(){const box=$('dayP');if(!box)return;
  const rs=[...box.querySelectorAll('.dp-r')],now=new Set(rs.filter(r=>r.classList.contains('dn')).map(key));
  if(prevDone){const fresh=rs.filter(r=>r.classList.contains('dn')&&!prevDone.has(key(r)));
-  if(fresh.length&&Date.now()-tap<2500){fresh.forEach(r=>r.classList.add('fqa-new'));const bar=box.querySelector('.dp-bar');if(bar)bar.classList.add('fqa-bump');
+  if(fresh.length&&Date.now()-Math.floor(tap/10)<2500){fresh.forEach(r=>r.classList.add('fqa-new'));const bar=box.querySelector('.dp-bar');if(bar)bar.classList.add('fqa-bump');
    const nxt=rs.find(r=>!r.classList.contains('dn')&&!r.classList.contains('lay')),hd=box.querySelector('.dp-hd small');
    if(nxt&&hd){const t=(nxt.querySelector('.dp-t b')||{}).textContent||'';hd.classList.remove('fqa-fl');void hd.offsetWidth;hd.dataset.nx=X('Next: ','التالي: ','Itti aanu: ','Xigta: ')+t.slice(0,28);hd.classList.add('fqa-fl')}
    setTimeout(()=>{rs.forEach(r=>r.classList.remove('fqa-new'));const b=box.querySelector('.dp-bar');if(b)b.classList.remove('fqa-bump')},1600)}}
  prevDone=now}
 const mo=new MutationObserver(()=>{if(schedule._l)return;schedule._l=1;requestAnimationFrame(()=>{schedule._l=0;try{schedule()}catch(e){}})});
 function attach(){const box=$('dayP');if(box&&!box._a){box._a=1;mo.observe(box,{childList:true,subtree:true});schedule()}}
-setInterval(attach,1000);attach();
+function ciRe(){const b=document.querySelector('#ci .cis[data-go="home"]');if(b&&!b._fa){b._fa=1;b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();e.stopPropagation();sheet()}}}
+setInterval(()=>{attach();ciRe()},1000);attach();
 window.FQALIVE={react,finale,sheet,scene};
 })();

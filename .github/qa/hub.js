@@ -22,17 +22,17 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  // one tap marks the salah
  await p.click('#cmSalP');await p.waitForTimeout(300);
  ok('one tap marks Isha as prayed in its time',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).isha==='on'));
- await p.waitForSelector('#wz .wz-h',{timeout:15000}).catch(()=>{});ok('reward moment appears',await p.isVisible('#wz .wz-h'));
- ok('reward has a sunnah.com source',/sunnah\.com\/bukhari:527/.test(await p.getAttribute('#wz .wz-s','href')));await shot('2_reward_salah');
- await p.click('#wz .wz-ok');await p.waitForTimeout(500);ok('reward closes',!(await p.$('#wz')));
+ await p.waitForSelector('.fqa-card.on',{timeout:15000}).catch(()=>{});ok('salah card appears',await p.isVisible('.fqa-card.on'));
+ ok('salah card has a Quran.com or sunnah.com source',/^https:\/\/(quran\.com|sunnah\.com)\//.test(await p.getAttribute('.fqa-card .fqa-src','href')));await shot('2_reward_salah');
+ await p.click('.fqa-card .fqa-x');await p.waitForTimeout(600);ok('salah card closes',!(await p.$('.fqa-card')));
  // undo
  const ub=await p.$('#utoast.on button');if(ub){await ub.click();await p.waitForTimeout(300);ok('Undo clears the mark',await p.evaluate(()=>!(S.salah[dkey(NOW())]||{}).isha))}else ok('Undo toast shown',false);
  // sheet: every salah one tap
- await p.click('#cmSalO');await p.waitForTimeout(600);ok("Today's salah sheet opens",await p.isVisible('#fhSS'));
+ await p.click('#cmSalO');await p.waitForTimeout(600);ok("Today's salah sheet opens",await p.isVisible('#fqaSS'));
  ok('each due salah has its own Prayed button',(await p.$$('#sh [data-fp]')).length===5);await shot('3_sheet');
  await p.click('#sh [data-fp="asr"]');await p.waitForTimeout(400);ok('Asr marked from the sheet',await p.evaluate(()=>(S.salah[dkey(NOW())]||{}).asr==='on'));
  ok('sheet shows Change for a marked salah',await p.isVisible('#sh [data-fch="asr"]'));
- await p.waitForSelector('#wz .wz-s',{timeout:15000}).catch(()=>{});ok('Asr reward = two cool prayers, Bukhari 574',/bukhari:574/.test((await p.getAttribute('#wz .wz-s','href'))||''));await p.click('#wz .wz-ok');await p.waitForTimeout(500);
+ await p.waitForSelector('.fqa-card.on',{timeout:15000}).catch(()=>{});ok('Asr card is for Asr, from the Qur\'an or sahih with a link',/Asr/.test((await p.textContent('.fqa-card .fqa-h'))||'')&&/^https:\/\/(quran\.com\/2\/238|sunnah\.com\/muslim:634)/.test((await p.getAttribute('.fqa-card .fqa-src','href'))||''));await p.click('.fqa-card .fqa-x');await p.waitForTimeout(500);
  await p.click('#sh [data-fch="asr"]');await p.waitForTimeout(600);ok('Change opens the full choice',await p.isVisible('#sh [data-v="late"]'));
  await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // checklist: reward line before, moment after
@@ -43,7 +43,7 @@ fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(n,v,x)=>{console.log((v?'
  await p.click('#wz .wz-ok');await p.waitForTimeout(500);
  await p.click('#ci [data-ci="kursi"] .ck3');await p.waitForTimeout(1500);ok('unticking shows no reward',!(await p.$('#wz')));
  // "5 salah" row opens the salah sheet
- await p.click('#ci .cis[data-go="home"]');await p.waitForTimeout(600);ok('"5 salah" row opens Today\'s salah',await p.isVisible('#fhSS'));await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
+ await p.click('#ci .cis[data-go="home"]');await p.waitForTimeout(600);ok('"5 salah" row opens Today\'s salah',await p.isVisible('#fqaSS'));await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
  // menu
  await p.click('#fhMenu');await p.waitForTimeout(500);ok('menu has night mode, language, refresh, settings, report',(await p.$$('#sh .fhm-r')).length===5&&!!(await p.$('#cmRf')));await shot('5_menu');
  await p.click('#fhmL');await p.waitForTimeout(700);ok('language opens from the menu',await p.isVisible('#sh'));await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
