@@ -103,6 +103,7 @@ function check(){const now=snap(),was=prev;prev=now;if(now.dk!==was.dk)return;
   if(t==='ky'||(t==='ci'&&id==='kursi')){if(Date.now()-kyAt<90000)continue;kyAt=Date.now();const n=kyN();show('kursi',n?X(n+' of 5 today','‏'+n+' من ٥ اليوم',n+' keessaa 5 harʼa',n+' ka mid ah 5 maanta'):'');continue}
   if(t==='ci'&&RW[id]){show(id);continue}
   if(t==='sa'){const v=now.o[k];if(v==='exc'||v==='late')continue; /* made up: the gentle 'welcome back' card speaks instead */
+   if(window.FQALIVE)continue; /* 29 Dec: the new per-salah card (fq-alive) speaks instead, so it is never the same words after every salah */
    show(id==='fajr'?'s_fajr':id==='asr'?'s_asr':(v==='on'||v==='mid')?'s_on':'s_any')}}}
 /* every save writes 'fq5.state' (page's save() is a const, so we listen at the storage write) */
 const _set=Storage.prototype.setItem;let pend=0;

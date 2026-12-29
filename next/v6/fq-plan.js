@@ -129,7 +129,7 @@ function bindCard(c){if(!c)return;
  $$('[data-plo]',c).forEach(b=>b.onclick=()=>{const v=b.dataset.plo;vib(6);v==='hub'?hub():v==='stuck'?stuck():v==='mot'?motOpen():lift()})}
 /* one quiet line under the greeting: a new one only when you come back after 3 hours or more. No pop-up. */
 let WLT=null;const WKEY='fq5.wline';
-function welcomeLine(back){const c=(()=>{try{return JSON.parse(localStorage.getItem(WKEY)||'{}')}catch(e){return{}}})(),now=Date.now(),SH=LN.filter(x=>x.en.length<72);
+function welcomeLine(back){const c=(()=>{try{return JSON.parse(localStorage.getItem(WKEY)||'{}')}catch(e){return{}}})(),now=Date.now(),SH=LN.filter(x=>x.en.length<72&&(x.k!=='morning'||NOW().getHours()<12));
  if((back||WLT==null)&&(c.i==null||now-(c.t||0)>=3*36e5))c.i=((c.i==null?dayN():c.i)+1)%SH.length;c.t=now;try{localStorage.setItem(WKEY,JSON.stringify(c))}catch(e){}WLT=c.i;return SH[c.i%SH.length]}
 function wlMount(back){const g=$('greet');if(!g)return;const x=welcomeLine(back);let e=$('plW');if(!e){e=document.createElement('a');e.id='plW';e.className='pl-wl';e.target='_blank';e.rel='noopener'}
  e.href=x.u;e.innerHTML=`<span dir="${L==='ar'?'rtl':'auto'}">${E(lineTx(x))}</span> <small>${E(refTx(x))}</small>`;if(g.nextElementSibling!==e)g.after(e)}

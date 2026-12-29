@@ -386,11 +386,13 @@ function rer2(){try{if($('wkNx'))mountNext()}catch(e){}}
 /* what's next: the item happening now, or the next one not done yet, then the one after */
 function nextOf(m){const rows=[].concat(...m.ps.map(p=>p.rows)).filter(r=>!r.done&&r.a!=null).sort((a,b)=>a.a-b.a),nm=m.nm;
  const now=rows.find(r=>r.kind!=='ci'&&r.b&&r.a<=nm&&nm<r.b&&!r.lay),nx=rows.filter(r=>r.a>nm&&r!==now);
- const first=now||nx[0]||m.any.find(r=>!r.done),then=now?nx[0]:nx[1];return{first,then,isNow:!!now,nm}}
+ /* a salah whose time has come and is not marked yet comes first (29 Dec) */
+ const dueSal=now?null:rows.filter(r=>r.kind==='sal'&&r.a<=nm).pop();
+ const first=now||dueSal||nx[0]||m.any.find(r=>!r.done),then=(now||dueSal)?nx[0]:nx[1];return{first,then,isNow:!!now||!!dueSal,sal:!!dueSal,nm}}
 const inTx=d=>d<60?X('in '+d+' min','بعد '+AR(d)+' دقيقة','daqiiqaa '+d+' keessatti',d+' daqiiqo kadib'):X('in '+Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':''),'بعد '+AR(Math.floor(d/60))+' س'+(d%60?' و'+AR(d%60)+' د':''),"sa'aatii "+Math.floor(d/60)+(d%60?' fi daqiiqaa '+d%60:'')+' keessatti',Math.floor(d/60)+' saac'+(d%60?' iyo '+d%60+' daqiiqo':'')+' kadib');
 function nextHTML(m){const n=nextOf(m),r=n.first;
  if(!r)return `<div class="dp-nx done"><span class="dp-nxl">${IC('check-circle',15)}${X('All done for today','انتهى يومك',"Har'aaf xumurameera",'Maanta waa la dhammeeyey')}</span><p class="dp-nxs">${X('Rest well. Tomorrow starts with Fajr.','ارتح جيدًا، يبدأ الغد بالفجر.','Gaariitti boqodhu. Boru Fajriin jalqaba.','Si fiican u naso. Berri waxay ku bilaabmaysaa Fajarka.')}</p></div>`;
- const when=r.any?X('when you’re free','عندما تتفرغ','yeroo bilisaa taatu','markaad firaaqo hesho'):n.isNow?X('now · until ','الآن · حتى ','amma · hanga ','hadda · ilaa ')+fm(r.b%1440):r.kind==='ci'?X('next on your checklist','التالي في قائمتك','itti aanu','xiga'):fm(r.a%1440)+' · '+inTx(r.a-n.nm);
+ const when=r.any?X('when you’re free','عندما تتفرغ','yeroo bilisaa taatu','markaad firaaqo hesho'):n.sal?X('its time is now · tap to mark','حان وقتها · اضغط للتسجيل','yeroon isaa amma · mallatteessuuf tuqi','waqtigeedii waa hadda · taabo si aad u calaamadiso'):n.isNow?X('now · until ','الآن · حتى ','amma · hanga ','hadda · ilaa ')+fm(r.b%1440):r.kind==='ci'?X('next on your checklist','التالي في قائمتك','itti aanu','xiga'):fm(r.a%1440)+' · '+inTx(r.a-n.nm);
  const open=r.kind==='blk'?`data-dbk="${esc(r.sid)}"`:r.kind==='task'?`data-dts="${r.id}"`:r.kind==='sal'?`data-dsl="${r.sk}"`:`data-dco="${r.key}"`;
  return `<div class="dp-nx${n.isNow?' live':''}"><span class="dp-nxl">${n.isNow?`<i class="dp-pulse"></i>${X('Now','الآن','Amma','Hadda')}`:`${IC('arrow-right',14)}${X('Up next','التالي','Itti aanu','Xiga')}`}</span>
   <div class="dp-nxr"><button class="dp-cb big" ${tickAttr(r)} aria-label="${X('Done','تم')}"></button><button class="dp-nxt" ${open}><b dir="auto">${esc(r.t)}</b><em>${when}</em></button>${r.kind==='blk'&&r.st?`<button class="dp-nxs2" data-dbk="${esc(r.sid)}">${IC('list-checks',15)}${X('Steps','الخطوات','Tarkaanfii','Tallaabooyin')}</button>`:''}</div>
