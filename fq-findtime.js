@@ -22,7 +22,7 @@ function slots(k,people,len){const busy=[];
  const push=(a,b)=>{a=Math.max(a,now);if(b-a>=len)out.push({k,a,b})};
  busy.forEach(([a,b])=>{if(a>cur)push(cur,Math.min(a,DAY1));cur=Math.max(cur,b)});if(cur<DAY1)push(cur,DAY1);return out}
 async function open(){
- const u=window.FQA&&FQA.user&&FQA.user();if(!u){toast(X('Sign in first','سجّل الدخول أولاً'));return}
+ const u=window.FQA&&FQA.user&&FQA.user();if(!u){toast(X('Finding a time with family needs a free account, so your family can see each other. Everything else works without one.','البحث عن وقت مع العائلة يحتاج حسابًا مجانيًا ليرى أفراد العائلة بعضهم. كل ما عداه يعمل بدون حساب.'));return}
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Find a time','وقت مناسب')}</h1>${XB}</div><p class="rload">${X('Loading…','جارٍ التحميل…')}</p>`);
  let rows=[];try{const sb=await FQA.sb();const r=await sb.from('fastaqim_profiles').select('id,name').eq('owner',u.id).order('created_at');if(r.error)throw r.error;rows=r.data||[]}catch(e){toast(X("Couldn't connect. Check your internet.",'تعذّر الاتصال. تحقّق من الإنترنت.'));closeSheet();return}
  ST={rows,pick:new Set(['me',...rows.map(r=>r.id)]),len:60,days:7};draw()}

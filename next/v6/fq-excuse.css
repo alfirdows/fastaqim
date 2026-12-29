@@ -13,3 +13,12 @@ html.fqcm #s-home>#cmSal{order:3}
 .fsh-none{background:color-mix(in srgb,#c47a5a 16%,var(--card));color:#a65f43;border:1.5px solid color-mix(in srgb,#c47a5a 40%,transparent)}
 .fsh-b-none{background:color-mix(in srgb,#c47a5a 55%,var(--card))}
 .fsh-exc{background:color-mix(in srgb,var(--sub) 10%,var(--card))}
+.fqx{grid-template-columns:auto 1fr auto}
+.fqx-c{grid-column:1/-1;justify-self:start;min-height:36px;padding:0 4px;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
+.fqx-ed{display:flex;flex-direction:column;gap:14px;padding:4px 2px 18px}
+.fqx-ed label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.fqx-ed input[type=date]{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:16px;color:var(--ink)}
+.fqx-sw{flex-direction:row!important;align-items:center;gap:10px!important}
+.fqx-sw input{width:22px;height:22px;accent-color:var(--acc)}
+.fqx-lk{margin-top:10px}
+.fsh-r:not(.fsh-h) .fsh-d{cursor:pointer}
