@@ -45,3 +45,29 @@ html.fq-one #fhSal,html.fq-one #plW,html.fq-one #dayP,html.fq-one #cmSal,html.fq
 html.fq-one #s-home{display:flex!important;flex-direction:column}
 html.fq-one #s-home>*{order:9}
 html.fq-one #s-home>.fh{order:0}html.fq-one #s-home>#greet{order:1}html.fq-one #s-home>#fqOne{order:2}html.fq-one #s-home>#fqGuest{order:3}html.fq-one #s-home>#cmPin{order:4}
+
+/* white and light grey, one green accent */
+html.fq-one{--bg:#fff;--card2:#f4f5f4;--line:#e6e9e7}
+html.fq-one body,html.fq-one #s-home{background:#fff}
+html.fq-one .stp{border-radius:12px}
+/* the account note: one slim row */
+html.fq-one #s-home>#fqGuest{order:8;display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:0;margin:6px 0;border-radius:12px;background:#f4f5f4;border:0;box-shadow:none}
+html.fq-one .fqg>b{flex:1;margin:0!important;font-size:12.5px;font-weight:600;color:var(--sub,#68706b);line-height:1.3}
+html.fq-one .fqg>p,html.fq-one .fqg .r .n{display:none}
+html.fq-one .fqg .r{margin:0}html.fq-one .fqg .r .y{min-height:36px;padding:0 12px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+html.fq-one .fqg .x{position:static;order:3;width:32px;min-height:32px;flex:none}
+/* pins fold into one row; the Qur'an card follows */
+html.fq-one #s-home>#cmPin{order:5}html.fq-one #s-home>#fqwHome{order:6}
+html.fq-one #cmPin:not(.fqo-open)>*:not(.cmn-h){display:none!important}
+html.fq-one #cmPin:not(.fqo-open) .cmn-lk{display:none}
+html.fq-one #cmPin{padding-top:2px;padding-bottom:2px}
+html.fq-one #cmPin .cmn-h{cursor:pointer;min-height:48px;align-items:center}
+html.fq-one #cmPin .cmn-h b::after{content:"";display:inline-block;width:8px;height:8px;border:solid var(--sub,#68706b);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:10px;vertical-align:3px;transition:transform .2s}
+html.fq-one #cmPin.fqo-open .cmn-h b::after{transform:rotate(-135deg);vertical-align:-1px}
+html.fq-one .fq-cap,html.fq-one .fq-cap .fq-cp-f{border-radius:10px!important}
+
+html.fq-one .fqa-card.fqo-in{position:relative;left:auto;right:auto;bottom:auto;z-index:auto;margin:6px 0 12px;box-shadow:none;order:2;max-width:none}
+html.fq-one .toast,html.fq-one .utoast{background:#fff!important;color:var(--ink,#1c211e)!important;border:1px solid var(--line,#e6e9e7);box-shadow:0 8px 24px rgba(30,40,35,.12)!important}
+html.fq-one .utoast button{color:var(--acc,#2e6b32)!important}
+html.fq-one .fqg>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.fq-one #s-home>.fqa-card.fqo-in{order:1}

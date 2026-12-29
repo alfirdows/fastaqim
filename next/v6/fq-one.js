@@ -114,5 +114,8 @@ function daySheet(){const {m,n}=model();if(!m)return;const nm=m.nm;
  if(typeof bindX==='function')bindX()}
 setTimeout(()=>draw(),400);setTimeout(()=>draw(),1800);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{draw()}catch(e){}});
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('#cmPin .cmn-h');if(!h||e.target.closest('.cmn-lk'))return;const s=h.closest('#cmPin');s.classList.toggle('fqo-open')});
+/* the salah's own response sits in the page, right under the greeting, instead of floating */
+new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('fqa-card')){const h=document.getElementById('s-home'),o=document.getElementById('fqOne');if(h&&o&&h.classList.contains('on')||h&&o&&h.offsetHeight>0){o.before(n);n.classList.add('fqo-in')}}}))}).observe(document.body,{childList:true});
 window.FQONE={on:true,draw,daySheet};
 })();
