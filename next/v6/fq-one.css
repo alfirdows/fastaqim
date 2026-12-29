@@ -71,3 +71,6 @@ html.fq-one .toast,html.fq-one .utoast{background:#fff!important;color:var(--ink
 html.fq-one .utoast button{color:var(--acc,#2e6b32)!important}
 html.fq-one .fqg>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.fq-one #s-home>.fqa-card.fqo-in{order:1}
+html.fq-one .toast.fqo-q,html.fq-one .utoast{display:none!important}
+html.fq-one .fqa-card .fqo-un{position:absolute;right:12px;bottom:10px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--acc,#2e6b32);font:inherit;font-weight:700;font-size:14px}
+html.fq-one .fqa-card.fqo-in{padding-bottom:48px}

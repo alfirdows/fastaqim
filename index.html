@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-29.8db64787e2">
+<meta name="fq-build" content="2026-12-29.e8f2f00e46">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -1266,7 +1266,7 @@ const save=()=>store('state',S);
 function star(key,why){if(S.starLog[key])return false;
  /* tasks are written by the person, so at most 10 task stars a day: the count stays honest */
  if(key.startsWith('task-')){const dk=dkey(NOW());const c=S.tsk&&S.tsk.d===dk?S.tsk:{d:dk,n:0};if(c.n>=10)return false;c.n++;S.tsk=c}
- S.starLog[key]=1;S.stars++;save();toast('+1 ★ '+why);return true}
+ S.starLog[key]=1;S.stars++;save();try{renderStars()}catch(e){}toast('+1 ★ '+why);return true}
 
 /* ---------- router ---------- */
 /* Fastaqim's own icons (original, drawn for Fastaqim): every icon stands on the dawn line, the straight horizon */

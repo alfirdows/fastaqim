@@ -1262,7 +1262,7 @@ const save=()=>store('state',S);
 function star(key,why){if(S.starLog[key])return false;
  /* tasks are written by the person, so at most 10 task stars a day: the count stays honest */
  if(key.startsWith('task-')){const dk=dkey(NOW());const c=S.tsk&&S.tsk.d===dk?S.tsk:{d:dk,n:0};if(c.n>=10)return false;c.n++;S.tsk=c}
- S.starLog[key]=1;S.stars++;save();toast('+1 ★ '+why);return true}
+ S.starLog[key]=1;S.stars++;save();try{renderStars()}catch(e){}toast('+1 ★ '+why);return true}
 
 /* ---------- router ---------- */
 /* Fastaqim's own icons (original, drawn for Fastaqim): every icon stands on the dawn line, the straight horizon */
