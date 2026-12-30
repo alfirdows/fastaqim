@@ -1,0 +1,4 @@
+Sky, asphalt, sand and concrete textures: Poly Haven (polyhaven.com), CC0 public domain.
+  Sky: "Kloofendal 48d Partly Cloudy (Pure Sky)" by Greg Zaal. Textures: asphalt_02, coast_sand_01, concrete_pavement_02.
+Car model: "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH, 2024, CC BY 4.0, via Khronos glTF-Sample-Assets.
+  Generic concept car: no real brand or logo.
