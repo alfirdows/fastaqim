@@ -10,8 +10,8 @@ const CHK='<path d="M15.5 20.2l3.6 3.4 7.6-8" fill="none" stroke="currentColor" 
 /* ---------- the count capsule: count c of n, the capsule fills from the start as you go ---------- */
 function arc(c,n,o){o=o||{};c=Math.max(0,Math.min(+c||0,+n||0));n=+n||0;const done=n>0&&c>=n,pct=n?Math.round(100*c/n):0;
  const lab=o.label!=null?o.label:done?'':(n>1||c?A(c):'');
- const ticks=n>1&&n<=12?`<i class="fq-cp-t" style="--n:${n}"></i>`:'';
- return `<span class="fq-arc fq-cap${done?' done':''}${o.lt?' lt':''}" style="--w:${o.w||44}px;--p:${pct}%" role="img" aria-label="${c} / ${n}"><i class="fq-cp-f"></i>${ticks}${done&&!o.label?`<svg viewBox="12 12 18 14" aria-hidden="true">${CHK}</svg>`:''}<b>${lab}</b></span>`}
+ /* no dividers inside: they looked like bars (report 74) */
+ return `<span class="fq-arc fq-cap${done?' done':''}${o.lt?' lt':''}" style="--w:${o.w||44}px;--p:${pct}%" role="img" aria-label="${c} / ${n}"><i class="fq-cp-f"></i>${done&&!o.label?`<svg viewBox="12 12 18 14" aria-hidden="true">${CHK}</svg>`:''}<b>${lab}</b></span>`}
 
 /* ---------- the path strip: one dash per step ---------- */
 function steps(n,isDone,cur){return `<div class="fq-steps" role="group">${Array.from({length:n},(_,j)=>`<button type="button" data-fqj="${j}" class="${isDone(j)?'dn':''} ${j===cur?'cur':''}" aria-label="${FT('Dhikr '+(j+1),'الذكر '+A(j+1),'Zikrii '+(j+1),'Dhikr '+(j+1))}"><i></i></button>`).join('')}</div>`}
@@ -65,7 +65,7 @@ function fqTap(){if(ZS){const it=ZK[ZS.set].items[ZS.i],c=(zProg(ZS.set)[ZS.i]||
 /* ---------- words instead of "x of y" ---------- */
 {const _zs=window.zSum;window.zSum=function(set){const z=ZK[set],p=zProg(set),d=z.items.filter((it,j)=>(p[j]||0)>=it.n).length,n=z.items.length;
  if(d===n)return _zs(set);return d?FT(d+' done · '+(n-d)+' to go','تمّ '+A(d)+' · بقي '+A(n-d),d+' xumurame · '+(n-d)+' hafe',d+' la dhammeeyey · '+(n-d)+' ayaa haray'):FT(n+' adhkar',A(n)+' أذكار',n+' zikrii',n+' adkaar')}}
-{const _rd=R.dhikr;R.dhikr=function(){_rd.apply(this,arguments);try{const e=$('zDayN');if(e){const m=e.textContent.match(/[0-9٠-٩]+/);e.innerHTML=arc(m?N(m[0]):0,4,{w:36})}
+{const _rd=R.dhikr;R.dhikr=function(){_rd.apply(this,arguments);try{const e=$('zDayN');if(e){const m=e.textContent.match(/[0-9٠-٩]+/),d=m?N(m[0]):0;e.textContent=d?FT(d+' of 4 done','تمّ '+A(d)+' من ٤',d+' / 4',d+' / 4'):''}
  const sr=document.querySelector('#zPath [data-z="sleep"] .tx small');if(sr&&!sr.querySelector('b'))sr.textContent=zSum('sleep')}catch(e){}}}
 
 /* ---------- Today's path (Home): the ring becomes a rising arc ---------- */

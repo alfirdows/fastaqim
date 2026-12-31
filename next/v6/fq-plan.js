@@ -40,7 +40,9 @@ const LN=[
  {k:'tired',ar:'فَأَصْبَحَ نَشِيطًا طَيِّبَ النَّفْسِ',en:'After wudu and salah, he rises energetic and in good spirits.',r:'Sahih al-Bukhari 1142',ra:'صحيح البخاري ١١٤٢',u:'https://sunnah.com/bukhari:1142'},
  {k:'help',ar:'وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ',en:'Allah helps a servant as long as he helps his brother.',r:'Sahih Muslim 2699',ra:'صحيح مسلم ٢٦٩٩',u:'https://sunnah.com/muslim:2699'}];
 const dayN=()=>Math.floor(NOW().getTime()/864e5);
-function line(kind,salt){const l=kind?LN.filter(x=>x.k===kind):LN,p=l.length?l:LN;return p[((salt||0)+dayN())%p.length]}
+/* the hadith about early mornings only from Fajr time until noon (reports 73 and 74) */
+const lnAt=h=>h>=4&&h<12?LN:LN.filter(x=>x.k!=='morning');
+function line(kind,salt){const l=kind?LN.filter(x=>x.k===kind):lnAt(NOW().getHours()),p=l.length?l:LN;return p[((salt||0)+dayN())%p.length]}
 const lineTx=x=>L==='ar'?x.ar:x.en,refTx=x=>L==='ar'?x.ra:x.r;
 function lineHTML(x){return `<a class="pl-ln" href="${x.u}"><span class="ar" lang="ar" dir="rtl">${x.ar}</span>${L==='ar'?'':`<span class="pl-lt">“${E(x.en)}”</span>`}<small>${E(refTx(x))} ${IC('arrow-up-right',11)}</small></a>`}
 
@@ -129,7 +131,7 @@ function bindCard(c){if(!c)return;
  $$('[data-plo]',c).forEach(b=>b.onclick=()=>{const v=b.dataset.plo;vib(6);v==='hub'?hub():v==='stuck'?stuck():v==='mot'?motOpen():lift()})}
 /* one quiet line under the greeting: a new one only when you come back after 3 hours or more. No pop-up. */
 let WLT=null;const WKEY='fq5.wline';
-function welcomeLine(back){const c=(()=>{try{return JSON.parse(localStorage.getItem(WKEY)||'{}')}catch(e){return{}}})(),now=Date.now(),SH=LN.filter(x=>x.en.length<72&&(x.k!=='morning'||NOW().getHours()<12));
+function welcomeLine(back){const c=(()=>{try{return JSON.parse(localStorage.getItem(WKEY)||'{}')}catch(e){return{}}})(),now=Date.now(),SH=LN.filter(x=>x.en.length<72&&lnAt(NOW().getHours()).includes(x));
  if((back||WLT==null)&&(c.i==null||now-(c.t||0)>=3*36e5))c.i=((c.i==null?dayN():c.i)+1)%SH.length;c.t=now;try{localStorage.setItem(WKEY,JSON.stringify(c))}catch(e){}WLT=c.i;return SH[c.i%SH.length]}
 function wlMount(back){const g=$('greet');if(!g)return;const x=welcomeLine(back);let e=$('plW');if(!e){e=document.createElement('a');e.id='plW';e.className='pl-wl';e.target='_blank';e.rel='noopener'}
  e.href=x.u;e.innerHTML=`<span dir="${L==='ar'?'rtl':'auto'}">${E(lineTx(x))}</span> <small>${E(refTx(x))}</small>`;if(g.nextElementSibling!==e)g.after(e)}
@@ -269,14 +271,14 @@ function tplPreview(id){const t=TPL().find(x=>x.id===id);if(!t)return;const rows
 
 /* ---------------- reminders: each planned time + timed to-dos, with a half-line ---------------- */
 try{const g=NG.find(x=>x[0]==='tk');if(g&&!g[4].some(i=>i[0]==='blk'))g[4].push(['blk',X('Each planned time','عند كل وقت مخطط','Yeroo karoorfame hundatti','Waqti kasta oo la qorsheeyey'),X('With a short line from the Qur’an or Sunnah','مع عبارة قصيرة من القرآن أو السنة')])}catch(e){}
-function pushLine(i){const x=LN[(i+dayN())%LN.length];return L==='ar'||LI>=0?x.ar+' · '+(L==='ar'?x.ra:x.r):'“'+x.en+'” '+x.r}
+function pushLine(i,h){const l=lnAt(h),x=l[(i+dayN())%l.length];return L==='ar'||LI>=0?x.ar+' · '+(L==='ar'?x.ra:x.r):'“'+x.en+'” '+x.r}
 function extraPush(){const n=S.notif||(typeof nDef==='function'?nDef():{all:1}),out=[],now=Date.now(),url=location.pathname.replace(/index\.html$/,'');if(!n.all)return out;
  const onB=n['tk.blk']!==0,onT=n['tk.due']!==0;let c=0;const salRx=/^(fajr|dhuhr|asr|maghrib|isha|الفجر|الظهر|العصر|المغرب|العشاء)\b/i;
  if(onB&&window.FQWK)for(let i=0;i<14;i++){const d=new Date(NOW());d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const k=dkey(d),sd=(WK().sd[k]||{});let l=[];try{l=FQWK.blocksOn(k)}catch(e){}
   l.forEach(x=>{if(x.lay||salRx.test(x.t||'')||(sd[x.sid]||[]).includes('_d'))return;const at=d.getTime()+(x.a%1440)*60000;if(x.a>=1440)return;
-   out.push({at,title:String(x.t||'').slice(0,90)+' · '+fm(x.a%1440),body:pushLine(c++),tag:'blk-'+String(x.sid).slice(-10)})})}
+   out.push({at,title:String(x.t||'').slice(0,90)+' · '+fm(x.a%1440),body:pushLine(c++,Math.floor(x.a%1440/60)),tag:'blk-'+String(x.sid).slice(-10)})})}
  if(onT&&typeof tTime==='function')(S.tasks||[]).forEach(t=>{let m,d;if(t.dt&&t.s!=null){m=t.s;d=new Date(t.dt+'T00:00')}else{m=tTime(t);if(m==null)return;d=new Date(NOW());d.setHours(0,0,0,0);if(/Tomorrow|غد|Boru|Berri/i.test(t.due||''))d.setDate(d.getDate()+1)}
-  out.push({at:d.getTime()+m*60000,title:String(t.t||'').slice(0,90)+' · '+fm(m),body:pushLine(c++),tag:'td-'+t.id})});
+  out.push({at:d.getTime()+m*60000,title:String(t.t||'').slice(0,90)+' · '+fm(m),body:pushLine(c++,Math.floor(m/60)),tag:'td-'+t.id})});
  return out.filter(x=>x.at>now+30000).map(x=>Object.assign(x,{url}))}
 if(typeof window.pushItems==='function'&&!window.pushItems._pl){const _pi=window.pushItems;window.pushItems=function(){const base=_pi.apply(this,arguments)||[];let ex=[];try{ex=extraPush()}catch(e){console.warn('plan push',e)}
  return base.concat(ex).sort((a,b)=>a.at-b.at).slice(0,600)};window.pushItems._pl=1}
@@ -287,5 +289,5 @@ if(window.FQWK&&FQWK.rer){const _r=FQWK.rer;FQWK.rer=function(){const r=_r.apply
 setInterval(()=>{try{if(document.visibilityState==='visible'&&$('s-home').classList.contains('on')&&!$('sh').classList.contains('on'))mount()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible')mount()}catch(e){}});
 try{mount()}catch(e){console.error(e)}
-window.FQPL={hub,stuck,lift,templates,motOpen,mount,line,LN,extraPush,setWork};
+window.FQPL={hub,stuck,lift,templates,motOpen,mount,line,pushLine,LN,extraPush,setWork};
 })();

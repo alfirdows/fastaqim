@@ -12,7 +12,7 @@ let bad=0;const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(v||x===undefined
  ok('Home has one salah card',await p.evaluate(()=>!!document.getElementById('cmSal')&&!document.getElementById('dayL')));
  // qibla
  ok('magnetic difference: San Francisco 12.8 E, London 1.2 E, Toronto 10.1 W',await p.evaluate(()=>{const d=new Date('2026-12-26'),n=(a,b,v)=>Math.abs(fqDeclination(a,b,d)-v)<.1;return n(37.77,-122.42,12.81)&&n(51.5,-.13,1.24)&&n(43.65,-79.4,-10.12)}));
- await p.evaluate(()=>{S.loc={lat:37.7749,lng:-122.4194,name:'San Francisco'};go('qibla')});await p.waitForTimeout(400);
+ await p.evaluate(()=>{S.nudge={off:1};/* its own sheet opens by the clock */S.loc={lat:37.7749,lng:-122.4194,name:'San Francisco'};go('qibla')});await p.waitForTimeout(400);
  const q=await p.evaluate(async()=>{const bear=qbBear(S.loc.lat,S.loc.lng),dec=fqDeclination(S.loc.lat,S.loc.lng);document.getElementById('qbGo').click();await new Promise(r=>setTimeout(r,200));
   const ang=0; /* the page itself ignores a wrong screen angle on an upright phone */
   const fire=h=>{const e=new Event('deviceorientation');Object.defineProperty(e,'webkitCompassHeading',{value:(h-ang+720)%360});Object.defineProperty(e,'webkitCompassAccuracy',{value:8});dispatchEvent(e)};
@@ -38,6 +38,11 @@ let bad=0;const ok=(n,v,x)=>{console.log((v?'PASS ':'FAIL ')+n+(v||x===undefined
  {const r=await p.evaluate(async()=>{S.zk={};S.hs={};localStorage.removeItem('fastaqim.zk');zOpen('morning',2);FQZ.TG.last=0;FQZ.tapCount();const g=()=>[...document.querySelectorAll('#fzAj b')].map(b=>b.textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))).join();
    const a=g();zOpen('mx',3);await new Promise(r=>setTimeout(r,200));FQZ.TG.last=0;FQZ.tapCount();await new Promise(r=>setTimeout(r,200));const b=g();localStorage.setItem('fastaqim.zk',JSON.stringify({d:dkey(NOW()),n:{0:5},v:2}));FQZ.TG.last=0;await new Promise(r=>setTimeout(r,700));FQZ.TG.last=0;FQZ.tapCount();await new Promise(r=>setTimeout(r,200));return[a,b,g()]});
   ok('morning and more for the morning add up',r[0]==='10,10'&&r[1]==='20,20'&&r[2]==='30,80',r);await shot('11_section');await p.evaluate(()=>{document.getElementById('zr').classList.remove('on');document.body.style.overflow=''})}
+ // reports 73, 74: no morning hadith after noon (Home, coach, reminders), no bars inside the small counts
+ {const r=await p.evaluate(()=>{const o=Date.prototype.getHours,m=k=>k==='morning',en=FQPL.LN.find(x=>m(x.k)).en,out={ev:0,am:0,push:0};
+   for(const[k,h]of[['ev',18],['am',8]]){Date.prototype.getHours=()=>h;for(let i=0;i<30;i++)if(m(FQPL.line(null,i).k))out[k]++}Date.prototype.getHours=o;
+   for(let i=0;i<30;i++)if(FQPL.pushLine(i,18).includes(en))out.push++;R.dhikr();return{...out,bars:document.querySelectorAll('.fq-cp-t').length}});
+  ok('morning hadith only in the morning, no bars in the counts',r.ev===0&&r.am>0&&r.push===0&&r.bars===0,r)}
  // stars
  ok('at most 10 task stars a day',await p.evaluate(()=>{const a=S.stars;for(let i=0;i<25;i++)star('task-zz'+i,'x');return S.stars-a===10}));
  // blocked words
