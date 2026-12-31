@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2026-12-30.8019b232bd">
+<meta name="fq-build" content="2026-12-31.4d68bda340">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -1554,7 +1554,7 @@ function salWeek(){const now=NOW(),nm=now.getHours()*60+now.getMinutes();let p=0
   SAL.forEach(z=>{const v=day[z[0]],[h,m]=z[3].split(':').map(Number);if(v==='exc'){ex++;return}if(v==='on'||v==='mid'||v==='late')p++;if(v||i>0||h*60+m<=nm)due++})}
  return{p,due,ex}}
 R.more=()=>{const SW=salWeek(),kp=S.kh[0]?Math.round(S.kh[0].done/604*100):0;
- $('yp').innerHTML=`<div><b class="g">${AR(S.stars)}★</b><small>${T('Stars','نجوم')}</small></div><div><b class="swk">${AR(SW.p)}<span>/ ${AR(SW.due)}</span></b><small>${T('Salah this week','صلوات الأسبوع')}<i class="ph ph-caret-right flip fsh-cv"></i>${SW.ex?`<em class="swx"><span>${AR(SW.ex)} ${T('excused, not counted','بعذر، لا تُحسب')}</span><button class="fsi-i" type="button" data-fsi aria-label="${T('What counts as an excuse?','ما الأعذار في الصلاة؟')}"><i class="ph ph-info"></i></button></em>`:''}</small></div><div><b>${AR(kp)}%</b><small>${T('Khatmah','الختمة')}</small></div>`;$('mStars').innerHTML=AR(S.stars)+' ★';$('mNot').textContent=nOn()+' '+T('on','مفعّل')};
+ $('yp').innerHTML=`<div><b class="g">${AR(S.stars)}★</b><small>${T('Stars','نجوم')}</small></div><div><b class="swk">${AR(SW.p)}<span>/ ${AR(SW.due)}</span></b><small>${T('Salah this week','صلوات الأسبوع')}<i class="ph ph-caret-right flip fsh-cv"></i></small></div><div><b>${AR(kp)}%</b><small>${T('Khatmah','الختمة')}</small></div>`;$('mStars').innerHTML=AR(S.stars)+' ★';$('mNot').textContent=nOn()+' '+T('on','مفعّل')};
 
 const LGS=[['en','English'],['ar','العربية'],['om','Afaan Oromoo'],['so','Soomaali'],['ur','اردو'],['fr','Français'],['tr','Türkçe'],['id','Bahasa Indonesia']];
 function lgSet(n){if(n!=='en'&&n!=='ar'){toast(T('This preview has English and Arabic. All languages are in the full app.','هذه المعاينة بالإنجليزية والعربية. كل اللغات في التطبيق الكامل.'));return}localStorage.setItem('fq5.lang',n);const u=new URL(location.href);u.searchParams.set('lang',n);location.href=u.href}
@@ -2520,7 +2520,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-salhist.css?v=b05215dbba">
 <script src="fq-salhist.js?v=dfa05e3d3e" defer></script>
 <link rel="stylesheet" href="fq-excuse.css?v=c1c8765b83">
-<script src="fq-excuse.js?v=bd9be4346f" defer></script>
+<script src="fq-excuse.js?v=7a2278269d" defer></script>
 <link rel="stylesheet" href="fq-adhkar.css?v=5e2b60d8bc">
 <link rel="stylesheet" href="fq-doodle.css?v=8efd3bfae5">
 <script src="fq-adhkar.js?v=9eb2f390d9" defer></script>
@@ -2575,7 +2575,7 @@ if(P.get('open'))setTimeout(()=>{const b=document.querySelector('[data-ng="'+P.g
 <link rel="stylesheet" href="fq-circle.css?v=b8723be484">
 <script src="fq-circle.js?v=31c16fd0e3" defer></script>
 <link rel="stylesheet" href="fq-salpush.css?v=c62b5eecc0">
-<script src="fq-salpush.js?v=8c2620ede9" defer></script>
+<script src="fq-salpush.js?v=56055bd2d2" defer></script>
 <link rel="stylesheet" href="fq-learn.css?v=91241a61fa">
 <script src="fq-learn.js?v=993fa9151d" defer></script>
 <script src="fq-guest.js?v=21e843f615" defer></script>
