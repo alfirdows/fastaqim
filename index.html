@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf9f4">
-<meta name="fq-build" content="2027-01-01.f5449fe8bc">
+<meta name="fq-build" content="2027-01-01.56927835d3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Fastaqim">
@@ -2130,6 +2130,8 @@ if(window.FQA)FQA.sb().then(()=>setTimeout(pushHeal,2500)).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushHeal,2500)});
 if(window.FQA)FQA.on(u=>{if(u)setTimeout(pushHeal,3000);if($('s-notif').classList.contains('on'))R.notif()});
 {const _rn=R.notif;R.notif=()=>{_rn();const st=pushState(),host=$('nGroups');let h='';
+  /* 1 Jan: never say "N reminders on" when this phone is not set up to receive them */
+  {const n0=S.notif||nDef(),c=$('nCount');if(c&&n0.all&&st!=='on')c.textContent=T('Reminders are off on this phone','التذكيرات متوقفة على هذا الهاتف')}
   const msg={ios:T('On iPhone, open Fastaqim from your Home Screen to get reminders.','على iPhone، افتح فستقم من الشاشة الرئيسية لتصلك التذكيرات.'),no:T('This browser cannot show reminders.','هذا المتصفح لا يعرض التذكيرات.'),
    in:T('Sign in so reminders can reach this phone.','سجّل الدخول لتصل التذكيرات إلى هذا الهاتف.'),den:T('Reminders were not allowed. You can allow them in your phone settings.','لم يُسمح بالتذكيرات. يمكنك السماح بها من إعدادات الهاتف.'),
    off:T('Reminders on this phone','التذكيرات على هذا الهاتف'),on:T('Reminders are on for this phone','التذكيرات مفعّلة على هذا الهاتف')}[st];
