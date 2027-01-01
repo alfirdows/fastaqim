@@ -1,11 +1,11 @@
 # Site health report
-Checked 2027-01-01T06:42:20Z
+Checked 2027-01-01T06:45:12Z
 
 ## Live pages
 - OK: https://alfirdows.github.io/fastaqim/ (200)
 - OK: https://alfirdows.github.io/99-names-of-Allah/ (200)
 - OK: https://alfirdows.github.io/99-names-of-Allah/teacher/ (200)
-- PROBLEM: tuhfa-/ does not open on alfirdaws.github.io or alfirdows.github.io (last answer 404), or its title changed
+- OK: https://alfirdows.github.io/tuhfa/ (200)
 - OK: https://alfirdows.github.io/itqaan/ (200)
 
 ## Sign-in databases
@@ -16,4 +16,4 @@ Checked 2027-01-01T06:42:20Z
 - OK: alfirdows/fastaqim keep-supabase-awake.yml on, last success 0 days ago
 - OK: alfirdows/99-names-of-Allah keep-portal-awake.yml on, last success 0 days ago
 
-RESULT: 1 PROBLEM(S), 8 OK
+RESULT: ALL OK (9 checks)
