@@ -21,7 +21,7 @@ function changeDay(){const prev=wk().prev;const row=(id,ic,t,d)=>`<button type="
  openSheet(`<div class="hd sub"><span style="width:44px"></span><h1>${X('Change my day','غيّر يومي','Guyyaa koo jijjiiri','Beddel maalintayda')}</h1>${XB}</div><div class="fc-sh fc-cd">
  <p class="fc-sub">${X('Your current plan is saved first, so you can bring it back.','تُحفظ خطتك الحالية أولًا، ويمكنك استرجاعها.','Karoorri ammaa duraan ni kuufama, deebisuu dandeessa.','Qorshahaaga hadda jira marka hore ayaa la keydiyaa, waad soo celin kartaa.')}</p>
  ${row('t','squares-four',X('Start a new day from a ready one','ابدأ يومًا جديدًا من يوم جاهز','Guyyaa haaraa qophaa’e irraa jalqabi','Ka bilow maalin cusub oo diyaar ah'),X('Quickest. Then change anything.','الأسرع. ثم عدّل ما تشاء.'))}
- ${row('q','chats-circle',X('Answer a few questions','أجب عن أسئلة قليلة','Gaaffilee muraasa deebisi','Ka jawaab su’aalo yar'),X('About 3 minutes. I build it for you.','نحو ٣ دقائق. أبنيه لك.'))}
+ ${row('q','chats-circle',X('Answer a few questions','أجب عن أسئلة قليلة','Gaaffilee muraasa deebisi','Ka jawaab su’aalo yar'),X('About 1 minute. I build it for you.','نحو دقيقة. أبنيه لك.'))}
  ${row('m','pencil-simple',X('Edit it by hand','عدّله بيدك','Harkaan fooyyessi','Gacanta ku beddel'),X('Change, move or add blocks. Nothing is removed.','غيّر أو انقل أو أضف مواعيد. لا يُحذف شيء.'))}
  ${prev?row('b','arrow-counter-clockwise',X('Bring back my previous plan','أعد خطتي السابقة','Karoora koo duraanii deebisi','Soo celi qorshahaygii hore'),X('Saved on','حُفظت في')+' '+E(prev.d||'')):''}</div>`);
  $$('#sh [data-cd]').forEach(x=>x.onclick=()=>{vib(8);const v=x.dataset.cd;
@@ -36,7 +36,7 @@ const hasPlan=()=>{try{return FQWK.LFs().length>0}catch(e){return true}};
 function startCard(b){const row=(id,ic,t,d)=>`<button type="button" class="fcn-st" data-fs="${id}"><span class="fcn-si">${IC(ic,22)}</span><span><b>${t}</b><small>${d}</small></span>${IC(L==='ar'?'caret-left':'caret-right',16)}</button>`;
  b.innerHTML=`<div class="fcn-h"><small>${X('Your day','يومك','Guyyaa kee','Maalintaada')}</small><b>${X('Let’s build your day','لنبنِ يومك','Haa ijaarru guyyaa kee','Aan dhisno maalintaada')}</b></div>
  ${row('t','squares-four',X('Start from a ready day','ابدأ من يوم جاهز','Guyyaa qophaa’e irraa jalqabi','Ka bilow maalin diyaar ah'),X('Pick one, change anything after. Quickest.','اختر واحدًا وعدّل بعده. الأسرع.'))}
- ${row('q','chats-circle',X('Answer a few questions','أجب عن أسئلة قليلة','Gaaffilee muraasa deebisi','Ka jawaab su’aalo yar'),X('About 3 minutes. I build it for you.','نحو ٣ دقائق. أبنيه لك.'))}
+ ${row('q','chats-circle',X('Answer a few questions','أجب عن أسئلة قليلة','Gaaffilee muraasa deebisi','Ka jawaab su’aalo yar'),X('About 1 minute. I build it for you.','نحو دقيقة. أبنيه لك.'))}
  ${row('m','pencil-simple',X('Add it by hand','أضفه بيدك','Harkaan dabali','Gacanta ku dar'),X('Add your own blocks to the week.','أضف مواعيدك إلى الأسبوع.'))}`;
  $$('#fcNow [data-fs]').forEach(x=>x.onclick=()=>{vib(8);const v=x.dataset.fs;try{if(v==='t')FQPL.templates();else if(v==='q')FQCO.open();else FQWK.weekSheet()}catch(e){console.error(e)}})}
 function mount(){mountInner();const b=$('fcNow');if(b&&hasPlan()&&!b.querySelector('#fcChg')&&!b.querySelector('.fcn-st')){b.insertAdjacentHTML('beforeend',`<button type="button" class="fcn-lk" id="fcChg">${IC('arrows-clockwise',15)}${X('Change my day','غيّر يومي','Guyyaa koo jijjiiri','Beddel maalintayda')}</button>`);$('fcChg').onclick=()=>{vib(6);changeDay()}}}

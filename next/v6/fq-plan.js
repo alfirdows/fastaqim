@@ -143,7 +143,7 @@ function hub(){const m=M();let ps='no';try{ps=pushState()}catch(e){}
  const big=(id,ic,b,s)=>`<button class="pl-w" data-plh="${id}"><span class="pl-wi">${IC(ic,22)}</span><span><b>${b}</b><small>${s}</small></span>${IC(L==='ar'?'caret-left':'caret-right',16)}</button>`;
  openSheet(`<div class="pl"><div class="hd sub"><span style="width:44px"></span><h1>${X('Your coach','مدرّبك')}</h1>${XB}</div><div class="pl-b">
  <p class="pl-gh">${X('Make my schedule','اصنع جدولي')}</p>
- ${big('q','chats-circle',X('Answer a few questions','أجب عن أسئلة قليلة'),X('I build it from your answers. About 3 minutes.','أبنيه من إجاباتك. نحو ٣ دقائق.'))}
+ ${big('q','chats-circle',X('Answer a few questions','أجب عن أسئلة قليلة'),X('I build it from your answers. About 1 minute.','أبنيه من إجاباتك. نحو دقيقة.'))}
  ${big('t','squares-four',X('Start from a ready template','ابدأ من قالب جاهز'),X('Work day, student, at home, hifz, gentle restart.','يوم عمل، طالب، في البيت، حفظ، بداية خفيفة.'))}
  ${big('m','pencil-simple',X('Build it myself','أبنيه بنفسي'),X('Add blocks to your week by hand.','أضف المواعيد إلى أسبوعك بيدك.'))}
  <p class="pl-gh">${X('What lifts you up','ما يرفع همّتك')}</p>
