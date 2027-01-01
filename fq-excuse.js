@@ -29,11 +29,11 @@ function restore(snap){S.excRun=snap.r;S.excHist=snap.h;S.salah=snap.sal;mirror(
 function ui(){try{if(typeof renderSalah==='function')renderSalah()}catch(e){}try{if(window.FQHUB&&FQHUB.draw)FQHUB.draw()}catch(e){}
  try{if(window.FQCALM&&FQCALM.strip)FQCALM.strip()}catch(e){}try{if(typeof renderHero==='function'&&$('hero'))renderHero()}catch(e){}
  try{if(R.more&&$('yp')&&$('yp').offsetParent)R.more()}catch(e){}paint()}
-function ask(){const sn=end(false);ui();if(typeof undoToast==='function')undoToast(X('Excused ended. Past days are kept.','انتهى العذر. الأيام السابقة محفوظة.','Uzriin xumurameera. Guyyoonni darban ni kuufamu.','Cudurdaarkii waa dhammaaday. Maalmihii hore waa la keydiyay.'),()=>restore(sn));else toast(X('Excused ended','انتهى العذر','Uzriin xumurameera','Cudurdaarka waa la soo afjaray'))}
+function ask(){const sn=end(false);ui();if(typeof undoToast==='function')undoToast(X('Done','تم','Raawwatameera','Waa la sameeyay'),()=>restore(sn));else toast(X('Excused ended','انتهى العذر','Uzriin xumurameera','Cudurdaarka waa la soo afjaray'))}
 
 /* every route that marks a salah goes through fqSalMark (or calls fqExcNote) */
 function note(dk,k,v,prev){const r=S.excRun,id=dk+'|'+k;
- if(!r){if(v==='exc'){start(dk,k);setTimeout(()=>{ui();if(typeof undoToast==='function')undoToast(X('Excused stays on every day until you end it.','يبقى العذر كل يوم حتى تُنهيه.','Uzriin guyyaa hundaa hanga ati xumurtutti itti fufa.','Cudurdaarku maalin kasta wuu sii socdaa ilaa aad soo afjarto.'),()=>{end(true);ui()})},80)}return}
+ if(!r){if(v==='exc'){start(dk,k);setTimeout(()=>{ui();if(typeof undoToast==='function')undoToast(X('Excused','بعذر','Uzrii qaba','Cudurdaar'),()=>{end(true);ui()})},80)}return}
  if(v==='exc')return;
  if(dk===r.s&&k===r.k){end(true);return}                       /* changing the first salah undoes the whole start */
  if(dk>=r.s&&r.o.indexOf(id)<0){r.o.push(id);save()}}
