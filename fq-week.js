@@ -138,7 +138,7 @@ function bindSteps(box,list,getDone,setDone,pre,redraw){
   const mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2});
   h.onpointermove=ev=>{const dy=ev.clientY-y0;row.style.transform=`translateY(${dy}px)`;const c=r0.top+r0.height/2+dy;let t=0;mids.forEach((m,i)=>{if(i!==from&&c>m)t++});if(t!==to){to=t;let k=0;rows.forEach((r,i)=>{if(i===from)return;const shift=(i>from&&i<=to)?-r0.height:(i<from&&i>=to)?r0.height:0;r.style.transform=shift?`translateY(${shift}px)`:'';k++});vib(6)}};
   h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;rows.forEach(r=>{r.style.transform=''});row.classList.remove('drag');if(to!==from){const it=list.splice(from,1)[0];list.splice(to,0,it);save();redraw()}}}})}
-function blockSheet(id,k){const x=blk(id);if(!x)return;let MORE=false; /* 8 Dec: days, kind, link and delete sit under More options, so the sheet shows one clear thing */k=k||today();x.st=x.st||[];const w=WK();
+function blockSheet(id,k,fw){const x=blk(id);if(!x)return;let MORE=false; /* 8 Dec: days, kind, link and delete sit under More options, so the sheet shows one clear thing */k=k||today();x.st=x.st||[];const w=WK();
  let d=[...x.d],kind=x.k||'fix';const ov=(w.ov[k]||{})[x.id];const cur0=x.an?blocksOn(k).find(q=>q.sid===x.id):null,S0=cur0?hm(cur0.a):x.s,E0=cur0?hm(cur0.b%1440):x.e;
  const draw=()=>{const done=((w.sd[k]||{})[x.id])||[];
   openSheet(`<div class="hd sub"><button class="tlk" id="wbC">${X('Cancel','إلغاء')}</button><h1>${X('Edit','تعديل')}</h1><button class="tlk b" id="wbOk">${X('Save','حفظ')}</button></div>
@@ -166,15 +166,15 @@ function blockSheet(id,k){const x=blk(id);if(!x)return;let MORE=false; /* 8 Dec:
   const g=sh.querySelector('[data-sg]');if(g)g.dataset.t=x.key==='hifz'?'hifz':x.t;
   $$('#sh [data-wd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wd,j=d.indexOf(i);if(j>=0){if(d.length>1)d.splice(j,1)}else d.push(i);b.classList.toggle('on',d.includes(i))});
   $$('#sh [data-wkn]').forEach(b=>b.onclick=()=>{kind=b.dataset.wkn;keep()});
-  $('wbC').onclick=closeSheet;
+  $('wbC').onclick=()=>fw?weekSheet():closeSheet();
   if($('wbRs'))$('wbRs').onclick=()=>{delete w.ov[k][x.id];save();rer();draw()};
   $('wbOk').onclick=()=>{const t=$('wbT').value.trim(),s=$('wbS').value,e=$('wbE').value;if(!t){$('wbT').focus();return}if(!s||!e||(toM(e)<=toM(s)&&toM(e)>180)){toast(X('End must be after start','النهاية بعد البداية'));return}
    if(window.blocked&&blocked(t)){blkWarn(t);return}
    const before=JSON.stringify(x);const dS=toM(s)-toM(S0);if(s!==S0||e!==E0){delete x.an;delete x.off;delete x.any}Object.assign(x,{t,s,e,d:d.sort(),k:kind});const u=$('wbL').value.trim();if(/^https?:\/\//i.test(u))x.url=u;else delete x.url;
-   if(dS)LFs().forEach(c=>{if(c.par===x.id){c.s=hm(toM(c.s)+dS);c.e=hm(toM(c.e)+dS)}});save();closeSheet();rer();
+   if(dS)LFs().forEach(c=>{if(c.par===x.id){c.s=hm(toM(c.s)+dS);c.e=hm(toM(c.e)+dS)}});save();fw?(rer(),weekSheet()):(closeSheet(),rer());
    undoToast(X('Saved','حُفظ'),()=>{Object.assign(x,JSON.parse(before));if(dS)LFs().forEach(c=>{if(c.par===x.id){c.s=hm(toM(c.s)-dS);c.e=hm(toM(c.e)-dS)}});save();rer()})};
-  $('wbSk').onclick=()=>{(w.ov[k]=w.ov[k]||{})[x.id]='x';save();closeSheet();rer();undoToast(X('Skipped for this day','تُخطّي لهذا اليوم'),()=>{delete w.ov[k][x.id];save();rer()})};
-  $('wbDel').onclick=()=>{const all=LFs(),i=all.indexOf(x),kids=all.filter(c=>c.par===x.id);all.splice(i,1);kids.forEach(c=>delete c.par);save();closeSheet();rer();
+  $('wbSk').onclick=()=>{(w.ov[k]=w.ov[k]||{})[x.id]='x';save();fw?(rer(),weekSheet()):(closeSheet(),rer());undoToast(X('Skipped for this day','تُخطّي لهذا اليوم'),()=>{delete w.ov[k][x.id];save();rer()})};
+  $('wbDel').onclick=()=>{const all=LFs(),i=all.indexOf(x),kids=all.filter(c=>c.par===x.id);all.splice(i,1);kids.forEach(c=>delete c.par);save();fw?(rer(),weekSheet()):(closeSheet(),rer());
    undoToast(X('Deleted','حُذف'),()=>{all.splice(i,0,x);kids.forEach(c=>c.par=x.id);save();rer()})}};
  /* redraw keeps typed values */
  const keep=()=>{const v={t:$('wbT')&&$('wbT').value,s:$('wbS')&&$('wbS').value,e:$('wbE')&&$('wbE').value,u:$('wbL')&&$('wbL').value},sc=$('sh').scrollTop;draw();if(v.t!=null){$('wbT').value=v.t;$('wbS').value=v.s;$('wbE').value=v.e;$('wbL').value=v.u}$('sh').scrollTop=sc};
@@ -244,9 +244,9 @@ function weekSheet(){const k=window.KCSEL||today(),l=LFs().filter(mine),secs=SEC
  ${l.length?'':`<div class="wk-gl"><button class="wk-add" data-wadd="am">${IC('plus',16)}${X('Or add a block myself','أو أضف وقتًا بنفسي','Ykn mataa kootiin dabaluu','Ama anigu ku dar')}</button></div>`}
  ${!l.length||l.some(x=>/workout|تمرين/i.test(x.t))?'':`<p class="glh">${X('Suggested','مقترح')}</p><div class="wk-gl"><button class="wk-add" id="wkWo">${IC('footprints',16)}${X('Gentle 10-min workout after Fajr','تمرين خفيف ١٠ دقائق بعد الفجر')}</button></div>`}`);
  $('wkOff').onclick=()=>{WK().off[k]=!isOff(k);save();rer();weekSheet()};
- $$('#sh [data-sid]').forEach(b=>b.onclick=e=>{e.stopPropagation();blockSheet(b.dataset.sid,k)});
+ $$('#sh [data-sid]').forEach(b=>b.onclick=e=>{e.stopPropagation();blockSheet(b.dataset.sid,k,true)});
  $$('#sh [data-wadd]').forEach(b=>b.onclick=()=>{const s=b.dataset.wadd,st={am:'07:00',work:'09:00',cls:'17:00',eve:'19:00',hz:'21:00',we:'10:00',x:'13:00'}[s];
-  const x={id:'my-'+uid(),t:X('New block','وقت جديد'),s:st,e:hm(toM(st)+60),d:s==='we'?[0,6]:s==='x'?[dOf(k).getDay()]:[1,2,3,4,5],who:['me'],k:'flex',sec:s,st:[]};LFs().push(x);save();rer();blockSheet(x.id,k);setTimeout(()=>{const i=$('wbT');if(i){i.select();i.focus()}},250)});
+  const x={id:'my-'+uid(),t:X('New block','وقت جديد'),s:st,e:hm(toM(st)+60),d:s==='we'?[0,6]:s==='x'?[dOf(k).getDay()]:[1,2,3,4,5],who:['me'],k:'flex',sec:s,st:[]};LFs().push(x);save();rer();blockSheet(x.id,k,true);setTimeout(()=>{const i=$('wbT');if(i){i.select();i.focus()}},250)});
  if($('wkWo'))$('wkWo').onclick=()=>{const x={id:'my-'+uid(),t:'Gentle workout (10 min)',s:'06:30',e:'06:40',d:[0,1,2,3,4,5,6],who:['me'],k:'flex',sec:'am'};x.st=suggest('workout');LFs().push(x);save();rer();weekSheet()}}
 function gt(x,k){if(x.any)return `<span class="wk-gt">${IC('shuffle',15)}<small>${X('free time','وقت الفراغ','yeroo bilisaa','waqti firaaqo')}</small></span>`;const q=blocksOn(k).find(z=>z.sid===x.id),a=q?q.a:toM(x.s),b=q?q.b:toM(x.e);return `<span class="wk-gt">${fm(a%1440)}<small>${fm(b%1440)}</small></span>`}
 function dayTx(d){const s=[...d].sort().join('');if(d.length===7)return X('Daily','يوميًا','Guyyaa guyyaan','Maalin kasta');if(s==='12345')return X('Mon–Fri','الإثنين–الجمعة');if(s==='06')return X('Weekend','نهاية الأسبوع','Dhuma torbanii','Dhammaadka toddobaadka');if(d.length>=5){const m=[0,1,2,3,4,5,6].filter(i=>!d.includes(i));return X('Not ','عدا ','Malee ','Marka laga reebo ')+m.map(DN).join(L==='ar'?'، ':', ')}return d.map(DN).join(' ')}

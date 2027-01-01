@@ -45,8 +45,8 @@ const durTx=m=>m<60?X(m+' min',AR(m)+' د',m+' daq',m+' daqiiqo'):X((m/60)+' h',
 
 /* ---------------- answers ---------------- */
 const A=()=>{const w=WK();w.coach=w.coach||{};const a=w.coach;a.items=a.items||[];a.work=a.work||{on:null,days:WD.slice(),s:'09:00',e:'17:00',way:30};a.skip=a.skip||{};return a};
-let STEP='intro',POP=null,BUILT=null;
-function seq(){const a=A(),l=['intro','wake','work'];TOP().forEach(t=>{l.push('q:'+t.id);a.items.filter(i=>i.tp===t.id).forEach(i=>l.push('f:'+i.id))});l.push('sum');return l}
+let STEP='intro',POP=null,BUILT=null,QUICK=true; /* 1 Jan: short path by default (wake, work, Qur'an, then the week); more topics are one tap away */
+function seq(){const a=A(),l=['intro','wake','work'];if(QUICK){l.push('q:quran','sum');return l}TOP().forEach(t=>{l.push('q:'+t.id);a.items.filter(i=>i.tp===t.id).forEach(i=>l.push('f:'+i.id))});l.push('sum');return l}
 function go2(s){STEP=s;draw();const sh=$('sh');if(sh)sh.scrollTop=0}
 function next(){const l=seq(),i=l.indexOf(STEP);go2(l[Math.min(l.length-1,i+1)])}
 function back(){const l=seq(),i=l.indexOf(STEP);go2(l[Math.max(0,i-1)])}
@@ -67,7 +67,7 @@ function scrIntro(){const a=A(),again=LFs().some(x=>x.co);
  return `<div class="co-in"><div class="co-art" aria-hidden="true"><svg viewBox="0 0 300 92"><line x1="10" y1="62" x2="290" y2="62"/>${[30,92,154,216,270].map((x,i)=>`<circle cx="${x}" cy="62" r="5" style="animation-delay:${i*120}ms"/>`).join('')}${[[40,40,'g'],[102,32,'b'],[164,44,'o'],[226,30,'g']].map(([x,w,c],i)=>`<rect class="c${c}" x="${x}" y="36" rx="7" width="${w}" height="18" style="animation-delay:${600+i*260}ms"/>`).join('')}</svg></div>
  <h2>${X('Let’s build your week together','لنبنِ أسبوعك معًا','Torban kee waliin haa ijaarru','Aan wada dhisno toddobaadkaaga')}</h2>
  <p>${X('I’ll ask a few easy questions, one at a time. Tap an idea or type your own. Not sure? Tap “I don’t know” and I’ll suggest a gentle start.','سأسألك أسئلة سهلة، واحدًا تلو الآخر. اختر فكرة أو اكتب ما يناسبك. لست متأكدًا؟ اضغط «لا أعرف» وسأقترح بداية خفيفة.')}</p>
- <ul class="co-pts"><li>${IC('sun-horizon',16)}${X('Built around the five salah','مبنيّ حول الصلوات الخمس')}</li><li>${IC('timer',16)}${X('About 3 minutes','نحو ٣ دقائق')}</li><li>${IC('lock-simple',16)}${X('Your answers stay in your account','إجاباتك تبقى في حسابك')}</li></ul>
+ <ul class="co-pts"><li>${IC('sun-horizon',16)}${X('Built around the five salah','مبنيّ حول الصلوات الخمس')}</li><li>${IC('timer',16)}${X('About 1 minute. Add more topics after.','نحو دقيقة. يمكنك إضافة المزيد بعدها.')}</li><li>${IC('lock-simple',16)}${X('Your answers stay in your account','إجاباتك تبقى في حسابك')}</li></ul>
  ${again?`<p class="co-note">${X('Your week from last time will be replaced by the new answers. Anything you added yourself stays.','سيُستبدل أسبوعك السابق من هذا الدليل بالإجابات الجديدة، وما أضفته بنفسك يبقى.')}</p>`:''}</div>
  ${foot(window.FQPL?`<button class="co-lk" id="coTp">${IC('squares-four',15)}${X('Ready templates','قوالب جاهزة','Qophiilee qophaa’an','Qaabab diyaar ah')}</button>`:'',X('Start','ابدأ','Jalqabi','Bilow'))}`}
 
@@ -120,7 +120,7 @@ function scrSum(){BUILT=build();const g=[['am',X('Morning','الصباح')],['mi
  const rows=BUILT.list;
  return `<div class="co-q"><h2>${rows.length?X('Here’s your week','هذا أسبوعك'):X('Nothing to add yet','لا شيء لإضافته بعد')}</h2><p class="co-sub">${rows.length?X('Built around salah. Tap ✕ to take anything out.','مبنيّ حول الصلاة. اضغط ✕ لحذف أي شيء.'):X('Go back and pick at least one thing, or tap “I don’t know” and I’ll suggest some.','ارجع واختر شيئًا واحدًا على الأقل، أو اضغط «لا أعرف» وسأقترح عليك.')}</p>
  ${g.map(([k,n])=>{const l=rows.filter(x=>part(x)===k).sort((p,q)=>toM(p.s)-toM(q.s));if(!l.length)return '';return `<p class="co-gh">${n}</p><div class="co-sl">${l.map(x=>`<div class="co-r${x.k==='lay'?' lay':''}"><span class="co-rt">${x.any?IC('shuffle',15):fm(toM(x.s))}</span><span class="co-rb"><b dir="auto">${esc(x.t)}</b><small>${esc(daysTx(x.d))}${x.k==='lay'?' · '+X('while travelling','أثناء التنقل'):''}${x.an?' · '+X('moves with salah time','يتبع وقت الصلاة'):''}</small>${x.note?`<em>${x.note}</em>`:''}</span>${x.src?`<button class="ib co-x" data-rmv="${esc(x.src)}" aria-label="${X('Remove','إزالة')}">${IC('x',15)}</button>`:''}</div>`).join('')}</div>`}).join('')}</div>
- ${foot('',rows.length?X('Add to my week','أضف إلى أسبوعي','Torban kootti dabali','Ku dar toddobaadkayga'):X('Back','رجوع'))}`}
+ ${foot(QUICK?`<button class="co-lk" id="coMore">${IC('plus',15)}${X('Add more topics','أضف مواضيع أخرى','Mata-duree dabali','Ku dar mowduucyo kale')}</button>`:'',rows.length?X('Add to my week','أضف إلى أسبوعي','Torban kootti dabali','Ku dar toddobaadkayga'):X('Back','رجوع'))}`}
 
 function scrDone(){return `<div class="co-dn"><div class="co-art done" aria-hidden="true"><svg viewBox="0 0 300 92"><line x1="10" y1="62" x2="290" y2="62"/>${[30,92,154,216,270].map((x,i)=>`<circle cx="${x}" cy="62" r="5" style="animation-delay:${i*90}ms"/>`).join('')}${[[40,40,'g'],[102,32,'b'],[164,44,'o'],[226,30,'g']].map(([x,w,c],i)=>`<rect class="c${c}" x="${x}" y="36" rx="7" width="${w}" height="18" style="animation-delay:${200+i*150}ms"/>`).join('')}<path class="co-tick" d="M132 20 l12 12 l24 -24" pathLength="1"/></svg></div>
  <h2>${X('Your week is ready','أسبوعك جاهز','Torban kee qophaa’eera','Toddobaadkaagu waa diyaar')}</h2>
@@ -185,14 +185,14 @@ function bind(){const a=A(),sh=$('sh');const on=(sel,f)=>$$(sel,sh).forEach(b=>b
  if(STEP.startsWith('f:')){const it=a.items.find(i=>i.id===STEP.slice(2));if(!it)return;
   on('[data-wn]',b=>{it.when=b.dataset.wn;save();draw()});on('[data-du]',b=>{it.du=+b.dataset.du;save();draw()});dayTaps(it.d,()=>{save();draw()});
   $('coRm').onclick=()=>{const l=seq(),i=l.indexOf(STEP);a.items=a.items.filter(x=>x!==it);save();go2(seq()[Math.max(0,i-1)])};nx.onclick=next}
- if(STEP==='sum'){on('[data-rmv]',b=>{a.items=a.items.filter(x=>x.id!==b.dataset.rmv);save();draw()});
+ if(STEP==='sum'){if($('coMore'))$('coMore').onclick=()=>{QUICK=false;go2('q:move')};on('[data-rmv]',b=>{a.items=a.items.filter(x=>x.id!==b.dataset.rmv);save();draw()});
   nx.onclick=()=>{if(!BUILT||!BUILT.list.length){back();return}const before=commit();STEP='done';draw();
    undoToast(X('Added to your week','أُضيف إلى أسبوعك'),()=>{S.life.sch=JSON.parse(before);save();try{FQWK.rer()}catch(e){}})}}
  if(STEP==='done'){nx.onclick=()=>{closeSheet();if(typeof go==='function')go('home');setTimeout(()=>{scrollTo({top:0,behavior:'smooth'})},80)};$('coWk').onclick=()=>{try{FQWK.weekSheet()}catch(e){}}}}
 function dayTaps(d,re){$$('#sh [data-dq]').forEach(b=>b.onclick=()=>{const v=b.dataset.dq.split(':')[1],l=v==='all'?ALL:v==='wd'?WD:WE;d.splice(0,d.length,...l);re()});
  $$('#sh [data-dd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dd.split(':')[1],j=d.indexOf(i);if(j>=0){if(d.length>1)d.splice(j,1)}else d.push(i);re()})}
 
-function open(){STEP='intro';BUILT=null;draw()}
+function open(){STEP='intro';BUILT=null;QUICK=true;draw()}
 /* privacy notice (plain words) */
 function privacy(){const P=[['device-mobile',X('What is saved','ما الذي يُحفظ'),X('Your plan, ticks and settings are saved on this phone. If you sign in, they are also saved in your account so they reach your other devices.','خطتك وعلاماتك وإعداداتك تُحفظ على هذا الهاتف. وإذا سجّلت الدخول تُحفظ أيضًا في حسابك لتصل إلى أجهزتك الأخرى.')],
  ['lock-simple',X('Who can see it','من يمكنه رؤيتها'),X('Your plan is yours. Family members see only what is shared with them. The site’s admins can see account details only to keep the site safe and fix problems.','خطتك لك. أفراد العائلة يرون فقط ما تتم مشاركته معهم. ومشرفو الموقع يرون بيانات الحساب فقط لحماية الموقع وإصلاح المشكلات.')],
