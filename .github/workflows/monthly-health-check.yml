@@ -46,7 +46,7 @@ jobs:
           site fastaqim/ "Fastaqim"
           site 99-names-of-Allah/ "Names of Allah"
           site 99-names-of-Allah/teacher/ "Teacher portal"
-          site tuhfa-/ "Tuhfat"
+          site tuhfa/ "Tuhfat"
           site itqaan/ "Itqaan"
 
           echo >> $r; echo "## Sign-in databases" >> $r
